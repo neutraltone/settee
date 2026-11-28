@@ -25,7 +25,7 @@ The last two settle whether hole punching is an option (kernel 4.1+ and ext4 or 
 In "Settee Release", pick a well-shared 1080p film whose size is bigger than `df`'s free space less
 512 MiB. The picker should now offer it. In a second Terminal tab:
 
-    adb logcat -v time -s TorrentWindow:* TorrentEngine:* > ~/686-window.log
+    adb logcat -v time -s 'TorrentWindow:*' 'TorrentEngine:*' > ~/686-window.log
 
 Play it straight through past the point where it would have run out (free space ÷ about 1 MB/s
 for 1080p is roughly minutes before that point), then once skip back by more than five minutes.
