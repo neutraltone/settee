@@ -1,10 +1,10 @@
 # Big torrents play through a window, re-added from the play position
 
-**Proposed (#686), waiting on the owner's decision and a prototype on the Stick.** Until then ADR 0012 stands: the whole file has to fit.
+**Accepted (#686).** Feasibility and the window sizes still wait on the prototype on the Stick; until a build ticket lands, ADR 0012 stands and the whole file has to fit.
 
 A torrent bigger than the room on the box can't play today (ADR 0012): libtorrent has no call to drop a verified piece, so the chosen file has to fit under `TorrentEngineConfig.pieceCacheCapBytes` (4 GiB) and the free space less `keepFreeBytes` (`TorrentCache.room()`). On the Stick, with about 3 GB free, that rules out most 1080p films and nearly every 4K one. The 4 GiB cap rules out most 4K films even on a box with plenty of room.
 
-We propose holding only a **window** of the file: up to `backBytes` behind the play position and `aheadBytes` in front of it. When the file on disk outgrows that, the engine removes the torrent from its session and adds it again. Before adding it back, it moves the window into a fresh sparse file and claims only the pieces in it (`add_torrent_params.have_pieces`). libtorrent's view of what it has always matches what's on disk. Everything is done from Kotlin with jlibtorrent 2.1.2.1 as it ships, and nothing outside `LibtorrentEngine` changes (ADR 0012's promise holds).
+We hold only a **window** of the file: up to `backBytes` behind the play position and `aheadBytes` in front of it. When the file on disk outgrows that, the engine removes the torrent from its session and adds it again. Before adding it back, it moves the window into a fresh sparse file and claims only the pieces in it (`add_torrent_params.have_pieces`). libtorrent's view of what it has always matches what's on disk. Everything is done from Kotlin with jlibtorrent 2.1.2.1 as it ships, and nothing outside `LibtorrentEngine` changes (ADR 0012's promise holds).
 
 ## What jlibtorrent 2.1.2.1 can and can't do
 
