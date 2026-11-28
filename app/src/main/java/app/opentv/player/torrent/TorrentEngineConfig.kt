@@ -37,7 +37,17 @@ data class TorrentEngineConfig(
     val readAheadPieces: Int = 8,
     /** The first read-ahead piece's deadline; each later one gets this much more. */
     val deadlineStepMillis: Int = 500,
+    // PROTOTYPE (#686, ADR 0013): a file bigger than the room plays through a window.
+    /** How far in front of the play position pieces are fetched, for a windowed torrent. */
+    val windowAheadBytes: Long = 256L * MIB,
+    /** How far behind the play position pieces are kept when the torrent is re-added. */
+    val windowBackBytes: Long = 256L * MIB,
+    /** Room left over at a re-add for libtorrent's pieces in flight. */
+    val windowSlackBytes: Long = 64L * MIB,
 ) {
+    /** The room a windowed torrent needs: old file and copied window side by side, plus slack. */
+    val windowNeedBytes: Long get() = 2 * (windowAheadBytes + windowBackBytes) + windowSlackBytes
+
     init {
         require(memoryCapBytes > 0) { "The memory cap must be positive" }
         require(pieceCacheCapBytes > 0) { "The piece cache cap must be positive" }

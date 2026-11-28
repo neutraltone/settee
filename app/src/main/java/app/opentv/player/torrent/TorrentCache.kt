@@ -39,6 +39,12 @@ class TorrentCache(
         return usable.coerceIn(0, config.pieceCacheCapBytes)
     }
 
+    /** PROTOTYPE (#686): whether a file too big for [room] can play through a window instead. */
+    fun roomForWindow(): Boolean = room() >= config.windowNeedBytes
+
+    /** PROTOTYPE (#686): the biggest torrent the picker should offer; any size once windows fit. */
+    fun pickerRoom(): Long = if (roomForWindow()) Long.MAX_VALUE else room()
+
     /** The folder for one torrent's pieces, named by its info hash. */
     fun folderFor(infoHash: String): File = File(dir, infoHash.lowercase(Locale.ROOT))
 
