@@ -25,12 +25,10 @@ import com.frostwire.jlibtorrent.alerts.PieceFinishedAlert
 import com.frostwire.jlibtorrent.alerts.TorrentAlert
 import com.frostwire.jlibtorrent.alerts.TorrentErrorAlert
 import com.frostwire.jlibtorrent.swig.torrent_info
-import com.frostwire.jlibtorrent.swig.bitfield
 import com.frostwire.jlibtorrent.swig.error_code
 import com.frostwire.jlibtorrent.swig.string_vector
 import java.io.File
 import java.io.InterruptedIOException
-import java.util.BitSet
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
@@ -91,12 +89,13 @@ class LibtorrentEngine(
     private fun begin(run: RunningTorrent) {
         if (run.stopped) return
         try {
-            run.saveDir = File(run.folder, "g0").apply { mkdirs() }
             val session = SessionManager(false)
             run.session = session
-            session.addListener(listenerFor(run))
+            val leg = Leg(0, session, File(run.folder, "g0").apply { mkdirs() })
+            run.legs.add(leg)
+            session.addListener(listenerFor(run, session))
             session.start(sessionParams(config))
-            session.download(magnetFor(run.request), run.saveDir, TorrentFlags.SEQUENTIAL_DOWNLOAD)
+            session.download(magnetFor(run.request), leg.dir, TorrentFlags.SEQUENTIAL_DOWNLOAD)
             worker.schedule({ watch(run) }, WATCH_MILLIS, TimeUnit.MILLISECONDS)
         } catch (e: LinkageError) {
             // The native library didn't load: an ABI this APK leaves out (x86 emulators) or a device
@@ -107,37 +106,36 @@ class LibtorrentEngine(
         }
     }
 
-    private fun listenerFor(run: RunningTorrent) = object : AlertListener {
+    private fun listenerFor(run: RunningTorrent, session: SessionManager) = object : AlertListener {
         override fun types() = intArrayOf(
             AlertType.ADD_TORRENT.swig(),
             AlertType.METADATA_RECEIVED.swig(),
             AlertType.PIECE_FINISHED.swig(),
             AlertType.TORRENT_ERROR.swig(),
-            AlertType.TORRENT_REMOVED.swig(),
-            AlertType.FASTRESUME_REJECTED.swig(),
             AlertType.FILE_ERROR.swig(),
         )
 
         override fun alert(alert: Alert<*>) {
             if (run.stopped) return
+            // Both copies have the same info hash; which one an alert is about is told by its session.
+            val leg = run.legs.lastOrNull { it.session === session }
             when (alert.type()) {
                 AlertType.ADD_TORRENT -> {
-                    // A re-added torrent is taken up by addBack, from the handle it's given.
-                    if (run.readding) return
-                    val handle = ownedHandle(run, alert as TorrentAlert<*>) ?: return
+                    // Later copies are added by startLeg, which keeps the handle it's given.
+                    if (leg == null || leg.number > 0) return
+                    val handle = ownedHandle(session, alert as TorrentAlert<*>) ?: return
                     run.handle = handle
+                    leg.handle = handle
                     // A torrent libtorrent already had the file list for sends no METADATA_RECEIVED.
                     if (handle.isValid) onFileList(run, handle)
                 }
                 AlertType.METADATA_RECEIVED ->
-                    ownedHandle(run, alert as TorrentAlert<*>)?.let { onFileList(run, it) }
-                AlertType.PIECE_FINISHED -> if (run.acceptPieceAlerts) onPiece(run, alert as PieceFinishedAlert)
-                AlertType.TORRENT_REMOVED -> if (run.pendingAdd != null) worker.execute { addBack(run) }
-                AlertType.FASTRESUME_REJECTED, AlertType.FILE_ERROR ->
-                    Log.w(WINDOW_TAG, "${alert.type()}: ${alert.message()}")
+                    if (leg?.number == 0) ownedHandle(session, alert as TorrentAlert<*>)?.let { onFileList(run, it) }
+                AlertType.PIECE_FINISHED -> if (leg != null) onPiece(run, leg, alert as PieceFinishedAlert)
+                AlertType.FILE_ERROR -> Log.w(WINDOW_TAG, "FILE_ERROR (leg ${leg?.number}): ${alert.message()}")
                 AlertType.TORRENT_ERROR -> {
                     alert as TorrentErrorAlert
-                    Log.w(WINDOW_TAG, "TORRENT_ERROR (readding=${run.readding}): ${alert.message()} file=${alert.filename()}")
+                    Log.w(WINDOW_TAG, "TORRENT_ERROR (leg ${leg?.number}): ${alert.message()} file=${alert.filename()}")
                     fail(run, TorrentFailure.ENGINE_ERROR, alert.error().message())
                 }
                 else -> Unit
@@ -168,15 +166,19 @@ class LibtorrentEngine(
                         run.fileOffset = files.fileOffset(index)
                         run.fileSize = size
                         run.lastPiece = run.pieceAt(size - 1)
-                        run.path = File(files.filePath(index, run.saveDir.absolutePath))
                         run.windowed = windowed
                         run.fileIndex = index
                         run.firstPiece = run.pieceAt(0)
                         run.numPieces = info.numPieces()
-                        // PROTOTYPE (#686): pretend the room is only what a window needs, so the
-                        // first re-add comes a few minutes in rather than twenty.
-                        run.roomAtStart = minOf(room, config.windowNeedBytes)
+                        val leg = run.legs.first()
+                        leg.path = File(files.filePath(index, leg.dir.absolutePath))
+                        leg.from = run.firstPiece
+                        leg.until = run.lastPiece + 1
+                        leg.addedAt = run.startedAt
+                        leg.firstPieceLogged = true
                         if (windowed) {
+                            // Made now, so its DHT has warmed up by the first switch.
+                            worker.execute { startSessionB(run) }
                             Log.i(
                                 WINDOW_TAG,
                                 "Windowed: file ${mib(size)} MiB, room ${mib(room)} MiB, " +
@@ -196,10 +198,11 @@ class LibtorrentEngine(
     /** Once a second: the peer count for the player, and the start-up time limit. */
     private fun watch(run: RunningTorrent) {
         if (run.stopped) return
-        val torrent = run.handle?.takeIf { it.isValid }?.status()
-        val peers = torrent?.numPeers() ?: 0
-        // libtorrent's own average over the last few seconds, of the file's bytes only.
-        val rate = torrent?.downloadPayloadRate()?.toLong()
+        val statuses = run.legs.mapNotNull { it.handle?.takeIf { h -> h.isValid }?.status() }
+        val reading = run.legs.takeIf { it.isNotEmpty() && run.readPiece >= 0 }?.let { run.legFor(run.readPiece) }
+        val peers = (reading?.handle?.takeIf { it.isValid }?.status() ?: statuses.firstOrNull())?.numPeers() ?: 0
+        // libtorrent's own average over the last few seconds, of the file's bytes only, both copies.
+        val rate = statuses.takeIf { it.isNotEmpty() }?.sumOf { it.downloadPayloadRate().toLong() }
         run.peersSeen = maxOf(run.peersSeen, peers)
         val keepWatching = when (val now = _status.value) {
             is TorrentStatus.Connecting ->
@@ -227,184 +230,142 @@ class LibtorrentEngine(
         val run = lock.withLock { current } ?: throw TorrentReadException("Torrent stopped")
         awaitUntil(run) { _status.value is TorrentStatus.Ready }
         if (position >= run.fileSize) return -1
-        val handle = run.handle ?: throw TorrentReadException("Torrent stopped")
         val piece = run.pieceAt(position)
-        if (run.windowed && piece < run.freedBefore && !run.hasClaimed(piece) && run.readPiece != piece) {
-            Log.i(WINDOW_TAG, "Skip back into a freed part: piece $piece, freed before ${run.freedBefore}")
+        var leg = run.legFor(piece)
+        if (run.windowed && piece < leg.from && run.readPiece != piece) {
+            // A skip back before every copy alive: the oldest fetches it again.
+            Log.i(WINDOW_TAG, "Skip back before the copies: piece $piece, leg ${leg.number} from ${leg.from}")
+            leg.from = piece
+            run.legsChanged = true
+        }
+        if (run.readPiece >= 0 && run.legFor(run.readPiece) !== leg && piece == leg.from) {
+            Log.i(WINDOW_TAG, "Leap ${leg.number}: reading from it at piece $piece, had it: ${leg.has(piece)}")
         }
         run.readPiece = piece
-        raiseIfRunning(run, piece)
+        if (!run.stopped) run.raise(piece, config)
+        val waitFrom = SystemClock.elapsedRealtime()
         awaitUntil(run) {
-            // While the torrent is re-added, its handle answers for the old file; trust our own list.
-            run.hasClaimed(piece) || (!run.windowed && handle.havePiece(piece))
+            leg = run.legFor(piece)
+            leg.has(piece) || (!run.windowed && leg.handle?.havePiece(piece) == true)
         }
-        return run.readFile(position, buffer, offset, length)
+        val waited = SystemClock.elapsedRealtime() - waitFrom
+        if (run.windowed && waited >= WAIT_WORTH_LOGGING_MILLIS) {
+            Log.i(WINDOW_TAG, "Read waited $waited ms for piece $piece (leg ${leg.number})")
+        }
+        val path = leg.path ?: throw TorrentReadException("Torrent stopped")
+        return run.readFile(path, position, buffer, offset, length)
     }
 
-    private fun raiseIfRunning(run: RunningTorrent, piece: Int) {
-        if (run.readding) return
-        val handle = run.handle?.takeIf { it.isValid } ?: return
-        run.raise(handle, piece, config)
-    }
-
-    private fun onPiece(run: RunningTorrent, alert: PieceFinishedAlert) {
+    private fun onPiece(run: RunningTorrent, leg: Leg, alert: PieceFinishedAlert) {
         val piece = alert.pieceIndex()
-        synchronized(run.claimed) { run.claimed.set(piece) }
-        if (run.awaitingFirstPiece) {
-            run.awaitingFirstPiece = false
-            val since = SystemClock.elapsedRealtime() - run.readdedAt
+        synchronized(leg.claimed) { leg.claimed.set(piece) }
+        if (!leg.firstPieceLogged) {
+            leg.firstPieceLogged = true
+            val ahead = leg.from - run.readPiece
             Log.i(
                 WINDOW_TAG,
-                "Re-add ${run.readds}: first piece ($piece) $since ms after adding back, " +
-                    "${since + run.readdedAt - run.readdStartedAt} ms after starting",
+                "Leap ${leg.number}: first piece ($piece) ${SystemClock.elapsedRealtime() - leg.addedAt} ms " +
+                    "after adding, read piece ${run.readPiece}, $ahead pieces before the switch",
             )
         }
     }
 
-    // PROTOTYPE (#686, ADR 0013) ------------------------------------------------------------------
+    // PROTOTYPE (#686) ----------------------------------------------------------------------------
 
-    /** Once a second, on the worker: re-adds a windowed torrent whose file has outgrown the window. */
+    private fun startSessionB(run: RunningTorrent) {
+        if (run.stopped || run.sessionB != null) return
+        val session = SessionManager(false)
+        session.addListener(listenerFor(run, session))
+        session.start(sessionParams(config, listen = "0.0.0.0:0,[::]:0"))
+        run.sessionB = session
+        Log.i(WINDOW_TAG, "Second session started")
+    }
+
+    /** Once a second, on the worker: deletes copies playback has left, and starts the next one. */
     private fun checkWindow(run: RunningTorrent) {
-        if (!run.windowed || run.readding) return
+        if (!run.windowed) return
         val pos = run.readPiece
-        if (pos < 0) return
-        val keepFrom = maxOf(run.firstPiece, pos - run.piecesIn(config.windowBackBytes))
-        val (held, freeable) = synchronized(run.claimed) {
-            run.claimed.cardinality() to run.claimed.get(0, keepFrom).cardinality()
-        }
-        val heldBytes = held.toLong() * run.pieceLength
-        val freeableBytes = freeable.toLong() * run.pieceLength
-        val threshold = run.roomAtStart - (config.windowAheadBytes + config.windowBackBytes) - config.windowSlackBytes
-        if (SystemClock.elapsedRealtime() / 1000 % LOG_EVERY_SECONDS == 0L) logDisk(run, heldBytes, freeableBytes)
-        if (heldBytes >= threshold && freeableBytes >= (config.windowAheadBytes + config.windowBackBytes) / 4) {
-            readd(run, keepFrom)
+        if (pos < 0 || run.legs.isEmpty()) return
+        val current = run.legFor(pos)
+        val back = run.piecesIn(config.windowBackBytes)
+        run.legs.filter { it !== current && it.until <= pos - back }.forEach { removeLeg(run, it) }
+        if (SystemClock.elapsedRealtime() / 1000 % LOG_EVERY_SECONDS == 0L) logDisk(run)
+        val stepped = (pos - current.from).toLong() * run.pieceLength >= LEAP_STEP_BYTES
+        if (current === run.legs.last() && current.until > run.lastPiece && stepped) {
+            val other = if (current.session === run.session) run.sessionB else run.session
+            if (other != null && run.legs.none { it.session === other }) {
+                startLeg(run, current, other, pos + run.piecesIn(config.windowAheadBytes))
+            }
         }
     }
 
-    private fun logDisk(run: RunningTorrent, heldBytes: Long, freeableBytes: Long) {
-        val onDisk = run.path?.let { runCatching { Os.stat(it.absolutePath).st_blocks * BLOCK }.getOrNull() }
-        Log.i(
-            WINDOW_TAG,
-            "Disk: held ${mib(heldBytes)} MiB (freeable ${mib(freeableBytes)}), file on disk " +
-                "${onDisk?.let(::mib)} MiB, free ${mib(cache.dir.usableSpace)} MiB, read piece ${run.readPiece}",
-        )
+    private fun logDisk(run: RunningTorrent) {
+        val legs = run.legs.joinToString { leg ->
+            val onDisk = leg.path?.let { runCatching { Os.stat(it.absolutePath).st_blocks * BLOCK }.getOrNull() }
+            val peers = leg.handle?.takeIf { it.isValid }?.status()?.numPeers()
+            "leg ${leg.number} [${leg.from}..${leg.until}) held ${mib(leg.held().toLong() * run.pieceLength)} MiB " +
+                "on disk ${onDisk?.let(::mib)} MiB peers $peers"
+        }
+        Log.i(WINDOW_TAG, "Disk: $legs; free ${mib(cache.dir.usableSpace)} MiB, read piece ${run.readPiece}")
     }
 
     /**
-     * Copies the window into a fresh folder, swaps reads over to it, and removes the torrent. The
-     * torrent is added back by [addBack] once libtorrent says it has gone: adding the same info
-     * hash before then is refused as a duplicate.
+     * Starts the next copy in [session], fetching from [switchAt] on, while [current] keeps playing
+     * and fetches only up to it. Nothing is copied: the new copy starts empty, with [current]'s peers.
      */
-    private fun readd(run: RunningTorrent, keepFrom: Int) {
-        val handle = run.handle?.takeIf { it.isValid } ?: return
-        // torrentFile() points at the torrent's own copy, which goes when the torrent is removed;
-        // adding back from it fails with "torrent has no metadata". Keep a copy of our own.
+    private fun startLeg(run: RunningTorrent, current: Leg, session: SessionManager, switchAt: Int) {
+        if (switchAt > run.lastPiece) return
+        val handle = current.handle?.takeIf { it.isValid } ?: return
+        // torrentFile() points at the torrent's own copy; keep one of ours.
         val info = handle.torrentFile()?.let { TorrentInfo(torrent_info(it.swig())) } ?: return
-        run.readdStartedAt = SystemClock.elapsedRealtime()
-        run.readds++
-        val total = info.totalSize()
-        val keep = synchronized(run.claimed) { run.claimed.get(keepFrom, run.lastPiece + 1) }.let { tail ->
-            BitSet().apply {
-                var p = tail.nextSetBit(0)
-                while (p >= 0) {
-                    if (run.wholeInFile(keepFrom + p, total)) set(keepFrom + p)
-                    p = tail.nextSetBit(p + 1)
-                }
-            }
-        }
         val peers = handle.peerInfo().mapNotNull { endpointOf(it.ip()) }
-        val oldDir = run.saveDir
-        val dir = File(run.folder, "g${run.generation + 1}")
-        val newPath = File(info.files().filePath(run.fileIndex, dir.absolutePath))
-        val copied = try {
-            run.copyPieces(keep, newPath)
-        } catch (e: java.io.IOException) {
-            Log.w(WINDOW_TAG, "Re-add ${run.readds}: copy failed", e)
-            dir.deleteRecursively()
-            return
-        }
-        val copiedAt = SystemClock.elapsedRealtime()
-        lock.withLock {
-            if (current !== run) return
-            run.acceptPieceAlerts = false
-            run.readding = true
-            synchronized(run.claimed) {
-                run.claimed.clear()
-                run.claimed.or(keep)
-            }
-            run.path = newPath
-            run.saveDir = dir
-            run.generation++
-            run.freedBefore = keepFrom
-            run.resetDeadlines = true
-            run.pendingAdd = PendingAdd(info, dir, oldDir, keep, peers)
-        }
-        Log.i(
-            WINDOW_TAG,
-            "Re-add ${run.readds}: kept pieces $keepFrom.. (${keep.cardinality()}), copied " +
-                "${mib(copied)} MiB in ${copiedAt - run.readdStartedAt} ms, ${peers.size} peers saved",
-        )
-        run.session?.remove(handle)
-    }
-
-    private fun addBack(run: RunningTorrent) {
-        try {
-            addBackOrThrow(run)
-        } catch (e: RuntimeException) {
-            Log.w(WINDOW_TAG, "Re-add ${run.readds}: adding back threw", e)
-            fail(run, TorrentFailure.ENGINE_ERROR, "Re-add threw: ${e.message}")
-        }
-    }
-
-    private fun addBackOrThrow(run: RunningTorrent) {
-        Log.i(WINDOW_TAG, "Re-add ${run.readds}: removed, adding back")
-        val pending = run.pendingAdd ?: return
-        run.pendingAdd = null
-        if (run.stopped) return
-        val removedAt = SystemClock.elapsedRealtime()
-        pending.oldDir.deleteRecursively()
-        val session = run.session ?: return
+        val leg = Leg(current.number + 1, session, File(run.folder, "g${current.number + 1}"))
+        leg.from = switchAt
+        leg.until = run.lastPiece + 1
+        leg.path = File(info.files().filePath(run.fileIndex, leg.dir.absolutePath))
+        leg.addedAt = SystemClock.elapsedRealtime()
         val params = AddTorrentParams()
-        params.torrentInfo(pending.info)
-        params.savePath(pending.dir.absolutePath)
+        params.torrentInfo(info)
+        params.savePath(leg.dir.absolutePath)
         params.flags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
-        params.peers(pending.peers)
-        val have = bitfield(run.numPieces)
-        var p = pending.have.nextSetBit(0)
-        while (p >= 0) {
-            have.set_bit(p)
-            p = pending.have.nextSetBit(p + 1)
-        }
-        params.swig().set_have_pieces(have)
+        params.peers(peers)
+        params.filePriorities(
+            Array(info.files().numFiles()) { if (it == run.fileIndex) Priority.NORMAL else Priority.IGNORE },
+        )
+        params.piecePriorities(run.windowPriorities(leg, run.readPiece, config))
         if (run.request.trackers.isNotEmpty()) {
             params.swig().set_trackers(string_vector().apply { run.request.trackers.forEach { add(it) } })
         }
+        if (lock.withLock { this.current !== run } || run.stopped) return
+        run.leaps++
+        // The new copy is in the list before it's added, so its first alerts find it.
+        current.until = switchAt
+        run.legs.add(leg)
         val error = ErrorCode(error_code())
         val added = SessionHandle(session.swig()).addTorrent(params, error)
         if (error.isError || !added.isValid) {
-            fail(run, TorrentFailure.ENGINE_ERROR, "Re-add: ${error.message()}")
+            fail(run, TorrentFailure.ENGINE_ERROR, "Leap: ${error.message()}")
             return
         }
-        val handle = session.find(added.infoHash()) ?: added
-        handle.prioritizeFiles(
-            Array(pending.info.files().numFiles()) { if (it == run.fileIndex) Priority.NORMAL else Priority.IGNORE },
-        )
-        handle.prioritizePieces(run.windowPriorities(maxOf(run.readPiece, run.firstPiece), config))
-        run.handle = handle
-        run.readdedAt = SystemClock.elapsedRealtime()
-        run.awaitingFirstPiece = true
-        run.acceptPieceAlerts = true
-        run.readding = false
-        lock.withLock { changed.signalAll() }
+        leg.handle = session.find(added.infoHash()) ?: added
+        run.legsChanged = true
         Log.i(
             WINDOW_TAG,
-            "Re-add ${run.readds}: removed after ${removedAt - run.readdStartedAt} ms, added back " +
-                "after ${run.readdedAt - run.readdStartedAt} ms",
+            "Leap ${leg.number}: switch at piece $switchAt, read piece ${run.readPiece}, " +
+                "${peers.size} peers handed over, added in ${SystemClock.elapsedRealtime() - leg.addedAt} ms",
         )
         worker.schedule({
-            val peers = run.handle?.takeIf { it.isValid }?.status()?.numPeers()
-            Log.i(WINDOW_TAG, "Re-add ${run.readds}: $peers peers 5 s after adding back")
+            val now = leg.handle?.takeIf { it.isValid }?.status()?.numPeers()
+            Log.i(WINDOW_TAG, "Leap ${leg.number}: $now peers 5 s after adding")
         }, PEERS_AFTER_MILLIS, TimeUnit.MILLISECONDS)
+    }
+
+    private fun removeLeg(run: RunningTorrent, leg: Leg) {
+        run.legs.remove(leg)
+        runCatching { leg.handle?.takeIf { it.isValid }?.let { leg.session.remove(it, SessionHandle.DELETE_FILES) } }
+        leg.handle = null
+        worker.schedule({ leg.dir.deleteRecursively() }, PEERS_AFTER_MILLIS, TimeUnit.MILLISECONDS)
+        Log.i(WINDOW_TAG, "Leg ${leg.number} removed, read piece ${run.readPiece}")
     }
 
     /**
@@ -465,6 +426,10 @@ class LibtorrentEngine(
         private const val BLOCK = 512L
         private const val LOG_EVERY_SECONDS = 10L
         private const val PEERS_AFTER_MILLIS = 5_000L
+        private const val WAIT_WORTH_LOGGING_MILLIS = 500L
+
+        /** How far playback goes into a copy before the next one starts. */
+        private const val LEAP_STEP_BYTES = 320L * 1024 * 1024
 
         private fun mib(bytes: Long) = bytes / (1024 * 1024)
 
@@ -486,5 +451,5 @@ class LibtorrentEngine(
  * Stick in native code a second later, when the per-second watch asked whether it was still valid. The session's
  * `find` returns a copy that stays valid until the torrent is removed.
  */
-private fun ownedHandle(run: RunningTorrent, alert: TorrentAlert<*>): TorrentHandle? =
-    run.session?.find(alert.handle().infoHash())?.takeIf { it.isValid }
+private fun ownedHandle(session: SessionManager, alert: TorrentAlert<*>): TorrentHandle? =
+    session.find(alert.handle().infoHash())?.takeIf { it.isValid }
