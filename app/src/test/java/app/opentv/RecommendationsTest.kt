@@ -10,6 +10,7 @@ import app.opentv.data.model.Movie
 import app.opentv.data.model.PlaybackPosition
 import app.opentv.data.model.Series
 import app.opentv.data.repo.ContinueWatchingCard
+import app.opentv.data.repo.TitleIndex
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Test
@@ -81,16 +82,36 @@ class RecommendationsTest {
         start(profileId, "ep:$seriesId")
     }
 
-    private suspend fun recommendedMovies(all: List<Movie>, profileId: Long = 1, limit: Int = 30, now: Long = 0) =
-        catalog.recommendedMoviesFrom(all, library.history.startedMovieIds(profileId), limit, now).map { it.id }
-
-    private suspend fun recommendedSeries(all: List<Series>, profileId: Long = 1, limit: Int = 30) =
-        catalog.recommendedSeriesFrom(
-            all,
-            library.history.startedSeries(profileId),
-            library.history.dismissedSeries(profileId),
+    /** Recommended's movies once [all] are stored, as Movies builds it (none of them Versions of one title). */
+    private suspend fun recommendedMovies(
+        all: List<Movie>,
+        profileId: Long = 1,
+        limit: Int = 30,
+        now: Long = 0,
+    ): List<Long> {
+        test.db.movies().upsertAll(all)
+        val history = library.history
+        return catalog.forYou.movieFeeds(
+            TitleIndex.Titles.NONE,
+            history.startedMovieIds(profileId),
+            history.recentMovieIds(profileId),
             limit,
-        ).map { it.id }
+            now,
+        ).recommended.map { it.id }
+    }
+
+    /** Recommended's shows once [all] are stored, as Shows builds it. */
+    private suspend fun recommendedSeries(all: List<Series>, profileId: Long = 1, limit: Int = 30): List<Long> {
+        test.db.series().upsertAll(all)
+        val history = library.history
+        return catalog.forYou.seriesFeeds(
+            TitleIndex.Titles.NONE,
+            history.startedSeries(profileId),
+            history.dismissedSeries(profileId),
+            history.recentSeries(profileId),
+            limit,
+        ).recommended.map { it.id }
+    }
 
     // ---- Movies ---------------------------------------------------------------------------------
 

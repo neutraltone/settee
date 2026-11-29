@@ -12,6 +12,7 @@ import app.opentv.APP_PREFS
 import app.opentv.BuildConfig
 import app.opentv.data.db.DATABASE_VERSION
 import app.opentv.data.db.OpenTvDatabase
+import app.opentv.data.db.PICKS_PAGE_SIZE
 import app.opentv.data.model.Episode
 import app.opentv.data.model.Series
 import app.opentv.data.remote.IntroDbClient
@@ -120,6 +121,8 @@ object ServiceLocator {
      * test can tell when that work has finished. [crashReportsTo] is where Crash Reports go: Settee's
      * Sentry project by default (none, in a build without its DSN), or a test's own outbox.
      * [makeTorrentEngine] replaces libtorrent, so a test can play a torrent from a fake.
+     * [picksPageSize] is how many titles For you and More like this read at a time; small in a test,
+     * to see them page.
      */
     @Suppress("LongParameterList") // All but context are only passed by tests.
     class Graph(
@@ -134,6 +137,7 @@ object ServiceLocator {
         val captureReconnectMillis: Long = StreamCapture.RECONNECT_BACKOFF_MILLIS,
         private val crashReportsTo: CrashReports.Destination = CrashReports.Destination(BuildConfig.SENTRY_DSN),
         private val makeTorrentEngine: (() -> TorrentEngine)? = null,
+        private val picksPageSize: Int = PICKS_PAGE_SIZE,
         // Last, so a test can pass it as a trailing lambda.
         openDatabase: (() -> OpenTvDatabase)? = null,
     ) {
@@ -265,6 +269,7 @@ object ServiceLocator {
                 tmdb = tmdb,
                 wording = errorWording,
                 dispatchers = dispatchers,
+                picksPageSize = picksPageSize,
             ).apply { staging = appContext.cacheDir }
         }
 

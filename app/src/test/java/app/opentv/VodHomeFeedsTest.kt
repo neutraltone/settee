@@ -5,16 +5,18 @@
  */
 package app.opentv
 
-import app.opentv.data.db.ALL_MOVIES
-import app.opentv.data.db.ALL_SERIES
+import app.opentv.data.db.MOVIE_PICKS_PAGE
+import app.opentv.data.db.SERIES_PICKS_PAGE
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.repo.ContinueWatchingCard
 import app.opentv.ui.VodViewModel
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import java.util.Collections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.junit.Rule
@@ -31,10 +33,18 @@ class VodHomeFeedsTest {
     // Every statement the database runs, logged as it runs, from whichever thread runs it.
     private val statements: MutableList<String> = Collections.synchronizedList(mutableListOf())
 
+    // And every query's cursor, with how many rows it returned.
+    private val cursors = CursorRecorder()
+
     // Its own settings, so a Profile switched here isn't still active in the next test, and its own
-    // database, so its statements can be counted.
+    // database, so its statements can be counted. A small page, so a few hundred titles take several.
     @get:Rule
-    val testGraph = TestGraph(name = "vod-home-feeds-test", statements = { sql -> statements += sql.trim() })
+    val testGraph = TestGraph(
+        name = "vod-home-feeds-test",
+        statements = { sql -> statements += sql.trim() },
+        picksPageSize = PAGE,
+        openHelperFactory = cursors,
+    )
 
     private val app = testGraph.app
     private val graph = testGraph.graph
@@ -95,8 +105,15 @@ class VodHomeFeedsTest {
         graph.database.episodes().upsertAll(listOf(episodeOf(1)))
     }
 
-    /** How many times the whole movie library, and the whole series library, have been read. */
-    private fun libraryReads() = statements.count { it == ALL_MOVIES } to statements.count { it == ALL_SERIES }
+    /**
+     * How many pages of the movie library, and of the series library, have been read: as many as
+     * times read, in a test whose library fits a page.
+     */
+    private fun libraryReads() =
+        statements.count { it == bound(MOVIE_PICKS_PAGE) } to statements.count { it == bound(SERIES_PICKS_PAGE) }
+
+    /** [sql] as the statement log hears it, its arguments bound. */
+    private fun bound(sql: String) = sql.trim().replace(Regex(":\\w+"), "?")
 
     /** Waits until Recommended's movies are [ids]: a Profile switch rebuilds the rows on its own. */
     private suspend fun VodViewModel.awaitRecommendedMovies(vararg ids: Long) =
@@ -322,7 +339,184 @@ class VodHomeFeedsTest {
         assertThat(vod.recommendedSeriesIds()).containsExactly(3L, 1L, 2L).inOrder()
     }
 
+    // ---- A catalogue of several pages (#693) ----------------------------------------------------
+
+    /**
+     * [films] films and [shows] shows over several pages, with what makes ranking them interesting:
+     * genres written either way, missing and repeated, ratings that don't count and ratings that tie,
+     * import dates shared by a batch, a genre too small for a row, and titles in two or three Versions.
+     * All added long enough ago that how new they are doesn't count.
+     */
+    private suspend fun seedCatalogue(films: Int = 300, shows: Int = 200) {
+        val random = java.util.Random(693)
+        val genres = listOf("Drama", "Comedy", "Crime", "Thriller", "Horror", "Western", "Documentary", "Romance")
+        val ratings = listOf(null, 0.0, 5.5, 6.0, 7.0, 7.0, 7.5, 8.0, 8.0, 9.6, 10.0)
+        fun genreOf(i: Int): String? = when {
+            i % 37 == 0 -> null
+            i % 41 == 0 -> " , "
+            i % 53 == 0 -> "Musical"
+            else -> List(1 + random.nextInt(3)) { genres[random.nextInt(genres.size)] }
+                .joinToString(if (random.nextBoolean()) ", " else "|")
+        }
+        fun versionOf(i: Int): String? = if (i % 10 < 3) "t${i / 10}" else null
+        graph.database.movies().upsertAll(
+            (1..films).map { i ->
+                movie(i.toLong(), rating = 0.0, genre = genreOf(i)).copy(
+                    rating = ratings[random.nextInt(ratings.size)],
+                    addedMillis = OLD + DAY * random.nextInt(6),
+                    tmdbId = versionOf(i),
+                )
+            },
+        )
+        graph.database.series().upsertAll(
+            (1..shows).map { i ->
+                series(i.toLong(), rating = 0.0, genre = genreOf(i)).copy(
+                    rating = ratings[random.nextInt(ratings.size)],
+                    addedMillis = OLD + DAY * random.nextInt(6),
+                    tmdbId = versionOf(i),
+                )
+            },
+        )
+    }
+
+    /**
+     * Movies and Shows opened over [seedCatalogue], once the Profile has started a few of each, some
+     * in a Version older than its title's newest, and taken one show out of Continue Watching.
+     */
+    private suspend fun openOverSeveralPages(): VodViewModel {
+        seedCatalogue()
+        listOf(4L, 12L, 77L, 150L).forEach { start("movie:$it") }
+        graph.database.episodes().upsertAll(listOf(5L, 21L, 88L, 160L).map(::episodeOf))
+        listOf(5L, 21L, 88L, 160L).forEach { start("ep:$it") }
+        graph.viewerLibrary.marks.markUnwatched("ep:160")
+        graph.viewerLibrary.marks.removeFromContinueWatching(
+            ContinueWatchingCard.Series(episodeOf(160), progress = null),
+        )
+        graph.titleIndex.movies.filterNotNull().first()
+        graph.titleIndex.series.filterNotNull().first()
+        val vod = testGraph.track(VodViewModel(app, graph))
+        cursors.clear()
+        vod.loadHomeFeeds().join()
+        return vod
+    }
+
+    private suspend fun start(mediaKey: String) =
+        graph.viewerLibrary.recordProgress(mediaKey, positionMillis = 600_000, durationMillis = 2_400_000)
+
+    @Test
+    fun `building the rows never reads more than a page of titles at once`() = testing {
+        openOverSeveralPages()
+
+        val biggest = cursors.reads().maxBy { it.rows }
+        assertWithMessage(biggest.sql).that(biggest.rows).isAtMost(PAGE)
+    }
+
+    @Test
+    fun `the rows built a page at a time are the ones the whole catalogue gives`() = testing {
+        val vod = openOverSeveralPages()
+        val history = graph.viewerLibrary.history
+
+        val films = graph.database.everyMovie(graph.dispatchers.io).map {
+            Ranked(it.id, it.tmdbId ?: "row ${it.id}", it.genre, it.rating, it.addedMillis)
+        }
+        val movies = expectedFeeds(
+            films,
+            started = history.startedMovieIds(1),
+            dismissed = emptySet(),
+            recent = history.recentMovieIds(1),
+        )
+        assertThat(vod.recommendedMovieIds()).containsExactlyElementsIn(movies.recommended).inOrder()
+        assertThat(vod.movieGenreRows.value.map { row -> row.genre to row.items.map { it.id } })
+            .containsExactlyElementsIn(movies.genreRows).inOrder()
+
+        val shows = graph.database.everySeries(graph.dispatchers.io).map {
+            Ranked(it.id, it.tmdbId ?: "row ${it.id}", it.genre, it.rating, it.addedMillis)
+        }
+        val series = expectedFeeds(
+            shows,
+            started = history.startedSeries(1).map { it.seriesId.toLong() }.toSet(),
+            dismissed = history.dismissedSeries(1).map { it.seriesId.toLong() }.toSet(),
+            recent = history.recentSeries(1).map { it.seriesId.toLong() },
+        )
+        assertThat(vod.recommendedSeriesIds()).containsExactlyElementsIn(series.recommended).inOrder()
+        assertThat(vod.seriesGenreRows.value.map { row -> row.genre to row.items.map { it.id } })
+            .containsExactlyElementsIn(series.genreRows).inOrder()
+        // Not equal by being empty: the catalogue fills the rows.
+        assertThat(movies.recommended).hasSize(30)
+        assertThat(series.genreRows.size).isAtLeast(5)
+    }
+
+    /** What ranking reads of a row; [title] is the same for each of a title's Versions. */
+    private class Ranked(val id: Long, val title: String, val genre: String?, val rating: Double?, val added: Long)
+
+    private class Expected(val recommended: List<Long>, val genreRows: List<Pair<String, List<Long>>>)
+
+    /**
+     * For you's rows as #181 and ADR 0007 describe them, worked out the slow way from every row at once.
+     * A show's provider id is its row id here, so ids stand in for the shows' refs.
+     */
+    private fun expectedFeeds(
+        rows: List<Ranked>,
+        started: Set<Long>,
+        dismissed: Set<Long>,
+        recent: List<Long>,
+    ): Expected {
+        fun genresOf(title: Ranked) =
+            title.genre.orEmpty().split(',', '|').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        fun scoreOf(title: Ranked) = title.rating?.takeIf { it > 0.0 && it < 9.5 } ?: 6.0
+
+        // A Version started or dismissed counts for every Version of its title.
+        fun acrossVersions(ids: Set<Long>): Set<Long> {
+            val marked = rows.filter { it.id in ids }.map { it.title }.toSet()
+            return ids + rows.filter { it.title in marked }.map { it.id }
+        }
+        val startedAll = acrossVersions(started)
+        val dismissedAll = acrossVersions(dismissed)
+        // Each title once: its newest Version, the first saved of those added together.
+        val titles = rows.sortedWith(compareByDescending<Ranked> { it.added }.thenBy { it.id }).distinctBy { it.title }
+        val best = compareByDescending<Ranked> { scoreOf(it) }.thenByDescending { it.added }.thenBy { it.id }
+        val candidates = titles.filterNot { it.id in startedAll || it.id in dismissedAll }
+
+        val affinity = titles.filter { it.id in startedAll && it.id !in dismissedAll }
+            .flatMap(::genresOf)
+            .groupingBy { it }
+            .eachCount()
+        val topRated = candidates.sortedWith(best).take(30)
+        val recommended = if (affinity.isEmpty()) {
+            topRated
+        } else {
+            candidates.map { it to genresOf(it).sumOf { genre -> affinity[genre] ?: 0 } }
+                .filter { it.second > 0 }
+                .sortedWith(compareByDescending<Pair<Ranked, Int>> { it.second }.thenBy(best) { it.first })
+                .take(30)
+                .map { it.first }
+                .ifEmpty { topRated }
+        }
+
+        val byGenre = candidates.flatMap { title -> genresOf(title).map { it to title } }
+            .groupBy({ it.first }, { it.second })
+            .filterValues { it.size >= 8 }
+        val leading = recent.filterNot { it in dismissedAll }
+            .mapNotNull { id -> titles.find { it.id == id } }
+            .flatMap(::genresOf)
+            .filter { it in byGenre }
+        val others = byGenre.entries
+            .sortedWith(compareByDescending<Map.Entry<String, List<Ranked>>> { it.value.size }.thenBy { it.key })
+            .map { it.key }
+        val genreRows = (leading + others).distinct()
+            .map { genre -> genre to byGenre.getValue(genre).sortedWith(best).take(20).map { it.id } }
+        return Expected(recommended.map { it.id }, genreRows)
+    }
+
     private companion object {
         const val OTHER_PROFILE = 2L
+
+        /** How many titles a read returns at most here, so a few hundred take several pages. */
+        const val PAGE = 50
+
+        /** Long enough ago that no title counts as new. */
+        const val OLD = 1_000_000_000L
+
+        const val DAY = 86_400_000L
     }
 }
