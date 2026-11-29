@@ -81,7 +81,7 @@ class PersonCreditsUpgradeTest {
         test.catalog.awaitBackground()
 
         assertThat(test.titlesWith("Ryan Gosling")).containsExactly("Drive")
-        assertThat(test.db.movies().all().single().genre).isEqualTo("Crime")
+        assertThat(test.db.everyMovie().single().genre).isEqualTo("Crime")
     }
 
     private fun upgrade() = Room.databaseBuilder(context, OpenTvDatabase::class.java, NAME)

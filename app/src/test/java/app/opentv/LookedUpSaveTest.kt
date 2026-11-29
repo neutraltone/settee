@@ -50,7 +50,7 @@ class LookedUpSaveTest {
     private suspend fun stored(): Movie {
         test.db.sources().insert(PANEL_SOURCE)
         movies.upsertAll(listOf(listed))
-        return movies.all().single()
+        return test.db.everyMovie().single()
     }
 
     @Test
@@ -80,7 +80,7 @@ class LookedUpSaveTest {
         val saved = movies.saveLookedUp(id) { it.copy(plot = "A driver.") }
 
         assertThat(saved).isNull()
-        assertThat(movies.all()).isEmpty()
+        assertThat(test.db.everyMovie()).isEmpty()
     }
 
     private val listedShow = Series(

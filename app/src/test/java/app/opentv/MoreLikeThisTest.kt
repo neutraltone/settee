@@ -60,7 +60,7 @@ class MoreLikeThisTest {
 
     private fun Series.recommending(ids: String) = copy(tmdbRecommendations = ids)
 
-    private suspend fun stored(name: String) = db.movies().all().single { it.name == name }
+    private suspend fun stored(name: String) = db.everyMovie().single { it.name == name }
 
     @Test
     fun `films sharing the film's genre come first, best-rated first, and never the film itself`() = testing {
@@ -266,7 +266,7 @@ class MoreLikeThisTest {
         tmdbId = tmdbId,
     )
 
-    private suspend fun storedShow(name: String) = db.series().all().single { it.name == name }
+    private suspend fun storedShow(name: String) = db.everySeries().single { it.name == name }
 
     @Test
     fun `a show is offered shows sharing its genres, its provider's first, then most shared, never itself`() = testing {
@@ -367,8 +367,8 @@ class MoreLikeThisTest {
                 listOf(series("Harbour", genre = "Drama")) +
                     (1..12).map { series("Show $it", genre = "Drama", rating = it * 0.5) },
             )
-            val films = paged.db.movies().all().associateBy { it.name }
-            val harbour = paged.db.series().all().single { it.name == "Harbour" }
+            val films = paged.db.everyMovie().associateBy { it.name }
+            val harbour = paged.db.everySeries().single { it.name == "Harbour" }
             cursors.clear()
 
             val genreMatches = paged.catalog.moreLikeThis(films.getValue("The Quiet Road"), limit = 3)

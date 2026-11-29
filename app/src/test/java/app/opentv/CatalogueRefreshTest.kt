@@ -191,7 +191,7 @@ class CatalogueRefreshTest {
 
         openMoviesOrShows()
 
-        assertThat(db.movies().all().map { it.name }).containsExactly("Drive")
+        assertThat(db.everyMovie().map { it.name }).containsExactly("Drive")
         assertThat(panel.asked).doesNotContain("get_live_streams")
     }
 
@@ -289,7 +289,7 @@ class CatalogueRefreshTest {
         panel.replies["get_vod_streams"] = films.dropLast(40)
         openMoviesOrShows()
 
-        assertThat(db.movies().all().map { it.name to it.addedMillis }).containsExactly("Drive" to 100_000L)
+        assertThat(db.everyMovie().map { it.name to it.addedMillis }).containsExactly("Drive" to 100_000L)
     }
 
     @Test
@@ -302,7 +302,7 @@ class CatalogueRefreshTest {
         panel.replies["get_vod_streams"] = """[{"stream_id": 3, "name": "Drive", "added": "100"}]"""
         openMoviesOrShows()
 
-        assertThat(db.movies().all().map { it.name }).containsExactly("Drive")
+        assertThat(db.everyMovie().map { it.name }).containsExactly("Drive")
     }
 
     @Test
@@ -408,7 +408,7 @@ class CatalogueRefreshTest {
             staying.await()
         }
 
-        assertThat(db.movies().all().map { it.name }).containsExactly("Drive")
+        assertThat(db.everyMovie().map { it.name }).containsExactly("Drive")
     }
 
     /** A show the Profile is caught up on, that the provider has just updated. */
