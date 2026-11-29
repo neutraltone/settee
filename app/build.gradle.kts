@@ -96,6 +96,18 @@ val syncRobolectricSdks =
         into(robolectricSdkDir)
     }
 
+// FfmpegNoticeTest checks the FFmpeg AAR against the hash in assets/licences/FFMPEG.md (#685).
+val ffmpegDecoderAar =
+    configurations.create("ffmpegDecoderAar") { isTransitive = false }.also {
+        dependencies.add(it.name, libs.media3.ffmpeg.decoder)
+    }
+val ffmpegAarDir = layout.buildDirectory.dir("ffmpeg-aar")
+val syncFfmpegAar =
+    tasks.register<Sync>("syncFfmpegAar") {
+        from(ffmpegDecoderAar)
+        into(ffmpegAarDir)
+    }
+
 android {
     namespace = "app.opentv"
     compileSdk = 37
@@ -110,6 +122,8 @@ android {
         // Safe in a Java string as they are: builtInKey only lets through letters, digits and . - _
         buildConfigField("String", "OPENSUBTITLES_API_KEY", "\"$openSubtitlesApiKey\"")
         buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
+        // Licences names the Jellyfin tag FFmpeg's source is at, so it can't fall behind the AAR (#685).
+        buildConfigField("String", "FFMPEG_DECODER_VERSION", "\"${libs.versions.media3.ffmpeg.get()}\"")
         // Blank here, so debug builds never report; the release build type sets the real one.
         buildConfigField("String", "SENTRY_DSN", "\"\"")
     }
@@ -189,7 +203,13 @@ android {
             // this Mac's emulators are arm64 and Robolectric never loads it. An x86 device or emulator
             // gets TorrentFailure.UNSUPPORTED_DEVICE. Not abiFilters, which would drop the x86 builds of
             // AndroidX's own small libraries with it.
-            excludes += setOf("lib/x86/libjlibtorrent.so", "lib/x86_64/libjlibtorrent.so")
+            // FFmpeg's audio decoder (#685) the same way: ARM only, so an x86 device simply has no fallback.
+            excludes += setOf(
+                "lib/x86/libjlibtorrent.so",
+                "lib/x86_64/libjlibtorrent.so",
+                "lib/x86/libffmpegJNI.so",
+                "lib/x86_64/libffmpegJNI.so",
+            )
             // Compressed, and extracted at install. Stored uncompressed (AGP's default) the APK carried
             // both ABIs' 31.6 MB as they are, and the box keeps the whole APK; compressed, the download
             // is far smaller and only the box's own ABI is extracted, so it takes less space too.
@@ -237,6 +257,8 @@ android {
                 it.dependsOn(syncRobolectricSdks)
                 it.systemProperty("robolectric.offline", "true")
                 it.systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)
+                it.dependsOn(syncFfmpegAar)
+                it.systemProperty("settee.ffmpegAarDir", ffmpegAarDir.get().asFile.absolutePath)
                 // BaselineProfileTest reads the committed profile, so a regenerated one reruns it.
                 it.inputs
                     .dir("src/main/generated/baselineProfiles")
@@ -404,6 +426,7 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.media3.session)
     implementation(libs.media3.datasource.okhttp)
+    implementation(libs.media3.ffmpeg.decoder)
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)

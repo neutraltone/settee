@@ -9,8 +9,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import app.opentv.ui.settings.DiagnosticsReportScreen
-import app.opentv.ui.settings.FontLicencesScreen
 import app.opentv.ui.settings.HomeRowsScreen
+import app.opentv.ui.settings.LicencesScreen
 import app.opentv.ui.settings.LockedCategoriesScreen
 import app.opentv.ui.settings.SettingsMemory
 import app.opentv.ui.settings.SettingsScreen
@@ -38,7 +38,7 @@ fun NavGraphBuilder.settingsRoutes(nav: NavController, memory: SettingsMemory) {
             onEditProvider = { id -> nav.openEditProvider(id) },
             onOpenChannels = { nav.navigate(Routes.CHANNELS) },
             onOpenLockedCategories = { nav.navigate(Routes.LOCKED_CATEGORIES) },
-            onOpenFontLicences = { nav.navigate(Routes.FONT_LICENCES) },
+            onOpenLicences = { nav.navigate(Routes.LICENCES) },
             onOpenHomeRows = { nav.navigate(Routes.HOME_ROWS) },
             onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
         )
@@ -56,7 +56,7 @@ fun NavGraphBuilder.settingsRoutes(nav: NavController, memory: SettingsMemory) {
         DiagnosticsReportScreen(onBack = { nav.popBackStack() })
     }
 
-    composable(Routes.FONT_LICENCES) {
-        FontLicencesScreen(onBack = { nav.popBackStack() })
+    composable(Routes.LICENCES) {
+        LicencesScreen(onBack = { nav.popBackStack() })
     }
 }

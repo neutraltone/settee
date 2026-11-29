@@ -197,19 +197,27 @@ class SettingsRoutesTest {
     }
 
     @Test
-    fun `About's Fonts row opens both font licences on a screen of their own, and Back returns to it`() {
+    fun `About's Licences row opens the fonts', FFmpeg's and TMDB's on a screen, and Back returns to it`() {
         setApp(SettingsMemory(SettingsSection.About))
 
-        openFrom("Fonts")
+        openFrom("Licences")
 
-        assertThat(route()).isEqualTo(Routes.FONT_LICENCES)
+        assertThat(route()).isEqualTo(Routes.LICENCES)
         compose.onNode(hasText("Young Serif 3.003")).assertExists()
         compose.onNode(hasText("Alegreya Sans 2.004")).assertExists()
         assertThat(
             compose.onAllNodes(hasText("SIL OPEN FONT LICENSE", substring = true)).fetchSemanticsNodes(),
         ).hasSize(2)
-        captureScreen("font_licences")
-        backReturnsTo("Fonts")
-        compose.onNode(isFocused()).assertTextContains("Fonts", substring = true)
+        compose.onNode(hasText("FFmpeg")).assertExists()
+        compose.onNode(
+            hasText("GNU Lesser General Public License, version 2.1 or later", substring = true),
+        ).assertExists()
+        compose.onNode(hasText("github.com/jellyfin/jellyfin-androidx-media", substring = true)).assertExists()
+        compose.onNode(hasText("GNU LESSER GENERAL PUBLIC LICENSE", substring = true)).assertExists()
+        compose.onNode(hasText("TMDB")).assertExists()
+        compose.onNode(hasText("not endorsed or certified by TMDB", substring = true)).assertExists()
+        captureScreen("licences")
+        backReturnsTo("Licences")
+        compose.onNode(isFocused()).assertTextContains("Licences", substring = true)
     }
 }
