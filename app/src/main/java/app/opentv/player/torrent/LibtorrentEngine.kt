@@ -241,6 +241,7 @@ class LibtorrentEngine(
         if (run.readPiece >= 0 && run.legFor(run.readPiece) !== leg && piece == leg.from) {
             Log.i(WINDOW_TAG, "Leap ${leg.number}: reading from it at piece $piece, had it: ${leg.has(piece)}")
         }
+        if (leg.paused && !leg.has(piece)) resumeLeg(run, leg, piece)
         run.readPiece = piece
         if (!run.stopped) run.raise(piece, config)
         val waitFrom = SystemClock.elapsedRealtime()
@@ -289,6 +290,9 @@ class LibtorrentEngine(
         val current = run.legFor(pos)
         val back = run.piecesIn(config.windowBackBytes)
         run.legs.filter { it !== current && it.until <= pos - back }.forEach { removeLeg(run, it) }
+        run.legs.filter { it !== run.legs.last() && !it.paused && holdsTheRest(it, pos) }.forEach {
+            handOver(run, it, run.legs.last())
+        }
         if (SystemClock.elapsedRealtime() / 1000 % LOG_EVERY_SECONDS == 0L) logDisk(run)
         val stepped = (pos - current.from).toLong() * run.pieceLength >= LEAP_STEP_BYTES
         if (current === run.legs.last() && current.until > run.lastPiece && stepped) {
@@ -360,6 +364,51 @@ class LibtorrentEngine(
         }, PEERS_AFTER_MILLIS, TimeUnit.MILLISECONDS)
     }
 
+    /** Whether [leg] has every piece of its stretch from the play position to the switch. */
+    private fun holdsTheRest(leg: Leg, pos: Int): Boolean {
+        val from = maxOf(pos, leg.from)
+        if (from >= leg.until) return true
+        return synchronized(leg.claimed) { leg.claimed.get(from, leg.until).cardinality() == leg.until - from }
+    }
+
+    /**
+     * Pauses [old], which has all it needs (reads come straight from its file), and gives its
+     * peers to [next]. Left running, it kept them, and peers that refuse a second connection from
+     * the same address left [next] with a handful; once [old] was deleted, [next] took minutes to
+     * find them again, because libtorrent waits longer before each retry and the trackers aren't
+     * asked again for half an hour.
+     */
+    private fun handOver(run: RunningTorrent, old: Leg, next: Leg) {
+        val oldHandle = old.handle?.takeIf { it.isValid } ?: return
+        val nextHandle = next.handle?.takeIf { it.isValid } ?: return
+        val peers = oldHandle.peerInfo().mapNotNull { endpointOf(it.ip()) }
+        oldHandle.unsetFlags(TorrentFlags.AUTO_MANAGED)
+        oldHandle.pause()
+        old.paused = true
+        peers.forEach { runCatching { nextHandle.swig().connect_peer(it.swig()) } }
+        nextHandle.forceReannounce()
+        nextHandle.forceDHTAnnounce()
+        val before = nextHandle.status().numPeers()
+        Log.i(
+            WINDOW_TAG,
+            "Leg ${old.number} paused at read piece ${run.readPiece}, ${peers.size} peers handed to leg " +
+                "${next.number} (had $before)",
+        )
+        worker.schedule({
+            val now = next.handle?.takeIf { it.isValid }?.status()?.numPeers()
+            Log.i(WINDOW_TAG, "Leg ${next.number}: $now peers 10 s after the handover")
+        }, HANDOVER_CHECK_MILLIS, TimeUnit.MILLISECONDS)
+    }
+
+    /** A skip back to a piece a paused copy doesn't have: it fetches again. */
+    private fun resumeLeg(run: RunningTorrent, leg: Leg, piece: Int) {
+        val handle = leg.handle?.takeIf { it.isValid } ?: return
+        leg.paused = false
+        handle.resume()
+        run.legsChanged = true
+        Log.i(WINDOW_TAG, "Leg ${leg.number} resumed for piece $piece")
+    }
+
     private fun removeLeg(run: RunningTorrent, leg: Leg) {
         run.legs.remove(leg)
         runCatching { leg.handle?.takeIf { it.isValid }?.let { leg.session.remove(it, SessionHandle.DELETE_FILES) } }
@@ -427,6 +476,7 @@ class LibtorrentEngine(
         private const val LOG_EVERY_SECONDS = 10L
         private const val PEERS_AFTER_MILLIS = 5_000L
         private const val WAIT_WORTH_LOGGING_MILLIS = 500L
+        private const val HANDOVER_CHECK_MILLIS = 10_000L
 
         /** How far playback goes into a copy before the next one starts. */
         private const val LEAP_STEP_BYTES = 320L * 1024 * 1024

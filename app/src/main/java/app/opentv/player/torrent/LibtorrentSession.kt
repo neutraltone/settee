@@ -214,6 +214,9 @@ internal class Leg(val number: Int, val session: SessionManager, val dir: File) 
 
     @Volatile var firstPieceLogged = false
 
+    /** Paused once it holds everything up to the switch, so its peers can move to the next copy. */
+    @Volatile var paused = false
+
     fun has(piece: Int): Boolean = synchronized(claimed) { claimed.get(piece) }
 
     fun held(): Int = synchronized(claimed) { claimed.cardinality() }
