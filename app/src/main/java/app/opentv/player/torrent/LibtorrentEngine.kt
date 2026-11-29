@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.system.Os
 import android.util.Log
+import com.frostwire.jlibtorrent.TorrentInfo
 import com.frostwire.jlibtorrent.AddTorrentParams
 import com.frostwire.jlibtorrent.AlertListener
 import com.frostwire.jlibtorrent.ErrorCode
@@ -23,6 +24,7 @@ import com.frostwire.jlibtorrent.alerts.AlertType
 import com.frostwire.jlibtorrent.alerts.PieceFinishedAlert
 import com.frostwire.jlibtorrent.alerts.TorrentAlert
 import com.frostwire.jlibtorrent.alerts.TorrentErrorAlert
+import com.frostwire.jlibtorrent.swig.torrent_info
 import com.frostwire.jlibtorrent.swig.bitfield
 import com.frostwire.jlibtorrent.swig.error_code
 import com.frostwire.jlibtorrent.swig.string_vector
@@ -133,8 +135,11 @@ class LibtorrentEngine(
                 AlertType.TORRENT_REMOVED -> if (run.pendingAdd != null) worker.execute { addBack(run) }
                 AlertType.FASTRESUME_REJECTED, AlertType.FILE_ERROR ->
                     Log.w(WINDOW_TAG, "${alert.type()}: ${alert.message()}")
-                AlertType.TORRENT_ERROR ->
-                    fail(run, TorrentFailure.ENGINE_ERROR, (alert as TorrentErrorAlert).error().message())
+                AlertType.TORRENT_ERROR -> {
+                    alert as TorrentErrorAlert
+                    Log.w(WINDOW_TAG, "TORRENT_ERROR (readding=${run.readding}): ${alert.message()} file=${alert.filename()}")
+                    fail(run, TorrentFailure.ENGINE_ERROR, alert.error().message())
+                }
                 else -> Unit
             }
             lock.withLock { changed.signalAll() }
@@ -168,7 +173,9 @@ class LibtorrentEngine(
                         run.fileIndex = index
                         run.firstPiece = run.pieceAt(0)
                         run.numPieces = info.numPieces()
-                        run.roomAtStart = room
+                        // PROTOTYPE (#686): pretend the room is only what a window needs, so the
+                        // first re-add comes a few minutes in rather than twenty.
+                        run.roomAtStart = minOf(room, config.windowNeedBytes)
                         if (windowed) {
                             Log.i(
                                 WINDOW_TAG,
@@ -290,7 +297,9 @@ class LibtorrentEngine(
      */
     private fun readd(run: RunningTorrent, keepFrom: Int) {
         val handle = run.handle?.takeIf { it.isValid } ?: return
-        val info = handle.torrentFile() ?: return
+        // torrentFile() points at the torrent's own copy, which goes when the torrent is removed;
+        // adding back from it fails with "torrent has no metadata". Keep a copy of our own.
+        val info = handle.torrentFile()?.let { TorrentInfo(torrent_info(it.swig())) } ?: return
         run.readdStartedAt = SystemClock.elapsedRealtime()
         run.readds++
         val total = info.totalSize()
@@ -339,6 +348,16 @@ class LibtorrentEngine(
     }
 
     private fun addBack(run: RunningTorrent) {
+        try {
+            addBackOrThrow(run)
+        } catch (e: RuntimeException) {
+            Log.w(WINDOW_TAG, "Re-add ${run.readds}: adding back threw", e)
+            fail(run, TorrentFailure.ENGINE_ERROR, "Re-add threw: ${e.message}")
+        }
+    }
+
+    private fun addBackOrThrow(run: RunningTorrent) {
+        Log.i(WINDOW_TAG, "Re-add ${run.readds}: removed, adding back")
         val pending = run.pendingAdd ?: return
         run.pendingAdd = null
         if (run.stopped) return
@@ -432,7 +451,7 @@ class LibtorrentEngine(
             _status.value = TorrentStatus.Failed(reason, detail)
             changed.signalAll()
         }
-        Log.w(TAG, "Torrent failed: $reason")
+        Log.w(TAG, "Torrent failed: $reason ($detail)")
         run.stopped = true
         worker.execute { run.tearDown() }
     }
