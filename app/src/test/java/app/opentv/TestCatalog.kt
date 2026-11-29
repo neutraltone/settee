@@ -11,6 +11,7 @@ import app.opentv.core.AppDispatchers
 import app.opentv.core.AppSettings
 import app.opentv.core.ErrorWording
 import app.opentv.data.db.OpenTvDatabase
+import app.opentv.data.db.PICKS_PAGE_SIZE
 import app.opentv.data.model.EpgChannelAlias
 import app.opentv.data.model.Programme
 import app.opentv.data.remote.StalkerApi
@@ -46,6 +47,8 @@ class TestCatalog(
         .build(),
     /** A [TestGraph]'s, for a test that waits for this catalogue's work through it. */
     private val dispatchers: AppDispatchers = AppDispatchers(),
+    /** How many rows More like this reads a page at a time. */
+    private val picksPageSize: Int = PICKS_PAGE_SIZE,
     // Last, so a test can pass it as a trailing lambda.
     private val clock: () -> Long = { 0L },
 ) {
@@ -86,6 +89,7 @@ class TestCatalog(
         tmdb = TmdbClient(panel.http, tmdbKey),
         wording = ErrorWording(context, onTelevision = false),
         dispatchers = dispatchers,
+        picksPageSize = picksPageSize,
     ).apply {
         lookupPace = LookupPace(pauseMillis = 0, providerGapMillis = 0)
         staging = this@TestCatalog.staging

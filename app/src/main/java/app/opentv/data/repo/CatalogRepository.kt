@@ -15,6 +15,7 @@ import app.opentv.core.ViewerError
 import app.opentv.data.db.ChannelCleaned
 import app.opentv.data.db.ChannelDao
 import app.opentv.data.db.OpenTvDatabase
+import app.opentv.data.db.PICKS_PAGE_SIZE
 import app.opentv.data.db.StagedBatches
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
@@ -164,6 +165,8 @@ class CatalogRepository(
      */
     val wording: ErrorWording,
     private val dispatchers: AppDispatchers = AppDispatchers(),
+    /** How many titles [MoreLikeThis] reads at a time; small in tests, to see it page. */
+    picksPageSize: Int = PICKS_PAGE_SIZE,
 ) {
     private val sourceDao = database.sources()
     private val channelDao = database.channels()
@@ -669,10 +672,18 @@ class CatalogRepository(
     private fun Series.wantsTmdb(now: Long): Boolean =
         backdropUrl == null || plot == null || cast == null || tmdbDue(tmdbAnsweredAt, now)
 
-    private val movieSuggestions =
-        MoreLikeThis(movieDao::picksSharingGenre, movieDao::picksInCategory, movieDao::picksWithTmdbIds)
-    private val seriesSuggestions =
-        MoreLikeThis(seriesDao::picksSharingGenre, seriesDao::picksInCategory, seriesDao::picksWithTmdbIds)
+    private val movieSuggestions = MoreLikeThis(
+        movieDao::picksSharingGenre,
+        movieDao::picksInCategory,
+        movieDao::picksWithTmdbIds,
+        picksPageSize,
+    )
+    private val seriesSuggestions = MoreLikeThis(
+        seriesDao::picksSharingGenre,
+        seriesDao::picksInCategory,
+        seriesDao::picksWithTmdbIds,
+        picksPageSize,
+    )
 
     /**
      * A film's More like this, from stored data only, so the row never waits on TMDB: the films TMDB

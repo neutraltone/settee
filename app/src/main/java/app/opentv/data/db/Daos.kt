@@ -841,6 +841,13 @@ data class TitlePick(
     val tmdbId: String?,
 )
 
+/**
+ * How many [TitlePick]s a paged read returns at most: about 0.5 MB even with long genre strings, well
+ * inside one 2 MB cursor window. A big provider's Drama is tens of thousands of films, which read in
+ * one go overflowed the window many times over on a Fire TV Stick, and garbage collection followed.
+ */
+const val PICKS_PAGE_SIZE = 4_000
+
 /** Projection for [ChannelDao.channelCountsByCategory]. */
 data class CategoryChannelCount(val sourceId: Long, val categoryId: String, val count: Int)
 
@@ -1205,26 +1212,40 @@ interface MovieDao {
     suspend fun byProviderIds(sourceId: Long, streamIds: List<String>): List<Movie>
 
     /**
-     * The candidates for a film's More like this whose genre string contains [genre], as just what
-     * the ranking reads: a big provider's Drama is thousands of films, too many to load whole on a
-     * Fire TV Stick. A substring match, so [CatalogRepository.moreLikeThis] checks the genre is whole.
+     * A page of the candidates for a film's More like this whose genre string contains [genre], those
+     * with ids after [after], as just what the ranking reads: a big provider's Drama is tens of
+     * thousands of films, which even this narrow overflow a cursor window on a Fire TV Stick. By id
+     * rather than OFFSET, which would step over every earlier page again to find the next. A
+     * substring match, so [CatalogRepository.moreLikeThis] checks the genre is whole.
      */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies
-        WHERE id != :excludeId AND genre LIKE '%' || :genre || '%'
+        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%'
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksSharingGenre(genre: String, excludeId: Long): List<TitlePick>
+    suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
 
-    /** More like this's candidates for a film with no genre: others from its provider and category. */
+    /**
+     * A page of More like this's candidates for a film with no genre: others from its provider and
+     * category, by id as [picksSharingGenre]. With no category, that's the provider's every film.
+     */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies
-        WHERE sourceId = :sourceId AND id != :excludeId AND (:categoryId IS NULL OR categoryId = :categoryId)
+        WHERE id > :after AND sourceId = :sourceId AND id != :excludeId
+            AND (:categoryId IS NULL OR categoryId = :categoryId)
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksInCategory(sourceId: Long, categoryId: String?, excludeId: Long): List<TitlePick>
+    suspend fun picksInCategory(
+        sourceId: Long,
+        categoryId: String?,
+        excludeId: Long,
+        after: Long,
+        pageSize: Int,
+    ): List<TitlePick>
 
     /**
      * The films with any of these TMDB ids: TMDB's recommendations for one film, a page of 20, so well
@@ -1439,23 +1460,32 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE id IN (:ids)")
     suspend fun byIds(ids: List<Long>): List<Series>
 
-    /** A show's More like this candidates sharing [genre]; see [MovieDao.picksSharingGenre]. */
+    /** A page of a show's More like this candidates sharing [genre]; see [MovieDao.picksSharingGenre]. */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series
-        WHERE id != :excludeId AND genre LIKE '%' || :genre || '%'
+        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%'
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksSharingGenre(genre: String, excludeId: Long): List<TitlePick>
+    suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
 
-    /** More like this's candidates for a show with no genre: others from its provider and category. */
+    /** A page of More like this's candidates for a show with no genre; see [MovieDao.picksInCategory]. */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series
-        WHERE sourceId = :sourceId AND id != :excludeId AND (:categoryId IS NULL OR categoryId = :categoryId)
+        WHERE id > :after AND sourceId = :sourceId AND id != :excludeId
+            AND (:categoryId IS NULL OR categoryId = :categoryId)
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksInCategory(sourceId: Long, categoryId: String?, excludeId: Long): List<TitlePick>
+    suspend fun picksInCategory(
+        sourceId: Long,
+        categoryId: String?,
+        excludeId: Long,
+        after: Long,
+        pageSize: Int,
+    ): List<TitlePick>
 
     /** The shows with any of these TMDB ids; see [MovieDao.picksWithTmdbIds]. */
     @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series WHERE tmdbId IN (:tmdbIds)")
