@@ -116,6 +116,25 @@ class SlowJourneyReportsTest {
     }
 
     @Test
+    fun `a full refresh at the stick's normal cost for a big provider sends nothing`() {
+        reports.setOn(true)
+
+        // The slowest normal refresh the stick reported (#661): about 101 s of its own, 4 minutes waiting.
+        run(Journey.CATALOGUE_REFRESH, millis = 101_000, network = 240_000)
+
+        assertThat(sentEvents()).isEmpty()
+    }
+
+    @Test
+    fun `a refresh well past the stick's normal cost is reported`() {
+        reports.setOn(true)
+
+        run(Journey.CATALOGUE_REFRESH, millis = 250_000, network = 240_000)
+
+        assertThat(sentEvents().single()).contains("SLOW_JOURNEY: catalogue-refresh")
+    }
+
+    @Test
     fun `the HTTP client marks its calls as network wait`() {
         reports.setOn(true)
         // A Provider taking 9 s to answer, on a client marked as the app's is.

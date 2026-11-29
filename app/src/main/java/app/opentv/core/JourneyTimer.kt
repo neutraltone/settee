@@ -34,10 +34,10 @@ class JourneyTimer(
     /**
      * The journeys timed, by the [tag] events name them with, each with its threshold for Settee's own
      * time: about 2–3× the stick's median in docs/PERFORMANCE.md, where the stick has one. The ones
-     * marked provisional are cautious guesses until the stick measures them (`tools/perf/stick_baseline.py`,
-     * which measures only cold start so far: the others need it to learn to), when each becomes 2–3× that
-     * median. ADR 0010's table lists the same numbers, and changes with them. [waitsOnStream]: whether a
-     * stream's calls are this journey's wait.
+     * marked provisional are cautious guesses until the stick measures them, when each becomes 2–3×
+     * that median: `tools/perf/stick_baseline.py` measures only cold start so far, and the refresh's
+     * median comes from the stick's own Slow Journey reports. ADR 0010's table lists the same numbers,
+     * and changes with them. [waitsOnStream]: whether a stream's calls are this journey's wait.
      */
     enum class Journey(val tag: String, val thresholdMillis: Long, val waitsOnStream: Boolean = false) {
         /** Process start to Home's first row drawn with its cards (stick median 2.2 s, measured). */
@@ -49,8 +49,12 @@ class JourneyTimer(
         /** Shows selected to its first row drawn. Provisional, as for Movies. */
         OPEN_SHOWS("open-shows", thresholdMillis = 5_000),
 
-        /** A refresh of every provider started to its catalogue written. Provisional: none measured. */
-        CATALOGUE_REFRESH("catalogue-refresh", thresholdMillis = 60_000),
+        /**
+         * A refresh of every provider started to its catalogue written (stick median 91 s, measured from
+         * 26 Slow Journey reports of a big Xtream provider, #661). It grows with the catalogue, so a
+         * bigger provider can pass it without anything being wrong.
+         */
+        CATALOGUE_REFRESH("catalogue-refresh", thresholdMillis = 240_000),
 
         /** Asked to play to the first frame drawn, which waits on the stream. Provisional: none measured. */
         PLAYBACK_START("playback-start", thresholdMillis = 4_000, waitsOnStream = true),
