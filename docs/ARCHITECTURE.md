@@ -409,6 +409,28 @@ down, a zap finishing or a link arriving after Home was pressed would otherwise 
 again behind the other app. Neither releases the player. It collects the lifecycle rather than
 reading it in composition, because Compose draws no frames while the activity is stopped.
 
+### Sound no decoder here can play goes through FFmpeg
+
+A Fire TV Stick into a stereo screen has no decoder for AC-3, E-AC-3, DTS or TrueHD, and can't pass them
+through, so torrents, web releases and plenty of IPTV channels played in silence (#685). The full-screen
+players' `SetteeRenderersFactory` adds Media3's `FfmpegAudioRenderer` (Jellyfin's build, LGPL;
+`assets/licences/FFMPEG.md`) after the device's own audio renderer, never before it
+(`EXTENSION_RENDERER_MODE_PREFER`): ExoPlayer gives each track to the renderer that handles it best, the
+first on a tie, so AC-3 still passes through to a TV that takes it, with its surround, and a box with its
+own Dolby decoder still uses that. The muted Live Preview never gets it.
+
+FFmpeg's sound has its own sink, which mixes it down to stereo with `Downmix`'s coefficients: dialogue kept
+clear, the bass channel dropped, never louder than full scale. They're Settee's own because Media3 1.5.0's
+`ChannelMixingMatrix.create(6, 2)` throws, and Fire OS's own mixing of multichannel PCM isn't something to
+rely on across boxes.
+
+`SizeLimitedTrackSelector` then prefers, within the language the usual rules pick, a track the device plays
+itself over one only FFmpeg can, even one with more channels: decoding in software costs a weak box's
+processor, which playback needs for the picture. Language still comes first. Once FFmpeg can play a stream's
+sound, it counts as supported, so `StreamGuard` no longer steps down or says there's no sound; both are left
+for sound even FFmpeg can't decode. A Media3 bump has to wait for Jellyfin's matching release; if Jellyfin
+ever stops publishing, building `decoder_ffmpeg` in CI is the fallback.
+
 ### Torrents play through the engine, not a local server
 
 An add-on's torrent (#670, ADR 0012) reaches the player as an ordinary `MediaKey.AddonStream` whose

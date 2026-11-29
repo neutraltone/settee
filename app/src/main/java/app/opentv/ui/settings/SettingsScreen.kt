@@ -188,7 +188,7 @@ fun SettingsScreen(
     onEditProvider: (sourceId: Long) -> Unit = {},
     onOpenChannels: () -> Unit = {},
     onOpenLockedCategories: () -> Unit = {},
-    onOpenFontLicences: () -> Unit = {},
+    onOpenLicences: () -> Unit = {},
     onOpenHomeRows: () -> Unit = {},
     onOpenDiagnostics: () -> Unit = {},
     // A seam so tests can show each answer without reaching GitHub.
@@ -298,7 +298,7 @@ fun SettingsScreen(
                         onEditProvider,
                         onOpenChannels,
                         onOpenLockedCategories,
-                        onOpenFontLicences,
+                        onOpenLicences,
                         onOpenHomeRows,
                         onOpenDiagnostics,
                         checkForUpdate,
@@ -330,7 +330,7 @@ private fun Pane(
     onEditProvider: (sourceId: Long) -> Unit,
     onOpenChannels: () -> Unit,
     onOpenLockedCategories: () -> Unit,
-    onOpenFontLicences: () -> Unit,
+    onOpenLicences: () -> Unit,
     onOpenHomeRows: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     checkForUpdate: UpdateCheck,
@@ -352,7 +352,7 @@ private fun Pane(
         SettingsSection.Manager to pane { ManagerPane() },
         SettingsSection.Privacy to pane { PrivacyPane(crashReports) },
         SettingsSection.Diagnostics to pane { DiagnosticsPane(onOpenDiagnostics) },
-        SettingsSection.About to pane { AboutPane(onOpenFontLicences, checkForUpdate) },
+        SettingsSection.About to pane { AboutPane(onOpenLicences, checkForUpdate) },
     )
     panes.getValue(section)()
 }

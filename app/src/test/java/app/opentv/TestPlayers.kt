@@ -11,10 +11,13 @@ import android.view.Surface
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.HandlerWrapper
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.RendererCapabilities
+import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
@@ -171,6 +174,13 @@ class TestPlayers(private val context: Context) {
     /** What the controllers made from now on believe this device can decode. */
     var decoders: DecoderList = DeviceDecoders()
 
+    /**
+     * The sound formats the device's own decoder plays, for the controllers made from now on. Set, a second
+     * audio renderer stands behind it as FFmpeg does in the app, playing any sound (#685); null, there's
+     * one audio renderer that plays everything.
+     */
+    var deviceSound: Set<String>? = null
+
     /** Whether the fake decoder shows anything. Without, it starts and never shows a frame. */
     var showPictures = true
 
@@ -227,16 +237,34 @@ class TestPlayers(private val context: Context) {
             limitStartUp = limitStartUp,
             diagnostics = diagnostics,
             journeys = journeys,
-            buildPlayer = {
+            buildPlayer = { builder ->
                 val starts = window.takeUnless { hanging }
-                TestExoPlayerBuilder(context)
-                    .setClock(clock)
-                    .setRenderersFactory { handler, video, audio, _, _ ->
-                        val events = clock.createHandler(handler.looper, null)
-                        arrayOf(PicturingRenderer(events, video) { showPictures }, FakeAudioRenderer(events, audio))
-                    }
-                    .setMediaSourceFactory(FakeSources(starts, played, failing, formats, formatsAt, failure))
-                    .build()
+                val sources = FakeSources(starts, played, failing, formats, formatsAt, failure)
+                val device = deviceSound
+                if (device == null) {
+                    TestExoPlayerBuilder(context)
+                        .setClock(clock)
+                        .setRenderersFactory { handler, video, audio, _, _ ->
+                            val events = clock.createHandler(handler.looper, null)
+                            arrayOf(PicturingRenderer(events, video) { showPictures }, FakeAudioRenderer(events, audio))
+                        }
+                        .setMediaSourceFactory(sources)
+                        .build()
+                } else {
+                    // The controller's own builder, so its own track selector chooses between the two.
+                    builder
+                        .setClock(clock)
+                        .setRenderersFactory { handler, video, audio, _, _ ->
+                            val events = clock.createHandler(handler.looper, null)
+                            arrayOf(
+                                PicturingRenderer(events, video) { showPictures },
+                                SoundRenderer(events, audio, device::contains),
+                                SoundRenderer(events, audio) { true },
+                            )
+                        }
+                        .setMediaSourceFactory(sources)
+                        .build()
+                }
             },
             decoders = decoders,
             torrentEngine = torrentEngine,
@@ -343,6 +371,19 @@ class TestPlayers(private val context: Context) {
         override fun onFormatChanged(format: Format) {
             super.onFormatChanged(format)
             if (showsPictures()) events.post { listener.onRenderedFirstFrame(Any(), 0L) }
+        }
+    }
+
+    /** An audio renderer that plays only the sound formats [plays] accepts. */
+    private class SoundRenderer(
+        events: HandlerWrapper,
+        listener: AudioRendererEventListener,
+        private val plays: (String) -> Boolean,
+    ) : FakeAudioRenderer(events, listener) {
+        override fun supportsFormat(format: Format): Int {
+            val mimeType = format.sampleMimeType
+            val handled = mimeType != null && MimeTypes.isAudio(mimeType) && plays(mimeType)
+            return RendererCapabilities.create(if (handled) C.FORMAT_HANDLED else C.FORMAT_UNSUPPORTED_SUBTYPE)
         }
     }
 

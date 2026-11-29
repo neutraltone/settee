@@ -641,7 +641,7 @@ class SettingsScreenTest {
             SettingsScreen(
                 memory = SettingsMemory(SettingsSection.About),
                 onBack = {},
-                onOpenFontLicences = { opened += "font licences" },
+                onOpenLicences = { opened += "licences" },
                 checkForUpdate = { UpdateChecker.Outcome.CouldNotCheck("HTTP 503") },
             )
         }
@@ -658,9 +658,9 @@ class SettingsScreenTest {
         compose.onNode(hasText("Check for updates") and hasText("HTTP 503")).assertExists()
         compose.onNode(hasText("You're on the latest version.", substring = true)).assertDoesNotExist()
 
-        compose.onNode(hasText("Fonts")).requestFocus()
+        compose.onNode(hasText("Licences")).requestFocus()
         press(KeyEvent.KEYCODE_DPAD_CENTER)
-        assertThat(opened).containsExactly("font licences")
+        assertThat(opened).containsExactly("licences")
     }
 
     @Test

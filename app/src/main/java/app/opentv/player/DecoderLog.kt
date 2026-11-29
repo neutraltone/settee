@@ -70,14 +70,16 @@ object DecoderLog {
             decoderName: String,
             initializedTimestampMs: Long,
             initializationDurationMs: Long,
-        ) = logStarted(decoderName)
+        ) = logStarted(decoderName, "Video decoder")
 
+        // The platform codec's name, or FFmpeg's ("ffmpeg<version>-<codec>"), so a device log shows whether
+        // sound went the software way (#685).
         override fun onAudioDecoderInitialized(
             eventTime: AnalyticsListener.EventTime,
             decoderName: String,
             initializedTimestampMs: Long,
             initializationDurationMs: Long,
-        ) = logStarted(decoderName)
+        ) = logStarted(decoderName, "Audio decoder")
 
         override fun onVideoCodecError(eventTime: AnalyticsListener.EventTime, videoCodecError: Exception) =
             logWontStart(videoCodecError)
@@ -116,8 +118,8 @@ object DecoderLog {
         return bitrate?.let { " bitrate=$it" }.orEmpty() + frameRate?.let { " frameRate=$it" }.orEmpty()
     }
 
-    private fun logStarted(decoderName: String) {
-        Log.i(TAG, "Decoder started: $decoderName")
+    private fun logStarted(decoderName: String, kind: String) {
+        Log.i(TAG, "$kind started: $decoderName")
     }
 
     private fun logWontStart(error: Exception) {

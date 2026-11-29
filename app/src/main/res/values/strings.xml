@@ -402,9 +402,16 @@
     <string name="about_built_open_body">Settee is developed openly, with AI doing a large share of the coding under human direction. That\'s stated plainly, not hidden. Because it\'s open source, no single person going away can take it down: anyone can read every line, build it, and carry it on.</string>
     <string name="about_licence_label">Licence</string>
     <string name="about_source_code">Source code</string>
-    <string name="about_fonts_label">Fonts</string>
-    <string name="about_fonts_value">Young Serif and Alegreya Sans, under the SIL Open Font License</string>
-    <string name="about_fonts_title">Font licences</string>
+    <string name="about_licences_label">Licences</string>
+    <string name="about_licences_value">Fonts, FFmpeg and TMDB</string>
+    <string name="licences_title">Licences</string>
+    <string name="licences_fonts">Fonts</string>
+    <string name="licences_fonts_note">Young Serif and Alegreya Sans, under the SIL Open Font License</string>
+    <string name="licences_ffmpeg">FFmpeg</string>
+    <string name="licences_ffmpeg_note">Plays sound this device can\'t decode itself. It ships unmodified, under the GNU Lesser General Public License, version 2.1 or later.</string>
+    <string name="licences_ffmpeg_source">Source: %1$s, tag v%2$s</string>
+    <string name="licences_tmdb">TMDB</string>
+    <string name="licences_tmdb_note">TMDB\'s logo in About belongs to TMDB, and is there only to credit it.</string>
 
     <!-- ============================ Onboarding / add source ============================ -->
     <string name="onboarding_default_provider_name">My provider</string>

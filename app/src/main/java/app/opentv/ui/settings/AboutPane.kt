@@ -57,7 +57,7 @@ internal val CheckGitHub: UpdateCheck = { context ->
  * instead of waiting for the periodic check.
  */
 @Composable
-internal fun AboutPane(onOpenFontLicences: () -> Unit, checkForUpdate: UpdateCheck) {
+internal fun AboutPane(onOpenLicences: () -> Unit, checkForUpdate: UpdateCheck) {
     val context = LocalContext.current
     val io = remember { ServiceLocator.get(context).dispatchers.io }
     val resources = LocalResources.current
@@ -125,12 +125,12 @@ internal fun AboutPane(onOpenFontLicences: () -> Unit, checkForUpdate: UpdateChe
         onClick = { context.openLink("https://github.com/neutraltone/settee") },
         value = "github.com/neutraltone/settee",
     )
-    val fonts = screenRow("fonts", onOpenFontLicences)
+    val licences = screenRow("licences", onOpenLicences)
     ListRow(
-        stringResource(R.string.about_fonts_label),
-        onClick = fonts.open,
-        modifier = fonts.modifier,
-        note = stringResource(R.string.about_fonts_value),
+        stringResource(R.string.about_licences_label),
+        onClick = licences.open,
+        modifier = licences.modifier,
+        note = stringResource(R.string.about_licences_value),
         opens = true,
     )
 

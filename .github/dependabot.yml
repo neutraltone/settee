@@ -24,8 +24,9 @@ updates:
       # API, so it and Macrobenchmark (which shares its version) move with AGP too (#148).
       toolchain:
         patterns: ['com.android.application*', 'com.android.test*', 'androidx.baselineprofile*', 'androidx.benchmark:*', 'com.android.tools.build:*', 'gradle-wrapper', 'org.jetbrains.kotlin:*', 'org.jetbrains.kotlin.*', 'com.google.devtools.ksp*']
+      # Jellyfin's FFmpeg decoder is built for one Media3 version, so it moves with Media3 (#685).
       media3:
-        patterns: ['androidx.media3:*']
+        patterns: ['androidx.media3:*', 'org.jellyfin.media3:*']
       androidx:
         patterns: ['androidx.*']
       code-quality:

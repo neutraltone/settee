@@ -246,7 +246,7 @@ object Routes {
     const val PLAYER = "player/{channelId}"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
-    const val FONT_LICENCES = "font-licences"
+    const val LICENCES = "licences"
     const val DIAGNOSTICS = "diagnostics"
     const val CHANNELS = "channels"
     const val LOCKED_CATEGORIES = "locked-categories"
