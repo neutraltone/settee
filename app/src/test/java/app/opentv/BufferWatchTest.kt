@@ -49,7 +49,7 @@ class BufferWatchTest {
 
     /** A load control that always gives the same answer. */
     private class Loading(private val answer: Boolean) : LoadControl {
-        override fun getAllocator(): Allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
+        override fun getAllocator(playerId: PlayerId): Allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
 
         override fun shouldContinueLoading(parameters: LoadControl.Parameters) = answer
     }
@@ -64,6 +64,7 @@ class BufferWatchTest {
             1f,
             false,
             false,
+            C.TIME_UNSET,
             C.TIME_UNSET,
         )
     }

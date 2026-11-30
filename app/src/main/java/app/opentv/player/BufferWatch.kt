@@ -47,7 +47,7 @@ internal class BufferWatch(private val delegate: LoadControl) : LoadControl {
         _full.value = full
     }
 
-    override fun getAllocator(): Allocator = delegate.allocator
+    override fun getAllocator(playerId: PlayerId): Allocator = delegate.getAllocator(playerId)
 
     override fun onPrepared(playerId: PlayerId) = delegate.onPrepared(playerId)
 
@@ -105,8 +105,12 @@ internal class BufferWatch(private val delegate: LoadControl) : LoadControl {
         playbackSpeed: Float,
     ): Boolean = delegate.shouldContinueLoading(playbackPositionUs, bufferedDurationUs, playbackSpeed)
 
-    override fun shouldContinuePreloading(timeline: Timeline, mediaPeriodId: MediaPeriodId, bufferedDurationUs: Long) =
-        delegate.shouldContinuePreloading(timeline, mediaPeriodId, bufferedDurationUs)
+    override fun shouldContinuePreloading(
+        playerId: PlayerId,
+        timeline: Timeline,
+        mediaPeriodId: MediaPeriodId,
+        bufferedDurationUs: Long,
+    ) = delegate.shouldContinuePreloading(playerId, timeline, mediaPeriodId, bufferedDurationUs)
 
     override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean =
         delegate.shouldStartPlayback(parameters)
