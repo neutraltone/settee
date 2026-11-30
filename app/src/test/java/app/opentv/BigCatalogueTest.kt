@@ -68,38 +68,46 @@ class BigCatalogueTest {
      * [FILMS] films and [SHOWS] shows as a big Xtream panel lists them once their details are in: a
      * 400-character plot, stream and artwork URLs, a cast list, two or three genres, most of them
      * Drama. SQLite makes the rows itself, one statement a table: built in Kotlin and bound a row at a
-     * time, 40,000 rows took six of the drain's ten seconds on a laptop and over ten on a slow CI runner.
+     * time, 40,000 rows took six of the ten seconds [TestGraph] waits for a test's work on a laptop,
+     * and over ten on a slow CI runner.
+     *
+     * Going round the DAOs leaves `movie_credits` and `series_credits` empty, which this test never
+     * reads; a check of who's in what would need them filled.
      */
     private fun seed() {
-        val db = graph.database.openHelper.writableDatabase
-        db.execSQL(
-            """
-            WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $FILMS)
-            INSERT INTO movies (id, sourceId, streamId, name, categoryId, posterUrl, rating, year, plot,
-                durationSeconds, containerExtension, streamUrl, addedMillis, backdropUrl, `cast`, genre,
-                tmdbId, director)
-            SELECT i, 1, i, 'The Long Night of Film ' || i || ' (' || (1950 + i % 75) || ')', i % $CATEGORIES,
+        insertNumbered(
+            "movies",
+            FILMS,
+            """id, sourceId, streamId, name, categoryId, posterUrl, rating, year, plot, durationSeconds,
+                containerExtension, streamUrl, addedMillis, backdropUrl, `cast`, genre, tmdbId, director""",
+            """i, 1, i, 'The Long Night of Film ' || i || ' (' || (1950 + i % 75) || ')', i % $CATEGORIES,
                 'https://image.example.com/t/p/w600_and_h900_bestv2/poster' || i || '.jpg', (i % 100) / 10.0,
-                1950 + i % 75, ?1, 5400 + i % 3600, 'mkv', 'http://example.com:8080/movie/u/p/' || i || '.mkv',
-                $ADDED + i * $MINUTE, 'https://image.example.com/t/p/w1280/backdrop' || i || '.jpg', ?2,
-                $GENRE_OF_I, $TMDB_FROM + i, 'Director ' || (i % 997)
-            FROM n
-            """,
-            arrayOf<Any>(PLOT, CAST, *GENRES.toTypedArray()),
+                1950 + i % 75, $PLOT_ARG, 5400 + i % 3600, 'mkv', 'http://example.com:8080/movie/u/p/' || i || '.mkv',
+                $ADDED + i * $MINUTE, 'https://image.example.com/t/p/w1280/backdrop' || i || '.jpg', $CAST_ARG,
+                $GENRE_CASE_SQL, $TMDB_FROM + i, 'Director ' || (i % 997)""",
         )
-        db.execSQL(
-            """
-            WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $SHOWS)
-            INSERT INTO series (id, sourceId, seriesId, name, categoryId, posterUrl, rating, year, plot,
-                addedMillis, backdropUrl, `cast`, genre, tmdbId)
-            SELECT i, 1, i, 'Harbour Lights ' || i, i % $CATEGORIES,
+        insertNumbered(
+            "series",
+            SHOWS,
+            """id, sourceId, seriesId, name, categoryId, posterUrl, rating, year, plot, addedMillis,
+                backdropUrl, `cast`, genre, tmdbId""",
+            """i, 1, i, 'Harbour Lights ' || i, i % $CATEGORIES,
                 'https://image.example.com/t/p/w600_and_h900_bestv2/series' || i || '.jpg', (i % 100) / 10.0,
-                1990 + i % 35, ?1, $ADDED + i * $MINUTE,
-                'https://image.example.com/t/p/w1280/series-backdrop' || i || '.jpg', ?2, $GENRE_OF_I,
-                $TMDB_FROM + i
-            FROM n
+                1990 + i % 35, $PLOT_ARG, $ADDED + i * $MINUTE,
+                'https://image.example.com/t/p/w1280/series-backdrop' || i || '.jpg', $CAST_ARG,
+                $GENRE_CASE_SQL, $TMDB_FROM + i""",
+        )
+    }
+
+    /** Rows 1 to [count] of [table], each [values] worked out for its number `i`. */
+    private fun insertNumbered(table: String, count: Int, columns: String, values: String) {
+        graph.database.openHelper.writableDatabase.execSQL(
+            """
+            WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $count)
+            INSERT INTO $table ($columns)
+            SELECT $values FROM n
             """,
-            arrayOf<Any>(PLOT, CAST, *GENRES.toTypedArray()),
+            SEED_ARGS,
         )
     }
 
@@ -122,10 +130,6 @@ class BigCatalogueTest {
             "Drama, History, War",
         )
 
-        // Row i takes GENRES[i % 5], bound as ?3 to ?7.
-        val GENRE_OF_I = "CASE i % ${GENRES.size} " +
-            GENRES.indices.joinToString(" ") { "WHEN $it THEN ?${it + 3}" } + " END"
-
         const val CAST = "Olivia Hartley, Marcus Delaney, Priya Raman, Tom Okafor, Elena Sorensen, James Whitlock"
 
         // 400 characters, as a provider's plot runs.
@@ -136,5 +140,15 @@ class BigCatalogueTest {
                 "family he abandoned, while a young detective from the city tries to separate local " +
                 "legend from the truth before the tide turns again. "
             ).padEnd(400, '.').take(400)
+
+        // What both inserts bind, and where each value sits: the plot, the cast, then GENRES in order.
+        val SEED_ARGS = arrayOf<Any>(PLOT, CAST, *GENRES.toTypedArray())
+        const val PLOT_ARG = "?1"
+        const val CAST_ARG = "?2"
+        const val FIRST_GENRE_ARG = 3
+
+        // Row i takes GENRES[i % GENRES.size].
+        val GENRE_CASE_SQL = "CASE i % ${GENRES.size} " +
+            GENRES.indices.joinToString(" ") { "WHEN $it THEN ?${FIRST_GENRE_ARG + it}" } + " END"
     }
 }
