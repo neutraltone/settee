@@ -11,11 +11,13 @@ import app.opentv.data.db.CHANNELS_NAMED
 import app.opentv.data.db.EPISODES_OF_PLAYED_SERIES
 import app.opentv.data.db.MOVIES_IN_CATEGORY
 import app.opentv.data.db.MOVIE_PICKS_PAGE
+import app.opentv.data.db.MOVIE_VERSION_ROWS_PAGE
 import app.opentv.data.db.NEWEST_MOVIES_NOT_LOOKED_UP
 import app.opentv.data.db.NEWEST_SERIES_TMDB_DUE
 import app.opentv.data.db.PLAYED_EPISODES
 import app.opentv.data.db.SERIES_IN_CATEGORY
 import app.opentv.data.db.SERIES_PICKS_PAGE
+import app.opentv.data.db.SERIES_VERSION_ROWS_PAGE
 import app.opentv.data.db.STARTED_SERIES
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
@@ -55,10 +57,10 @@ class CatalogueQueryPlansTest {
     }
 
     @Test
-    fun `each page of For you's titles starts where the last ended rather than reading from the start`() {
+    fun `each page of titles starts where the last ended rather than reading from the start`() {
         // No sort, and no OFFSET stepping over every earlier page.
         val byId = Regex("""SEARCH (TABLE )?(movies|series) USING INTEGER PRIMARY KEY \(rowid>\?\)""")
-        for (sql in listOf(MOVIE_PICKS_PAGE, SERIES_PICKS_PAGE)) {
+        for (sql in listOf(MOVIE_PICKS_PAGE, SERIES_PICKS_PAGE, MOVIE_VERSION_ROWS_PAGE, SERIES_VERSION_ROWS_PAGE)) {
             assertThat(planOf(sql).single()).matches(byId.pattern)
         }
     }

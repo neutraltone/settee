@@ -121,8 +121,8 @@ object ServiceLocator {
      * test can tell when that work has finished. [crashReportsTo] is where Crash Reports go: Settee's
      * Sentry project by default (none, in a build without its DSN), or a test's own outbox.
      * [makeTorrentEngine] replaces libtorrent, so a test can play a torrent from a fake.
-     * [picksPageSize] is how many titles For you and More like this read at a time; small in a test,
-     * to see them page.
+     * [picksPageSize] is how many titles For you, More like this and grouping into titles read at a
+     * time; small in a test, to see them page.
      */
     @Suppress("LongParameterList") // All but context are only passed by tests.
     class Graph(
@@ -315,7 +315,7 @@ object ServiceLocator {
         private val lineupSharing = CoroutineScope(SupervisorJob() + dispatchers.default)
 
         /** Every film and show grouped into titles, for lists and covers (ADR 0007). */
-        val titleIndex: TitleIndex by lazy { TitleIndex(database, decoders, dispatchers) }
+        val titleIndex: TitleIndex by lazy { TitleIndex(database, decoders, dispatchers, pageSize = picksPageSize) }
 
         val vodQualities: VodQualities by lazy {
             VodQualities(

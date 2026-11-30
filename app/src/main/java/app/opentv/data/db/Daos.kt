@@ -843,7 +843,8 @@ data class TitlePick(
 
 /**
  * How many [TitlePick]s a paged read returns at most: about 0.5 MB even with long genre strings, well
- * inside one 2 MB cursor window. A big provider's Drama is tens of thousands of films, which read in
+ * inside one 2 MB cursor window. Grouping into titles reads its [VersionRow]s in pages this size too:
+ * under 1 MB even with 100-character names. A big provider's Drama is tens of thousands of films, which read in
  * one go overflowed the window many times over on a Fire TV Stick, and garbage collection followed.
  */
 const val PICKS_PAGE_SIZE = 4_000
@@ -1213,9 +1214,9 @@ interface MovieDao {
     @Query("SELECT * FROM movies WHERE tmdbId = :tmdbId ORDER BY id")
     suspend fun byTmdbId(tmdbId: String): List<Movie>
 
-    /** Every film as grouping into titles reads it. */
-    @Query("SELECT id, sourceId, name, tmdbId, year, categoryId FROM $MOVIES_TABLE ORDER BY id")
-    suspend fun versionRows(): List<VersionRow>
+    /** A page of the films as grouping into titles reads them; see [MOVIE_VERSION_ROWS_PAGE]. */
+    @Query(MOVIE_VERSION_ROWS_PAGE)
+    suspend fun versionRows(after: Long, pageSize: Int): List<VersionRow>
 
     @Query("SELECT * FROM movies WHERE sourceId = :sourceId AND streamId = :streamId")
     suspend fun byProviderId(sourceId: Long, streamId: String): Movie?
@@ -1516,9 +1517,9 @@ interface SeriesDao {
     @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series WHERE tmdbId IN (:tmdbIds)")
     suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
 
-    /** Every show as grouping into titles reads it. */
-    @Query("SELECT id, sourceId, name, tmdbId, year, categoryId FROM $SERIES_TABLE ORDER BY id")
-    suspend fun versionRows(): List<VersionRow>
+    /** A page of the shows as grouping into titles reads them; see [MOVIE_VERSION_ROWS_PAGE]. */
+    @Query(SERIES_VERSION_ROWS_PAGE)
+    suspend fun versionRows(after: Long, pageSize: Int): List<VersionRow>
 
     /**
      * Series whose cast credits the person filed under [nameKey], best-rated first. See
@@ -2144,6 +2145,21 @@ internal const val MOVIE_PICKS_PAGE = """
 /** A page of For you's shows. See [MOVIE_PICKS_PAGE]. */
 internal const val SERIES_PICKS_PAGE = """
     SELECT id, sourceId, seriesId, genre, rating, addedMillis FROM series
+    WHERE id > :after ORDER BY id LIMIT :pageSize
+"""
+
+/**
+ * A page of the films grouping into titles reads, by id as [MOVIE_PICKS_PAGE] is. Read whole, 30,000
+ * films' names and ids filled the 2 MB cursor window about twice over (#693).
+ */
+internal const val MOVIE_VERSION_ROWS_PAGE = """
+    SELECT id, sourceId, name, tmdbId, year, categoryId FROM movies
+    WHERE id > :after ORDER BY id LIMIT :pageSize
+"""
+
+/** A page of the shows grouping into titles reads. See [MOVIE_VERSION_ROWS_PAGE]. */
+internal const val SERIES_VERSION_ROWS_PAGE = """
+    SELECT id, sourceId, name, tmdbId, year, categoryId FROM series
     WHERE id > :after ORDER BY id LIMIT :pageSize
 """
 

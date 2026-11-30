@@ -55,8 +55,8 @@ class TitleIndexTest {
         .allowMainThreadQueries()
         .setQueryCallback(
             { sql, _ ->
-                if (sql.startsWith(FILM_LIST)) filmListReads.incrementAndGet()
-                if (sql.startsWith(SHOW_LIST)) showListReads.incrementAndGet()
+                if (sql.trim().startsWith(FILM_LIST)) filmListReads.incrementAndGet()
+                if (sql.trim().startsWith(SHOW_LIST)) showListReads.incrementAndGet()
             },
             queryLog,
         )
@@ -101,6 +101,28 @@ class TitleIndexTest {
 
         assertThat(titles.of(2)?.versionIds?.toList()).containsExactly(1L, 2L)
         assertThat(titles.of(3)?.versionIds?.toList()).containsExactly(3L)
+    }
+
+    @Test
+    fun `a title's Versions on different pages of the films are still one title`(): Unit = runBlocking {
+        db.movies().upsertAll(
+            listOf(
+                movie(1, "4K-EN - Superbad (2007)", "4k"),
+                movie(2, "EN - Juno (2007)", "en", tmdbId = "7326"),
+                movie(3, "EN - Heat (1995)", "en", tmdbId = "949"),
+                movie(4, "EN - Alien (1979)", "en", tmdbId = "348"),
+                movie(5, "EN - Superbad (2007)", "en"),
+            ),
+        )
+        val paged = TitleIndex(db, stick, pageSize = 2)
+        try {
+            val titles = paged.movies.filterNotNull().first()
+
+            assertThat(titles.of(5)?.versionIds?.toList()).containsExactly(1L, 5L)
+            assertThat(titles.of(4)?.versionIds?.toList()).containsExactly(4L)
+        } finally {
+            paged.close()
+        }
     }
 
     @Test
