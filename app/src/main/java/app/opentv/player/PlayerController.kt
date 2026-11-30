@@ -337,10 +337,15 @@ class PlayerController(
     val livePauseMillis: Int get() = bufferPlan.backBufferMillis
 
     // Fallback is for the full-screen players: a muted preview that can't start says so on its tile
-    // rather than spend a cheap box's time trying every decoder for each channel passed over.
+    // rather than spend a cheap box's time trying every decoder for each channel passed over. FFmpeg's sound
+    // is only for them too, since the preview is muted.
     val player: ExoPlayer = ExoPlayer.Builder(
         context,
-        DefaultRenderersFactory(context).setEnableDecoderFallback(!options.preview),
+        if (options.preview) {
+            DefaultRenderersFactory(context)
+        } else {
+            SetteeRenderersFactory(context).setEnableDecoderFallback(true)
+        },
     )
         .setMediaSourceFactory(
             DefaultMediaSourceFactory(dataSourceFactory)

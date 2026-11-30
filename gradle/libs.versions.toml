@@ -8,8 +8,14 @@ ksp = "2.3.14"
 coreKtx = "1.19.1"
 lifecycle = "2.8.7"
 activityCompose = "1.9.3"
-composeBom = "2026.09.00"
+composeBom = "2026.11.01"
+# A Media3 bump has to wait for Jellyfin's matching media3-ffmpeg-decoder release (media3-ffmpeg, below,
+# #685). If Jellyfin ever stops publishing, building Media3's decoder_ffmpeg ourselves in CI is the fallback.
 media3 = "1.5.0"
+# Jellyfin's build of Media3's FFmpeg audio decoder, for sound no decoder on the device can play (#685).
+# Always the media3 version above plus Jellyfin's revision; the AAR's hash is pinned in
+# assets/licences/FFMPEG.md (FfmpegNoticeTest).
+media3-ffmpeg = "1.5.0+1"
 room = "2.8.5"
 okhttp = "5.5.1"
 serialization = "1.13.0"
@@ -42,7 +48,7 @@ profileinstaller = "1.4.1"
 androidxTestRunner = "1.7.0"
 # Crash reports (ADR 0009). Only sentry-android-core: the umbrella artifact brings NDK and session
 # replay, which Settee never uses.
-sentry = "8.65.1"
+sentry = "8.66.0"
 # Only uploads each release's R8 mapping (#577); everything else it can do is off in app/build.gradle.kts.
 sentryGradle = "6.27.0"
 
@@ -67,6 +73,7 @@ androidx-tv-foundation = { group = "androidx.tv", name = "tv-foundation", versio
 
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 
+media3-ffmpeg-decoder = { group = "org.jellyfin.media3", name = "media3-ffmpeg-decoder", version.ref = "media3-ffmpeg" }
 media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 media3-exoplayer-hls = { group = "androidx.media3", name = "media3-exoplayer-hls", version.ref = "media3" }
 media3-exoplayer-dash = { group = "androidx.media3", name = "media3-exoplayer-dash", version.ref = "media3" }
