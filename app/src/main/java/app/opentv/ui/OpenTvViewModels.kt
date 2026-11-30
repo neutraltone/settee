@@ -55,7 +55,6 @@ import app.opentv.data.repo.RefreshMessages
 import app.opentv.data.repo.ShowEpisodes
 import app.opentv.data.repo.SourceRepository
 import app.opentv.data.repo.TitleCover
-import app.opentv.data.repo.TitleIndex
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.addonsSourceId
 import app.opentv.data.repo.coverStatuses
@@ -1174,14 +1173,15 @@ class VodViewModel @JvmOverloads constructor(
     }
 
     /**
-     * Recomputes the computed home rows (Recommended + by-genre) from a SINGLE scan of each library.
+     * Recomputes the computed home rows (Recommended + by-genre) from a SINGLE pass over each library.
      *
      * The reactive rows (recently-added, continue-watching) keep themselves current, so this only
      * covers the computed feeds. On a 20k-title library the old version was the lag: it read the
      * whole movie table three times over (recommended + movie genres, plus a profile-change reload)
-     * and again on every tab re-open. Now each library is read once and reused for its rows, off the
-     * main thread, and only when a [HomeFeedsKey] says something they depend on changed — so
-     * re-opening Movies/Shows is free and a post-sync refresh still fills the rows in.
+     * and again on every tab re-open. Now each library is read once for all its rows, a page of narrow
+     * picks at a time (#693), off the main thread, and only when a [HomeFeedsKey] says something they
+     * depend on changed — so re-opening Movies/Shows is free and a post-sync refresh still fills the
+     * rows in.
      */
     fun loadHomeFeeds(): Job {
         homeFeedsWanted = true
@@ -1213,17 +1213,13 @@ class VodViewModel @JvmOverloads constructor(
 
         // One row per title, and a title started in any Version counts as started in all (#181).
         val titles = graph.titleIndex.movies.filterNotNull().first()
-        val every = runCatching { graph.catalogRepository.allMovies() }.getOrDefault(emptyList())
-        val started = key.started.flatMapTo(HashSet()) { id -> titles.of(id)?.versionIds?.asList() ?: listOf(id) }
-        val all = titles.distinct(every) { it.id }
-        _recommendedMovies.value = runCatching {
-            graph.catalogRepository.recommendedMoviesFrom(all, started)
-        }.getOrDefault(emptyList())
+        val feeds = runCatching {
+            graph.forYouRows.movieFeeds(titles, key.started, key.recent)
+        }.getOrNull()
+        _recommendedMovies.value = feeds?.recommended.orEmpty()
         _recommendingMovies.value = false
         // Watching something takes it out of its rows and can move its genres to the top.
-        _movieGenreRows.value = runCatching {
-            graph.catalogRepository.moviesByGenreFrom(all, started, key.recent)
-        }.getOrDefault(emptyList())
+        _movieGenreRows.value = feeds?.genreRows.orEmpty()
         loadedMovieFeeds = key
     }
 
@@ -1245,17 +1241,12 @@ class VodViewModel @JvmOverloads constructor(
 
         // As in [refreshMovieFeeds]: one row per title, started or dismissed in any Version.
         val titles = graph.titleIndex.series.filterNotNull().first()
-        val every = runCatching { graph.catalogRepository.allSeries() }.getOrDefault(emptyList())
-        val started = acrossVersions(every, key.started, titles)
-        val dismissed = acrossVersions(every, key.dismissed, titles)
-        val all = titles.distinct(every) { it.id }
-        _recommendedSeries.value = runCatching {
-            graph.catalogRepository.recommendedSeriesFrom(all, started, dismissed)
-        }.getOrDefault(emptyList())
+        val feeds = runCatching {
+            graph.forYouRows.seriesFeeds(titles, key.started, key.dismissed, key.recent)
+        }.getOrNull()
+        _recommendedSeries.value = feeds?.recommended.orEmpty()
         _recommendingSeries.value = false
-        _seriesGenreRows.value = runCatching {
-            graph.catalogRepository.seriesByGenreFrom(all, started, dismissed, key.recent)
-        }.getOrDefault(emptyList())
+        _seriesGenreRows.value = feeds?.genreRows.orEmpty()
         loadedSeriesFeeds = key
     }
 
@@ -2475,13 +2466,6 @@ private const val RECENT_TITLES_SHOWN = 30
 
 /** How many titles Home's Recently Added rows show. */
 private const val HOME_RECENT_TITLES_SHOWN = 20
-
-/** [refs] and every other Version of the shows they're Versions of, among [every] show. */
-private fun acrossVersions(every: List<Series>, refs: Set<SeriesRef>, titles: TitleIndex.Titles): Set<SeriesRef> {
-    if (refs.isEmpty()) return refs
-    val marked = every.filter { it.ref in refs }.mapNotNullTo(HashSet()) { titles.of(it.id) }
-    return refs + every.filter { titles.of(it.id) in marked }.map { it.ref }
-}
 
 /** How many titles Home's Because you watched row holds. */
 private const val BECAUSE_YOU_WATCHED_TITLES = 20

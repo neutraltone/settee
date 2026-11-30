@@ -50,12 +50,12 @@ class VodResyncTest {
     fun `a complete film list deletes the films it no longer has, keeping the rest as they were`() = testing {
         panel.replies["get_vod_streams"] = films(1, 2, 3)
         test.syncVod()
-        val kept = test.catalog.allMovies().associate { it.streamId to it.id }
+        val kept = test.db.everyMovie().associate { it.streamId to it.id }
 
         panel.replies["get_vod_streams"] = films(1, 2)
         test.syncVod()
 
-        assertThat(test.catalog.allMovies().associate { it.streamId to it.id })
+        assertThat(test.db.everyMovie().associate { it.streamId to it.id })
             .containsExactly("1", kept["1"], "2", kept["2"])
     }
 
@@ -68,7 +68,7 @@ class VodResyncTest {
             panel.replies["get_vod_streams"] = reply
             test.syncVod()
 
-            assertWithMessage(reply).that(test.catalog.allMovies().map { it.streamId }).containsExactly("1", "2", "3")
+            assertWithMessage(reply).that(test.db.everyMovie().map { it.streamId }).containsExactly("1", "2", "3")
         }
     }
 
@@ -76,12 +76,12 @@ class VodResyncTest {
     fun `a complete show list deletes the shows it no longer has, keeping the rest as they were`() = testing {
         panel.replies["get_series"] = shows(1, 2, 3)
         test.syncVod()
-        val kept = test.catalog.allSeries().associate { it.seriesId to it.id }
+        val kept = test.db.everySeries().associate { it.seriesId to it.id }
 
         panel.replies["get_series"] = shows(1, 2)
         test.syncVod()
 
-        assertThat(test.catalog.allSeries().associate { it.seriesId to it.id })
+        assertThat(test.db.everySeries().associate { it.seriesId to it.id })
             .containsExactly("1", kept["1"], "2", kept["2"])
     }
 
@@ -94,7 +94,7 @@ class VodResyncTest {
             panel.replies["get_series"] = reply
             test.syncVod()
 
-            assertWithMessage(reply).that(test.catalog.allSeries().map { it.seriesId }).containsExactly("1", "2", "3")
+            assertWithMessage(reply).that(test.db.everySeries().map { it.seriesId }).containsExactly("1", "2", "3")
         }
     }
 
@@ -102,7 +102,7 @@ class VodResyncTest {
     fun `a film page open while a refresh removes the film shows it as it was, without bringing it back`() = testing {
         panel.replies["get_vod_streams"] = films(1, 2)
         test.syncVod()
-        val film = test.catalog.allMovies().single { it.streamId == "1" }
+        val film = test.db.everyMovie().single { it.streamId == "1" }
         val hold = panel.hold("get_vod_info:1")
 
         val opening = async(Dispatchers.Default) { test.catalog.movieDetail(film.id) }
@@ -114,7 +114,7 @@ class VodResyncTest {
         val shown = opening.await()
 
         assertThat(shown).isEqualTo(film)
-        assertThat(test.catalog.allMovies().map { it.streamId }).containsExactly("2")
+        assertThat(test.db.everyMovie().map { it.streamId }).containsExactly("2")
     }
 
     @Test
@@ -124,7 +124,7 @@ class VodResyncTest {
         panel.replies["get_vod_info"] = """{"info": {"releasedate": "2011-09-02"}}"""
         panel.replies["get_vod_streams"] = """[{"stream_id": 3, "name": "Drive", "category_id": "1", "added": "100"}]"""
         test.syncVod()
-        val film = test.catalog.allMovies().single()
+        val film = test.db.everyMovie().single()
         panel.replies["get_vod_info"] = """{"info": {"cast": "Ryan Gosling", "plot": "A driver."}}"""
         val hold = panel.hold("get_vod_info:3")
 
@@ -154,7 +154,7 @@ class VodResyncTest {
         panel.replies["get_series"] =
             """[{"series_id": 7, "name": "Show", "category_id": "1", "last_modified": "100"}]"""
         test.syncVod()
-        val show = test.catalog.allSeries().single()
+        val show = test.db.everySeries().single()
         panel.replies["get_series_info:7"] = """{"info": {"genre": "Drama", "cast": "Someone"}, "episodes": {}}"""
         val hold = panel.hold("get_series_info:7")
 
@@ -181,7 +181,7 @@ class VodResyncTest {
         panel.replies["get_series"] =
             """[{"series_id": 7, "name": "Show", "category_id": "1", "last_modified": "100"}]"""
         test.syncVod()
-        val show = test.catalog.allSeries().single()
+        val show = test.db.everySeries().single()
         panel.replies["get_series_info:7"] = """{"info": {"genre": "Drama", "cast": "Someone"}, "episodes": {}}"""
         panel.replies["/3/search/tv"] = """{"results": [{"id": 22}]}"""
         panel.replies["/3/tv/22"] = """{"id": 22, "overview": "A show."}"""
@@ -213,7 +213,7 @@ class VodResyncTest {
     fun `a show page open while a refresh removes the show shows it as it was, without bringing it back`() = testing {
         panel.replies["get_series"] = shows(1, 2)
         test.syncVod()
-        val show = test.catalog.allSeries().single { it.seriesId == "1" }
+        val show = test.db.everySeries().single { it.seriesId == "1" }
         panel.replies["get_series_info:1"] = """{"info": {"genre": "Drama"}, "episodes": {}}"""
         val hold = panel.hold("get_series_info:1")
 
@@ -227,7 +227,7 @@ class VodResyncTest {
 
         // The page doesn't wait for ever on a show that's gone; playing it says so then.
         assertThat(shown).containsExactly(show)
-        assertThat(test.catalog.allSeries().map { it.seriesId }).containsExactly("2")
+        assertThat(test.db.everySeries().map { it.seriesId }).containsExactly("2")
     }
 
     @Test
@@ -235,7 +235,7 @@ class VodResyncTest {
         panel.replies["get_series"] =
             """[{"series_id": 7, "name": "Show", "category_id": "1", "last_modified": "100"}]"""
         test.syncVod()
-        val show = test.catalog.allSeries().single()
+        val show = test.db.everySeries().single()
         panel.replies["get_series_info:7"] =
             """{"info": {"genre": "Drama", "cast": "Someone", "plot": "A show."}, "episodes": {}}"""
         val hold = panel.hold("get_series_info:7")
@@ -264,7 +264,7 @@ class VodResyncTest {
         panel.replies["get_vod_info"] = """{"info": {"releasedate": "2011-09-02"}}"""
         panel.replies["get_vod_streams"] = """[{"stream_id": 3, "name": "Drive", "added": "100"}]"""
         test.syncVod()
-        val film = test.catalog.allMovies().single()
+        val film = test.db.everyMovie().single()
         panel.replies["/3/search/movie"] = """{"results": [{"id": 11}]}"""
         panel.replies["/3/movie/11"] = """{"id": 11, "overview": "The page's answer."}"""
         val catalog = test.catalogWithTmdb()
@@ -290,12 +290,12 @@ class VodResyncTest {
         panel.replies["get_vod_info"] =
             """{"info": {"releasedate": "2011-09-02", "backdrop_path": ["https://example.com/b.jpg"]}}"""
         test.syncVod()
-        test.catalog.movieDetail(db.movies().all().single().id)
+        test.catalog.movieDetail(db.everyMovie().single().id)
 
         panel.replies["get_vod_streams"] = """[{"stream_id": 3, "name": "Drive", "added": "300"}]"""
         test.syncVod()
 
-        val movie = db.movies().all().single()
+        val movie = db.everyMovie().single()
         assertThat(movie.addedMillis).isEqualTo(300_000L)
         assertThat(movie.releaseDate).isEqualTo(1_314_921_600_000L)
         assertThat(movie.backdropUrl).isEqualTo("https://example.com/b.jpg")

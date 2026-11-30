@@ -5,10 +5,14 @@
  */
 package app.opentv
 
+import android.content.Context
+import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,7 +60,7 @@ class MoreLikeThisTest {
 
     private fun Series.recommending(ids: String) = copy(tmdbRecommendations = ids)
 
-    private suspend fun stored(name: String) = db.movies().all().single { it.name == name }
+    private suspend fun stored(name: String) = db.everyMovie().single { it.name == name }
 
     @Test
     fun `films sharing the film's genre come first, best-rated first, and never the film itself`() = testing {
@@ -262,7 +266,7 @@ class MoreLikeThisTest {
         tmdbId = tmdbId,
     )
 
-    private suspend fun storedShow(name: String) = db.series().all().single { it.name == name }
+    private suspend fun storedShow(name: String) = db.everySeries().single { it.name == name }
 
     @Test
     fun `a show is offered shows sharing its genres, its provider's first, then most shared, never itself`() = testing {
@@ -330,5 +334,55 @@ class MoreLikeThisTest {
 
         assertThat(keyless.map { it.name }).containsExactly("No id", "Long Night")
         assertThat(noId.map { it.name }).containsExactly("Keyless", "Long Night")
+    }
+
+    // ---- Reading a page at a time ---------------------------------------------------------------
+
+    @Test
+    fun `More like this reads the candidates a page at a time, and still offers the best of them all`() = testing {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val cursors = CursorRecorder()
+        val paged = TestCatalog(
+            context,
+            db = Room.inMemoryDatabaseBuilder(context, OpenTvDatabase::class.java)
+                .openHelperFactory(cursors)
+                .allowMainThreadQueries()
+                .build(),
+            cataloguePageSize = 5,
+        )
+        try {
+            val dramas = (1..30).map { movie("Drama $it", genre = "Drama", rating = 1.0 + it * 0.1) }
+            paged.db.movies().upsertAll(
+                listOf(movie("The Quiet Road", genre = "Drama, Crime")) +
+                    dramas.take(12) + movie("Crime drama A", genre = "Crime|Drama", rating = 3.0, tmdbId = "40") +
+                    dramas.slice(12..15) + movie("Drama, the best", genre = "Drama", rating = 9.3) +
+                    dramas.slice(16..23) + movie("Crime drama B", genre = "Crime|Drama", rating = 5.0) +
+                    dramas.drop(24) + movie("Just crime", genre = "Crime", rating = 9.2) +
+                    // Another Version of A, on a later page: one cover, so it mustn't take a place.
+                    movie("Crime drama A, SD", genre = "Crime|Drama", rating = 2.0, tmdbId = "40") +
+                    movie("Untitled").copy(categoryId = "7") +
+                    (1..12).map { movie("Shelf $it", rating = 1.0 + it * 0.3).copy(categoryId = "7") },
+            )
+            paged.db.series().upsertAll(
+                listOf(series("Harbour", genre = "Drama")) +
+                    (1..12).map { series("Show $it", genre = "Drama", rating = it * 0.5) },
+            )
+            val films = paged.db.everyMovie().associateBy { it.name }
+            val harbour = paged.db.everySeries().single { it.name == "Harbour" }
+            cursors.clear()
+
+            val genreMatches = paged.catalog.moreLikeThis(films.getValue("The Quiet Road"), limit = 3)
+            val sameShelf = paged.catalog.moreLikeThis(films.getValue("Untitled"), limit = 3)
+            val shows = paged.catalog.moreLikeThis(harbour, limit = 3)
+
+            assertThat(genreMatches.map { it.name })
+                .containsExactly("Crime drama B", "Crime drama A", "Drama, the best").inOrder()
+            assertThat(sameShelf.map { it.name }).containsExactly("Shelf 12", "Shelf 11", "Shelf 10").inOrder()
+            assertThat(shows.map { it.name }).containsExactly("Show 12", "Show 11", "Show 10").inOrder()
+            val biggest = cursors.reads().maxBy { it.rows }
+            assertWithMessage(biggest.sql).that(biggest.rows).isAtMost(5)
+        } finally {
+            paged.close()
+        }
     }
 }

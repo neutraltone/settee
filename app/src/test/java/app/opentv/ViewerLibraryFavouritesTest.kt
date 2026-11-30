@@ -153,7 +153,7 @@ class ViewerLibraryFavouritesTest {
                 ),
             ),
         )
-        return db.movies().all().single { it.streamId == streamId }
+        return db.everyMovie().single { it.streamId == streamId }
     }
 
     private suspend fun series(seriesId: String, name: String, sourceId: Long = 1): Series {
@@ -171,7 +171,7 @@ class ViewerLibraryFavouritesTest {
                 ),
             ),
         )
-        return db.series().all().single { it.seriesId == seriesId && it.sourceId == sourceId }
+        return db.everySeries().single { it.seriesId == seriesId && it.sourceId == sourceId }
     }
 
     @Test

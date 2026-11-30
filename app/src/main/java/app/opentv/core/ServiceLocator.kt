@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import app.opentv.APP_PREFS
 import app.opentv.BuildConfig
+import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.DATABASE_VERSION
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.Episode
@@ -32,6 +33,7 @@ import app.opentv.data.repo.ChannelLineup
 import app.opentv.data.repo.DownloadedSubtitles
 import app.opentv.data.repo.EpgRepository
 import app.opentv.data.repo.EpisodeTimingsRepository
+import app.opentv.data.repo.ForYouRows
 import app.opentv.data.repo.KeystoreSealer
 import app.opentv.data.repo.OpenSubtitles
 import app.opentv.data.repo.OpenSubtitlesAccount
@@ -120,6 +122,8 @@ object ServiceLocator {
      * test can tell when that work has finished. [crashReportsTo] is where Crash Reports go: Settee's
      * Sentry project by default (none, in a build without its DSN), or a test's own outbox.
      * [makeTorrentEngine] replaces libtorrent, so a test can play a torrent from a fake.
+     * [cataloguePageSize] is how many titles For you, More like this and grouping into titles read at a
+     * time; small in a test, to see them page.
      */
     @Suppress("LongParameterList") // All but context are only passed by tests.
     class Graph(
@@ -134,6 +138,7 @@ object ServiceLocator {
         val captureReconnectMillis: Long = StreamCapture.RECONNECT_BACKOFF_MILLIS,
         private val crashReportsTo: CrashReports.Destination = CrashReports.Destination(BuildConfig.SENTRY_DSN),
         private val makeTorrentEngine: (() -> TorrentEngine)? = null,
+        private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
         // Last, so a test can pass it as a trailing lambda.
         openDatabase: (() -> OpenTvDatabase)? = null,
     ) {
@@ -265,6 +270,7 @@ object ServiceLocator {
                 tmdb = tmdb,
                 wording = errorWording,
                 dispatchers = dispatchers,
+                cataloguePageSize = cataloguePageSize,
             ).apply { staging = appContext.cacheDir }
         }
 
@@ -310,7 +316,10 @@ object ServiceLocator {
         private val lineupSharing = CoroutineScope(SupervisorJob() + dispatchers.default)
 
         /** Every film and show grouped into titles, for lists and covers (ADR 0007). */
-        val titleIndex: TitleIndex by lazy { TitleIndex(database, decoders, dispatchers) }
+        val titleIndex: TitleIndex by lazy { TitleIndex(database, decoders, dispatchers, pageSize = cataloguePageSize) }
+
+        /** For you's Recommended and genre rows for films and shows. */
+        val forYouRows: ForYouRows by lazy { ForYouRows(database, dispatchers, cataloguePageSize) }
 
         val vodQualities: VodQualities by lazy {
             VodQualities(

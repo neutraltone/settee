@@ -114,7 +114,7 @@ class PersonTitlesTest {
         test.syncVod()
         panel.replies["get_vod_info"] = """{"info": {"cast": "Amy Adams"}}"""
 
-        test.catalog.movieDetail(test.db.movies().all().single().id)
+        test.catalog.movieDetail(test.db.everyMovie().single().id)
 
         assertThat(titlesWith("Amy Adams")).containsExactly("Arrival")
     }

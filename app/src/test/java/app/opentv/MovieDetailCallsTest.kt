@@ -34,7 +34,7 @@ class MovieDetailCallsTest {
         test.panel.replies["get_vod_info"] = """{"info": {"releasedate": "2011-09-02"}}"""
         test.syncVod()
         test.panel.asked.clear()
-        val id = test.db.movies().all().single().id
+        val id = test.db.everyMovie().single().id
 
         test.catalog.movieDetail(id)
 
@@ -48,7 +48,7 @@ class MovieDetailCallsTest {
         test.panel.replies["/3/search/movie"] = """{"results": [{"id": 64690}]}"""
         test.syncVod()
         test.panel.asked.clear()
-        val id = test.db.movies().all().single().id
+        val id = test.db.everyMovie().single().id
         val catalog = test.catalogWithTmdb()
         val hold = test.panel.hold("get_vod_info:3")
 

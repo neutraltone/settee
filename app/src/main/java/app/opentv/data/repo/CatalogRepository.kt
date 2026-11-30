@@ -12,6 +12,7 @@ import app.opentv.core.AppDispatchers
 import app.opentv.core.AppSettings
 import app.opentv.core.ErrorWording
 import app.opentv.core.ViewerError
+import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.ChannelCleaned
 import app.opentv.data.db.ChannelDao
 import app.opentv.data.db.OpenTvDatabase
@@ -23,12 +24,10 @@ import app.opentv.data.model.Episode
 import app.opentv.data.model.LiveStreamFormat
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
-import app.opentv.data.model.SeriesRef
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.data.model.StreamKind
 import app.opentv.data.model.personKey
-import app.opentv.data.model.ref
 import app.opentv.data.parser.ChannelNameNormalizer
 import app.opentv.data.parser.GuideAddresses
 import app.opentv.data.parser.M3uParser
@@ -164,6 +163,8 @@ class CatalogRepository(
      */
     val wording: ErrorWording,
     private val dispatchers: AppDispatchers = AppDispatchers(),
+    /** How many titles [MoreLikeThis] reads at a time; small in tests, to see it page. */
+    private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
 ) {
     private val sourceDao = database.sources()
     private val channelDao = database.channels()
@@ -329,90 +330,11 @@ class CatalogRepository(
     /** "Recently Added" series, newest first. Reactive. */
     fun recentlyAddedSeries(limit: Int = 30): Flow<List<Series>> = seriesDao.observeRecentlyAdded(limit)
 
-    /** Every movie, newest first — for a caller that wants to build its own groupings. */
-    suspend fun allMovies(): List<Movie> = withContext(dispatchers.io) { movieDao.all() }
-
-    /** Every series, newest first. */
-    suspend fun allSeries(): List<Series> = withContext(dispatchers.io) { seriesDao.all() }
-
     /** Changes when the movies or what the home rows rank them by do; see [VodViewModel.loadHomeFeeds]. */
     suspend fun movieFingerprint(): String = withContext(dispatchers.io) { movieDao.fingerprint() }
 
     /** Changes when the series or what the home rows rank them by do; see [VodViewModel.loadHomeFeeds]. */
     suspend fun seriesFingerprint(): String = withContext(dispatchers.io) { seriesDao.fingerprint() }
-
-    /**
-     * For you's genre rows for movies, from an ALREADY-LOADED list: [VodViewModel.loadHomeFeeds] reads
-     * [allMovies] once and hands that one list to this and [recommendedMoviesFrom], so opening Movies
-     * scans the (20k-title) table once instead of once per row. Every genre with enough movies the
-     * Profile hasn't [started], the genres of its [recent] ones (local ids, newest first) leading. See
-     * [genreRowsFrom].
-     */
-    suspend fun moviesByGenreFrom(
-        all: List<Movie>,
-        started: Set<Long>,
-        recent: List<Long>,
-        now: Long = System.currentTimeMillis(),
-    ): List<GenreGroup<Movie>> = withContext(dispatchers.default) {
-        val byId = all.associateBy { it.id }
-        genreRowsFrom(all, movieRanking(now), recent.mapNotNull(byId::get), leftOut = { it.id in started })
-    }
-
-    /**
-     * For you's genre rows for series. See [moviesByGenreFrom]. A [dismissed] series is left out and
-     * doesn't lead, as in [recommendedSeriesFrom].
-     */
-    suspend fun seriesByGenreFrom(
-        all: List<Series>,
-        started: Set<SeriesRef>,
-        dismissed: Set<SeriesRef>,
-        recent: List<SeriesRef>,
-        now: Long = System.currentTimeMillis(),
-    ): List<GenreGroup<Series>> = withContext(dispatchers.default) {
-        val byRef = all.associateBy { it.ref }
-        genreRowsFrom(
-            all,
-            seriesRanking(now),
-            recent.filterNot { it in dismissed }.mapNotNull(byRef::get),
-            leftOut = { it.ref in started || it.ref in dismissed },
-        )
-    }
-
-    /**
-     * "Recommended for you" from an ALREADY-LOADED movie list, so the home screen scans the
-     * (20k-title) table once for the whole home feed rather than once per row. See [recommendFrom].
-     * The [started] titles feed the tally and stay out of the row. A movie marked Unwatched isn't
-     * among them, so it can come back.
-     */
-    suspend fun recommendedMoviesFrom(
-        all: List<Movie>,
-        started: Set<Long>,
-        limit: Int = 30,
-        now: Long = System.currentTimeMillis(),
-    ): List<Movie> = withContext(dispatchers.default) {
-        recommendFrom(all, movieRanking(now), limit, tallied = { it.id in started }, leftOut = { it.id in started })
-    }
-
-    /**
-     * "Recommended for you" for series, from an already-loaded list. A [dismissed] series, one removed
-     * from Continue Watching, is neither offered nor tallied, which is stricter than a movie marked
-     * Unwatched, since that one can come back.
-     */
-    suspend fun recommendedSeriesFrom(
-        all: List<Series>,
-        started: Set<SeriesRef>,
-        dismissed: Set<SeriesRef>,
-        limit: Int = 30,
-        now: Long = System.currentTimeMillis(),
-    ): List<Series> = withContext(dispatchers.default) {
-        recommendFrom(
-            all,
-            seriesRanking(now),
-            limit,
-            tallied = { it.ref in started && it.ref !in dismissed },
-            leftOut = { it.ref in started || it.ref in dismissed },
-        )
-    }
 
     // ---- Related by person (Plex-style "click an actor / director") ----------------------------
 
@@ -669,10 +591,8 @@ class CatalogRepository(
     private fun Series.wantsTmdb(now: Long): Boolean =
         backdropUrl == null || plot == null || cast == null || tmdbDue(tmdbAnsweredAt, now)
 
-    private val movieSuggestions =
-        MoreLikeThis(movieDao::picksSharingGenre, movieDao::picksInCategory, movieDao::picksWithTmdbIds)
-    private val seriesSuggestions =
-        MoreLikeThis(seriesDao::picksSharingGenre, seriesDao::picksInCategory, seriesDao::picksWithTmdbIds)
+    private val movieSuggestions = MoreLikeThis(movieDao, cataloguePageSize)
+    private val seriesSuggestions = MoreLikeThis(seriesDao, cataloguePageSize)
 
     /**
      * A film's More like this, from stored data only, so the row never waits on TMDB: the films TMDB
