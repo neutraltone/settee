@@ -5,9 +5,6 @@
  */
 package app.opentv
 
-import androidx.room.withTransaction
-import app.opentv.data.model.Movie
-import app.opentv.data.model.Series
 import app.opentv.ui.VodViewModel
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -70,62 +67,45 @@ class BigCatalogueTest {
     /**
      * [FILMS] films and [SHOWS] shows as a big Xtream panel lists them once their details are in: a
      * 400-character plot, stream and artwork URLs, a cast list, two or three genres, most of them
-     * Drama. In one transaction, a few thousand rows at a time, so the seeding is quick and the test
-     * never holds the whole catalogue in memory.
+     * Drama. SQLite makes the rows itself, one statement a table: built in Kotlin and bound a row at a
+     * time, 40,000 rows took six of the drain's ten seconds on a laptop and over ten on a slow CI runner.
      */
-    private suspend fun seed() {
-        val db = graph.database
-        db.withTransaction {
-            (1..FILMS).chunked(SEED_CHUNK).forEach { ids -> db.movies().upsertAll(ids.map(::film)) }
-            (1..SHOWS).chunked(SEED_CHUNK).forEach { ids -> db.series().upsertAll(ids.map(::show)) }
-        }
+    private fun seed() {
+        val db = graph.database.openHelper.writableDatabase
+        db.execSQL(
+            """
+            WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $FILMS)
+            INSERT INTO movies (id, sourceId, streamId, name, categoryId, posterUrl, rating, year, plot,
+                durationSeconds, containerExtension, streamUrl, addedMillis, backdropUrl, `cast`, genre,
+                tmdbId, director)
+            SELECT i, 1, i, 'The Long Night of Film ' || i || ' (' || (1950 + i % 75) || ')', i % $CATEGORIES,
+                'https://image.example.com/t/p/w600_and_h900_bestv2/poster' || i || '.jpg', (i % 100) / 10.0,
+                1950 + i % 75, ?1, 5400 + i % 3600, 'mkv', 'http://example.com:8080/movie/u/p/' || i || '.mkv',
+                $ADDED + i * $MINUTE, 'https://image.example.com/t/p/w1280/backdrop' || i || '.jpg', ?2,
+                $GENRE_OF_I, $TMDB_FROM + i, 'Director ' || (i % 997)
+            FROM n
+            """,
+            arrayOf<Any>(PLOT, CAST, *GENRES.toTypedArray()),
+        )
+        db.execSQL(
+            """
+            WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $SHOWS)
+            INSERT INTO series (id, sourceId, seriesId, name, categoryId, posterUrl, rating, year, plot,
+                addedMillis, backdropUrl, `cast`, genre, tmdbId)
+            SELECT i, 1, i, 'Harbour Lights ' || i, i % $CATEGORIES,
+                'https://image.example.com/t/p/w600_and_h900_bestv2/series' || i || '.jpg', (i % 100) / 10.0,
+                1990 + i % 35, ?1, $ADDED + i * $MINUTE,
+                'https://image.example.com/t/p/w1280/series-backdrop' || i || '.jpg', ?2, $GENRE_OF_I,
+                $TMDB_FROM + i
+            FROM n
+            """,
+            arrayOf<Any>(PLOT, CAST, *GENRES.toTypedArray()),
+        )
     }
-
-    private fun film(i: Int) = Movie(
-        id = i.toLong(),
-        sourceId = 1,
-        streamId = "$i",
-        name = "The Long Night of Film $i (${1950 + i % 75})",
-        categoryId = "${i % CATEGORIES}",
-        posterUrl = "https://image.example.com/t/p/w600_and_h900_bestv2/poster$i.jpg",
-        rating = (i % 100) / 10.0,
-        year = 1950 + i % 75,
-        plot = PLOT,
-        durationSeconds = 5_400 + i % 3_600,
-        containerExtension = "mkv",
-        streamUrl = "http://example.com:8080/movie/u/p/$i.mkv",
-        addedMillis = ADDED + i * MINUTE,
-        backdropUrl = "https://image.example.com/t/p/w1280/backdrop$i.jpg",
-        cast = CAST,
-        genre = genresOf(i),
-        tmdbId = "${TMDB_FROM + i}",
-        director = "Director ${i % 997}",
-    )
-
-    private fun show(i: Int) = Series(
-        id = i.toLong(),
-        sourceId = 1,
-        seriesId = "$i",
-        name = "Harbour Lights $i",
-        categoryId = "${i % CATEGORIES}",
-        posterUrl = "https://image.example.com/t/p/w600_and_h900_bestv2/series$i.jpg",
-        rating = (i % 100) / 10.0,
-        year = 1990 + i % 35,
-        plot = PLOT,
-        addedMillis = ADDED + i * MINUTE,
-        backdropUrl = "https://image.example.com/t/p/w1280/series-backdrop$i.jpg",
-        cast = CAST,
-        genre = genresOf(i),
-        tmdbId = "${TMDB_FROM + i}",
-    )
-
-    // Four in five share Drama, as on the owner's provider, so Drama's matches run to tens of thousands.
-    private fun genresOf(i: Int) = GENRES[i % GENRES.size]
 
     private companion object {
         const val FILMS = 30_000
         const val SHOWS = 10_000
-        const val SEED_CHUNK = 2_000
         const val CATEGORIES = 40
         const val DRAMA_FILM = 2L
         const val DRAMA_SHOW = 2L
@@ -133,6 +113,7 @@ class BigCatalogueTest {
         const val MINUTE = 60_000L
         const val TMDB_FROM = 100_000
 
+        // Four in five share Drama, as on the owner's provider, so Drama's matches run to tens of thousands.
         val GENRES = listOf(
             "Comedy, Romance",
             "Drama, Crime",
@@ -140,6 +121,10 @@ class BigCatalogueTest {
             "Drama|Romance",
             "Drama, History, War",
         )
+
+        // Row i takes GENRES[i % 5], bound as ?3 to ?7.
+        val GENRE_OF_I = "CASE i % ${GENRES.size} " +
+            GENRES.indices.joinToString(" ") { "WHEN $it THEN ?${it + 3}" } + " END"
 
         const val CAST = "Olivia Hartley, Marcus Delaney, Priya Raman, Tom Okafor, Elena Sorensen, James Whitlock"
 
