@@ -142,7 +142,7 @@ class PlaybackSourcesTest {
     fun `a movie plays with its source's user agent, not the app's`() = testing {
         db.sources().insert(PANEL_SOURCE.copy(userAgent = "Panel/1"))
         db.movies().upsertAll(listOf(movie()))
-        val id = db.movies().all().single().id
+        val id = db.everyMovie().single().id
 
         val playable = sources.forWatching(MediaKey.Movie(id))
 
@@ -163,7 +163,7 @@ class PlaybackSourcesTest {
         db.sources().insert(PANEL_SOURCE.copy(userAgent = "Panel/1"))
         db.movies().upsertAll(listOf(movie()))
         val key = MediaKey.AddonStream(
-            MediaKey.Movie(db.movies().all().single().id),
+            MediaKey.Movie(db.everyMovie().single().id),
             "https://example.org/addon/drive.mp4",
         )
 
@@ -186,7 +186,7 @@ class PlaybackSourcesTest {
         db.sources().insert(PANEL_SOURCE.copy(userAgent = "Panel/1"))
         db.movies().upsertAll(listOf(movie()))
         val key = MediaKey.AddonStream(
-            MediaKey.Movie(db.movies().all().single().id),
+            MediaKey.Movie(db.everyMovie().single().id),
             "https://example.org/addon/drive.mp4",
             mapOf("Referer" to "https://example.org/", "user-agent" to "AddonPlayer/2"),
         )
@@ -257,7 +257,7 @@ class PlaybackSourcesTest {
         db.sources().insert(PANEL_SOURCE.copy(userAgent = "Panel/1"))
         db.movies().upsertAll(listOf(movie()))
         val torrent = TorrentRequest(HASH, fileIndex = 2, trackers = listOf("udp://tracker.example.org:1337"))
-        val key = MediaKey.AddonStream(MediaKey.Movie(db.movies().all().single().id), torrent.uri)
+        val key = MediaKey.AddonStream(MediaKey.Movie(db.everyMovie().single().id), torrent.uri)
 
         val playable = sources.forWatching(key)
 
@@ -279,7 +279,7 @@ class PlaybackSourcesTest {
         db.sources().insert(PANEL_SOURCE)
         db.movies().upsertAll(listOf(movie()))
         torrentsOn = false
-        val key = MediaKey.AddonStream(MediaKey.Movie(db.movies().all().single().id), TorrentRequest(HASH, null).uri)
+        val key = MediaKey.AddonStream(MediaKey.Movie(db.everyMovie().single().id), TorrentRequest(HASH, null).uri)
 
         val playable = sources.forWatching(key)
 
@@ -646,7 +646,7 @@ class PlaybackSourcesTest {
         db.movies().upsertAll(listOf(movie()))
         val finished = db.recordings().insert(recording("/data/rec/news.ts", RecordingStatus.COMPLETED))
 
-        assertThat(sources.isGrowing(MediaKey.Movie(db.movies().all().single().id))).isFalse()
+        assertThat(sources.isGrowing(MediaKey.Movie(db.everyMovie().single().id))).isFalse()
         assertThat(sources.isGrowing(MediaKey.Recording(finished))).isFalse()
     }
 

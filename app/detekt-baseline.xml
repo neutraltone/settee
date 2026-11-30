@@ -189,9 +189,9 @@
     <ID>TooManyFunctions:AppSettings.kt$AppSettings</ID>
     <ID>TooManyFunctions:CatalogRepository.kt$CatalogRepository</ID>
     <ID>TooManyFunctions:Daos.kt$ChannelDao</ID>
-    <ID>TooManyFunctions:Daos.kt$MovieDao</ID>
+    <ID>TooManyFunctions:Daos.kt$MovieDao : LikeThisPicks</ID>
     <ID>TooManyFunctions:Daos.kt$RecordingDao</ID>
-    <ID>TooManyFunctions:Daos.kt$SeriesDao</ID>
+    <ID>TooManyFunctions:Daos.kt$SeriesDao : LikeThisPicks</ID>
     <ID>TooManyFunctions:EpgRepository.kt$EpgRepository</ID>
     <ID>TooManyFunctions:ManagerServer.kt$ManagerServer</ID>
     <ID>TooManyFunctions:OpenTvDatabase.kt$OpenTvDatabase : RoomDatabase</ID>

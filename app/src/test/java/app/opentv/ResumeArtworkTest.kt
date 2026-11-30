@@ -58,7 +58,7 @@ class ResumeArtworkTest {
 
     private suspend fun storedMovie(backdrop: String?): Movie {
         db.movies().upsertAll(listOf(movie(backdrop)))
-        return db.movies().all().single()
+        return db.everyMovie().single()
     }
 
     @Test

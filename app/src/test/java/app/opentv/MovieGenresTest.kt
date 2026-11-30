@@ -159,7 +159,7 @@ class MovieGenresTest {
         test.syncVod()
         test.catalog.awaitBackground()
 
-        assertThat(test.db.movies().all().single().genre).isEqualTo("Crime, Drama")
+        assertThat(test.db.everyMovie().single().genre).isEqualTo("Crime, Drama")
     }
 
     @Test
@@ -171,7 +171,7 @@ class MovieGenresTest {
         test.catalog.awaitBackground()
 
         assertThat(panel.asked.count { it == "get_vod_info:3" }).isEqualTo(1)
-        assertThat(test.db.movies().all().single().genre).isEqualTo("Crime, Drama")
+        assertThat(test.db.everyMovie().single().genre).isEqualTo("Crime, Drama")
     }
 
     @Test
@@ -182,7 +182,7 @@ class MovieGenresTest {
         test.catalog.awaitBackground()
         panel.replies["get_vod_info"] = """{"info": {"backdrop_path": ["https://example.com/b.jpg"]}}"""
 
-        val opened = test.catalog.movieDetail(test.db.movies().all().single().id)
+        val opened = test.catalog.movieDetail(test.db.everyMovie().single().id)
 
         assertThat(opened?.backdropUrl).isEqualTo("https://example.com/b.jpg")
     }

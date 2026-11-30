@@ -11,6 +11,7 @@ import app.opentv.data.model.PlaybackPosition
 import app.opentv.data.model.Series
 import app.opentv.data.repo.ContinueWatchingCard
 import app.opentv.data.repo.GenreGroup
+import app.opentv.data.repo.TitleIndex
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Test
@@ -26,7 +27,6 @@ class GenreRowsTest {
 
     private var now = 1_000L
     private val test = TestCatalog(ApplicationProvider.getApplicationContext()) { now }
-    private val catalog = test.catalog
     private val library = test.viewerLibrary
 
     @After
@@ -90,27 +90,34 @@ class GenreRowsTest {
         play("ep:$seriesId", at)
     }
 
-    private suspend fun movieRows(all: List<Movie>, profileId: Long = 1, at: Long = NOW): List<GenreGroup<Movie>> =
-        catalog.moviesByGenreFrom(
-            all,
+    /** The genre rows once [all] are stored, as Movies builds them (none of them Versions of one title). */
+    private suspend fun movieRows(all: List<Movie>, profileId: Long = 1, at: Long = NOW): List<GenreGroup<Movie>> {
+        test.db.movies().upsertAll(all)
+        return test.forYou.movieFeeds(
+            TitleIndex.Titles.NONE,
             started = library.history.startedMovieIds(profileId),
             recent = library.history.recentMovieIds(profileId),
             now = at,
-        )
+        ).genreRows
+    }
 
-    private suspend fun seriesRows(all: List<Series>): List<GenreGroup<Series>> = catalog.seriesByGenreFrom(
-        all,
-        started = library.history.startedSeries(1),
-        dismissed = library.history.dismissedSeries(1),
-        recent = library.history.recentSeries(1),
-        now = NOW,
-    )
+    /** The genre rows once [all] are stored, as Shows builds them. */
+    private suspend fun seriesRows(all: List<Series>): List<GenreGroup<Series>> {
+        test.db.series().upsertAll(all)
+        return test.forYou.seriesFeeds(
+            TitleIndex.Titles.NONE,
+            started = library.history.startedSeries(1),
+            dismissed = library.history.dismissedSeries(1),
+            recent = library.history.recentSeries(1),
+            now = NOW,
+        ).genreRows
+    }
 
     private fun List<GenreGroup<*>>.genres() = map { it.genre }
 
     @Test
     fun `every genre with enough unwatched titles gets a row, not only the biggest dozen`() = testing {
-        val all = (0 until 15).flatMap { movies("Genre $it", from = it * 100L) }
+        val all = (0 until 15).flatMap { movies("Genre $it", from = 1 + it * 100L) }
 
         assertThat(movieRows(all)).hasSize(15)
     }

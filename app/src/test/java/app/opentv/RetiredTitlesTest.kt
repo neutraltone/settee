@@ -189,7 +189,7 @@ class RetiredTitlesTest {
         panel.replies["get_series"] = shows(8 to "1399")
         test.syncVod()
 
-        assertThat(test.catalog.allSeries().map { it.seriesId }).containsExactly("8")
+        assertThat(test.db.everySeries().map { it.seriesId }).containsExactly("8")
         assertThat(episodesOf("7")).isEmpty()
         assertThat(library.resumeFrom(episode("8", "21"))).isEqualTo(600_000L)
         assertThat(everyPosition()).hasSize(1)
@@ -216,7 +216,7 @@ class RetiredTitlesTest {
     }
 
     private suspend fun movie(streamId: Int): String =
-        "movie:" + test.catalog.allMovies().single { it.streamId == "$streamId" }.id
+        "movie:" + test.db.everyMovie().single { it.streamId == "$streamId" }.id
 
     private suspend fun episodesOf(seriesId: String) = test.catalog.observeEpisodes(1, seriesId).first()
 

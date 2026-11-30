@@ -841,6 +841,49 @@ data class TitlePick(
     val tmdbId: String?,
 )
 
+/**
+ * How many rows a paged read of the catalogue returns at most: For you's and More like this's
+ * [TitlePick]s, about 0.5 MB even with long genre strings, well inside one 2 MB cursor window, and
+ * grouping into titles' [VersionRow]s, under 1 MB even with 100-character names. A big provider's Drama
+ * is tens of thousands of films, which read in one go overflowed the window many times over on a
+ * Fire TV Stick, and garbage collection followed.
+ */
+const val CATALOGUE_PAGE_SIZE = 4_000
+
+/**
+ * What More like this reads from one kind's table, which [MovieDao] and [SeriesDao] each answer from
+ * their own: one interface rather than three function references per kind, as the queries match.
+ */
+interface LikeThisPicks {
+    /** A page of the titles listing [genre], but [excludeId], after id [after]. */
+    suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
+
+    /** A page of [sourceId]'s titles in [categoryId] (all of them, with none), as [picksSharingGenre]. */
+    suspend fun picksInCategory(
+        sourceId: Long,
+        categoryId: String?,
+        excludeId: Long,
+        after: Long,
+        pageSize: Int,
+    ): List<TitlePick>
+
+    /** The titles with any of these TMDB ids. */
+    suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
+}
+
+/**
+ * What For you ranks a show by, without the rest of its row: [TitlePick]'s columns but the TMDB id,
+ * and the provider's id, which a Profile's history names its shows by.
+ */
+data class SeriesPick(
+    val id: Long,
+    val sourceId: Long,
+    val seriesId: String,
+    val genre: String?,
+    val rating: Double?,
+    val addedMillis: Long,
+)
+
 /** Projection for [ChannelDao.channelCountsByCategory]. */
 data class CategoryChannelCount(val sourceId: Long, val categoryId: String, val count: Int)
 
@@ -1041,7 +1084,7 @@ interface GuideRefreshDao {
 }
 
 @Dao
-interface MovieDao {
+interface MovieDao : LikeThisPicks {
     @Query("SELECT COUNT(*) FROM movies WHERE sourceId = :sourceId")
     suspend fun countForSource(sourceId: Long): Int
 
@@ -1070,12 +1113,16 @@ interface MovieDao {
     fun observeRecentlyAdded(limit: Int): Flow<List<Movie>>
 
     /**
-     * Every movie, newest first — the working set for the Kotlin-side feeds (by-genre grouping,
-     * genre-affinity recommendations, more-like-this). One pass over a few thousand rows is cheap;
-     * per-genre `LIKE` queries would multiply round-trips and risk substring false positives.
+     * A page of every film, those with ids after [after], as just what For you ranks by: a big
+     * provider's whole library, even this narrow, overflowed a cursor window on a Fire TV Stick many
+     * times over. See [picksSharingGenre] for why by id.
      */
-    @Query(ALL_MOVIES)
-    suspend fun all(): List<Movie>
+    @Query(MOVIE_PICKS_PAGE)
+    suspend fun picksPage(after: Long, pageSize: Int): List<TitlePick>
+
+    /** These films as just what For you ranks by: a Profile's history, at most 500 at a time. */
+    @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies WHERE id IN (:ids)")
+    suspend fun picksByIds(ids: List<Long>): List<TitlePick>
 
     /** See [RANKED_FINGERPRINT]. */
     @Query("$RANKED_FINGERPRINT FROM movies")
@@ -1189,9 +1236,9 @@ interface MovieDao {
     @Query("SELECT * FROM movies WHERE tmdbId = :tmdbId ORDER BY id")
     suspend fun byTmdbId(tmdbId: String): List<Movie>
 
-    /** Every film as grouping into titles reads it. */
-    @Query("SELECT id, sourceId, name, tmdbId, year, categoryId FROM $MOVIES_TABLE ORDER BY id")
-    suspend fun versionRows(): List<VersionRow>
+    /** A page of the films as grouping into titles reads them; see [MOVIE_VERSION_ROWS_PAGE]. */
+    @Query(MOVIE_VERSION_ROWS_PAGE)
+    suspend fun versionRows(after: Long, pageSize: Int): List<VersionRow>
 
     @Query("SELECT * FROM movies WHERE sourceId = :sourceId AND streamId = :streamId")
     suspend fun byProviderId(sourceId: Long, streamId: String): Movie?
@@ -1205,35 +1252,49 @@ interface MovieDao {
     suspend fun byProviderIds(sourceId: Long, streamIds: List<String>): List<Movie>
 
     /**
-     * The candidates for a film's More like this whose genre string contains [genre], as just what
-     * the ranking reads: a big provider's Drama is thousands of films, too many to load whole on a
-     * Fire TV Stick. A substring match, so [CatalogRepository.moreLikeThis] checks the genre is whole.
+     * A page of the candidates for a film's More like this whose genre string contains [genre], those
+     * with ids after [after], as just what the ranking reads: a big provider's Drama is tens of
+     * thousands of films, which even this narrow overflow a cursor window on a Fire TV Stick. By id
+     * rather than OFFSET, which would step over every earlier page again to find the next. A
+     * substring match, so [CatalogRepository.moreLikeThis] checks the genre is whole.
      */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies
-        WHERE id != :excludeId AND genre LIKE '%' || :genre || '%'
+        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%'
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksSharingGenre(genre: String, excludeId: Long): List<TitlePick>
+    override suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
 
-    /** More like this's candidates for a film with no genre: others from its provider and category. */
+    /**
+     * A page of More like this's candidates for a film with no genre: others from its provider and
+     * category, by id as [picksSharingGenre]. With no category, that's the provider's every film.
+     */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies
-        WHERE sourceId = :sourceId AND id != :excludeId AND (:categoryId IS NULL OR categoryId = :categoryId)
+        WHERE id > :after AND sourceId = :sourceId AND id != :excludeId
+            AND (:categoryId IS NULL OR categoryId = :categoryId)
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksInCategory(sourceId: Long, categoryId: String?, excludeId: Long): List<TitlePick>
+    override suspend fun picksInCategory(
+        sourceId: Long,
+        categoryId: String?,
+        excludeId: Long,
+        after: Long,
+        pageSize: Int,
+    ): List<TitlePick>
 
     /**
      * The films with any of these TMDB ids: TMDB's recommendations for one film, a page of 20, so well
      * inside the bound-variable limit.
      */
     @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies WHERE tmdbId IN (:tmdbIds)")
-    suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
+    override suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
 
-    /** At most a row's worth of films, in no particular order. */
+    /** At most 500 films, such as For you's rows' winners, in no particular order. */
     @Query("SELECT * FROM movies WHERE id IN (:ids)")
     suspend fun byIds(ids: List<Long>): List<Movie>
 
@@ -1389,7 +1450,7 @@ private suspend fun <T> saveOnto(stored: T?, lookedUp: (T) -> T, upsert: suspend
 private fun Movie.creditsUnder(id: Long) = CreditedTitle(id, cast, director, writer, studio)
 
 @Dao
-interface SeriesDao {
+interface SeriesDao : LikeThisPicks {
     @Query("SELECT COUNT(*) FROM series WHERE sourceId = :sourceId")
     suspend fun countForSource(sourceId: Long): Int
 
@@ -1417,9 +1478,17 @@ interface SeriesDao {
     @Query(RECENT_SERIES)
     fun observeRecentlyAdded(limit: Int): Flow<List<Series>>
 
-    /** Every series, newest first — working set for the Kotlin-side by-genre / more-like-this feeds. */
-    @Query(ALL_SERIES)
-    suspend fun all(): List<Series>
+    /** A page of every show, as just what For you ranks by; see [MovieDao.picksPage]. */
+    @Query(SERIES_PICKS_PAGE)
+    suspend fun picksPage(after: Long, pageSize: Int): List<SeriesPick>
+
+    /** These shows as just what For you ranks by; see [MovieDao.picksByIds]. */
+    @Query("SELECT id, sourceId, seriesId, genre, rating, addedMillis FROM series WHERE id IN (:ids)")
+    suspend fun picksByIds(ids: List<Long>): List<SeriesPick>
+
+    /** The ids of these shows of one source: a Profile's history, at most 500 at a time. */
+    @Query("SELECT id FROM series WHERE sourceId = :sourceId AND seriesId IN (:seriesIds)")
+    suspend fun idsByProviderIds(sourceId: Long, seriesIds: List<String>): List<Long>
 
     /** See [RANKED_FINGERPRINT]. */
     @Query("$RANKED_FINGERPRINT FROM series")
@@ -1435,35 +1504,44 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE tmdbId = :tmdbId ORDER BY id")
     suspend fun byTmdbId(tmdbId: String): List<Series>
 
-    /** At most a title's worth of shows, in no particular order. */
+    /** At most 500 shows, such as a title's Versions or For you's rows' winners, in no particular order. */
     @Query("SELECT * FROM series WHERE id IN (:ids)")
     suspend fun byIds(ids: List<Long>): List<Series>
 
-    /** A show's More like this candidates sharing [genre]; see [MovieDao.picksSharingGenre]. */
+    /** A page of a show's More like this candidates sharing [genre]; see [MovieDao.picksSharingGenre]. */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series
-        WHERE id != :excludeId AND genre LIKE '%' || :genre || '%'
+        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%'
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksSharingGenre(genre: String, excludeId: Long): List<TitlePick>
+    override suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
 
-    /** More like this's candidates for a show with no genre: others from its provider and category. */
+    /** A page of More like this's candidates for a show with no genre; see [MovieDao.picksInCategory]. */
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series
-        WHERE sourceId = :sourceId AND id != :excludeId AND (:categoryId IS NULL OR categoryId = :categoryId)
+        WHERE id > :after AND sourceId = :sourceId AND id != :excludeId
+            AND (:categoryId IS NULL OR categoryId = :categoryId)
+        ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksInCategory(sourceId: Long, categoryId: String?, excludeId: Long): List<TitlePick>
+    override suspend fun picksInCategory(
+        sourceId: Long,
+        categoryId: String?,
+        excludeId: Long,
+        after: Long,
+        pageSize: Int,
+    ): List<TitlePick>
 
     /** The shows with any of these TMDB ids; see [MovieDao.picksWithTmdbIds]. */
     @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series WHERE tmdbId IN (:tmdbIds)")
-    suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
+    override suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
 
-    /** Every show as grouping into titles reads it. */
-    @Query("SELECT id, sourceId, name, tmdbId, year, categoryId FROM $SERIES_TABLE ORDER BY id")
-    suspend fun versionRows(): List<VersionRow>
+    /** A page of the shows as grouping into titles reads them; see [MOVIE_VERSION_ROWS_PAGE]. */
+    @Query(SERIES_VERSION_ROWS_PAGE)
+    suspend fun versionRows(after: Long, pageSize: Int): List<VersionRow>
 
     /**
      * Series whose cast credits the person filed under [nameKey], best-rated first. See
@@ -2077,24 +2155,49 @@ internal const val RECENT_MOVIES = "SELECT * FROM movies ORDER BY addedMillis DE
 internal const val RECENT_SERIES = "SELECT * FROM series ORDER BY addedMillis DESC, id DESC LIMIT :limit"
 
 /**
- * Every film, newest first, read straight through the table and sorted, as before `addedMillis` was
- * indexed. Left alone, SQLite walks that index instead and fetches each row out of order by id, which
- * reads the same rows less sequentially. NOT INDEXED keeps the index to Recently Added, which stops at
- * its limit. Consts like these are read by the query-plan tests.
+ * A page of For you's films, by id: the rowid's own order, so each page starts where the last ended
+ * rather than stepping over every earlier one as OFFSET would, and needs no sort. Consts like these
+ * are read by the query-plan tests.
  */
-internal const val ALL_MOVIES = "SELECT * FROM movies NOT INDEXED ORDER BY addedMillis DESC"
+internal const val MOVIE_PICKS_PAGE = """
+    SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies
+    WHERE id > :after ORDER BY id LIMIT :pageSize
+"""
 
-/** Every series, newest first. See [ALL_MOVIES]. */
-internal const val ALL_SERIES = "SELECT * FROM series NOT INDEXED ORDER BY addedMillis DESC"
+/** A page of For you's shows. See [MOVIE_PICKS_PAGE]. */
+internal const val SERIES_PICKS_PAGE = """
+    SELECT id, sourceId, seriesId, genre, rating, addedMillis FROM series
+    WHERE id > :after ORDER BY id LIMIT :pageSize
+"""
 
-/** A category's films, or every film, newest first. See [ALL_MOVIES]. */
+/**
+ * A page of the films grouping into titles reads, by id as [MOVIE_PICKS_PAGE] is. Read whole, 30,000
+ * films' names and ids filled the 2 MB cursor window about twice over (#693).
+ */
+internal const val MOVIE_VERSION_ROWS_PAGE = """
+    SELECT id, sourceId, name, tmdbId, year, categoryId FROM movies
+    WHERE id > :after ORDER BY id LIMIT :pageSize
+"""
+
+/** A page of the shows grouping into titles reads. See [MOVIE_VERSION_ROWS_PAGE]. */
+internal const val SERIES_VERSION_ROWS_PAGE = """
+    SELECT id, sourceId, name, tmdbId, year, categoryId FROM series
+    WHERE id > :after ORDER BY id LIMIT :pageSize
+"""
+
+/**
+ * A category's films, or every film, newest first, read straight through the table and sorted, as
+ * before `addedMillis` was indexed. Left alone, SQLite walks that index instead and fetches each row
+ * out of order by id, which reads the same rows less sequentially. NOT INDEXED keeps the index to
+ * Recently Added, which stops at its limit.
+ */
 internal const val MOVIES_IN_CATEGORY = """
     SELECT * FROM movies NOT INDEXED
     WHERE (:categoryId IS NULL OR categoryId = :categoryId)
     ORDER BY addedMillis DESC, name
 """
 
-/** A category's series, or every series, newest first. See [ALL_MOVIES]. */
+/** A category's series, or every series, newest first. See [MOVIES_IN_CATEGORY]. */
 internal const val SERIES_IN_CATEGORY = """
     SELECT * FROM series NOT INDEXED
     WHERE (:categoryId IS NULL OR categoryId = :categoryId)
