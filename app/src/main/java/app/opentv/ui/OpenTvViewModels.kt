@@ -1214,7 +1214,7 @@ class VodViewModel @JvmOverloads constructor(
         // One row per title, and a title started in any Version counts as started in all (#181).
         val titles = graph.titleIndex.movies.filterNotNull().first()
         val feeds = runCatching {
-            graph.catalogRepository.forYou.movieFeeds(titles, key.started, key.recent)
+            graph.forYouRows.movieFeeds(titles, key.started, key.recent)
         }.getOrNull()
         _recommendedMovies.value = feeds?.recommended.orEmpty()
         _recommendingMovies.value = false
@@ -1242,7 +1242,7 @@ class VodViewModel @JvmOverloads constructor(
         // As in [refreshMovieFeeds]: one row per title, started or dismissed in any Version.
         val titles = graph.titleIndex.series.filterNotNull().first()
         val feeds = runCatching {
-            graph.catalogRepository.forYou.seriesFeeds(titles, key.started, key.dismissed, key.recent)
+            graph.forYouRows.seriesFeeds(titles, key.started, key.dismissed, key.recent)
         }.getOrNull()
         _recommendedSeries.value = feeds?.recommended.orEmpty()
         _recommendingSeries.value = false

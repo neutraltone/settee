@@ -75,16 +75,12 @@ class ForYouRows internal constructor(
         val startedAll = acrossVersions(started, titles::of)
         val recentIds = recent.toHashSet()
         val startedPicks = byIds(startedAll, movieDao::picksByIds)
-        val affinity = genreAffinity(startedPicks, ranking, TitlePick::id, titles::of) { true }
-        val fold = ForYouFold(
-            ranking,
-            TitlePick::id,
-            titles::of,
-            affinity,
+        val history = ForYouFold.History<TitlePick, Long>(
+            affinity = genreAffinity(startedPicks, ranking, TitlePick::id, titles::of) { true },
             leftOut = { it.id in startedAll },
             leadKey = { it.id.takeIf(recentIds::contains) },
-            limit = limit,
         )
+        val fold = ForYouFold(ranking, TitlePick::id, titles::of, history, limit)
         forEachPage(pageSize, TitlePick::id, movieDao::picksPage, fold::add)
         val rows = fold.rows(recent)
         rows.load(byIds(rows.ids, movieDao::byIds), Movie::id)
@@ -109,18 +105,14 @@ class ForYouRows internal constructor(
         val dismissedAll = acrossVersions(seriesIds(dismissed), titles::of)
         val recentRefs = recent.toHashSet()
         val startedPicks = byIds(startedAll, seriesDao::picksByIds)
-        val affinity = genreAffinity(startedPicks, ranking, SeriesPick::id, titles::of) { it.id !in dismissedAll }
-        val fold = ForYouFold(
-            ranking,
-            SeriesPick::id,
-            titles::of,
-            affinity,
+        val history = ForYouFold.History<SeriesPick, SeriesRef>(
+            affinity = genreAffinity(startedPicks, ranking, SeriesPick::id, titles::of) { it.id !in dismissedAll },
             leftOut = { it.id in startedAll || it.id in dismissedAll },
             leadKey = { pick ->
                 SeriesRef(pick.sourceId, pick.seriesId).takeIf { it in recentRefs && pick.id !in dismissedAll }
             },
-            limit = limit,
         )
+        val fold = ForYouFold(ranking, SeriesPick::id, titles::of, history, limit)
         forEachPage(pageSize, SeriesPick::id, seriesDao::picksPage, fold::add)
         val rows = fold.rows(recent)
         rows.load(byIds(rows.ids, seriesDao::byIds), Series::id)
@@ -140,7 +132,7 @@ class ForYouRows internal constructor(
 /**
  * Builds For you's rows from every title of one kind, offered a page at a time, keeping only what can
  * still make a row: per genre, its title count and its best [GENRE_ROW_TITLES]; Recommended's best
- * [limit] by [affinity], and its best [limit] by score alone for when nothing matches. A big
+ * [limit] by [History.affinity], and its best [limit] by score alone for when nothing matches. A big
  * provider's library, held whole even as narrow picks, overflowed a Fire TV Stick's cursor window
  * many times over and left the garbage collector seconds of work (#693).
  *
@@ -149,31 +141,36 @@ class ForYouRows internal constructor(
  *
  * The rules are #181's and ADR 0007's. One row per title: of a title's Versions, its newest by
  * [Ranking.added], the first saved of those added together, stands for it, so a title's Versions are
- * held until every page is in. [leftOut] titles (started or dismissed in any Version) make no row and
- * aren't counted, but those [leadKey] names can still lead the genre rows. Ties fall by id, as they
- * did when every row was read newest first and sorted.
+ * held until every page is in. [History.leftOut] titles (started or dismissed in any Version) make no
+ * row and aren't counted, but those [History.leadKey] names can still lead the genre rows. Ties fall
+ * by id, as they did when every row was read newest first and sorted.
+ *
+ * [P] is one kind's pick (a film's or a show's), and [K] what the Profile's recent titles name one
+ * by: a film's local id, a show's [SeriesRef].
  */
-@Suppress("LongParameterList") // What tells one kind's titles apart: a film's rules and a show's differ in each.
-internal class ForYouFold<P : Any>(
+internal class ForYouFold<P : Any, K : Any>(
     private val ranking: Ranking<P>,
     private val idOf: (P) -> Long,
     private val titleOf: (Long) -> TitleIndex.Title?,
-    /** How many of the Profile's titles list each genre; see [genreAffinity]. */
-    private val affinity: Map<String, Int>,
-    private val leftOut: (P) -> Boolean,
-    /**
-     * What the Profile's recent titles name this one by, or null if it isn't one of them or can't
-     * lead the genre rows: only those are kept, as every title's would be the whole library again.
-     */
-    private val leadKey: (P) -> Any?,
+    private val history: History<P, K>,
     private val limit: Int,
 ) {
+    /**
+     * What the Profile's history says of each pick, which a film's rules and a show's tell apart.
+     * [affinity] is how many of the Profile's titles list each genre (see [genreAffinity]); a
+     * [leftOut] pick makes no row; [leadKey] is what the Profile's recent titles name a pick by, or
+     * null if it isn't one of them or can't lead the genre rows: only those are kept, as every
+     * title's would be the whole library again.
+     */
+    class History<P, K>(val affinity: Map<String, Int>, val leftOut: (P) -> Boolean, val leadKey: (P) -> K?)
+
     private val newestVersions = HashMap<TitleIndex.Title, P>()
     private val counts = HashMap<String, Int>()
-    private val genreBest = HashMap<String, Best<Scored>>()
-    private val matching = Best(limit, compareByDescending<Matched> { it.affinity }.thenBy(BEST_FIRST) { it.scored })
-    private val topRated = Best(limit, BEST_FIRST)
-    private val leads = HashMap<Any, P>()
+    private val genreBest = HashMap<String, TopRanked<Scored>>()
+    private val matching =
+        TopRanked(limit, compareByDescending<Matched> { it.affinity }.thenBy(BEST_FIRST) { it.scored })
+    private val topRated = TopRanked(limit, BEST_FIRST)
+    private val leads = HashMap<K, P>()
 
     fun add(pick: P) {
         val title = titleOf(idOf(pick))
@@ -186,9 +183,9 @@ internal class ForYouFold<P : Any>(
 
     /**
      * The rows, once every title has been [add]ed, the genres of [recent] (the titles the Profile
-     * played last, newest first, named as [leadKey] names them) leading.
+     * played last, newest first, named as [History.leadKey] names them) leading.
      */
-    fun rows(recent: List<Any>): ForYouIds {
+    fun rows(recent: List<K>): ForYouIds {
         newestVersions.values.forEach(::take)
         newestVersions.clear()
         val shown = counts.filterValues { it >= GENRE_ROW_MIN_TITLES }
@@ -213,17 +210,17 @@ internal class ForYouFold<P : Any>(
     }
 
     private fun take(pick: P) {
-        leadKey(pick)?.let { leads[it] = pick }
-        if (leftOut(pick)) return
+        history.leadKey(pick)?.let { leads[it] = pick }
+        if (history.leftOut(pick)) return
         // Scored once each, rather than on every comparison.
         val scored = Scored(idOf(pick), ranking.score(pick), ranking.added(pick))
         val genres = splitGenres(ranking.genre(pick))
         for (genre in genres) {
             counts[genre] = (counts[genre] ?: 0) + 1
-            genreBest.getOrPut(genre) { Best(GENRE_ROW_TITLES, BEST_FIRST) }.offer(scored)
+            genreBest.getOrPut(genre) { TopRanked(GENRE_ROW_TITLES, BEST_FIRST) }.offer(scored)
         }
         topRated.offer(scored)
-        val match = genres.sumOf { affinity[it] ?: 0 }
+        val match = genres.sumOf { history.affinity[it] ?: 0 }
         if (match > 0) matching.offer(Matched(scored, match))
     }
 
@@ -240,7 +237,7 @@ internal class ForYouFold<P : Any>(
 /**
  * How many of a Profile's titles list each genre, from [picks], every Version of the titles it has
  * started, read by id: each title counted once, by its newest Version's genres as [ForYouFold] keeps
- * it, and only those [tallied] keeps.
+ * it, and only those [tallied] keeps. A pick the index hasn't grouped yet is a title of its own.
  */
 internal fun <P> genreAffinity(
     picks: List<P>,
@@ -249,8 +246,8 @@ internal fun <P> genreAffinity(
     titleOf: (Long) -> TitleIndex.Title?,
     tallied: (P) -> Boolean,
 ): Map<String, Int> {
-    val newest = picks.groupBy { titleOf(idOf(it)) ?: idOf(it) }.values.map { versions ->
-        versions.minWith(compareByDescending(ranking.added).thenBy(idOf))
+    val newest = picks.groupBy { titleOf(idOf(it)) }.flatMap { (title, versions) ->
+        if (title == null) versions else listOf(versions.minWith(compareByDescending(ranking.added).thenBy(idOf)))
     }
     val affinity = HashMap<String, Int>()
     for (pick in newest) {
@@ -263,33 +260,3 @@ internal fun <P> genreAffinity(
 /** [ids] and every other Version of the titles they're Versions of. */
 internal fun acrossVersions(ids: Collection<Long>, titleOf: (Long) -> TitleIndex.Title?): Set<Long> =
     ids.flatMapTo(HashSet()) { id -> titleOf(id)?.versionIds?.asList() ?: listOf(id) }
-
-/** Every row [read] returns, a page of at most [pageSize] at a time, each read from after the last one's last id. */
-internal suspend fun <P> forEachPage(
-    pageSize: Int,
-    idOf: (P) -> Long,
-    read: suspend (after: Long, pageSize: Int) -> List<P>,
-    each: (P) -> Unit,
-) {
-    var after = Long.MIN_VALUE
-    do {
-        val page = read(after, pageSize)
-        page.forEach(each)
-        page.lastOrNull()?.let { after = idOf(it) }
-    } while (page.size >= pageSize)
-}
-
-/** Best first, at most [room], however many are offered: a sorted list each offer goes into by binary search. */
-private class Best<E>(private val room: Int, private val order: Comparator<E>) {
-    private val kept = ArrayList<E>(room + 1)
-
-    fun offer(item: E) {
-        val at = kept.binarySearch(item, order).let { if (it < 0) -it - 1 else it }
-        if (at < room) {
-            kept.add(at, item)
-            if (kept.size > room) kept.removeAt(kept.lastIndex)
-        }
-    }
-
-    fun items(): List<E> = kept
-}

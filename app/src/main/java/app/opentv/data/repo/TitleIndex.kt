@@ -6,10 +6,12 @@
 package app.opentv.data.repo
 
 import androidx.annotation.VisibleForTesting
+import androidx.room.Transactor
+import androidx.room.useReaderConnection
 import app.opentv.core.AppDispatchers
+import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.MOVIES_TABLE
 import app.opentv.data.db.OpenTvDatabase
-import app.opentv.data.db.PICKS_PAGE_SIZE
 import app.opentv.data.db.SERIES_TABLE
 import app.opentv.data.model.SourceCategoryName
 import app.opentv.data.model.StreamKind
@@ -62,8 +64,8 @@ class TitleIndex(
     private val dispatchers: AppDispatchers = AppDispatchers(),
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.default),
     private val regroupGap: (tookMillis: Long) -> Long = ::regroupGapMillis,
-    /** How many rows one read returns at most; see [PICKS_PAGE_SIZE]. */
-    private val pageSize: Int = PICKS_PAGE_SIZE,
+    /** How many rows one read returns at most; see [CATALOGUE_PAGE_SIZE]. */
+    private val pageSize: Int = CATALOGUE_PAGE_SIZE,
 ) {
     /** One title: its Versions' row ids, and its cover's badge (see [titleBadge]). */
     class Title internal constructor(val versionIds: LongArray, val badge: String?)
@@ -97,7 +99,7 @@ class TitleIndex(
     val movies: StateFlow<Titles?> =
         titlesOf(
             MOVIES_TABLE,
-            { everyPage(pageSize, db.movies()::versionRows) },
+            { db.everyRow(pageSize, db.movies()::versionRows) },
             db.categories().observeNames(StreamKind.MOVIE),
         )
 
@@ -105,7 +107,7 @@ class TitleIndex(
     val series: StateFlow<Titles?> =
         titlesOf(
             SERIES_TABLE,
-            { everyPage(pageSize, db.series()::versionRows) },
+            { db.everyRow(pageSize, db.series()::versionRows) },
             db.categories().observeNames(StreamKind.SERIES),
         )
 
@@ -168,8 +170,9 @@ class TitleIndex(
     // both passes writing, films and shows together can take a tenth of a core. A change of category
     // names, or a retry after a failed read, starts afresh without the gap; neither pass writes those.
     //
-    // Read a page at a time, so no cursor needs a second window however big the catalogue (#693). A
-    // refresh writing between two pages invalidates the table again, so it's read afresh once settled.
+    // Read a page at a time, so no cursor needs a second window however big the catalogue (#693), in
+    // one read transaction ([everyRow]), so the pages are a snapshot. A refresh writing meanwhile
+    // invalidates the table again, so it's read afresh once settled.
     //
     // No gap after an empty table: on a first setup that's grouped before the catalogue arrives, and
     // waiting out a gap then would leave every list showing each title's Versions apart for minutes.
@@ -297,17 +300,18 @@ private const val RETRY_MILLIS = 30_000L
 /** How many titles are grouped between checks that the work is still wanted. */
 private const val CHECK_EVERY = 500
 
-/** Every row [read] returns, at most [pageSize] at a time, each page read from after the last one's last id. */
-private suspend fun everyPage(
+/**
+ * Every row [read] returns, a page at a time ([forEachPage]), all in one read transaction: a
+ * snapshot, as the single query before paging was. Read outside one, a refresh writing between two
+ * pages could move a Version from a page not yet read to one already read, and the grouping would
+ * show that title's Versions apart until the next. Deferred, so it takes no write lock and a refresh
+ * writes on meanwhile, rather than waiting on every page.
+ */
+private suspend fun OpenTvDatabase.everyRow(
     pageSize: Int,
     read: suspend (after: Long, pageSize: Int) -> List<VersionRow>,
-): List<VersionRow> {
-    val rows = ArrayList<VersionRow>()
-    var after = Long.MIN_VALUE
-    do {
-        val page = read(after, pageSize)
-        rows += page
-        page.lastOrNull()?.let { after = it.id }
-    } while (page.size >= pageSize)
-    return rows
+): List<VersionRow> = useReaderConnection { connection ->
+    connection.withTransaction(Transactor.SQLiteTransactionType.DEFERRED) {
+        ArrayList<VersionRow>().also { rows -> forEachPage(pageSize, VersionRow::id, read, rows::add) }
+    }
 }

@@ -10,8 +10,8 @@ import androidx.room.Room
 import app.opentv.core.AppDispatchers
 import app.opentv.core.AppSettings
 import app.opentv.core.ErrorWording
+import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.OpenTvDatabase
-import app.opentv.data.db.PICKS_PAGE_SIZE
 import app.opentv.data.model.EpgChannelAlias
 import app.opentv.data.model.Programme
 import app.opentv.data.remote.StalkerApi
@@ -21,6 +21,7 @@ import app.opentv.data.repo.CatalogRepository
 import app.opentv.data.repo.CatalogueRefresh
 import app.opentv.data.repo.ChannelLineup
 import app.opentv.data.repo.EpgRepository
+import app.opentv.data.repo.ForYouRows
 import app.opentv.data.repo.LookupPace
 import app.opentv.data.repo.ProviderRenames
 import app.opentv.data.repo.SourceRepository
@@ -47,8 +48,8 @@ class TestCatalog(
         .build(),
     /** A [TestGraph]'s, for a test that waits for this catalogue's work through it. */
     private val dispatchers: AppDispatchers = AppDispatchers(),
-    /** How many rows More like this reads a page at a time. */
-    private val picksPageSize: Int = PICKS_PAGE_SIZE,
+    /** How many rows More like this and [forYou] read a page at a time. */
+    private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
     // Last, so a test can pass it as a trailing lambda.
     private val clock: () -> Long = { 0L },
 ) {
@@ -89,11 +90,14 @@ class TestCatalog(
         tmdb = TmdbClient(panel.http, tmdbKey),
         wording = ErrorWording(context, onTelevision = false),
         dispatchers = dispatchers,
-        picksPageSize = picksPageSize,
+        cataloguePageSize = cataloguePageSize,
     ).apply {
         lookupPace = LookupPace(pauseMillis = 0, providerGapMillis = 0)
         staging = this@TestCatalog.staging
     }
+
+    /** For you's rows over this catalogue's database, as the app's graph wires them. */
+    val forYou = ForYouRows(db, dispatchers, cataloguePageSize)
 
     val settings: AppSettings = AppSettings.get(context)
 

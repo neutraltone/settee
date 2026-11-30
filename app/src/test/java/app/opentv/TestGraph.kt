@@ -22,8 +22,8 @@ import androidx.test.core.app.ApplicationProvider
 import app.opentv.core.AppDispatchers
 import app.opentv.core.CrashReports
 import app.opentv.core.ServiceLocator
+import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.OpenTvDatabase
-import app.opentv.data.db.PICKS_PAGE_SIZE
 import app.opentv.player.DecoderList
 import app.opentv.player.DeviceDecoders
 import app.opentv.recording.RecordingStorage
@@ -86,7 +86,7 @@ import org.robolectric.Shadows.shadowOf
  * runs, on the thread running it, for a test that counts reads. [openRecordingFile] and
  * [captureReconnectMillis] are the graph's own, for a recording's storage and its reconnects.
  * [crashReportsTo] too: no Crash Reports, as in a debug build, unless a test gives them somewhere to go.
- * [picksPageSize] is the graph's own, and [openHelperFactory] wraps the database's connections, such
+ * [cataloguePageSize] is the graph's own, and [openHelperFactory] wraps the database's connections, such
  * as a [CursorRecorder] counting the rows each query returns.
  */
 // Each parameter is a Graph setting a test may need, and each function one of the ways a test waits;
@@ -106,7 +106,7 @@ class TestGraph(
     private val openRecordingFile: ((String) -> RecordingStorage.Sink)? = null,
     private val captureReconnectMillis: Long = StreamCapture.RECONNECT_BACKOFF_MILLIS,
     private val crashReportsTo: CrashReports.Destination = CrashReports.Destination(dsn = ""),
-    private val picksPageSize: Int = PICKS_PAGE_SIZE,
+    private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
     private val openHelperFactory: SupportSQLiteOpenHelper.Factory? = null,
 ) : TestRule,
     IdlingResource {
@@ -149,7 +149,7 @@ class TestGraph(
             openRecordingFile = openRecordingFile,
             captureReconnectMillis = captureReconnectMillis,
             crashReportsTo = crashReportsTo,
-            picksPageSize = picksPageSize,
+            cataloguePageSize = cataloguePageSize,
         ) { openDatabase().also { opened = true } }
     }
 

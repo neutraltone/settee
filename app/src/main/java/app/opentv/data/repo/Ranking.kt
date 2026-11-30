@@ -40,3 +40,40 @@ private const val UNTRUSTED_RATING = 9.5
 private const val AVERAGE_RATING = 6.0
 private const val NEW_BONUS = 2.0
 private const val NEW_FOR_MILLIS = 365 * 86_400_000.0
+
+/**
+ * The best [room] items offered so far, best first by [order], however many are offered: For you and
+ * More like this keep only their winners this way while a big catalogue goes past a page at a time
+ * (#693). A sorted list each offer goes into by binary search, as a heap would give its winners back
+ * out of order, and [room] is a row's worth, so moving a few references along is cheap.
+ *
+ * [sameAs], when given, says two items stand for one title: an offer like a kept item replaces it if
+ * it ranks better, and is dropped if not, so each title is kept once, at its best. Without it no
+ * kept item is looked through, as For you's titles are already one per title when offered.
+ */
+internal class TopRanked<E>(
+    private val room: Int,
+    private val order: Comparator<E>,
+    private val sameAs: ((E, E) -> Boolean)? = null,
+) {
+    private val kept = ArrayList<E>(room + 1)
+
+    fun offer(item: E) {
+        if (sameAs != null) {
+            val same = kept.firstOrNull { sameAs(it, item) }
+            if (same != null) {
+                if (order.compare(item, same) >= 0) return
+                // Better than the kept one, so it lands inside the room that one leaves.
+                kept.remove(same)
+            }
+        }
+        val at = kept.binarySearch(item, order).let { if (it < 0) -it - 1 else it }
+        if (at < room) {
+            kept.add(at, item)
+            if (kept.size > room) kept.removeAt(kept.lastIndex)
+        }
+    }
+
+    /** What's kept, best first. */
+    fun items(): List<E> = kept
+}

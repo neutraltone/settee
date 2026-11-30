@@ -24,7 +24,6 @@ import org.robolectric.annotation.Config
 class RecommendationsTest {
 
     private val test = TestCatalog(ApplicationProvider.getApplicationContext())
-    private val catalog = test.catalog
     private val library = test.viewerLibrary
 
     @After
@@ -91,7 +90,7 @@ class RecommendationsTest {
     ): List<Long> {
         test.db.movies().upsertAll(all)
         val history = library.history
-        return catalog.forYou.movieFeeds(
+        return test.forYou.movieFeeds(
             TitleIndex.Titles.NONE,
             history.startedMovieIds(profileId),
             history.recentMovieIds(profileId),
@@ -104,7 +103,7 @@ class RecommendationsTest {
     private suspend fun recommendedSeries(all: List<Series>, profileId: Long = 1, limit: Int = 30): List<Long> {
         test.db.series().upsertAll(all)
         val history = library.history
-        return catalog.forYou.seriesFeeds(
+        return test.forYou.seriesFeeds(
             TitleIndex.Titles.NONE,
             history.startedSeries(profileId),
             history.dismissedSeries(profileId),

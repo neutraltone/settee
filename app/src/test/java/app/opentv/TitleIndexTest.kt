@@ -19,6 +19,8 @@ import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.regroupGapMillis
 import app.opentv.player.DecoderSize
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
@@ -49,12 +51,16 @@ class TitleIndexTest {
     private val filmListReads = AtomicInteger()
     private val showListReads = AtomicInteger()
 
+    /** Every statement Room reports, in order, for a test of what runs inside a transaction. */
+    private val statements = CopyOnWriteArrayList<String>()
+
     /** Where Room reports each query; drained by [listReads] so a late report isn't missed. */
     private val queryLog = Executors.newSingleThreadExecutor()
     private val db = Room.inMemoryDatabaseBuilder(context, OpenTvDatabase::class.java)
         .allowMainThreadQueries()
         .setQueryCallback(
             { sql, _ ->
+                statements += sql.trim()
                 if (sql.trim().startsWith(FILM_LIST)) filmListReads.incrementAndGet()
                 if (sql.trim().startsWith(SHOW_LIST)) showListReads.incrementAndGet()
             },
@@ -124,6 +130,31 @@ class TitleIndexTest {
             paged.close()
         }
     }
+
+    @Test
+    fun `the films are grouped from one snapshot of their pages, so a refresh between two can't split a title`(): Unit =
+        runBlocking {
+            db.movies().upsertAll((1L..5L).map { movie(it, "EN - Film $it (2007)", "en", tmdbId = "$it") })
+            val paged = TitleIndex(db, stick, pageSize = 2)
+            try {
+                paged.movies.filterNotNull().first()
+            } finally {
+                paged.close()
+            }
+            queryLog.submit {}.get()
+
+            // Room's log leaves out the BEGIN of a read transaction, so its END is what shows one: the
+            // pages end inside a transaction that started before the first, with none ending or
+            // starting between them. Read outside one, the next to start or end after the pages is a
+            // BEGIN, if any.
+            val log = statements.toList()
+            val pages = log.indices.filter { log[it].startsWith(FILM_LIST) }
+            fun bounds(sql: String) = sql.startsWith("BEGIN") || sql.startsWith("END TRANSACTION")
+            val shown = log.joinToString("\n")
+            assertWithMessage(shown).that(pages).hasSize(3)
+            assertWithMessage(shown).that(log.subList(pages.first(), pages.last()).none(::bounds)).isTrue()
+            assertWithMessage(shown).that(log.drop(pages.last()).firstOrNull(::bounds)).isEqualTo("END TRANSACTION")
+        }
 
     @Test
     fun `a list keeps the first row of each title`(): Unit = runBlocking {

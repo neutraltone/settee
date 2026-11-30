@@ -348,7 +348,7 @@ class MoreLikeThisTest {
                 .openHelperFactory(cursors)
                 .allowMainThreadQueries()
                 .build(),
-            picksPageSize = 5,
+            cataloguePageSize = 5,
         )
         try {
             val dramas = (1..30).map { movie("Drama $it", genre = "Drama", rating = 1.0 + it * 0.1) }

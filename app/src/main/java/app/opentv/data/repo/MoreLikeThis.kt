@@ -5,13 +5,13 @@
  */
 package app.opentv.data.repo
 
-import app.opentv.data.db.PICKS_PAGE_SIZE
+import app.opentv.data.db.CATALOGUE_PAGE_SIZE
+import app.opentv.data.db.LikeThisPicks
 import app.opentv.data.db.TitlePick
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.knownTmdbId
 import app.opentv.data.model.recommendedTmdbIds
-import kotlinx.coroutines.flow.flow
 
 /** What a title's More like this is chosen for: a film or a show, as far as choosing reads it. */
 internal data class LikeThis(
@@ -52,17 +52,10 @@ internal fun Series.likeThis(withTmdb: Boolean) = LikeThis(
  * title itself or another Version of it.
  */
 internal class MoreLikeThis(
-    private val sharingGenre: suspend (genre: String, excludeId: Long, after: Long, pageSize: Int) -> List<TitlePick>,
-    private val inCategory: suspend (
-        sourceId: Long,
-        categoryId: String?,
-        excludeId: Long,
-        after: Long,
-        pageSize: Int,
-    ) -> List<TitlePick>,
-    private val withTmdbIds: suspend (List<String>) -> List<TitlePick>,
-    /** How many candidates one read returns at most; see [PICKS_PAGE_SIZE]. */
-    private val pageSize: Int = PICKS_PAGE_SIZE,
+    /** The films' table or the shows'. */
+    private val candidates: LikeThisPicks,
+    /** How many candidates one read returns at most; see [CATALOGUE_PAGE_SIZE]. */
+    private val pageSize: Int = CATALOGUE_PAGE_SIZE,
 ) {
     /** The ids of [title]'s suggestions, best first, at most [limit]. */
     suspend fun idsFor(title: LikeThis, limit: Int, now: Long): List<Long> {
@@ -76,7 +69,7 @@ internal class MoreLikeThis(
         }
         recommended(title).forEach(::take)
         if (picked.size < limit) {
-            sharingGenres(title, now, Best(limit - picked.size, picked.keys, titles)).forEach(::take)
+            sharingGenres(title, now, Taken(limit - picked.size, picked.keys, titles)).forEach(::take)
         }
         return picked.keys.toList()
     }
@@ -85,7 +78,7 @@ internal class MoreLikeThis(
         val ids = title.recommended.filter { it != title.tmdbId }.distinct()
         if (ids.isEmpty()) return emptyList()
         val place = ids.withIndex().associate { (index, id) -> id to index }
-        return withTmdbIds(ids).sortedWith(
+        return candidates.picksWithTmdbIds(ids).sortedWith(
             compareByDescending<TitlePick> { it.sourceId == title.sourceId }
                 .thenBy { place[knownTmdbId(it.tmdbId)] ?: Int.MAX_VALUE }
                 .thenBy { it.id },
@@ -95,9 +88,11 @@ internal class MoreLikeThis(
     /**
      * Ranked by the rules For you uses ([score]), after the two that matter more for "like this": its
      * own provider's first, then those sharing the most of its genres. With no genre, its category's.
-     * Each page goes into [best] and is dropped, so only the winners are kept, however many match.
+     * Each page goes into the best [Taken.room] and is dropped, so only the winners are kept, however
+     * many match. One per TMDB id: a title matching two genres comes again in the second's pages,
+     * ranked lower there (a later genre), so its first, better, offer is the one that counts.
      */
-    private suspend fun sharingGenres(title: LikeThis, now: Long, best: Best): List<TitlePick> {
+    private suspend fun sharingGenres(title: LikeThis, now: Long, taken: Taken): List<TitlePick> {
         val genres = splitGenres(title.genre)
         val ranking = Ranking(TitlePick::genre, TitlePick::rating, TitlePick::addedMillis, now)
         val order = compareByDescending<Candidate> { it.pick.sourceId == title.sourceId }
@@ -107,58 +102,46 @@ internal class MoreLikeThis(
             // first genre it matched, then by id, so ties fall as they did then.
             .thenBy { it.genreIndex }
             .thenBy { it.pick.id }
+        val best = TopRanked(taken.room, order, Candidate::sameTitle)
+        fun offer(candidate: Candidate) {
+            if (!taken.has(candidate)) best.offer(candidate)
+        }
         if (genres.isEmpty()) {
-            pages { after -> inCategory(title.sourceId, title.categoryId, title.id, after, pageSize) }
-                .collect { best.offer(Candidate(it, shared = 0, genreIndex = 0), order) }
+            forEachPage(
+                pageSize,
+                TitlePick::id,
+                { after, size -> candidates.picksInCategory(title.sourceId, title.categoryId, title.id, after, size) },
+            ) { offer(Candidate(it, shared = 0, genreIndex = 0)) }
         } else {
             genres.forEachIndexed { index, genre ->
-                pages { after -> sharingGenre(genre, title.id, after, pageSize) }.collect { pick ->
+                forEachPage(
+                    pageSize,
+                    TitlePick::id,
+                    { after, size -> candidates.picksSharingGenre(genre, title.id, after, size) },
+                ) { pick ->
                     val shared = splitGenres(pick.genre).count(genres::contains)
-                    if (shared > 0) best.offer(Candidate(pick, shared, index), order)
+                    if (shared > 0) offer(Candidate(pick, shared, index))
                 }
             }
         }
-        return best.picks()
+        return best.items().map { it.pick }
     }
 
-    /** Every row [read] returns, a page at a time, each page read from after the last one's last id. */
-    private fun pages(read: suspend (after: Long) -> List<TitlePick>) = flow {
-        var after = Long.MIN_VALUE
-        do {
-            val page = read(after)
-            page.forEach { emit(it) }
-            page.lastOrNull()?.let { after = it.id }
-        } while (page.size >= pageSize)
-    }
+    private class Candidate(val pick: TitlePick, val shared: Int, val genreIndex: Int) {
+        // Worked out once each, rather than on every comparison with what's kept.
+        val tmdbId: String? = knownTmdbId(pick.tmdbId)
 
-    private class Candidate(val pick: TitlePick, val shared: Int, val genreIndex: Int)
+        fun sameTitle(other: Candidate): Boolean =
+            pick.id == other.pick.id || (tmdbId != null && tmdbId == other.tmdbId)
+    }
 
     /**
-     * The best [room] candidates so far, one per TMDB id, leaving out [takenIds] and [takenTmdbIds],
-     * which [idsFor] has already filled the row with: so the row still fills to its limit, as it did
-     * when every candidate was kept. A title matching two genres comes again in the second's pages,
-     * ranked lower there (a later genre), so its first, better, offer is the one that counts.
+     * The [room] left in the row, and what [idsFor] has already filled it with, by id and TMDB id: left
+     * out of the genre matches, so the row still fills to its limit, as it did when every candidate
+     * was kept.
      */
-    private class Best(val room: Int, val takenIds: Set<Long>, val takenTmdbIds: Set<String>) {
-        private val kept = ArrayList<Candidate>(room + 1)
-
-        fun offer(candidate: Candidate, order: Comparator<Candidate>) {
-            val pick = candidate.pick
-            val tmdbId = knownTmdbId(pick.tmdbId)
-            val taken = pick.id in takenIds || (tmdbId != null && tmdbId in takenTmdbIds)
-            val same = kept.firstOrNull {
-                it.pick.id == pick.id || (tmdbId != null && knownTmdbId(it.pick.tmdbId) == tmdbId)
-            }
-            if (taken || (same != null && order.compare(candidate, same) >= 0)) return
-            // Better than a kept one, so it lands inside the room that one leaves.
-            same?.let(kept::remove)
-            val at = kept.binarySearch(candidate, order).let { if (it < 0) -it - 1 else it }
-            if (at < room) {
-                kept.add(at, candidate)
-                if (kept.size > room) kept.removeAt(kept.lastIndex)
-            }
-        }
-
-        fun picks(): List<TitlePick> = kept.map { it.pick }
+    private class Taken(val room: Int, val ids: Set<Long>, val tmdbIds: Set<String>) {
+        fun has(candidate: Candidate): Boolean =
+            candidate.pick.id in ids || (candidate.tmdbId != null && candidate.tmdbId in tmdbIds)
     }
 }

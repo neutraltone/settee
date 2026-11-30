@@ -42,7 +42,7 @@ class VodHomeFeedsTest {
     val testGraph = TestGraph(
         name = "vod-home-feeds-test",
         statements = { sql -> statements += sql.trim() },
-        picksPageSize = PAGE,
+        cataloguePageSize = PAGE,
         openHelperFactory = cursors,
     )
 
@@ -454,6 +454,12 @@ class VodHomeFeedsTest {
     /**
      * For you's rows as #181 and ADR 0007 describe them, worked out the slow way from every row at once.
      * A show's provider id is its row id here, so ids stand in for the shows' refs.
+     *
+     * A reference written here, as the code it mirrors is gone: `recommendFrom` and `genreRowsFrom` in
+     * `Ranking.kt`, which ranked every row read at once, until #693 deleted them for
+     * [app.opentv.data.repo.ForYouFold]. Checked against those on origin/main when #693 was written:
+     * the same rows from the same seeded catalogue. Keep it the slow, obvious way, rather than sharing
+     * code with the fold it checks.
      */
     private fun expectedFeeds(
         rows: List<Ranked>,

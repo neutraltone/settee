@@ -842,12 +842,34 @@ data class TitlePick(
 )
 
 /**
- * How many [TitlePick]s a paged read returns at most: about 0.5 MB even with long genre strings, well
- * inside one 2 MB cursor window. Grouping into titles reads its [VersionRow]s in pages this size too:
- * under 1 MB even with 100-character names. A big provider's Drama is tens of thousands of films, which read in
- * one go overflowed the window many times over on a Fire TV Stick, and garbage collection followed.
+ * How many rows a paged read of the catalogue returns at most: For you's and More like this's
+ * [TitlePick]s, about 0.5 MB even with long genre strings, well inside one 2 MB cursor window, and
+ * grouping into titles' [VersionRow]s, under 1 MB even with 100-character names. A big provider's Drama
+ * is tens of thousands of films, which read in one go overflowed the window many times over on a
+ * Fire TV Stick, and garbage collection followed.
  */
-const val PICKS_PAGE_SIZE = 4_000
+const val CATALOGUE_PAGE_SIZE = 4_000
+
+/**
+ * What More like this reads from one kind's table, which [MovieDao] and [SeriesDao] each answer from
+ * their own: one interface rather than three function references per kind, as the queries match.
+ */
+interface LikeThisPicks {
+    /** A page of the titles listing [genre], but [excludeId], after id [after]. */
+    suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
+
+    /** A page of [sourceId]'s titles in [categoryId] (all of them, with none), as [picksSharingGenre]. */
+    suspend fun picksInCategory(
+        sourceId: Long,
+        categoryId: String?,
+        excludeId: Long,
+        after: Long,
+        pageSize: Int,
+    ): List<TitlePick>
+
+    /** The titles with any of these TMDB ids. */
+    suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
+}
 
 /**
  * What For you ranks a show by, without the rest of its row: [TitlePick]'s columns but the TMDB id,
@@ -1062,7 +1084,7 @@ interface GuideRefreshDao {
 }
 
 @Dao
-interface MovieDao {
+interface MovieDao : LikeThisPicks {
     @Query("SELECT COUNT(*) FROM movies WHERE sourceId = :sourceId")
     suspend fun countForSource(sourceId: Long): Int
 
@@ -1243,7 +1265,7 @@ interface MovieDao {
         ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
+    override suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
 
     /**
      * A page of More like this's candidates for a film with no genre: others from its provider and
@@ -1257,7 +1279,7 @@ interface MovieDao {
         ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksInCategory(
+    override suspend fun picksInCategory(
         sourceId: Long,
         categoryId: String?,
         excludeId: Long,
@@ -1270,7 +1292,7 @@ interface MovieDao {
      * inside the bound-variable limit.
      */
     @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies WHERE tmdbId IN (:tmdbIds)")
-    suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
+    override suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
 
     /** At most 500 films, such as For you's rows' winners, in no particular order. */
     @Query("SELECT * FROM movies WHERE id IN (:ids)")
@@ -1428,7 +1450,7 @@ private suspend fun <T> saveOnto(stored: T?, lookedUp: (T) -> T, upsert: suspend
 private fun Movie.creditsUnder(id: Long) = CreditedTitle(id, cast, director, writer, studio)
 
 @Dao
-interface SeriesDao {
+interface SeriesDao : LikeThisPicks {
     @Query("SELECT COUNT(*) FROM series WHERE sourceId = :sourceId")
     suspend fun countForSource(sourceId: Long): Int
 
@@ -1494,7 +1516,7 @@ interface SeriesDao {
         ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
+    override suspend fun picksSharingGenre(genre: String, excludeId: Long, after: Long, pageSize: Int): List<TitlePick>
 
     /** A page of More like this's candidates for a show with no genre; see [MovieDao.picksInCategory]. */
     @Query(
@@ -1505,7 +1527,7 @@ interface SeriesDao {
         ORDER BY id LIMIT :pageSize
         """,
     )
-    suspend fun picksInCategory(
+    override suspend fun picksInCategory(
         sourceId: Long,
         categoryId: String?,
         excludeId: Long,
@@ -1515,7 +1537,7 @@ interface SeriesDao {
 
     /** The shows with any of these TMDB ids; see [MovieDao.picksWithTmdbIds]. */
     @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series WHERE tmdbId IN (:tmdbIds)")
-    suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
+    override suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
 
     /** A page of the shows as grouping into titles reads them; see [MOVIE_VERSION_ROWS_PAGE]. */
     @Query(SERIES_VERSION_ROWS_PAGE)

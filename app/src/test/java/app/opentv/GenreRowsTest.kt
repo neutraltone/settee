@@ -27,7 +27,6 @@ class GenreRowsTest {
 
     private var now = 1_000L
     private val test = TestCatalog(ApplicationProvider.getApplicationContext()) { now }
-    private val catalog = test.catalog
     private val library = test.viewerLibrary
 
     @After
@@ -94,7 +93,7 @@ class GenreRowsTest {
     /** The genre rows once [all] are stored, as Movies builds them (none of them Versions of one title). */
     private suspend fun movieRows(all: List<Movie>, profileId: Long = 1, at: Long = NOW): List<GenreGroup<Movie>> {
         test.db.movies().upsertAll(all)
-        return catalog.forYou.movieFeeds(
+        return test.forYou.movieFeeds(
             TitleIndex.Titles.NONE,
             started = library.history.startedMovieIds(profileId),
             recent = library.history.recentMovieIds(profileId),
@@ -105,7 +104,7 @@ class GenreRowsTest {
     /** The genre rows once [all] are stored, as Shows builds them. */
     private suspend fun seriesRows(all: List<Series>): List<GenreGroup<Series>> {
         test.db.series().upsertAll(all)
-        return catalog.forYou.seriesFeeds(
+        return test.forYou.seriesFeeds(
             TitleIndex.Titles.NONE,
             started = library.history.startedSeries(1),
             dismissed = library.history.dismissedSeries(1),
