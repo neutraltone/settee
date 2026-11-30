@@ -34,7 +34,10 @@ internal typealias GatherReport = suspend () -> DiagnosticsReport
 internal fun DiagnosticsPane(onOpenReport: () -> Unit, gather: GatherReport? = null) {
     val context = LocalContext.current
     val graph = remember { ServiceLocator.get(context) }
-    val gathering = gather ?: graph.diagnosticsReporter::gather
+    // A lambda, not `graph.diagnosticsReporter::gather`: with Compose 1.13 on the classpath, that
+    // suspend reference crashes the Kotlin compiler inside detekt 1.23 (detektTestWaits) while it infers
+    // the elvis's type.
+    val gathering: GatherReport = gather ?: { graph.diagnosticsReporter.gather() }
     val report by produceState<DiagnosticsReport?>(null) { value = gathering() }
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf<SaveState>(SaveState.Idle) }
