@@ -71,6 +71,17 @@ Recently Added was the row everything waited for: it waits on films and shows be
 
 **How:** a temporary log line in each row's flow, never committed, logged the time since `Process.getStartUptimeMillis()` the first time each row's value arrived, and `adb logcat` collected it after each cold start. Screen recordings were tried first and dropped: covers fill in as the provider's posters download, so artwork timed the network.
 
+### Catalogue refresh (#661)
+
+Settee's own time for a full refresh of a big Xtream provider, the network wait left out, from the `catalogue-refresh` Slow Journey reports the Stick sent while that journey's threshold was a provisional 60 s. 30 refreshes, from 2026-11-24 to 2026-11-29, on releases 1.6.0 and 1.7.0, `production` and `pr` builds, all on this model of Stick. The scheduled refresh every 6 hours sent most of them. The provider's catalogue size isn't in the reports.
+
+| | Median | Range |
+|---|---:|---:|
+| Settee's own time | about 92 s | 79-110 s, and two of 234 s and 255 s |
+| Waiting on the network | about 235 s | 194-386 s |
+
+The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's time, 238.9 s and 233.3 s of network. The 234 s refresh ran while the Stick was playing a stream on the same build, and the 255 s one most likely while the viewer was browsing Shows, so both shared the CPU. Free memory was 250-400 MB. `catalogue-refresh`'s threshold is 270 s from these, about 2.9× the median (ADR 0010): nearer 3× than 2, so a refresh slowed by sharing the Stick isn't reported, while one that is slower on its own still is. How the 92 s divides between channels, films and shows, and the guide hasn't been measured yet (#675).
+
 ## What stands out
 
 - **The guide is the weakest screen.** Most of its frames miss the deadline, and holding Down draws about a third as many frames as holding Right on Home.
