@@ -50,11 +50,12 @@ class JourneyTimer(
         OPEN_SHOWS("open-shows", thresholdMillis = 5_000),
 
         /**
-         * A refresh of every provider started to its catalogue written (stick median 91 s, measured from
-         * 26 Slow Journey reports of a big Xtream provider, #661). It grows with the catalogue, so a
-         * bigger provider can pass it without anything being wrong.
+         * A refresh of every provider started to its catalogue written (stick median about 92 s, measured
+         * from 30 Slow Journey reports of a big Xtream provider, #661). Nearly 3× rather than 2, so a
+         * refresh sharing the stick with playback or browsing (two such took 234 s and 255 s) isn't
+         * reported. It grows with the catalogue, so a bigger provider can pass it without anything wrong.
          */
-        CATALOGUE_REFRESH("catalogue-refresh", thresholdMillis = 240_000),
+        CATALOGUE_REFRESH("catalogue-refresh", thresholdMillis = 270_000),
 
         /** Asked to play to the first frame drawn, which waits on the stream. Provisional: none measured. */
         PLAYBACK_START("playback-start", thresholdMillis = 4_000, waitsOnStream = true),

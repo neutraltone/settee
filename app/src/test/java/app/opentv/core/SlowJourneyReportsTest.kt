@@ -116,20 +116,20 @@ class SlowJourneyReportsTest {
     }
 
     @Test
-    fun `a full refresh at the stick's normal cost for a big provider sends nothing`() {
+    fun `a full refresh slowed by sharing the stick with browsing sends nothing`() {
         reports.setOn(true)
 
-        // The slowest normal refresh the stick reported (#661): about 101 s of its own, 4 minutes waiting.
-        run(Journey.CATALOGUE_REFRESH, millis = 101_000, network = 240_000)
+        // A refresh the stick reported that shared it with browsing (#661): 255 s of its own, 320 s waiting.
+        run(Journey.CATALOGUE_REFRESH, millis = 255_000, network = 320_000)
 
         assertThat(sentEvents()).isEmpty()
     }
 
     @Test
-    fun `a refresh well past the stick's normal cost is reported`() {
+    fun `a refresh past its threshold is reported`() {
         reports.setOn(true)
 
-        run(Journey.CATALOGUE_REFRESH, millis = 250_000, network = 240_000)
+        run(Journey.CATALOGUE_REFRESH, millis = Journey.CATALOGUE_REFRESH.thresholdMillis + 10_000)
 
         assertThat(sentEvents().single()).contains("SLOW_JOURNEY: catalogue-refresh")
     }
