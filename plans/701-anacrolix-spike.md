@@ -154,6 +154,33 @@ window (`Ahead` 32 MiB, `Behind` 8 MiB), then seeks back 200 MiB. It should show
 
 Then compile-check 32-bit: `GOOS=linux GOARCH=arm GOARM=7 go build ./...` and `GOARCH=386 go vet ./...`.
 
+### Result (2026-12-01): passed
+
+Ubuntu 24.04.4 live server ISO (3,247 MiB, 256 KiB pieces) instead of a Blender film: Sintel is 129 MB,
+too short for a 200 MiB seek back, and the films are thinly seeded. `go run ./cmd/smoke -torrent … -dir …`
+with the defaults above (Ahead 32, Behind 8, Urgent 4 MiB, 1 MB/s, read 400 MiB, back 200, read 100).
+
+- **Ready in 10 s**, 8 peers at first, 50 (the cap) within a minute.
+- **The store held 39 MiB for the whole forward read**, Ahead plus Behind, against a budget of 104 MiB
+  (window + 64 MiB slack). It never climbed.
+- **1,932 pieces evicted** behind the read position, each 32 pieces (8 MiB) back.
+- **Seeking back 200 MiB refetched every piece** it then read (526 after the seek, the first 1 s after it)
+  and read on. Held rose to 79–80 MiB: the old window ahead stays until the store is over budget, as
+  designed.
+- **Waits:** 5.0 s before the seek (most of it the first second), 2.0 s after it, at a pace that left the
+  swarm idle most of the time. Not mark 2's weak swarm, just proof that waits are counted.
+- **Go heap 14–33 MiB, Go sys 30–47 MiB** on the Mac (arm64, 64-bit). Mark 3 is measured on the Stick.
+- 32-bit ARM build and 386 vet pass.
+
+**Found: stray refetches behind the read position.** Three times in the forward read, a piece came back
+9–23 s after it was evicted, while the reader was 30+ MiB past it (piece 393 evicted at read piece 427,
+written again at 511). Nothing asks for those pieces (no reader, no band, priority none), so it is most
+likely a late chunk from a peer that was asked for it earlier: once the piece is evicted it isn't complete
+any more, so anacrolix writes the chunk instead of dropping it. The store then holds a partial piece it
+never evicts, because it only evicts complete ones. Held didn't move (one 16 KiB chunk each), so it doesn't
+matter for the spike, but #698 built on anacrolix would also evict partial pieces outside the window that
+haven't been written to for a minute.
+
 ## Step 3: AAR and Kotlin
 
 **Build:** `tools/anacrolix-spike/build.sh`. It passes `-tags nosqlite,nowebtorrent,noboltdb`,
