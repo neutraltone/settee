@@ -190,6 +190,8 @@ android {
             // gets TorrentFailure.UNSUPPORTED_DEVICE. Not abiFilters, which would drop the x86 builds of
             // AndroidX's own small libraries with it.
             excludes += setOf("lib/x86/libjlibtorrent.so", "lib/x86_64/libjlibtorrent.so")
+            // PROTOTYPE (#701): the anacrolix spike's Go library, ARM only like jlibtorrent.
+            excludes += setOf("lib/x86/libgojni.so", "lib/x86_64/libgojni.so")
             // Compressed, and extracted at install. Stored uncompressed (AGP's default) the APK carried
             // both ABIs' 31.6 MB as they are, and the box keeps the whole APK; compressed, the download
             // is far smaller and only the box's own ABI is extracted, so it takes less space too.
@@ -423,6 +425,9 @@ dependencies {
     implementation(libs.zxing.core)
     // The torrent engine (ADR 0012, player/torrent). Only its ARM native libraries are packaged.
     implementation(libs.jlibtorrent.android)
+    // PROTOTYPE (#701): anacrolix/torrent through gomobile, built by tools/anacrolix-spike/build.sh,
+    // not committed.
+    implementation(files("libs/anacrolix.aar"))
     // Installs the baseline profile on a sideloaded APK, which no app store does for us: on the
     // first run, or at the next background dexopt (docs/PERFORMANCE.md).
     implementation(libs.androidx.profileinstaller)

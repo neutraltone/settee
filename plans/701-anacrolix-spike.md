@@ -223,6 +223,19 @@ anything else `LibtorrentEngine`. Log which one it picked at start-up.
 offers films bigger than the room. The #686 branch already relaxes this for the two copies; check that it
 keys off the right engine.
 
+### As built (2026-12-01)
+
+- `AnacrolixEngine` passes the #686 window, Ahead 256 MiB and Behind 256 MiB (`windowAheadBytes`,
+  `windowBackBytes`), so both engines keep the same stretch; Urgent (the reader's readahead) is 16 MiB and
+  connections are `connectionsLimit` (40). No Go memory limit: mark 3 measures Go's default.
+- Two property values: `anacrolix`, and `anacrolix-readahead` for run 6. Anything else, or unset, is the two
+  copies. `ServiceLocator` logs `TorrentSpike: Engine: …` when it picks.
+- The Disk line comes from Go only (`GoLog`, prefixed `TorrentSpike:`); Kotlin logs `Read waited N ms at
+  M MiB` under `TorrentSpike`. The #686 engine keeps its `TorrentWindow` tag and now logs `Read waited`
+  windowed or not, so run 5 is measured too. The logcat filter in step 5 already takes both tags.
+- `TorrentCache.roomForWindow` under anacrolix needs one window plus slack (576 MiB), not two (1,088 MiB).
+- gomobile may hand back null for Go's nil slice; Kotlin treats null and empty the same.
+
 ## Step 4: smoke check on the emulator
 
 An arm64 TV emulator on Apple silicon: play a big public torrent for 5 minutes, seek forward, seek back, then

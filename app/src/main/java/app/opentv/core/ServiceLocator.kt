@@ -57,6 +57,7 @@ import app.opentv.pairing.PairingFonts
 import app.opentv.pairing.PairingServer
 import app.opentv.player.DecoderList
 import app.opentv.player.DeviceDecoders
+import app.opentv.player.torrent.AnacrolixEngine
 import app.opentv.player.torrent.LibtorrentEngine
 import app.opentv.player.torrent.TorrentCache
 import app.opentv.player.torrent.TorrentEngine
@@ -334,11 +335,30 @@ object ServiceLocator {
          */
         /** Where a playing torrent's pieces go, and how big a one there's room for (ADR 0012). */
         val torrentCache: TorrentCache by lazy {
-            TorrentCache(TorrentCache.dirIn(appContext.cacheDir), TorrentEngineConfig())
+            TorrentCache(
+                TorrentCache.dirIn(appContext.cacheDir),
+                TorrentEngineConfig(),
+                anacrolixWindow = spikeEngine.startsWith(SPIKE_ANACROLIX),
+            )
+        }
+
+        /**
+         * PROTOTYPE (#701): which engine the Stick evening runs, from
+         * `adb shell setprop debug.settee.torrent anacrolix` (or `anacrolix-readahead`), then a
+         * force-stop. Unset means the #686 two copies on libtorrent.
+         */
+        private val spikeEngine: String by lazy {
+            val value = systemProperty(SPIKE_PROPERTY)
+            Log.i("TorrentSpike", "Engine: ${value.ifEmpty { "libtorrent" }}")
+            value
         }
 
         val torrentEngine: TorrentEngine by lazy {
-            val engine = makeTorrentEngine?.invoke() ?: LibtorrentEngine(torrentCache)
+            val engine = makeTorrentEngine?.invoke() ?: when (spikeEngine) {
+                SPIKE_ANACROLIX -> AnacrolixEngine(torrentCache)
+                SPIKE_ANACROLIX_READAHEAD -> AnacrolixEngine(torrentCache, readaheadOnly = true)
+                else -> LibtorrentEngine(torrentCache)
+            }
             appScope.launch { settings.torrentsEnabled.collect { on -> if (!on) engine.stop() } }
             engine
         }
@@ -587,3 +607,13 @@ object ServiceLocator {
         }
     }
 }
+
+// PROTOTYPE (#701) --------------------------------------------------------------------------------
+private const val SPIKE_PROPERTY = "debug.settee.torrent"
+private const val SPIKE_ANACROLIX = "anacrolix"
+private const val SPIKE_ANACROLIX_READAHEAD = "anacrolix-readahead"
+
+/** android.os.SystemProperties is hidden from the SDK, so it's reached by name; "" if unset or refused. */
+private fun systemProperty(name: String): String = runCatching {
+    Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as String
+}.getOrDefault("")

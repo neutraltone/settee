@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.SystemClock
 import android.system.Os
 import android.util.Log
-import com.frostwire.jlibtorrent.TorrentInfo
 import com.frostwire.jlibtorrent.AddTorrentParams
 import com.frostwire.jlibtorrent.AlertListener
 import com.frostwire.jlibtorrent.ErrorCode
@@ -19,14 +18,15 @@ import com.frostwire.jlibtorrent.SessionManager
 import com.frostwire.jlibtorrent.TcpEndpoint
 import com.frostwire.jlibtorrent.TorrentFlags
 import com.frostwire.jlibtorrent.TorrentHandle
+import com.frostwire.jlibtorrent.TorrentInfo
 import com.frostwire.jlibtorrent.alerts.Alert
 import com.frostwire.jlibtorrent.alerts.AlertType
 import com.frostwire.jlibtorrent.alerts.PieceFinishedAlert
 import com.frostwire.jlibtorrent.alerts.TorrentAlert
 import com.frostwire.jlibtorrent.alerts.TorrentErrorAlert
-import com.frostwire.jlibtorrent.swig.torrent_info
 import com.frostwire.jlibtorrent.swig.error_code
 import com.frostwire.jlibtorrent.swig.string_vector
+import com.frostwire.jlibtorrent.swig.torrent_info
 import java.io.File
 import java.io.InterruptedIOException
 import java.util.concurrent.Executors
@@ -250,7 +250,8 @@ class LibtorrentEngine(
             leg.has(piece) || (!run.windowed && leg.handle?.havePiece(piece) == true)
         }
         val waited = SystemClock.elapsedRealtime() - waitFrom
-        if (run.windowed && waited >= WAIT_WORTH_LOGGING_MILLIS) {
+        // Logged windowed or not, so a film that fits is measured the same way (#701).
+        if (waited >= WAIT_WORTH_LOGGING_MILLIS) {
             Log.i(WINDOW_TAG, "Read waited $waited ms for piece $piece (leg ${leg.number})")
         }
         val path = leg.path ?: throw TorrentReadException("Torrent stopped")

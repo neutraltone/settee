@@ -60,3 +60,7 @@
 # The detail line under an error names the exception's type (ErrorWording.codeOf, docs/ERRORS.md),
 # so throwables keep their class names; renamed, "UnknownHost" would read as "c".
 -keepnames class * extends java.lang.Throwable
+
+# PROTOTYPE (#701): gomobile's glue is found by name from JNI.
+-keep class go.** { *; }
+-keep class app.opentv.spike.** { *; }

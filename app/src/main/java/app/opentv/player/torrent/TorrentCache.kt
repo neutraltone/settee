@@ -18,6 +18,8 @@ class TorrentCache(
     private val config: TorrentEngineConfig,
     /** Bytes free on [dir]'s volume; a parameter so tests needn't fill a disk. */
     private val freeBytes: (File) -> Long = { it.usableSpace },
+    /** PROTOTYPE (#701): anacrolix holds one window, not two copies of it. */
+    private val anacrolixWindow: Boolean = false,
 ) {
     /** Deletes everything under [dir] and leaves it empty. Called once, at app start. */
     fun clearLeftovers() {
@@ -40,7 +42,11 @@ class TorrentCache(
     }
 
     /** PROTOTYPE (#686): whether a file too big for [room] can play through a window instead. */
-    fun roomForWindow(): Boolean = room() >= config.windowNeedBytes
+    fun roomForWindow(): Boolean = room() >= if (anacrolixWindow) {
+        config.windowAheadBytes + config.windowBackBytes + config.windowSlackBytes
+    } else {
+        config.windowNeedBytes
+    }
 
     /** PROTOTYPE (#686): the biggest torrent the picker should offer; any size once windows fit. */
     fun pickerRoom(): Long = if (roomForWindow()) Long.MAX_VALUE else room()
