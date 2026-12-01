@@ -86,6 +86,9 @@ sealed interface MediaKey {
         const val CATCHUP = "catchup"
         const val RECORDING = "rec"
 
+        /** PROTOTYPE (#701): a film id no catalogue row has, for the smoke check. */
+        const val SPIKE_MOVIE_ID = -701L
+
         /** Told of every [parse], so a test can see how often a hot path reads keys. Null in the app. */
         @VisibleForTesting
         internal var onParse: (() -> Unit)? = null
@@ -272,7 +275,12 @@ class PlaybackSources(
      */
     private suspend fun addonStream(key: MediaKey.AddonStream): Playable.Ready {
         val title = when (val of = key.title) {
-            is MediaKey.Movie -> db.movies().byId(of.movieId).or(Failure.GONE).displayTitle
+            // PROTOTYPE (#701): the emulator smoke check's film, which isn't in the catalogue.
+            is MediaKey.Movie -> if (of.movieId == MediaKey.SPIKE_MOVIE_ID) {
+                "Spike test"
+            } else {
+                db.movies().byId(of.movieId).or(Failure.GONE).displayTitle
+            }
             is MediaKey.Episode -> db.episodes().byId(of.episodeId).or(Failure.GONE).playerTitle
         }
         if (isTorrentUri(key.url)) {

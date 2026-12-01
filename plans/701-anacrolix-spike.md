@@ -247,6 +247,48 @@ leave the player. Check that:
 
 That's 64-bit only. The 32-bit run is the Stick's.
 
+### Result (2026-12-01): partly run; the Mac was too short of memory to finish
+
+**Setup.** No legal public video torrent has peers without web seeds (archive.org's Tears of Steel found
+nobody in 60 s with web seeds off), so the Mac shares its own: `cmd/seed` seeds a synthetic 30-minute
+1080p H.264 test video (ffmpeg `testsrc2`, 1,316 MiB, 1 MiB pieces) at about 3 MB/s, and the magnet
+names it as `tr=peer:10.0.2.2:42069`, which the Go `Start` now adds as a known peer. A debug hook opens
+the player on a magnet: `adb shell am start -n uk.neutraltone.settee.debug/app.opentv.MainActivity --es
+spike_magnet '<magnet>'`. It turns Torrents on and plays it as the made-up film -701 ("Spike test"),
+since the emulator's catalogue has no films. Debug build, so R8's keep rules aren't tested yet.
+
+**What ran (about 30 s of playback before the emulator froze):**
+
+- `debug.settee.torrent` works: `Engine: anacrolix` at start-up, no root needed (emulator; Fire OS still
+  to see).
+- File list from the seeder in 0.02 s and reads under way within 3 s; the picture, its timer and the 30:00 duration drew.
+- Go heap 3–4 MiB, Go sys 17 MiB on arm64 at 4 MB/s. No panic, no `AndroidRuntime` error.
+
+**Found:**
+
+- **`libgojni.so` needed `libc++_shared.so`,** which the APK doesn't carry: `dlopen failed`, so the engine
+  reported `UNSUPPORTED_DEVICE`. The cause was anacrolix's uTP: `go-utp` uses C++ libutp through cgo by
+  default. `build.sh` now adds `purego_utp` for the pure-Go uTP; the library then needs only liblog,
+  libandroid, libdl and libc. Size barely moved: 5,425,162 + 5,183,040 B, **10.1 MiB** compressed. (Had
+  we shipped libc++ instead, mark 4 would have had about 1 MiB more against it per ABI.)
+- **The AAR declared API 26 and the app's minSdk is 24,** so the manifest merge refused it. `build.sh`
+  builds at API 24; `AnacrolixEngine` still refuses below 26, as `LibtorrentEngine` does.
+- **Deleting everything behind the read position fights the player's probe.** This MP4 keeps its index at
+  the end: the player read at 1,315 MiB, the engine deleted piece 0 because it was now behind, and the
+  player came straight back to 0 and fetched it again. Eviction now deletes outside the window only while
+  the store is over budget, farthest first, so a probe's pieces stay until room is needed. The store
+  levels off at the budget (Ahead + Behind + 64 MiB, 576 MiB on the Stick) rather than the window.
+  Re-run of the Mac smoke check with it: held climbs to the budget (104 MiB) and stays there, 1,826
+  evictions, 517 refetches after the seek back, waits 1.0 s before and 2.0 s after. It peaked at 106 MiB
+  just after the seek, because eviction runs every 500 ms and the refetch burst lands between runs; the
+  check now allows one tick (8 MiB) over.
+
+**Not yet seen on the emulator:** eviction under the budget, a seek forward and back, and the cache
+folder emptying on leaving. The emulator froze twice (`detected a hanging thread 'QEMU2 main loop'`)
+with swap at 11 of 12 GB from other sessions' builds. To finish: boot `settee_tv` when the Mac is
+quieter, `cmd/seed` the test video, open it with the hook above, seek to about 20:00 and back to 5:00,
+then Back out and `run-as uk.neutraltone.settee.debug ls cache/torrents`.
+
 ## Step 5: the evening on the Stick
 
 Ask before any `adb` key press, because the Stick may be in use. Install the `.pr` build only, never the real

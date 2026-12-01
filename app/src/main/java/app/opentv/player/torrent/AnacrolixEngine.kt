@@ -71,6 +71,7 @@ class AnacrolixEngine(
                 )
                 worker.schedule({ poll(gen) }, POLL_MILLIS, TimeUnit.MILLISECONDS)
             } catch (e: LinkageError) {
+                Log.w(TAG, "Loading the Go library failed", e)
                 fail(gen, TorrentFailure.UNSUPPORTED_DEVICE, e.javaClass.simpleName)
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 // gomobile throws a plain Exception for a Go error.

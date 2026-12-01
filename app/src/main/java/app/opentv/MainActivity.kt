@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
         )
         val isTelevision = isRunningOnTelevision(this)
         val toPlay = consumePlayIntent(intent, restored = savedInstanceState != null)
+        if (savedInstanceState == null) spikeMagnetOf(intent)
 
         setContent {
             SetteeTheme {
@@ -153,6 +154,18 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         consumePlayIntent(intent, restored = false)
+        spikeMagnetOf(intent)
+    }
+
+    /**
+     * PROTOTYPE (#701): `adb shell am start -n <pkg>/app.opentv.MainActivity --es spike_magnet '<magnet>'`
+     * opens the film player on that torrent, for the emulator smoke check. Turns Torrents on.
+     */
+    private fun spikeMagnetOf(delivered: Intent) {
+        val magnet = delivered.getStringExtra(SPIKE_MAGNET) ?: return
+        delivered.removeExtra(SPIKE_MAGNET)
+        ServiceLocator.get(this).settings.setTorrentsEnabled(true)
+        SpikeRequests.magnet.value = magnet
     }
 
     /**
@@ -423,6 +436,18 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
     // A tapped reminder notification asks for a specific channel. Consume it so it fires once and
     // never re-triggers on a later launch.
     val playRequest by app.opentv.core.PlayRequests.channelId.collectAsState()
+    // PROTOTYPE (#701): a magnet handed in by adb opens the film player on it.
+    val spikeMagnet by SpikeRequests.magnet.collectAsState()
+    LaunchedEffect(spikeMagnet) {
+        val magnet = spikeMagnet ?: return@LaunchedEffect
+        SpikeRequests.magnet.value = null
+        navController.navigate(
+            Routes.vodPlayer(
+                MediaKey.AddonStream(MediaKey.Movie(MediaKey.SPIKE_MOVIE_ID), magnet, addonName = "Spike"),
+            ),
+        )
+    }
+
     LaunchedEffect(playRequest) {
         val id = playRequest
         if (id != null && id != 0L) {
@@ -635,4 +660,11 @@ private fun checkTelevision(context: Context): Boolean {
     val packageManager = context.packageManager
     return packageManager.hasSystemFeature("android.software.leanback") ||
         packageManager.hasSystemFeature("android.hardware.type.television")
+}
+
+// PROTOTYPE (#701) --------------------------------------------------------------------------------
+private const val SPIKE_MAGNET = "spike_magnet"
+
+private object SpikeRequests {
+    val magnet = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 }

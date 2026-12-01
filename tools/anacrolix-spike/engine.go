@@ -129,10 +129,19 @@ func (e *Engine) Start(infoHash string, fileIndex int, trackers string, roomByte
 	}
 	t, _ := cl.AddTorrentInfoHashWithStorage(hash, store)
 	var tiers [][]string
+	var peers []torrent.PeerInfo
 	for _, tr := range strings.Split(trackers, "\n") {
-		if tr = strings.TrimSpace(tr); tr != "" {
+		tr = strings.TrimSpace(tr)
+		switch {
+		case strings.HasPrefix(tr, "peer:"):
+			// "peer:host:port", a known peer: the emulator smoke check's seeder on the Mac.
+			peers = append(peers, torrent.PeerInfo{Addr: ipPortAddr(strings.TrimPrefix(tr, "peer:")), Trusted: true})
+		case tr != "":
 			tiers = append(tiers, []string{tr})
 		}
+	}
+	if len(peers) > 0 {
+		t.AddPeers(peers)
 	}
 	if len(tiers) > 0 {
 		t.AddTrackers(tiers)
@@ -452,16 +461,20 @@ func (r *run) band(read int) {
 	}
 }
 
-// evict deletes complete pieces behind the window, and, while the store holds more than the
-// window, complete pieces beyond it, farthest first. Nothing from the read position to the far
-// edge is touched.
+// evict deletes complete pieces outside the window, farthest from it first, while the store holds
+// more than the budget. Nothing from Behind to the window's far edge is touched.
+//
+// Not "always delete what's behind": players look at the end of a file before playing it (an MP4
+// with its index there, MKV cues), and on the emulator that deleted piece 0 the moment the reader
+// jumped to the end, so the start was fetched twice. Deleting only under pressure keeps a probe's
+// pieces until room is actually needed.
 func (r *run) evict(read int) {
 	keepFrom := read - r.behindPieces()
 	keepTo := min(read+r.aheadPieces(), r.file.EndPieceIndex())
 	budget := r.cfg.AheadBytes + r.cfg.BehindBytes + windowSlack
 	for _, i := range r.store.completeOutside(keepFrom, keepTo) {
-		if i >= keepFrom && r.store.heldBytes() <= budget {
-			continue
+		if r.store.heldBytes() <= budget {
+			break
 		}
 		if r.store.evict(i) > 0 {
 			r.t.Piece(i).UpdateCompletion()
@@ -489,3 +502,9 @@ func sum(xs []int64) (total int64) {
 	}
 	return
 }
+
+// ipPortAddr is a peer address anacrolix dials by its String.
+type ipPortAddr string
+
+func (a ipPortAddr) Network() string { return "tcp" }
+func (a ipPortAddr) String() string  { return string(a) }
