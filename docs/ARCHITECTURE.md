@@ -420,9 +420,9 @@ first on a tie, so AC-3 still passes through to a TV that takes it, with its sur
 own Dolby decoder still uses that. The muted Live Preview never gets it.
 
 FFmpeg's sound has its own sink, which mixes it down to stereo with `Downmix`'s coefficients: dialogue kept
-clear, the bass channel dropped, never louder than full scale. They're Settee's own because Media3 1.5.0's
-`ChannelMixingMatrix.create(6, 2)` throws, and Fire OS's own mixing of multichannel PCM isn't something to
-rely on across boxes.
+clear, the bass channel dropped, never louder than full scale. They're Settee's own because Media3's
+`ChannelMixingMatrix.create(6, 2)` throws (still in 1.9.0), and Fire OS's own mixing of multichannel PCM
+isn't something to rely on across boxes.
 
 `SizeLimitedTrackSelector` then prefers, within the language the usual rules pick, a track the device plays
 itself over one only FFmpeg can, even one with more channels: decoding in software costs a weak box's

@@ -34,6 +34,7 @@ internal class SizeLimitedTrackSelector(context: Context, private val decoders: 
         rendererFormatSupports: Array<Array<IntArray>>,
         mixedMimeTypeSupports: IntArray,
         params: Parameters,
+        selectedAudioLanguage: String?,
     ): Pair<ExoTrackSelection.Definition, Int>? {
         // A copy: the player reads the originals back to say which tracks this device supports.
         val limited = Array(rendererFormatSupports.size) { renderer ->
@@ -42,7 +43,7 @@ internal class SizeLimitedTrackSelector(context: Context, private val decoders: 
                 mappedTrackInfo.getRendererType(renderer) == C.TRACK_TYPE_VIDEO
             if (isVideo) refusingOversize(mappedTrackInfo, renderer, supports) else supports
         }
-        return super.selectVideoTrack(mappedTrackInfo, limited, mixedMimeTypeSupports, params)
+        return super.selectVideoTrack(mappedTrackInfo, limited, mixedMimeTypeSupports, params, selectedAudioLanguage)
     }
 
     /**
