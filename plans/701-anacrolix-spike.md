@@ -289,6 +289,14 @@ with swap at 11 of 12 GB from other sessions' builds. To finish: boot `settee_tv
 quieter, `cmd/seed` the test video, open it with the hook above, seek to about 20:00 and back to 5:00,
 then Back out and `run-as uk.neutraltone.settee.debug ls cache/torrents`.
 
+**Retry (2026-12-01, evening):** swap was down to 7.6 of 9.2 GB, but the emulator hung at boot four
+times running, each time straight after `Vulkan emulation initialized`. qemu's resident memory stayed
+at about 110 MB, so Android itself never started, and the app wasn't involved. It hung the same with
+the default graphics, `-gpu swiftshader_indirect`, `-gpu swangle_indirect`, and with a cold boot
+(`-no-snapshot`). Given up on the emulator. The three unchecked behaviours move to the Stick
+evening, where the first film checks them before any measuring: held levels off at 576 MiB in the
+`Disk` lines, a seek forward and back plays, and `cache/torrents` is empty after Back.
+
 ## Step 5: the evening on the Stick
 
 Ask before any `adb` key press, because the Stick may be in use. Install the `.pr` build only, never the real
