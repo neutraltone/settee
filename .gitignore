@@ -21,3 +21,7 @@ captures/
 
 # Python bytecode from tools/
 __pycache__/
+
+# #701 spike: built by tools/anacrolix-spike/build.sh, too big to commit
+app/libs/anacrolix.aar
+app/libs/anacrolix-sources.jar

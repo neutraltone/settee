@@ -1,0 +1,311 @@
+# #701 spike: build plan for anacrolix/torrent behind `TorrentEngine`
+
+Throwaway. It lives on `prototype/701-anacrolix` and is never merged. The ticket says "no tests", so there's no
+TDD here. There are two smoke checks (step 2 and step 4) so the Stick evening isn't spent finding crashes.
+The verdict comes from the four marks in #701, measured on the Stick.
+
+## Decisions the plan rests on
+
+1. **Branch off `prototype/686-torrent-window`, not `main`.** One APK then carries both engines: the two
+   copies (jlibtorrent) and anacrolix. On the evening you switch engines with a property, and nothing gets
+   reinstalled. That matters because the `.pr` slot is shared (one install at a time), and because "same
+   swarm, same evening" means switching quickly between runs.
+2. **Choose the engine with a `debug.` system property** that the shell can set without root:
+   `adb shell setprop debug.settee.torrent anacrolix`, then force-stop. `ServiceLocator.torrentEngine` reads
+   it once, through `android.os.SystemProperties.get` by reflection (a greylisted hidden API, allowed on API
+   28). Unset means jlibtorrent. Fallback if Fire OS refuses the property: a hidden row in Settings › Torrents.
+3. **Bind the engine in-process with gomobile.** No exec'd binary (Android 10+ forbids it) and no local HTTP
+   port (ADR 0012).
+4. **The bounded storage is ours, kept small.** It keeps one file per piece under
+   `cacheDir/torrents/<infohash>/`. Completion is held in memory only, because everything is deleted on
+   `stop()`. Nothing in it comes from TorrServer or any other player (clean-room rule). Only anacrolix's own
+   docs and source are read.
+5. **One anacrolix `Client` per torrent**, made in `start()` and closed in `stop()`. This mirrors ADR 0012's
+   "one session per torrent", so nothing listens between plays.
+6. **The AAR isn't committed.** `tools/anacrolix-spike/build.sh` writes it to `app/libs/anacrolix.aar`, and
+   that path is git-ignored on the branch. A binary that size shouldn't sit in history, even on a branch.
+
+## Step 0: toolchain (asks before installing anything)
+
+None of this is on the Mac yet:
+
+- Go **1.27 or later**, because anacrolix v1.64.0's `go.mod` asks for 1.27 (`brew install go`; check `go version`).
+- gomobile, pinned:
+  `go install golang.org/x/mobile/cmd/gomobile@<commit> && go install golang.org/x/mobile/cmd/gobind@<commit> && gomobile init`.
+- The Android NDK. jlibtorrent builds with r27d, so use the same: `sdkmanager "ndk;27.3.13750724"` (check the
+  exact r27d build number in `sdkmanager --list`). Set `ANDROID_NDK_HOME`.
+
+None of it goes into CI: the branch never opens a PR.
+
+**Installed 2026-12-01:**
+
+- Go 1.27.4 (Homebrew).
+- gomobile and gobind at `golang.org/x/mobile v0.0.0-20261117202452-47699113848a`, in `$(go env GOPATH)/bin`.
+  That's the same commit the research doc read.
+- NDK r27d (`27.3.13750724`), in `/opt/homebrew/share/android-commandlinetools/ndk/`. The SDK is Homebrew's
+  (`local.properties` `sdk.dir`), not `~/Library/Android/sdk`.
+
+None of the three is on the shell's path or environment by default, so `build.sh` sets them:
+
+```bash
+export PATH="$(go env GOPATH)/bin:$PATH"
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724
+```
+
+A test bind of a one-function package (`-androidapi 26`, both ARM targets) took 12 s. Its `libgojni.so`
+was about 750 KB compressed per ABI: the Go runtime's floor, before anacrolix.
+
+## Step 1: the Go wrapper (`tools/anacrolix-spike/`, a Go module)
+
+`go.mod` pins `github.com/anacrolix/torrent v1.64.0`. Package `spike` (gomobile names the Java class after it).
+gomobile only bridges basic types, `string`, `[]byte`, and structs or interfaces made of those, so the API is
+flat:
+
+```go
+type Config struct {
+    Dir            string // cacheDir/torrents
+    AheadBytes     int64  // window ahead of the read position (start: 256 MiB, as #686)
+    BehindBytes    int64  // kept behind it, for a short skip back (start: 64 MiB)
+    UrgentBytes    int64  // reader readahead, fetched first (start: 16 MiB)
+    MaxConns       int    // TorrentEngineConfig.connectionsLimit (40)
+    MemoryLimitMiB int    // debug.SetMemoryLimit (GOMEMLIMIT); start 48
+}
+
+type Status struct {
+    State          int    // 0 idle, 1 connecting, 2 ready, 3 failed
+    Peers          int
+    FileSize       int64
+    BytesPerSecond int64  // -1 until measured
+    Failure        string // TorrentFailure name when failed
+    Detail         string
+    HeldBytes      int64  // what the store holds on disk now
+    GoHeapBytes    int64  // runtime.MemStats.HeapInuse, for the log
+    GoSysBytes     int64  // runtime.MemStats.Sys
+}
+
+func NewEngine(c *Config) *Engine
+func (e *Engine) Start(infoHash string, fileIndex int /* -1 = largest */, trackers string /* \n-separated */) error
+func (e *Engine) Status() *Status
+// Blocks at most timeoutMillis. Returns the bytes read (empty at the end of the file) or ErrNotYet when the
+// time ran out first. Kotlin loops on ErrNotYet, so Thread.interrupt and stop() are noticed between tries.
+func (e *Engine) Read(position int64, max int, timeoutMillis int) ([]byte, error)
+func (e *Engine) Stop()
+```
+
+- **Reads.** One `File.NewReader()` for the chosen file, behind a mutex. It seeks only when `position`
+  differs from where the reader is, then calls `ReadContext` with a deadline context. Returning a new slice
+  costs one copy. That's cheaper than finding out how gomobile handles writes into a Java `byte[]` passed
+  in. **Check:** whether gomobile copies `[]byte` results or hands them over, in `golang.org/x/mobile/bind/seq`.
+- **Interrupts.** A Java thread blocked inside Go can't be interrupted, hence the short timeout loop rather
+  than one long blocking call.
+- **Client config.** `NoUpload = true` (a peer asking for an evicted piece gets disconnected, as the
+  research found). `Seed = false`. DHT on. `ListenPort = 0`. `EstablishedConnsPerTorrent = MaxConns`.
+  WebTorrent and webseeds off. No UPnP, to match ADR 0012. `DefaultStorage` = our store.
+- **Which file.** Wait for `t.GotInfo()`. Take `fileIndex`, or else the largest file, and leave every other
+  file unwanted. Never call `DownloadAll`: only the reader and our priorities make anything wanted.
+- **Failures, as `LibtorrentEngine` words them:**
+  - no info within 60 s → `START_TIMED_OUT` if any peer was seen, `NOBODY_SHARING` if none;
+  - the room (`TorrentCache.room()`, passed in by Kotlin) below `AheadBytes + BehindBytes + 64 MiB` →
+    `NOT_ENOUGH_SPACE`. File size no longer matters: that's the point;
+  - anything else → `ENGINE_ERROR` with the error text as the detail.
+- **Rate.** `BytesReadUsefulData` from `t.Stats()`, sampled every second, averaged over 5 s.
+
+### The store (`storage.ClientImpl` → `TorrentImpl` → `PieceImpl`)
+
+- `WriteAt` and `ReadAt` go to the piece's file, `<dir>/<infohash>/<index>`, created on first write.
+- `MarkComplete` and `MarkNotComplete` flip an in-memory bit. `Completion()` answers from that bit,
+  `Ok: true`.
+- **Evicting a piece:** delete its file, clear its bit, then `t.Piece(i).UpdateCompletion()`, so the client
+  wants it again if the reader comes back.
+- **Eviction runs on its own goroutine** every 500 ms, never inside `WriteAt` or `MarkComplete`.
+  `UpdateCompletion` takes the client lock, and calling it from a storage callback is where a deadlock waits.
+  TorrServer's open issue #832 shows that trap. Read the issue for the symptom; don't read its code.
+- **Policy:** with `r` as the reader's piece,
+  1. evict every complete piece before `r - behind`;
+  2. if `HeldBytes` is still over `AheadBytes + BehindBytes + slack`, evict complete pieces after
+     `r + ahead`, farthest first;
+  3. never evict `[r, r + ahead]`, and never a piece a read is waiting on.
+
+  Incomplete pieces' partial files count towards `HeldBytes` too.
+- **Logging:** every eviction is logged with when and where, so a refetch can be matched against it:
+  `Evicted piece N (read piece R)` and `Refetching piece N, evicted M s ago`.
+
+### Priorities
+
+- The reader's readahead is `UrgentBytes`. anacrolix gives those pieces its top priorities.
+- Every 500 ms, from the eviction goroutine: give `PiecePriorityNormal` to pieces from the urgent edge to
+  `r + ahead`, and `PiecePriorityNone` to every other piece the window has moved past.
+- **Check in anacrolix's source:** how the reader-derived priority and `Piece.SetPriority` combine. The
+  expectation is the higher of the two (`torrent.piecePriority` / `reader.go`). If not, set the urgent
+  pieces by hand too.
+- **Record whether stock anacrolix needed help** (#701 asks). Run once with readahead alone and no Normal
+  band, and compare the read waits.
+
+## Step 2: smoke check on the Mac (half an hour, before any Android work)
+
+`tools/anacrolix-spike/cmd/smoke`: a `main` that uses the same `Engine` on a legal public torrent, such as one
+of the Blender Foundation's open films. It reads the largest file sequentially at about 1 MB/s with a small
+window (`Ahead` 32 MiB, `Behind` 8 MiB), then seeks back 200 MiB. It should show:
+
+- `HeldBytes` levelling off near the window rather than climbing;
+- evictions behind the read position;
+- the seek back logging refetches and then reading on.
+
+Then compile-check 32-bit: `GOOS=linux GOARCH=arm GOARM=7 go build ./...` and `GOARCH=386 go vet ./...`.
+
+## Step 3: AAR and Kotlin
+
+**Build:** `tools/anacrolix-spike/build.sh`. It passes `-tags nosqlite,nowebtorrent,noboltdb`,
+`-ldflags="-w -s -checklinkname=0"` and `-javapkg app.opentv` to `gomobile bind`, for `android/arm` and
+`android/arm64` at API 26, and writes `app/libs/anacrolix.aar`. Why each flag is there: see "Found while
+building step 1".
+
+**`app/build.gradle.kts`:**
+
+- add `implementation(files("libs/anacrolix.aar"))`;
+- `useLegacyPackaging` is already on, so `libgojni.so` is compressed and only the box's ABI is extracted;
+- add `lib/x86*/libgojni.so` to the `jniLibs.excludes` beside jlibtorrent's;
+- R8: `-keep class go.** { *; }` and `-keep class app.opentv.spike.** { *; }`, because gomobile's glue is
+  found by name from JNI.
+
+**`player/torrent/AnacrolixEngine.kt` (about 200 lines, GPL header):**
+
+- `start` → `Engine.start` on a single-thread executor. A coroutine polls `Status()` every 500 ms into the
+  `StateFlow<TorrentStatus>`.
+- `read` loops `Engine.read(position, length, 250)`. On `ErrNotYet` it checks `Thread.interrupted()`
+  (throwing `InterruptedIOException`) and a failed or idle status (throwing `TorrentReadException`). It copies
+  the slice into `buffer`. An empty slice at the end of the file returns -1.
+- `stop` → `Engine.stop()`, then `TorrentCache.clearLeftovers()`.
+- Below API 26 → `Failed(UNSUPPORTED_DEVICE)`, as `LibtorrentEngine` does. For parity only: gomobile itself
+  could go lower.
+
+**Logging, tag `TorrentSpike` for both engines, in the #686 log's format so one script reads both runs:**
+
+- `Read waited N ms at piece P`: every wait of 500 ms or more, timed in Kotlin around `read`. Add the same
+  line to the #686 engine, logged whether or not it's windowed.
+- Every 10 s: `Disk: held X MiB, free Y MiB, peers N, rate R KiB/s, read piece P`. For anacrolix, also
+  `go heap H MiB, go sys S MiB`.
+- `Evicted …` and `Refetching …` from the Go side. gomobile sends Go's stderr to logcat as `GoLog`; route
+  the wrapper's log through it, or through a Kotlin callback interface if `GoLog` is awkward to filter.
+
+**`ServiceLocator.torrentEngine`:** read `debug.settee.torrent`. `anacrolix` gives `AnacrolixEngine(torrentCache)`,
+anything else `LibtorrentEngine`. Log which one it picked at start-up.
+
+**`TorrentCache.roomFor`:** under anacrolix, true for any size once the room covers the window, so the picker
+offers films bigger than the room. The #686 branch already relaxes this for the two copies; check that it
+keys off the right engine.
+
+## Step 4: smoke check on the emulator
+
+An arm64 TV emulator on Apple silicon: play a big public torrent for 5 minutes, seek forward, seek back, then
+leave the player. Check that:
+
+- the cache folder empties on leaving;
+- `Read waited` lines and evictions appear;
+- nothing crashes in `GoLog`.
+
+That's 64-bit only. The 32-bit run is the Stick's.
+
+## Step 5: the evening on the Stick
+
+Ask before any `adb` key press, because the Stick may be in use. Install the `.pr` build only, never the real
+install, and check the installed build's hash first, since the slot is shared.
+
+**Before:**
+
+- `adb shell df /data`;
+- `adb shell getprop ro.product.cpu.abilist`;
+- `adb shell dumpsys package uk.neutraltone.settee.pr | grep -i abi`, to confirm it runs `armeabi-v7a`.
+
+**Two torrents, chosen before the evening:** a healthy one (25–35 peers) and a weak one (about 10), both 1080p
+films well past the room. Play each with both engines, alternating which engine goes first, to spread out
+the evening's drift:
+
+| Run | Swarm | Engine | What |
+|---|---|---|---|
+| 1 | weak | two copies | play 30 min, then skip back past the window |
+| 2 | weak | anacrolix | the same, from the same start |
+| 3 | healthy | anacrolix | **play to the end** (bigger than the room, and 32-bit stable over a whole film) |
+| 4 | healthy | two copies | play 30 min |
+| 5 | small film that fits | two copies | 5 min: memory of one libtorrent session (mark 3's baseline) |
+| 6 | weak | anacrolix, readahead only | 30 min: did stock anacrolix need the Normal band? |
+
+**During each run:**
+
+- `adb logcat -v time -s 'TorrentSpike:*' 'TorrentWindow:*' 'GoLog:*' 'TorrentEngine:*' > ~/701-runN.log`;
+- memory as #669 measured it: `dumpsys meminfo uk.neutraltone.settee.pr` (TOTAL PSS, Native Heap, and Other
+  mmap, where Go's heap shows up) at Home before, at start-up, after 5 minutes, and after a seek forward.
+
+**After:**
+
+- APK size: `unzip -lv app-release.apk | grep -E 'libgojni|libjlibtorrent'`, compressed and uncompressed per ABI;
+- size on the Stick: the extracted `libgojni.so` under `pm path`'s `lib/arm/`, if the shell can list it,
+  else `dumpsys diskstats`.
+
+**Summarising:** a short script, `tools/anacrolix-spike/summarise.py` on the branch, reads each log and gives:
+waits of 500 ms or more, total waited, evictions, refetches, peak held, peak Go heap, peers over time, and
+whether it reached the end.
+
+## Step 6: the verdict, against #701's marks
+
+| Mark | Reading | Pass if |
+|---|---|---|
+| 1. Bigger than the room plays to the end | run 3 reached the end, no `GoLog` panic or SIGBUS | yes |
+| 2. Weak swarm waits | run 2's total waited vs run 1's | anacrolix ≤ two copies |
+| 3. Memory | anacrolix TOTAL PSS at 5 min (run 2) vs run 5 | within 50 MB |
+| 4. APK | `libgojni.so` compressed, both ABIs, plus dex growth | ≤ 11 MiB (jlibtorrent's) |
+
+Also write down for the record:
+
+- what `NoUpload` costs. Peers choke non-uploaders, so compare peers and rate against the two copies, which
+  seed at 128 KiB/s;
+- whether the readahead-only run needed the Normal band;
+- whether `-checklinkname=0` was needed;
+- the skip back's wait in both engines.
+
+**Then:**
+
+- **anacrolix wins:** write ADR 0014, superseding ADR 0012's library and ADR 0013's two copies, and rewrite
+  #698 around deleting played pieces. The real build then needs Go, gomobile and the NDK in CI (a
+  `build.yml` change) and a decision on committing the AAR or building it in CI.
+- **anacrolix loses:** add a "Measured against anacrolix" line to ADR 0013 with these readings, put #698's
+  decisions in, and build #698 as the two copies.
+
+Either way, post the readings table on #701.
+
+## Size of the job
+
+- Go: about 300 lines (wrapper, store, eviction, priorities) plus about 80 for the smoke check.
+- Kotlin: about 200 for the engine, plus 20 lines of wiring and logging on top of #686.
+- Toolchain and first AAR build: an hour or two, with the most risk in gomobile and the NDK on Apple silicon.
+- Then the Stick evening, which is yours.
+
+## Found while building step 1 (2026-12-01)
+
+- **Priorities combine as hoped.** `Piece.purePriority` raises to the highest of file, reader (Now and
+  Readahead) and the piece's own priority (`piece.go`, v1.64.0). The Normal band set with
+  `Piece.SetPriority` sits under the reader's readahead without fighting it.
+- **`-checklinkname=0` is needed.** Without it the link fails:
+  `github.com/wlynxg/anet: invalid reference to net.zoneCache`.
+- **Build tags matter for size.** With `nosqlite` alone, `libgojni.so` was 6.93 MB (armeabi-v7a) + 6.70 MB
+  (arm64-v8a) compressed, 13.0 MiB, over mark 4. pion/webrtc comes in for WebTorrent even when it's turned
+  off. With `nosqlite,nowebtorrent,noboltdb`, it's 5.43 MB + 5.21 MB, about **10.1 MiB**, under jlibtorrent's
+  11 MiB. Extracted, it's 13.3 MB for armeabi-v7a, against jlibtorrent's 14.2 MB. These are AAR sizes; step 5
+  measures the APK.
+- **Package name.** `-javapkg app.opentv` gives `app.opentv.spike.{Engine,Config,Status}`. Passing
+  `app.opentv.spike` doubles it.
+- **`go mod tidy` drops gomobile** unless it's a tool directive: `go get -tool golang.org/x/mobile/cmd/gobind@…`.
+- **A read that races an eviction** fails in the store, and anacrolix's reader retries after resyncing
+  completion (`reader.readAt`). The store marks a piece not complete before it deletes the file, so a race
+  never reads a half-deleted piece as good data.
+- **Partly fetched pieces are never deleted.** anacrolix tracks their dirty chunks, and pulling the file
+  from under it would fail the hash check, and a failed hash can get the peers that sent it banned. They
+  count towards `HeldBytes`.
+
+## Still to find out while building
+
+- How gomobile hands over `[]byte` results.
+- Whether a choked peer can still request an evicted piece under `NoUpload` (the research left this open).
+  Watch for `"peer requested piece we don't have"` in `GoLog`.
+- Whether Fire OS lets the shell set `debug.settee.torrent`. If not, use the hidden Settings row.
