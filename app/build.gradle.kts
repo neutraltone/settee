@@ -374,7 +374,9 @@ detekt {
  * sources are analysed too, only so that calls into the app resolve; the rule looks at tests alone.
  */
 val detektTestWaits by tasks.registering(io.gitlab.arturbosch.detekt.Detekt::class) {
-    description = "Fails a test that waits on wall-clock time, a manual looper idle, the process's graph or an older Compose rule."
+    description =
+        "Fails a test that waits on wall-clock time, a manual looper idle or the process's graph, " +
+        "or that uses an older Compose rule."
     group = "verification"
     setSource(files("src/main/java", "src/test/java"))
     include("**/*.kt")
