@@ -2,6 +2,25 @@
 
 Settee is based on OpenTV 0.11.8; everything before this is in [OpenTV's changelog](https://github.com/opentvproject/opentv/blob/v0.11.8/CHANGELOG.md).
 
+## [1.8.0](https://github.com/neutraltone/settee/compare/v1.7.0...v1.8.0) (2026-12-02)
+
+
+### Features
+
+* **#665:** Stremio add-ons play episodes and find titles your provider doesn't have ([#674](https://github.com/neutraltone/settee/issues/674)) ([7a0a623](https://github.com/neutraltone/settee/commit/7a0a623e235bdefae45f661fcec59747fe965dc7))
+* **#685:** films and channels with Dolby or DTS sound play with sound on a stereo TV ([#690](https://github.com/neutraltone/settee/issues/690)) ([5c2af4c](https://github.com/neutraltone/settee/commit/5c2af4ce8903d7426516d11a0f36aa44750a10d8))
+
+
+### Bug fixes
+
+* **#687:** a title that won't load because the provider can't find it says to try again later, not that it's gone ([#689](https://github.com/neutraltone/settee/issues/689)) ([13db4f7](https://github.com/neutraltone/settee/commit/13db4f7f684b8dc5460086728904f93b0c65bdeb))
+* **#703:** two OpenSubtitles lines showing at once stack, instead of being drawn over each other ([#704](https://github.com/neutraltone/settee/issues/704)) ([018cecc](https://github.com/neutraltone/settee/commit/018ceccc126cfb60a2df9bd7b5267cc1f94c14f7))
+
+
+### Performance
+
+* **#693:** after a film, Movies, Shows and More like this fill in without the Stick stalling for seconds ([#697](https://github.com/neutraltone/settee/issues/697)) ([9c6513d](https://github.com/neutraltone/settee/commit/9c6513d66074ada9ee2a4065cb1b2e849cc34077))
+
 ## [1.7.0](https://github.com/neutraltone/settee/compare/v1.6.0...v1.7.0) (2026-11-25)
 
 
