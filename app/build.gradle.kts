@@ -366,14 +366,15 @@ detekt {
 }
 
 /*
- * The ways a test used to wait for the app's work (#616, ADR 0008), banned in test sources by
+ * The ways a test used to wait for the app's work, and the Compose rules that ran it on the wrong
+ * thread (#616, #617, ADR 0008), banned in test sources by
  * config/detekt/test-waits.yml. ForbiddenMethodCall needs type resolution, which plain `detekt`
  * hasn't got (it skips the rule without a word), and detekt 1.23's per-variant tasks don't exist
  * under AGP 9's built-in Kotlin, so this task gives it the unit tests' classpath itself. The main
  * sources are analysed too, only so that calls into the app resolve; the rule looks at tests alone.
  */
 val detektTestWaits by tasks.registering(io.gitlab.arturbosch.detekt.Detekt::class) {
-    description = "Fails a test that waits on wall-clock time, a manual looper idle or the process's graph."
+    description = "Fails a test that waits on wall-clock time, a manual looper idle, the process's graph or an older Compose rule."
     group = "verification"
     setSource(files("src/main/java", "src/test/java"))
     include("**/*.kt")

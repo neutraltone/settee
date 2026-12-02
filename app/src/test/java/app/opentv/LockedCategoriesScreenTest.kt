@@ -190,7 +190,7 @@ class LockedCategoriesScreenTest {
 
         compose.onNodeWithText("No categories yet", substring = true).assertDoesNotExist()
 
-        categories.tryEmit(listOf(CategoryGroup("news", "News", listOf("10"))))
+        check(categories.tryEmit(listOf(CategoryGroup("news", "News", listOf("10"))))) { "The categories weren't sent" }
 
         awaitHighlight("News")
         compose.onNodeWithText("No categories yet", substring = true).assertDoesNotExist()

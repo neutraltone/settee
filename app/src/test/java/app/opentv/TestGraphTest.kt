@@ -117,7 +117,7 @@ class TestGraphTest {
         assertThat(read?.name).isEqualTo("Provider")
     }
 
-    // Compose's default test dispatcher resumed it on Room's thread instead, where it drew the screen
+    // Compose's default test dispatcher resumed the effect on Room's thread instead, where it drew the screen
     // while the main thread drew it too.
     @Test
     fun `a screen's own work carries on on the main thread after a Room read`() {

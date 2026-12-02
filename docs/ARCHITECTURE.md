@@ -602,7 +602,7 @@ it in for the app's own for the length of the test, counts every piece of backgr
 graph starts, and stops it all at the end. A test settles, then checks; it never waits a set time.
 
 ```kotlin
-private val compose = createComposeRule()          // not a @Rule: TestGraph runs it, inside itself
+private val compose = createComposeRule()          // from junit4.v2; not a @Rule: TestGraph runs it, inside itself
 @get:Rule val testGraph = TestGraph(compose)       // without a screen: TestGraph()
 private val app = testGraph.app
 private val graph = testGraph.graph                // what ServiceLocator.get returns during the test
@@ -649,7 +649,8 @@ hanging on a real socket on a graph thread keeps the graph busy for ever; hold i
 instead. Teardown fails the test, not the next one, when work doesn't stop within ten seconds.
 
 `detektTestWaits` (run by `tools/check/check.py quick` and the detekt check) fails a test that
-uses `Thread.sleep`, Compose's `waitUntil` family, `ServiceLocator.get` or a manual main-looper idle.
+uses `Thread.sleep`, Compose's `waitUntil` family, `ServiceLocator.get`, a manual main-looper idle or a
+Compose rule from outside `junit4.v2`.
 The few uses that genuinely can't move (ExoPlayer readiness in `TestPlayers`, `ManagerServerTest`'s
 paced request and its "nothing is saved meanwhile" window, `TestGraph`'s internals; ADR 0008 says
 why) are in `app/detekt-baseline.xml`; a new test gets no entry there.
