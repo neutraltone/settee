@@ -383,6 +383,12 @@ whether it reached the end.
 - **Still needed on the night:** the Stick connected through a Terminal.app adb server (it wasn't after
   the Mac restarted); the two torrents, a healthy one and a weak one, both 1080p and bigger than the
   free space `stick.sh check` shows; and a small one that fits, for run 5.
+- **The Stick, checked (2026-12-02):** AFTSS, API 28, `armeabi-v7a,armeabi` only, and the `.pr` install
+  runs `armeabi-v7a`, so the evening measures the 32-bit Go build. 922 MB RAM, 277 MB free at Home.
+  `/data` has **2.8 GB free** of 4.9 GB, so "bigger than the room" means films over about 3 GB. Fire OS
+  lets the shell set `debug.settee.torrent` (set and cleared again), so the hidden Settings row isn't
+  needed. The shell can't list `/data/app`, so the size on the Stick comes from `dumpsys diskstats`.
+  The `.pr` slot held another branch's build (1.7.0, installed 2026-11-30), not this one.
 
 ## Step 6: the verdict, against #701's marks
 
