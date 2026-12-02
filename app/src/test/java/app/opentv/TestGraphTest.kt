@@ -229,6 +229,28 @@ class TestGraphTest {
         assertThat(failure).hasMessageThat().contains("never released")
     }
 
+    // A save reads before it writes. Held there, it keeps the database's one write lock, and Room needs that
+    // lock to start watching a table for a screen. Those threads wait while counted as busy, so the check
+    // meant to look while the read was held waited for it too.
+    @Test
+    fun `a read inside a save isn't held, since a screen starting to watch a table would wait for it`() {
+        val saving = TestGraph(name = "held-save").apply { heldMillis = FORGOTTEN_MILLIS }
+
+        val failure = runCatching {
+            saving.around {
+                val movies = saving.database.movies()
+                saving.hold()
+                saving.launch { movies.inTransaction { movies.lastSeenOf(1) } }
+                saving.awaitIdle()
+                saving.launch { saving.database.sources().observeAll().collect {} }
+                saving.awaitIdle()
+                saving.release()
+            }
+        }.exceptionOrNull()
+
+        assertThat(failure).isNull()
+    }
+
     @Test
     fun `a read on the main thread isn't held, since only the main thread could release it`() {
         val held = TestGraph(name = "main-thread-hold").apply { heldMillis = FORGOTTEN_MILLIS }
