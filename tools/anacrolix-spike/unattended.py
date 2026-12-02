@@ -16,14 +16,15 @@ PKG, STICK = "uk.neutraltone.settee.pr", str(HERE / "stick.sh")
 APK = HERE / "../../app/build/outputs/apk/release/app-release.apk"
 PORT, TRACKER = 42069, 42070
 BIG, SMALL = FILMS / "settee-test-big.mp4", FILMS / "settee-test-small.mp4"
-TAGS = ["TorrentSpike:*", "TorrentWindow:*", "GoLog:*", "TorrentEngine:*", "AndroidRuntime:E", "DEBUG:*", "libc:F"]
+TAGS = ["TorrentSpike:*", "TorrentWindow:*", "GoLog:*", "TorrentEngine:*", "AndroidRuntime:E", "DEBUG:*", "libc:F",
+        "OpenTV:*", "MediaCodecLogger:*"]
 FF, REWIND, BACK = 90, 89, 4
 WEAK, HEALTHY = 1.3, 0  # weak: times the film's own byte rate; 0: no cap
 # run: engine, film, swarm, minutes, then "rewind", "end" or nothing
 RUNS = {
-    1: ("libtorrent", BIG, WEAK, 12, "rewind"), 2: ("anacrolix", BIG, WEAK, 12, "rewind"),
-    4: ("libtorrent", BIG, HEALTHY, 8, ""), 5: ("libtorrent", SMALL, HEALTHY, 6, ""),
-    6: ("anacrolix-readahead", BIG, WEAK, 12, ""), 3: ("anacrolix", BIG, HEALTHY, 95, "end"),
+    1: ("libtorrent", BIG, WEAK, 22, "rewind"), 2: ("anacrolix", BIG, WEAK, 22, "rewind"),
+    4: ("libtorrent", BIG, HEALTHY, 10, ""), 5: ("libtorrent", SMALL, HEALTHY, 6, ""),
+    6: ("anacrolix-readahead", BIG, WEAK, 22, ""), 3: ("anacrolix", BIG, HEALTHY, 145, "end"),
 }
 
 
@@ -119,6 +120,13 @@ def same_build():
     return adb(f"sha1sum $(pm path {PKG} | sed s/package://)").split(" ")[0] == sh("shasum", str(APK)).stdout.split(" ")[0]
 
 
+def wake():
+    """Ends Fire TV's screensaver, the one thing allowed in front besides Settee .pr."""
+    if "dream" in adb("dumpsys window | grep mCurrentFocus"):
+        adb("input keyevent 224")
+        time.sleep(5)
+
+
 def one_run(n):
     engine, film, swarm, minutes, what = RUNS[n]
     log, memf = OUT / f"run{n}.log", OUT / f"run{n}-mem.txt"
@@ -127,6 +135,7 @@ def one_run(n):
     print(f"== run {n}: {engine}, {film.name}, {'weak' if swarm else 'healthy'}", flush=True)
     subprocess.run([STICK, "engine", engine], check=True, stdin=subprocess.DEVNULL)
     memf.write_text("")
+    wake()
 
     def mem(label):
         with open(memf, "a") as f:
@@ -152,8 +161,10 @@ def one_run(n):
                     break  # a film that fits logs no Windowed line
                 raise Stop(f"run {n}: nothing ready after two minutes")
             time.sleep(2)
-        time.sleep(15)
+        time.sleep(40)
         in_front()
+        if re.search(r"video\.avc\.FirstFrameReadyMs = 0", open(log, errors="replace").read()):
+            raise Stop(f"run {n}: Settee gave up waiting for a first picture")
         mem("start")
         shot(OUT / f"run{n}-start.png")
         started = time.time()
@@ -165,19 +176,27 @@ def one_run(n):
             mem("seek")
         while time.time() - started < minutes * 60:
             in_front()
-            if what == "end":
-                s = open(log, errors="replace").read()
-                if re.search(r"FATAL|panic:|Torrent failed|Fatal signal", s):
-                    break
-            time.sleep(15)
-            # The film takes 90 minutes, less the skips; the player's own end leaves it, so stop there.
-            if what == "end" and time.time() - started > 5400:
+            s = open(log, errors="replace").read()
+            if re.search(r"FATAL|panic:|Torrent failed|Fatal signal", s):
+                print("crash or failure in the log", flush=True)
                 break
+            if "Torrent stopping" in s:  # the player left, as it does at a film's end
+                break
+            time.sleep(15)
         shot(OUT / f"run{n}-end.png")
         if what == "rewind":
-            press(REWIND, 40)
+            press(REWIND, 80)
             time.sleep(60)
             shot(OUT / f"run{n}-rewound.png")
+        cat.terminate()  # the reset below isn't part of the run
+        if what != "end":
+            # Every test film shares one saved position, so leave it at 0 for the next run.
+            press(REWIND, minutes * 4 + 20)
+            time.sleep(20)
+            shot(OUT / f"run{n}-reset.png")
+            press(BACK)
+        time.sleep(15)
+        shot(OUT / f"run{n}-left.png")
     finally:
         cat.terminate()
         seeder.send_signal(signal.SIGINT)
@@ -185,14 +204,6 @@ def one_run(n):
             seeder.wait(10)
         except subprocess.TimeoutExpired:
             seeder.kill()
-    print(f"free space while playing done: {free_mib()} MiB", flush=True)
-    if what != "end":
-        # Every test film shares one saved position, so leave it at 0 for the next run.
-        press(REWIND, minutes * 4 + 15)
-        shot(OUT / f"run{n}-reset.png")
-        press(BACK)
-    time.sleep(15)
-    shot(OUT / f"run{n}-left.png")
     print(f"free space: {before} MiB before, {free_mib()} MiB after", flush=True)
     print(sh(sys.executable, str(HERE / "summarise.py"), str(log)).stdout, flush=True)
 
@@ -221,6 +232,27 @@ def main():
         except Stop as e:
             sys.exit(f"STOPPED: {e}")
         finally:
+            subprocess.run([STICK, "engine", "libtorrent"], stdin=subprocess.DEVNULL)
+    elif sys.argv[1:] == ["reset"]:
+        os.environ.setdefault("ANDROID_SERIAL", next(
+            l.split()[0] for l in sh("adb", "devices").stdout.splitlines() if re.search(r":5555\s+device", l)))
+        OUT.mkdir(exist_ok=True)
+        start_tracker()
+        p, magnet = start_seed(BIG, 0, OUT / "reset-seed.log")
+        try:
+            subprocess.run([STICK, "engine", "anacrolix"], stdin=subprocess.DEVNULL)
+            wake()
+            subprocess.run([STICK, "open", magnet], stdin=subprocess.DEVNULL)
+            time.sleep(100)
+            shot(OUT / "reset-before.png")
+            press(REWIND, 30)
+            time.sleep(20)
+            shot(OUT / "reset-after.png")
+            press(BACK)
+            time.sleep(8)
+            shot(OUT / "reset-left.png")
+        finally:
+            p.kill()
             subprocess.run([STICK, "engine", "libtorrent"], stdin=subprocess.DEVNULL)
     else:
         sys.exit(__doc__)
