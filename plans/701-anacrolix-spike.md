@@ -320,6 +320,11 @@ and R8's keep rules are untested.
 
 ## Step 5: the evening on the Stick
 
+**Run it with the wizard:** `~/Projects/opentv-701-anacrolix/tools/anacrolix-spike/evening.sh`. It asks for the
+three magnet links once, then does each run's adb work (engine, log, memory readings, timing, the cache
+check) and tells you when to use the remote. It skips runs that already have a log, and writes
+`~/701-summary.txt` at the end. The rest of this section is what it does.
+
 Ask before any `adb` key press, because the Stick may be in use. Install the `.pr` build only, never the real
 install, and check the installed build's hash first, since the slot is shared.
 

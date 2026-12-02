@@ -52,7 +52,7 @@ case "${1:-}" in
     n=${2:?run number}; label=${3:?label: home, start, 5min, seek}
     {
       echo "== $label $(date +%H:%M:%S)"
-      adb shell dumpsys meminfo "$pkg" | grep -E '^ *(Native Heap|Other mmap|TOTAL)( |:)'
+      adb shell dumpsys meminfo "$pkg" | grep -E '^ *(Native Heap|Other mmap|TOTAL)( |:)' || echo '  (Settee .pr not running)'
     } | tee -a ~/701-run"$n"-mem.txt
     ;;
   open)
