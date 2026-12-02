@@ -422,6 +422,27 @@ Also write down for the record:
 
 Either way, post the readings table on #701.
 
+### Readings, 2026-12-02 (runs unattended, `tools/anacrolix-spike/unattended.py`)
+
+Film: 2,801 MiB, about 3 Mbps; room about 2.4 GiB. One seeder on the Mac, over weak Wi-Fi. Weak = capped at 1.3x the film's rate.
+
+| Mark | Reading | Result |
+|---|---|---|
+| 1. Plays to the end | run 3: 2 h film, 2,800 of 2,801 MiB read, 1,113 evictions, 576 MiB held at most, no crash | pass |
+| 2. Weak-swarm waits | run 1 (two copies) 978 s; run 2 (anacrolix) 1,082 s, of which 19 s came after the rewind | miss by 11% (9% without the rewind) |
+| 3. Memory, 5 min | run 2 118.5 MB; run 5 100.6 MB | pass, +17.9 MB |
+| 4. APK | 9.59 MiB vs 11.02 MiB | pass |
+
+- Run 6 (readahead only, no Normal band): 560 s of waits, 125.2 MB (+24.6). Picked after seeing the results, and
+  run once. It has not played to the end, and run 6 had no rewind. 43% less waiting than run 1.
+- How far the reads got before the rewind: run 1 504 MiB, run 2 548 MiB, run 6 556 MiB.
+  Total waits are not the same as time frozen on screen: the player's buffer hides some. Frozen time wasn't measured.
+- Healthy: run 4 (two copies) waited 64 s in 11 min; run 3 (anacrolix) 53 s in 2 h. Both only in the first minutes.
+- Run 2 downloaded far-ahead pieces at the expense of the next ones: that fits its waits, but wasn't proved.
+- Skip back past the window: run 2 refetched 1 piece, waits after it 19 s. Run 1: none after its rewind.
+- Limits: one seeder, each run once, synthetic film, no real swarm, so nothing about `NoUpload` in one.
+  #701's "about 10" and "25-35" peers weren't met.
+
 ## Size of the job
 
 - Go: about 300 lines (wrapper, store, eviction, priorities) plus about 80 for the smoke check.
