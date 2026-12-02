@@ -97,6 +97,7 @@ import app.opentv.ui.player.WhenBehindAnotherApp
 import app.opentv.ui.player.backOnRelease
 import app.opentv.ui.player.isBack
 import app.opentv.ui.player.trackLabel
+import app.opentv.ui.player.useViewerStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -569,8 +570,7 @@ fun VodPlayerContent(
                 PlayerView(ctx).apply {
                     player = controller.player
                     useController = false
-                    subtitleView?.setUserDefaultStyle()
-                    subtitleView?.setUserDefaultTextSize()
+                    subtitleView?.useViewerStyle()
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT,

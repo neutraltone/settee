@@ -291,6 +291,23 @@ class VodOpenSubtitlesTest {
     }
 
     @Test
+    fun `two lines showing at once are drawn one under the other`() {
+        site.replies["GET /f.srt"] =
+            "1\n00:00:00,000 --> 01:00:00,000\nWhere are you?\n\n2\n00:00:00,000 --> 01:00:00,000\nRight behind you.\n"
+        showFilm()
+        until { subtitles.subject.value != null }
+
+        searchAndPickEnglish()
+
+        assertThat(subtitles.cuesAt(TEN_MINUTES).map { it.text.toString() })
+            .containsExactly("Where are you?\nRight behind you.")
+        // The controls put themselves away, so nothing covers the lines.
+        compose.mainClock.advanceTimeBy(CONTROLS_TIMEOUT_MILLIS)
+        compose.waitForIdle()
+        captureScreen("vod_player_subtitle_two_lines")
+    }
+
+    @Test
     fun `the result being downloaded waits with the small aerial TV on its row`() {
         showFilm()
         until { subtitles.subject.value != null }
@@ -362,5 +379,6 @@ class VodOpenSubtitlesTest {
     private companion object {
         const val TEN_MINUTES = 600_000L
         const val SETTLE_MILLIS = 600L
+        const val CONTROLS_TIMEOUT_MILLIS = 6_000L
     }
 }

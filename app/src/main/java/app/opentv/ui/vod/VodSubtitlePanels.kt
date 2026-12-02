@@ -41,6 +41,7 @@ import app.opentv.ui.design.Text
 import app.opentv.ui.player.PlayerChoice
 import app.opentv.ui.player.SubtitlePicks
 import app.opentv.ui.player.languageName
+import app.opentv.ui.player.useViewerStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,8 +99,7 @@ fun DownloadedSubtitleOverlay(subtitles: VodSubtitles, positionMillis: () -> Lon
         modifier = modifier.fillMaxSize().testTag(DOWNLOADED_SUBTITLE_TAG),
         factory = { context ->
             SubtitleView(context).apply {
-                setUserDefaultStyle()
-                setUserDefaultTextSize()
+                useViewerStyle()
                 holder[0] = this
             }
         },
