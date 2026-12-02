@@ -297,6 +297,27 @@ the default graphics, `-gpu swiftshader_indirect`, `-gpu swangle_indirect`, and 
 evening, where the first film checks them before any measuring: held levels off at 576 MiB in the
 `Disk` lines, a seek forward and back plays, and `cache/torrents` is empty after Back.
 
+**Last try (2026-12-02), passed.** After a Mac restart the emulator booted in 14 s (headless,
+`-no-window -no-snapshot -gpu swiftshader_indirect`, 2 GB). The test video was regenerated (same
+recipe, 1,288 MiB) and shared at about 3.7 MB/s.
+
+- **Playing forward:** the store grew to 540 MiB, then the download paused (rate 0) with 256 MiB held
+  ahead of the read position, as the window says. Reads waited 1–6 s each early on: ExoPlayer reads
+  faster than the 3.7 MB/s seeder, so it keeps catching up with the download. That's the seeder's
+  cap, not the engine.
+- **Seek forward, 1:15 → about 21:00 (56 fast-forward presses):** the picture played at 21:23. The
+  first read waited 3.8 s. Held stayed at 575 MiB against a budget of 576, evicting from piece 0
+  upward (farthest first): 127 pieces by 45 s after the seek. No refetches.
+- **Seek back to about 5:00 (68 rewind presses):** the picture played at 5:17. Only 2 refetches
+  (pieces 193–194, evicted 7 s before), because most of that stretch was still held from the first
+  play. One read waited 1 s, then the download paused again with the window full.
+- **Back:** "Torrent stopping" from both sides, and `cache/torrents` was empty straight away.
+- Go heap 3–5 MiB and Go sys 17 MiB throughout.
+
+So the earlier hangs were the Mac's state, not the emulator setup. Nothing is left from step 4. The
+Stick evening still starts with a quick look at the same three things, since this was the debug build
+and R8's keep rules are untested.
+
 ## Step 5: the evening on the Stick
 
 Ask before any `adb` key press, because the Stick may be in use. Install the `.pr` build only, never the real
