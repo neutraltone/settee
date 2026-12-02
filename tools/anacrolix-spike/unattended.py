@@ -18,7 +18,7 @@ PORT, TRACKER = 42069, 42070
 BIG, SMALL = FILMS / "settee-test-big.mp4", FILMS / "settee-test-small.mp4"
 TAGS = ["TorrentSpike:*", "TorrentWindow:*", "GoLog:*", "TorrentEngine:*", "AndroidRuntime:E", "DEBUG:*", "libc:F",
         "OpenTV:*", "MediaCodecLogger:*"]
-FF, REWIND, BACK = 90, 89, 4
+FF, REWIND, BACK, PAUSE = 90, 89, 4, 127
 WEAK, HEALTHY = 1.3, 0  # weak: times the film's own byte rate; 0: no cap
 # run: engine, film, swarm, minutes, then "rewind", "end" or nothing
 RUNS = {
@@ -127,11 +127,44 @@ def wake():
         time.sleep(5)
 
 
+def leave():
+    """Back out of the player: the first Back may only hide its controls."""
+    mark = time.strftime("%m-%d %H:%M:%S.000")
+    for _ in range(3):
+        press(BACK)
+        time.sleep(6)
+        if "Torrent stopping" in adb(f"logcat -d -t '{mark}' -s TorrentSpike:* TorrentEngine:*"):
+            return True
+    return False
+
+
+def reset():
+    """Every test film shares one saved position. A tiny film loads at once, so use it to save 0:00."""
+    subprocess.run([STICK, "engine", "anacrolix"], check=True, stdin=subprocess.DEVNULL)
+    wake()
+    p, magnet = start_seed(FILMS / "settee-test-tiny.mp4", 0, OUT / "reset-seed.log")
+    try:
+        subprocess.run([STICK, "open", magnet], check=True, stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        time.sleep(45)
+        press(PAUSE)
+        press(REWIND, 65)  # the tiny film is 15 minutes: 60 steps
+        shot(OUT / "reset.png")
+        if not leave():
+            print("warning: the reset didn't leave the player", flush=True)
+    finally:
+        p.send_signal(signal.SIGINT)
+        try:
+            p.wait(10)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+
 def one_run(n):
     engine, film, swarm, minutes, what = RUNS[n]
     log, memf = OUT / f"run{n}.log", OUT / f"run{n}-mem.txt"
     if not same_build():
         raise Stop("the .pr copy on the Stick isn't the spike build")
+    reset()
     print(f"== run {n}: {engine}, {film.name}, {'weak' if swarm else 'healthy'}", flush=True)
     subprocess.run([STICK, "engine", engine], check=True, stdin=subprocess.DEVNULL)
     memf.write_text("")
@@ -188,13 +221,9 @@ def one_run(n):
             press(REWIND, 80)
             time.sleep(60)
             shot(OUT / f"run{n}-rewound.png")
-        cat.terminate()  # the reset below isn't part of the run
-        if what != "end":
-            # Every test film shares one saved position, so leave it at 0 for the next run.
-            press(REWIND, minutes * 4 + 20)
-            time.sleep(20)
-            shot(OUT / f"run{n}-reset.png")
-            press(BACK)
+        if "Torrent stopping" not in open(log, errors="replace").read():
+            in_front()
+            leave()
         time.sleep(15)
         shot(OUT / f"run{n}-left.png")
     finally:
@@ -232,27 +261,6 @@ def main():
         except Stop as e:
             sys.exit(f"STOPPED: {e}")
         finally:
-            subprocess.run([STICK, "engine", "libtorrent"], stdin=subprocess.DEVNULL)
-    elif sys.argv[1:] == ["reset"]:
-        os.environ.setdefault("ANDROID_SERIAL", next(
-            l.split()[0] for l in sh("adb", "devices").stdout.splitlines() if re.search(r":5555\s+device", l)))
-        OUT.mkdir(exist_ok=True)
-        start_tracker()
-        p, magnet = start_seed(BIG, 0, OUT / "reset-seed.log")
-        try:
-            subprocess.run([STICK, "engine", "anacrolix"], stdin=subprocess.DEVNULL)
-            wake()
-            subprocess.run([STICK, "open", magnet], stdin=subprocess.DEVNULL)
-            time.sleep(100)
-            shot(OUT / "reset-before.png")
-            press(REWIND, 30)
-            time.sleep(20)
-            shot(OUT / "reset-after.png")
-            press(BACK)
-            time.sleep(8)
-            shot(OUT / "reset-left.png")
-        finally:
-            p.kill()
             subprocess.run([STICK, "engine", "libtorrent"], stdin=subprocess.DEVNULL)
     else:
         sys.exit(__doc__)
