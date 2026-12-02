@@ -6,12 +6,13 @@
 package app.opentv
 
 import android.app.Application
+import android.os.Looper
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -114,6 +115,25 @@ class TestGraphTest {
         compose.waitForIdle()
 
         assertThat(read?.name).isEqualTo("Provider")
+    }
+
+    // Compose's default test dispatcher resumed it on Room's thread instead, where it drew the screen
+    // while the main thread drew it too.
+    @Test
+    fun `a screen's own work carries on on the main thread after a Room read`() {
+        aChannel()
+        slowProviders = true
+        var resumedOn: Thread? = null
+        compose.setTvContent {
+            LaunchedEffect(Unit) {
+                db.sources().byId(1)
+                resumedOn = Thread.currentThread()
+            }
+        }
+
+        compose.waitForIdle()
+
+        assertThat(resumedOn).isEqualTo(Looper.getMainLooper().thread)
     }
 
     @Test

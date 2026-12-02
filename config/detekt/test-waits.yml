@@ -40,3 +40,9 @@ style:
         reason: 'Run the main looper through TestGraph: awaitIdle, or advanceBy for its clock. See ADR 0008.'
       - value: 'org.robolectric.shadows.ShadowLooper.runMainLooperToNextTask'
         reason: 'Run the main looper through TestGraph: awaitIdle, or advanceBy for its clock. See ADR 0008.'
+      - value: 'androidx.compose.ui.test.junit4.createComposeRule'
+        reason: "Resumes a screen's work on the thread a Room read ended on, where it races the main thread: import junit4.v2.createComposeRule instead. See ADR 0008."
+      - value: 'androidx.compose.ui.test.junit4.createAndroidComposeRule'
+        reason: "Resumes a screen's work on the thread a Room read ended on, where it races the main thread: import junit4.v2.createAndroidComposeRule instead. See ADR 0008."
+      - value: 'androidx.compose.ui.test.junit4.createEmptyComposeRule'
+        reason: "Resumes a screen's work on the thread a Room read ended on, where it races the main thread: import junit4.v2.createEmptyComposeRule instead. See ADR 0008."
