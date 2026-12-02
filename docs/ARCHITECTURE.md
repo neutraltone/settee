@@ -513,10 +513,12 @@ media item. It doesn't, because of Timing: a side-loaded track's times are fixed
 prepared, so every 0.1-second step would mean replacing the media item and buffering again, where
 the viewer needs to watch the lines move as they adjust. Instead `DownloadedSubtitleCues` parses
 the SRT once (with Media3's own `SubripParser`) and the film player draws the lines at the
-player's position plus the offset, in a `SubtitleView` styled as the stream's own. The stream is
-never touched, so picking a subtitle can't lose the position, and while one shows the stream's
-text is switched off. In the subtitle list they're ordinary rows; `chooseSubtitle` weighs them
-against the stream's tracks when a title starts, the stream's own track winning in a language.
+player's position plus the offset, in a `SubtitleView` styled as the stream's own. Entries showing at
+once in the same place are joined into one cue, since `SubtitleView` would draw separate ones over
+each other. The stream is never touched, so picking a subtitle can't lose the position, and while one
+shows the stream's text is switched off. In the subtitle list they're ordinary rows;
+`chooseSubtitle` weighs them against the stream's tracks when a title starts, the stream's own track
+winning in a language.
 
 OpenSubtitles is Settee's one bundled key (`BuildConfig.OPENSUBTITLES_API_KEY`, from a repository
 secret or `local.properties`, never committed): its terms ban apps that make viewers bring their
