@@ -183,13 +183,14 @@ class LockedCategoriesScreenTest {
 
     @Test
     fun `while the categories are still being read it doesn't say there are none, then opens on the first`() {
-        val categories = MutableSharedFlow<List<CategoryGroup>>()
+        // Buffered: the screen collects on this thread, so waiting here for it to collect would never end.
+        val categories = MutableSharedFlow<List<CategoryGroup>>(extraBufferCapacity = 1)
         setScreen(categories)
         compose.waitForIdle()
 
         compose.onNodeWithText("No categories yet", substring = true).assertDoesNotExist()
 
-        runBlocking { categories.emit(listOf(CategoryGroup("news", "News", listOf("10")))) }
+        categories.tryEmit(listOf(CategoryGroup("news", "News", listOf("10"))))
 
         awaitHighlight("News")
         compose.onNodeWithText("No categories yet", substring = true).assertDoesNotExist()
