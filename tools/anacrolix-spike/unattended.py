@@ -23,7 +23,7 @@ WEAK, HEALTHY = 1.3, 0  # weak: times the film's own byte rate; 0: no cap
 RUNS = {
     1: ("libtorrent", BIG, WEAK, 12, "rewind"), 2: ("anacrolix", BIG, WEAK, 12, "rewind"),
     4: ("libtorrent", BIG, HEALTHY, 8, ""), 5: ("libtorrent", SMALL, HEALTHY, 6, ""),
-    6: ("anacrolix-readahead", BIG, WEAK, 12, ""), 3: ("anacrolix", BIG, HEALTHY, 80, "end"),
+    6: ("anacrolix-readahead", BIG, WEAK, 12, ""), 3: ("anacrolix", BIG, HEALTHY, 95, "end"),
 }
 
 
@@ -170,8 +170,8 @@ def one_run(n):
                 if re.search(r"FATAL|panic:|Torrent failed|Fatal signal", s):
                     break
             time.sleep(15)
-            # The film takes an hour, less the skips; the player's own end leaves it, so stop there.
-            if what == "end" and time.time() - started > 3600:
+            # The film takes 90 minutes, less the skips; the player's own end leaves it, so stop there.
+            if what == "end" and time.time() - started > 5400:
                 break
         shot(OUT / f"run{n}-end.png")
         if what == "rewind":
@@ -185,9 +185,14 @@ def one_run(n):
             seeder.wait(10)
         except subprocess.TimeoutExpired:
             seeder.kill()
+    print(f"free space while playing done: {free_mib()} MiB", flush=True)
     if what != "end":
+        # Every test film shares one saved position, so leave it at 0 for the next run.
+        press(REWIND, minutes * 4 + 15)
+        shot(OUT / f"run{n}-reset.png")
         press(BACK)
-    time.sleep(10)
+    time.sleep(15)
+    shot(OUT / f"run{n}-left.png")
     print(f"free space: {before} MiB before, {free_mib()} MiB after", flush=True)
     print(sh(sys.executable, str(HERE / "summarise.py"), str(log)).stdout, flush=True)
 
