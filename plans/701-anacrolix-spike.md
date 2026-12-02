@@ -344,7 +344,8 @@ the evening's drift:
 
 **During each run:**
 
-- `adb logcat -v time -s 'TorrentSpike:*' 'TorrentWindow:*' 'GoLog:*' 'TorrentEngine:*' > ~/701-runN.log`;
+- `adb logcat -v time -s 'TorrentSpike:*' 'TorrentWindow:*' 'GoLog:*' 'TorrentEngine:*' 'AndroidRuntime:E' 'DEBUG:*' 'libc:F' > ~/701-runN.log`
+  (the last three catch a crash: a native SIGBUS or a Go panic's abort logs there, not under `GoLog`);
 - memory as #669 measured it: `dumpsys meminfo uk.neutraltone.settee.pr` (TOTAL PSS, Native Heap, and Other
   mmap, where Go's heap shows up) at Home before, at start-up, after 5 minutes, and after a seek forward.
 
@@ -357,6 +358,31 @@ the evening's drift:
 **Summarising:** a short script, `tools/anacrolix-spike/summarise.py` on the branch, reads each log and gives:
 waits of 500 ms or more, total waited, evictions, refetches, peak held, peak Go heap, peers over time, and
 whether it reached the end.
+
+### Ready for the evening (2026-12-02)
+
+- **The build:** `app/build/outputs/apk/release/app-release.apk` on the branch, `uk.neutraltone.settee.pr`,
+  28.6 MiB. R8 keeps the Go bridge: on the emulator it loaded `libgojni.so`, played the test torrent at
+  about 4 MB/s with the window and eviction as in the debug build, and stopped on Back. Its very first
+  run, straight after boot and install, crawled (0–70 KiB/s, 29 s waits) while the emulator was busy
+  with the new install. The debug build and a second release run were both fine at once, so that was the
+  emulator. If the first run on the Stick crawls too, run it again before reading anything into it.
+- **Mark 4, measured from this APK:** `libgojni.so` is 4.90 MiB (armeabi-v7a) + 4.69 MiB (arm64-v8a)
+  compressed, **9.59 MiB**, against `libjlibtorrent.so`'s 5.10 + 5.92 = **11.02 MiB**. Uncompressed:
+  12.66 + 13.10 MiB against 13.53 + 16.60. gomobile's Java side (`go.*`, `app.opentv.spike.*`) is a few
+  small classes; dex growth wasn't measured separately, since that needs a release build without the AAR.
+- **`stick.sh`** (`tools/anacrolix-spike/`) does each adb step in one command, on the `.pr` install only:
+  `check` (model, ABIs, free space, whether the installed `.pr` is this build), `install`, `engine
+  libtorrent|anacrolix|anacrolix-readahead` (sets the property, checks Fire OS took it, force-stops),
+  `log N`, `mem N LABEL`, `open '<magnet>'` and `size`. No key presses.
+- **`summarise.py`** reads either engine's log, `-v time` or `-v threadtime`: waits of 500 ms or more and
+  their total, the five longest, skip backs (two copies), evictions, refetches, peak held, peak Go heap,
+  peers over time, how far it read, and any crash or failure lines.
+- **The cache emptying:** a release build isn't debuggable, so `run-as` can't list `cache/torrents`.
+  Compare `stick.sh check`'s free space before the run and after Back instead.
+- **Still needed on the night:** the Stick connected through a Terminal.app adb server (it wasn't after
+  the Mac restarted); the two torrents, a healthy one and a weak one, both 1080p and bigger than the
+  free space `stick.sh check` shows; and a small one that fits, for run 5.
 
 ## Step 6: the verdict, against #701's marks
 
