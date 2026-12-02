@@ -139,18 +139,18 @@ def leave():
 
 
 def reset():
-    """Every test film shares one saved position. A tiny film loads at once, so use it to save 0:00."""
+    """Every test film shares one saved position, and Settee keeps the old one when told 0:00.
+    So play a tiny film, which loads at once, to its end: a watched film starts over."""
     subprocess.run([STICK, "engine", "anacrolix"], check=True, stdin=subprocess.DEVNULL)
     wake()
     p, magnet = start_seed(FILMS / "settee-test-tiny.mp4", 0, OUT / "reset-seed.log")
     try:
         subprocess.run([STICK, "open", magnet], check=True, stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
         time.sleep(45)
-        press(PAUSE)
-        press(REWIND, 65)  # the tiny film is 15 minutes: 60 steps
         shot(OUT / "reset.png")
-        if not leave():
-            print("warning: the reset didn't leave the player", flush=True)
+        press(FF, 58)  # the tiny film is 15 minutes: 60 steps
+        time.sleep(40)
+        shot(OUT / "reset-end.png")  # the player leaves by itself at the end
     finally:
         p.send_signal(signal.SIGINT)
         try:
@@ -194,7 +194,12 @@ def one_run(n):
                     break  # a film that fits logs no Windowed line
                 raise Stop(f"run {n}: nothing ready after two minutes")
             time.sleep(2)
-        time.sleep(40)
+        for _ in range(60):  # until the decoder has had its 15 seconds to show a picture
+            t = re.findall(r"Decoder started: OMX.MTK", open(log, errors="replace").read())
+            if t:
+                break
+            time.sleep(2)
+        time.sleep(20)
         in_front()
         if re.search(r"video\.avc\.FirstFrameReadyMs = 0", open(log, errors="replace").read()):
             raise Stop(f"run {n}: Settee gave up waiting for a first picture")
