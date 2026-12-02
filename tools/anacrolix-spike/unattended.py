@@ -25,6 +25,9 @@ RUNS = {
     1: ("libtorrent", BIG, WEAK, 22, "rewind"), 2: ("anacrolix", BIG, WEAK, 22, "rewind"),
     4: ("libtorrent", BIG, HEALTHY, 10, ""), 5: ("libtorrent", SMALL, HEALTHY, 6, ""),
     6: ("anacrolix-readahead", BIG, WEAK, 22, ""), 3: ("anacrolix", BIG, HEALTHY, 145, "end"),
+    # the repeat: readahead only against two copies, in the other order, then the whole film
+    7: ("anacrolix-readahead", BIG, WEAK, 22, "rewind"), 8: ("libtorrent", BIG, WEAK, 22, "rewind"),
+    9: ("anacrolix-readahead", BIG, HEALTHY, 145, "end"),
 }
 
 
@@ -261,7 +264,7 @@ def main():
             l.split()[0] for l in sh("adb", "devices").stdout.splitlines() if re.search(r":5555\s+device", l)))
         start_tracker()
         try:
-            for n in map(int, sys.argv[2:] or RUNS):
+            for n in map(int, sys.argv[2:] or [1, 2, 4, 5, 6, 3]):
                 one_run(n)
         except Stop as e:
             sys.exit(f"STOPPED: {e}")
