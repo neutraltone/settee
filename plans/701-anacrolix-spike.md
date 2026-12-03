@@ -491,3 +491,18 @@ Film: 2,801 MiB, about 3 Mbps; room about 2.4 GiB. One seeder on the Mac, over w
   crash. 2,996 s of waits against run 3's 53 s. It took about 126 min for 122.5 min of film, so about 3 min
   frozen; run 3 had almost none. Wi-Fi may have been slower late on; not separated. 5 min memory 146.4 MB,
   +45.8 over run 5: a pass, narrowly.
+
+### Weak-swarm repeats, 2026-12-03 (runs 10, 11)
+
+Rule set before these runs: average of two against the two copies' average; within 10% is a tie.
+
+| Engine | Waits, s | Average |
+|---|---|---|
+| two copies (runs 1, 8) | 978, 1,158 | 1,068 |
+| anacrolix (runs 2, 11) | 1,082, 984 | 1,033: passes by 3%, so a tie |
+| anacrolix, readahead only (runs 6, 10) | 560, 643 | 602: 44% less |
+
+- 5 min memory: run 11 108.1 MB (+7.6), run 10 134.4 MB (+33.8). Both under +50.
+- After the rewind: run 10 waited 5 s, run 11 38 s (7 refetches). No crash in either.
+- Not comparable with a real swarm: one seeder, weak Wi-Fi, two runs each.
+- Recommendation: anacrolix with the Normal band. Mark 2 is a tie, the other three pass. The final call is the owner's.
