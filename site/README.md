@@ -14,6 +14,7 @@ npm run build     # the static site, into .output/public
 npm run preview   # serves that build at http://localhost:4173, as Netlify does
 npm run check     # checks that build's links, images and #anchors
 npm run check:codes  # checks the troubleshooting page has every code in docs/ERRORS.md
+npm run check:help   # checks every page and anchor the app's Help links to
 npm test          # tests for scripts/
 npm run screenshots  # copies in the screenshots screenshots.json lists
 ```

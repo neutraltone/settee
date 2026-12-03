@@ -42,7 +42,8 @@ const read = (html) => {
   return { ids, links }
 }
 
-export function checkLinks(root) {
+// The built site in `root`: each page's ids and links, and the file an address is served from.
+export function openSite(root) {
   // A list of names, not a look on disk: a Mac would find a page whatever its case.
   const files = new Set(
     readdirSync(root, { recursive: true, withFileTypes: true })
@@ -57,7 +58,11 @@ export function checkLinks(root) {
     const name = path.replace(/^\/|\/$/g, '')
     return [name, `${name}.html`, name ? `${name}/index.html` : 'index.html'].find(file => files.has(file))
   }
+  return { pages, find }
+}
 
+export function checkLinks(root) {
+  const { pages, find } = openSite(root)
   const problems = []
   let links = 0
   for (const [page, content] of pages) {

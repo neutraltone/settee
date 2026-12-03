@@ -335,6 +335,9 @@ jobs:
       - name: Every error code has a troubleshooting entry
         run: npm run check:codes
 
+      - name: Every page the app's Help links to
+        run: npm run check:help
+
   gitleaks:
     name: gitleaks
     runs-on: ubuntu-latest

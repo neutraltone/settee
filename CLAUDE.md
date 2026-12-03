@@ -89,7 +89,7 @@ timeout.
 `.github/workflows/build.yml` runs one job per required check: **Test and assemble** (unit tests, debug
 APK, and a fail if the build changed `app/schemas/`), **Android Lint**, **ktlint**, **detekt** (with `detektTestWaits`),
 **Screenshot tools** (the Python tests in `tools/screenshots/`, `tools/perf/`, `tools/check/`, `tools/signing/`, `tools/keys/`, `tools/ci/` and `tools/launcher-art/`), **Site** (in `site/`: `npm ci`, `npm test`, `npm run build`, and `npm run check` for
-broken links, images and anchors, and `npm run check:codes` for error codes) and **gitleaks** (every commit
+broken links, images and anchors, `npm run check:codes` for error codes, and `npm run check:help` for the app's Help links) and **gitleaks** (every commit
 a PR adds, reverted ones included, not other branches; pushes to `main` scan its whole history). `pr-hygiene.yml` runs `tools/check-message-test.sh` and checks the PR title with
 `tools/check-message.sh`. Lint and detekt fail only on findings missing from `app/lint-baseline.xml` /
 `app/detekt-baseline.xml`: fix a new finding, don't regenerate a baseline to hide it. detekt's
@@ -227,6 +227,10 @@ changed error updates its entry too. `ErrorCodesTest` and the Site check fail wh
 - **Docs:** a PR that changes how something is used updates its page under `site/content/docs/` in the
   same PR, like `docs/ERRORS.md`. Pages link to each other by address (`/docs/install`), and a released
   address never disappears: a page that moves gets a redirect in `site/netlify.toml`.
+- **Help links:** `core/HelpTopic.kt` holds every website page the app links to, and the site's address.
+  Write neither anywhere else in the app, and never have the app contact the site. A released slug or
+  anchor never disappears, because installed versions link to it: moving a page means adding a redirect
+  and changing its slug there. `npm run check:help` reads the table as text, so keep its shape.
 - **Screenshots:** a ticket that changes a screen adds or updates screenshot coverage in that screen's UI
   tests: the screen with its initial highlight showing, plus each state the tests already cover.
   A screenshot is one extra `captureScreen("<screen>_<state>")` line in an existing test, not a
