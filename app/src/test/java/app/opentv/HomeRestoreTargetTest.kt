@@ -54,4 +54,32 @@ class HomeRestoreTargetTest {
     fun `with no rows left there is nowhere to go back to`() {
         assertThat(restoreTarget(emptyList(), RowPick("movies", 0, "4", 0))).isNull()
     }
+
+    @Test
+    fun `while the picked card's row is still loading there is nowhere to go yet, so it waits`() {
+        val rows = listOf(cw, PickRow("movies", emptyList()))
+
+        assertThat(restoreTarget(rows, RowPick("movies", 1, "4", 0))).isNull()
+    }
+
+    @Test
+    fun `when the picked card's row has gone, a loading row in its place is passed over for one with cards`() {
+        val rows = listOf(cw, PickRow("shows", emptyList()), PickRow("channels", listOf("3")))
+
+        assertThat(restoreTarget(rows, RowPick("movies", 1, "4", 0))).isEqualTo(RowPick("channels", 2, "3", 0))
+    }
+
+    @Test
+    fun `when only loading rows are left from there down, the nearest row above with cards takes it`() {
+        val rows = listOf(PickRow("live", listOf("live")), cw, PickRow("shows", emptyList()))
+
+        assertThat(restoreTarget(rows, RowPick("movies", 2, "4", 0))).isEqualTo(RowPick("cw", 1, "movie:9", 0))
+    }
+
+    @Test
+    fun `with every row still loading there is nowhere to go yet`() {
+        val rows = listOf(PickRow("cw", emptyList()), PickRow("shows", emptyList()))
+
+        assertThat(restoreTarget(rows, RowPick("movies", 1, "4", 0))).isNull()
+    }
 }
