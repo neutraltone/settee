@@ -57,8 +57,8 @@ class FakeTorrentEngine(private val content: ByteArray, val pieceLength: Int = 1
     }
 
     /** The file list arrived and there's room: reads can begin. */
-    fun becomeReady(peers: Int = 1) {
-        _status.value = TorrentStatus.Ready(content.size.toLong(), peers)
+    fun becomeReady(peers: Int = 1, fetchingAgain: Boolean = false) {
+        _status.value = TorrentStatus.Ready(content.size.toLong(), peers, fetchingAgain = fetchingAgain)
     }
 
     fun fail(reason: TorrentFailure, detail: String? = null) = lock.withLock {

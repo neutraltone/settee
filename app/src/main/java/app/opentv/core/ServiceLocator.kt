@@ -59,10 +59,10 @@ import app.opentv.pairing.PairingFonts
 import app.opentv.pairing.PairingServer
 import app.opentv.player.DecoderList
 import app.opentv.player.DeviceDecoders
-import app.opentv.player.torrent.LibtorrentEngine
 import app.opentv.player.torrent.TorrentCache
 import app.opentv.player.torrent.TorrentEngine
 import app.opentv.player.torrent.TorrentEngineConfig
+import app.opentv.player.torrent.torrentEngineFor
 import app.opentv.recording.BookingSpace
 import app.opentv.recording.FreeSpace
 import app.opentv.recording.RecordingEngine
@@ -121,7 +121,7 @@ object ServiceLocator {
      * [dispatchers] are the threads repositories and view models run their background work on, so a
      * test can tell when that work has finished. [crashReportsTo] is where Crash Reports go: Settee's
      * Sentry project by default (none, in a build without its DSN), or a test's own outbox.
-     * [makeTorrentEngine] replaces libtorrent, so a test can play a torrent from a fake.
+     * [makeTorrentEngine] replaces the torrent library, so a test can play a torrent from a fake.
      * [cataloguePageSize] is how many titles For you, More like this and grouping into titles read at a
      * time; small in a test, to see them page.
      */
@@ -337,7 +337,7 @@ object ServiceLocator {
         }
 
         /**
-         * The one torrent engine (ADR 0012), for the film and episode player. It runs one torrent, only
+         * The one torrent engine (ADR 0014), for the film and episode player. It runs one torrent, only
          * while it plays; turning Torrents off in Settings stops one that's running, as nothing should
          * be fetched or shared once the viewer has said no.
          */
@@ -347,7 +347,7 @@ object ServiceLocator {
         }
 
         val torrentEngine: TorrentEngine by lazy {
-            val engine = makeTorrentEngine?.invoke() ?: LibtorrentEngine(torrentCache)
+            val engine = makeTorrentEngine?.invoke() ?: torrentEngineFor(torrentCache)
             appScope.launch { settings.torrentsEnabled.collect { on -> if (!on) engine.stop() } }
             engine
         }

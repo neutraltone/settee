@@ -82,7 +82,7 @@ class AddonSearches(private val graph: ServiceLocator.Graph) {
         // Read as each answer lands rather than watched: the switch can't change under an open picker.
         torrentsOn = graph.settings.torrentsEnabled.value,
         // Only asked when there's a torrent to measure against it: it reads the disk.
-        torrentRoom = if (streams.any { it.stream.link is StreamLink.Torrent }) graph.torrentCache.room() else null,
+        torrentSpace = if (streams.any { it.stream.link is StreamLink.Torrent }) graph.torrentCache.space() else null,
         failure = outcomes.firstNotNullOfOrNull { (it as? AddonOutcome.Unreachable)?.failure }
             ?.let(graph.errorWording::ofAddon),
     )

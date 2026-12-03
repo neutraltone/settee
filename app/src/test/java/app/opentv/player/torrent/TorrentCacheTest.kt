@@ -7,6 +7,7 @@ package app.opentv.player.torrent
 
 import com.google.common.truth.Truth.assertThat
 import java.io.File
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -14,7 +15,8 @@ import org.junit.rules.TemporaryFolder
 class TorrentCacheTest {
     @get:Rule val temp = TemporaryFolder()
 
-    private val gib = 1024L * 1024 * 1024
+    private val mib = 1024L * 1024
+    private val gib = 1024 * mib
     private val config = TorrentEngineConfig(pieceCacheCapBytes = 4 * gib, keepFreeBytes = gib / 2)
 
     private fun cache(freeBytes: Long = 100 * gib) = TorrentCache(
@@ -59,24 +61,24 @@ class TorrentCacheTest {
 
     @Test
     fun `a file that fits under the cap with room to spare has room`() {
-        assertThat(cache(freeBytes = 10 * gib).roomFor(2 * gib)).isTrue()
+        assertThat(cache(freeBytes = 10 * gib).space().fits(2 * gib)).isTrue()
     }
 
     @Test
     fun `a file bigger than the cache cap has no room, however much space is free`() {
-        assertThat(cache(freeBytes = 100 * gib).roomFor(5 * gib)).isFalse()
+        assertThat(cache(freeBytes = 100 * gib).space().fits(5 * gib)).isFalse()
     }
 
     @Test
     fun `a file that would eat into the space kept free for the system has no room`() {
         // 2 GiB free, half a GiB kept back: 1.5 GiB is usable.
-        assertThat(cache(freeBytes = 2 * gib).roomFor(gib + gib / 2)).isTrue()
-        assertThat(cache(freeBytes = 2 * gib).roomFor(gib + gib / 2 + 1)).isFalse()
+        assertThat(cache(freeBytes = 2 * gib).space().fits(gib + gib / 2)).isTrue()
+        assertThat(cache(freeBytes = 2 * gib).space().fits(gib + gib / 2 + 1)).isFalse()
     }
 
     @Test
     fun `less free space than the amount kept back leaves room for nothing`() {
-        assertThat(cache(freeBytes = gib / 4).roomFor(1)).isFalse()
+        assertThat(cache(freeBytes = gib / 4).space().fits(1)).isFalse()
     }
 
     @Test
@@ -84,6 +86,59 @@ class TorrentCacheTest {
         assertThat(cache(freeBytes = 3 * gib).room()).isEqualTo(gib * 5 / 2)
         assertThat(cache(freeBytes = 100 * gib).room()).isEqualTo(4 * gib)
         assertThat(cache(freeBytes = gib / 4).room()).isEqualTo(0)
+    }
+
+    @Test
+    fun `a film that fits plays, even when the room is smaller than the window's space`() {
+        // 300 MiB of room, with 448 MiB needed for the window.
+        val space = cache(freeBytes = gib / 2 + 300 * mib).space()
+
+        assertThat(space.plays(300 * mib)).isTrue()
+        assertThat(space.fits(300 * mib)).isTrue()
+        assertThat(space.plays(300 * mib + 1)).isFalse()
+    }
+
+    @Test
+    fun `a film bigger than the room plays only once the room covers the window's space`() {
+        assertThat(cache(freeBytes = gib / 2 + 448 * mib - 1).space().plays(10 * gib)).isFalse()
+
+        val space = cache(freeBytes = gib / 2 + 448 * mib).space()
+        assertThat(space.plays(10 * gib)).isTrue()
+        assertThat(space.fits(10 * gib)).isFalse()
+    }
+
+    @Test
+    fun `a film over the cache cap plays, but isn't kept whole`() {
+        val space = cache(freeBytes = 100 * gib).space()
+
+        assertThat(space.plays(5 * gib)).isTrue()
+        assertThat(space.fits(5 * gib)).isFalse()
+    }
+
+    @Test
+    fun `pieces up to 16 MiB need no more than the window's 448 MiB, and 64 MiB pieces need 640`() {
+        val space = cache(freeBytes = gib / 2 + 448 * mib).space()
+        assertThat(space.plays(10 * gib, pieceLength = 16 * mib)).isTrue()
+        assertThat(space.plays(10 * gib, pieceLength = 64 * mib)).isFalse()
+
+        assertThat(cache(freeBytes = gib / 2 + 640 * mib - 1).space().plays(10 * gib, 64 * mib)).isFalse()
+        assertThat(cache(freeBytes = gib / 2 + 640 * mib).space().plays(10 * gib, 64 * mib)).isTrue()
+    }
+
+    @Test
+    fun `the free space a film needs is its own size or the window's, whichever is smaller, and what's kept free`() {
+        val space = cache().space()
+
+        assertThat(space.freeNeeded(10 * gib)).isEqualTo(960 * mib)
+        assertThat(space.freeNeeded(10 * gib, pieceLength = 64 * mib)).isEqualTo(1152 * mib)
+        assertThat(space.freeNeeded(200 * mib)).isEqualTo(712 * mib)
+    }
+
+    @Test
+    fun `free space is written in gigabytes with one decimal, so the window's 960 MiB reads 1 GB`() {
+        assertThat(freeSpaceText(960 * mib, Locale.UK)).isEqualTo("1.0 GB")
+        assertThat(freeSpaceText(712 * mib, Locale.UK)).isEqualTo("0.7 GB")
+        assertThat(freeSpaceText(960 * mib, Locale.GERMANY)).isEqualTo("1,0 GB")
     }
 
     @Test

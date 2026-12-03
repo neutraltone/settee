@@ -190,19 +190,19 @@ class VodAddonStreamsTest {
     }
 
     @Test
-    fun `with torrents offered, the picker is told how big a torrent this device has room for`() = runBlocking {
+    fun `with torrents offered, the picker is told the room this device has for torrents`() = runBlocking {
         addon("films.example.com", "Films", """{"streams": [{"infoHash": "abc", "name": "1080p"}]}""")
 
         val found = search(heat) as AddonSearch.Results
 
-        assertThat(found.torrentRoom).isEqualTo(graph.torrentCache.room())
+        assertThat(found.torrentSpace).isEqualTo(graph.torrentCache.space())
     }
 
     @Test
     fun `with no torrents offered, nobody looks at the free space`() = runBlocking {
         addon("films.example.com", "Films", streams("https://example.com/heat.mkv"))
 
-        assertThat((search(heat) as AddonSearch.Results).torrentRoom).isNull()
+        assertThat((search(heat) as AddonSearch.Results).torrentSpace).isNull()
     }
 
     @Test

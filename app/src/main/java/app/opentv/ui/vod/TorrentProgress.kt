@@ -25,7 +25,8 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Under the player's waiting TV while a torrent starts (#670): looking for people sharing it, then how
  * many it has found, then how many it's fetching from. A torrent takes far longer to start than a link,
- * and a count that moves says it's getting somewhere. Nothing when the stream isn't a torrent.
+ * and a count that moves says it's getting somewhere. After a skip back to a part of a big film that was
+ * cleared, it says that part is being fetched again. Nothing when the stream isn't a torrent.
  *
  * Once the film's length is known ([durationMillis], the player's), a torrent arriving slower than it
  * plays also says so: otherwise it stops every few minutes with no reason given, and Try again or
@@ -46,6 +47,15 @@ internal fun TorrentProgress(status: StateFlow<TorrentStatus>, durationMillis: (
     } ?: return
     Spacer(Modifier.height(8.dp))
     Text(line, SetteeType.Body, color = SetteeColors.QuietText, modifier = Modifier.padding(horizontal = 24.dp))
+    if ((torrent as? TorrentStatus.Ready)?.fetchingAgain == true) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.player_torrent_fetching_again),
+            SetteeType.Body,
+            color = SetteeColors.QuietText,
+            modifier = Modifier.padding(horizontal = 24.dp),
+        )
+    }
     // Asked again each time the status changes, which is every second while it's fetching.
     val now = torrent
     if (now is TorrentStatus.Ready && now.slowerThanPlays(durationMillis())) {

@@ -131,7 +131,8 @@ class LibtorrentEngine(
         val size = if (index < files.numFiles()) files.fileSize(index) else -1L
         when {
             size < 0 -> fail(run, TorrentFailure.ENGINE_ERROR, "No file $index of ${files.numFiles()}")
-            !cache.roomFor(size) -> fail(run, TorrentFailure.NOT_ENOUGH_SPACE, "$size bytes")
+            // Not what the picker goes by: libtorrent can't delete a piece, so the whole file has to fit.
+            !cache.space().fits(size) -> fail(run, TorrentFailure.NOT_ENOUGH_SPACE, "$size bytes")
             else -> {
                 val priorities = Array(files.numFiles()) { Priority.IGNORE }
                 priorities[index] = Priority.NORMAL

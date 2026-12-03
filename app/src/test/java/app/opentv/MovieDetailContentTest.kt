@@ -535,40 +535,6 @@ class MovieDetailContentTest {
     }
 
     @Test
-    fun `torrents too big for this device are left out, with a line saying how many and how much room there is`() {
-        val tooBig = torrent.copy(
-            stream = StremioStream(StreamLink.Torrent("def456", 1), "The Quiet Road 2160p REMUX", "Torrents add-on"),
-            sizeBytes = 40L shl 30,
-        )
-        val unknownSize = torrent.copy(
-            stream = StremioStream(StreamLink.Torrent("789abc", 1), "The Quiet Road 720p", "Torrents add-on"),
-            sizeBytes = null,
-        )
-        findStreams = {
-            flowOf(
-                AddonSearch.Results(
-                    listOf(tooBig) + streams + torrent + unknownSize,
-                    finished = true,
-                    torrentsOn = true,
-                    torrentRoom = 5L shl 29,
-                ),
-            )
-        }
-        show(addons = true)
-
-        compose.onNodeWithText("Add-on sources").performClick()
-        settle()
-
-        compose.onNodeWithText("The Quiet Road 2160p REMUX").assertDoesNotExist()
-        // One that fits stays, and so does one whose size nobody said.
-        compose.onNode(hasText("The Quiet Road 1080p WEB") and hasClickAction()).assertIsEnabled()
-        compose.onNode(hasText("The Quiet Road 720p") and hasClickAction()).assertIsEnabled()
-        compose.onNodeWithText("1 more won't fit. This device has room for 2.5 GB.").assertIsDisplayed()
-        compose.onNode(hasText("The Quiet Road 2160p") and isFocused()).assertExists()
-        captureScreen("movie_detail_addon_picker_torrent_too_big")
-    }
-
-    @Test
     fun `when every add-on has answered with nothing, the picker says none were found`() {
         findStreams = { flowOf(AddonSearch.Results(emptyList(), finished = true)) }
         show(addons = true)

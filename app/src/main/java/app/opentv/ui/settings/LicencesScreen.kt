@@ -29,13 +29,18 @@ private val BundledFonts = listOf(
 
 private const val FFMPEG_LICENCE = "licences/ffmpeg-LGPL-2.1.txt"
 
+private const val TORRENT_LICENCES = "licences/torrent-licences.txt"
+
+/** Where anacrolix/torrent's source is (assets/licences/TORRENT.md). */
+private const val TORRENT_SOURCE = "github.com/anacrolix/torrent"
+
 /** Where FFmpeg's corresponding source is (assets/licences/FFMPEG.md). */
 private const val FFMPEG_SOURCE = "github.com/jellyfin/jellyfin-androidx-media"
 
 /**
  * What ships beside the app under terms other than the GPL, as a screen of its own opened from About:
- * the fonts and FFmpeg, whose licences ask for their text to travel with them, and TMDB's logo. Back
- * returns to About.
+ * the fonts, FFmpeg and the torrent library, whose licences ask for their text to travel with them, and
+ * TMDB's logo. Back returns to About.
  */
 @Composable
 fun LicencesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -43,6 +48,8 @@ fun LicencesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // Small assets, read as the screen opens, so it never shows up empty and fills in a moment later.
     val fontLicences = remember { BundledFonts.map { context.readAsset(it.licence) } }
     val ffmpegLicence = remember { context.readAsset(FFMPEG_LICENCE) }
+    // A Text for each licence, rather than one of 88,000 characters.
+    val torrentLicences = remember { context.readAsset(TORRENT_LICENCES).split("\n\n\n").map { it.trim() } }
     TextScreen(stringResource(R.string.licences_title), onBack, modifier) {
         Heading(stringResource(R.string.licences_fonts), first = true)
         Text(stringResource(R.string.licences_fonts_note), style = SetteeType.Body, color = SetteeColors.QuietText)
@@ -60,6 +67,15 @@ fun LicencesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             color = SetteeColors.QuietText,
         )
         Text(ffmpegLicence, style = SetteeType.Body)
+
+        Heading(stringResource(R.string.licences_torrent))
+        Text(stringResource(R.string.licences_torrent_note), style = SetteeType.Body)
+        Text(
+            stringResource(R.string.licences_torrent_source, TORRENT_SOURCE),
+            style = SetteeType.Body,
+            color = SetteeColors.QuietText,
+        )
+        torrentLicences.forEach { Text(it, style = SetteeType.Body) }
 
         Heading(stringResource(R.string.licences_tmdb))
         Text(stringResource(R.string.tmdb_attribution), style = SetteeType.Body)

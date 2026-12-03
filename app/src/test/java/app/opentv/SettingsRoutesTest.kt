@@ -197,7 +197,7 @@ class SettingsRoutesTest {
     }
 
     @Test
-    fun `About's Licences row opens the fonts', FFmpeg's and TMDB's on a screen, and Back returns to it`() {
+    fun `About's Licences row opens every licence on a screen, and Back returns to it`() {
         setApp(SettingsMemory(SettingsSection.About))
 
         openFrom("Licences")
@@ -214,6 +214,8 @@ class SettingsRoutesTest {
         ).assertExists()
         compose.onNode(hasText("github.com/jellyfin/jellyfin-androidx-media", substring = true)).assertExists()
         compose.onNode(hasText("GNU LESSER GENERAL PUBLIC LICENSE", substring = true)).assertExists()
+        compose.onNode(hasText("anacrolix/torrent")).assertExists()
+        compose.onNode(hasText("Mozilla Public License Version 2.0", substring = true)).assertExists()
         compose.onNode(hasText("TMDB")).assertExists()
         compose.onNode(hasText("not endorsed or certified by TMDB", substring = true)).assertExists()
         captureScreen("licences")

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.data.model.StreamLink
 import app.opentv.data.repo.RankedStream
+import app.opentv.player.torrent.freeSpaceText
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.SetteeColors
@@ -43,11 +44,11 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import java.text.NumberFormat
 
-/** How many torrents were left out for being too big ([count]), and how big a one there's [room] for. */
+/** How much free space the torrents greyed for want of it need. */
 @Composable
-internal fun TooBigLine(count: Int, room: Long, modifier: Modifier = Modifier) {
+internal fun NeedsSpaceLine(freeNeeded: Long, modifier: Modifier = Modifier) {
     Text(
-        pluralStringResource(R.plurals.vod_addon_too_big, count, count, sizeText(room)),
+        stringResource(R.string.vod_addon_needs_space, freeSpaceText(freeNeeded)),
         style = SetteeType.Body,
         color = SetteeColors.QuietText,
         modifier = modifier,
@@ -55,17 +56,17 @@ internal fun TooBigLine(count: Int, room: Long, modifier: Modifier = Modifier) {
 }
 
 /**
- * Whether a row can be picked: every link, and torrents while the Torrents switch is on ([torrentsOn]).
- * Off, torrents are still listed, greyed, so the viewer sees an add-on found something and how to play it.
+ * Whether a row can be picked: every link, and torrents while the Torrents switch is on that this device
+ * has room for. Others are still listed, greyed, so the viewer sees an add-on found something and how to
+ * play it.
  */
-internal fun RankedStream.pickable(torrentsOn: Boolean): Boolean = torrentsOn || stream.link !is StreamLink.Torrent
+internal fun AddonSearch.Results.pickable(stream: RankedStream): Boolean =
+    stream.stream.link !is StreamLink.Torrent || (torrentsOn && !lacksSpace(stream))
 
-/**
- * False for a torrent bigger than the [room] this device has for one: the whole file is written to the
- * cache as it plays (ADR 0012), so it would stop part-way. One whose size nobody said is given a go.
- */
-internal fun RankedStream.fits(room: Long?): Boolean =
-    stream.link !is StreamLink.Torrent || room == null || (sizeBytes ?: 0) <= room
+/** Whether there's too little free space for [stream], a torrent. One whose size nobody said is given a go. */
+internal fun AddonSearch.Results.lacksSpace(stream: RankedStream): Boolean = stream.stream.link is StreamLink.Torrent &&
+    stream.sizeBytes != null &&
+    torrentSpace?.plays(stream.sizeBytes) == false
 
 /**
  * One row per stream, greyed and passed over by the Highlight for one that can't be picked. Until the
@@ -73,9 +74,10 @@ internal fun RankedStream.fits(room: Long?): Boolean =
  * it; once they have, a stream arriving leaves it where they put it.
  */
 @Composable
-internal fun StreamList(streams: List<RankedStream>, torrentsOn: Boolean, onPick: (RankedStream) -> Unit) {
+internal fun StreamList(search: AddonSearch.Results, onPick: (RankedStream) -> Unit) {
+    val streams = search.streams
     val first = remember { FocusRequester() }
-    val firstPickable = streams.indexOfFirst { it.pickable(torrentsOn) }
+    val firstPickable = streams.indexOfFirst { search.pickable(it) }
     val list = rememberLazyListState()
     var moved by remember { mutableStateOf(false) }
     LaunchedEffect(streams) {
@@ -94,7 +96,7 @@ internal fun StreamList(streams: List<RankedStream>, torrentsOn: Boolean, onPick
             HighlightSurface(
                 onClick = { onPick(stream) },
                 style = HighlightStyle.Row,
-                enabled = stream.pickable(torrentsOn),
+                enabled = search.pickable(stream),
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (index == firstPickable) Modifier.focusRequester(first) else Modifier)
@@ -102,7 +104,7 @@ internal fun StreamList(streams: List<RankedStream>, torrentsOn: Boolean, onPick
             ) { highlighted ->
                 val titleColour = when {
                     highlighted -> SetteeColors.OnAccent
-                    stream.pickable(torrentsOn) -> SetteeColors.Text
+                    search.pickable(stream) -> SetteeColors.Text
                     else -> SetteeColors.QuietText
                 }
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -115,7 +117,7 @@ internal fun StreamList(streams: List<RankedStream>, torrentsOn: Boolean, onPick
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         // Only torrents carry one: they're the streams that work differently (they
-                        // need room, depend on people sharing and share back), so the mark stands out.
+                        // need room and depend on people sharing), so the mark stands out.
                         if (stream.stream.link is StreamLink.Torrent) {
                             Spacer(Modifier.width(10.dp))
                             TorrentBadge(highlighted)

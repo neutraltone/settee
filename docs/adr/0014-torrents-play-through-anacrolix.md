@@ -2,11 +2,14 @@
 
 A torrent bigger than the free space on the box can't play in the engine Settee ships today (ADR 0012). ADR 0013 planned to fix that with two libtorrent copies that take turns. We will instead use **anacrolix/torrent** (Go, MPL-2.0, v1.64.0 when measured), because it can delete a piece that has been watched and fetch it again if the viewer skips back. One torrent and one set of peers then last for the whole film.
 
-This **replaces ADR 0012's choice of library and all of ADR 0013**. ADR 0012's other decisions stay: the `TorrentEngine` interface, Android 8.0 and up, ARM only, compressed native libraries, and nothing running between plays. Until #698 lands, the app still ships libtorrent and the whole file has to fit.
+This **replaces ADR 0012's choice of library and all of ADR 0013**. ADR 0012's other decisions stay: the `TorrentEngine` interface, Android 8.0 and up, ARM only, compressed native libraries, and nothing running between plays. Until #713, the app still ships libtorrent as well, which only a test build can switch to.
 
 ## How it works
 
-- **Our own storage.** Each piece is a file. Settee keeps a window around the play position (256 MiB ahead and 256 MiB behind when measured) and deletes complete pieces outside it.
+- **Our own storage.** Each piece is a file. Settee keeps a window around the play position: 256 MiB ahead and 128 MiB behind (256 when measured). A film that fits is kept whole.
+- **Deleted only when over the space needed.** That space is 256 + 128 MiB plus `max(64 MiB, 2 × end + 2 × pieceLength)`, where `end = max(pieceLength, 8 MiB)`: 448 MiB for pieces up to 16 MiB. Over it, parts of pieces outside the window that have had no write for a minute go first, then complete pieces outside it, farthest first, until it's back under. Deleting sooner made the player's index reads fetch the same pieces twice. The file's first and last `end` are never deleted.
+- **Seeders that hang up are dialled again.** One that has been told of every piece drops us, and nothing tells it which have been deleted since. So while a deleted piece is being fetched again, peers that left are tried again every 5 seconds.
+- **A deleted part never reads as zeros.** anacrolix still counts its chunks as fetched, so once the rest came the hash would fail and ban the peers. Our storage reports an error for a missing chunk instead, and anacrolix fetches the piece afresh with nobody banned.
 - **Two levels of priority.** The next 16 MiB is fetched first. The rest of the window is fetched at normal priority.
 - **No uploading** (`NoUpload`). anacrolix disconnects a peer that asks for a deleted piece, so Settee doesn't offer any.
 - **In the app's own process.** gomobile builds the Go code into an AAR, which a new `TorrentEngine` calls. There's no local web server.
@@ -50,7 +53,7 @@ The first pair alone missed the second limit by 11%, so we repeated it. Before t
 - **Build flags.** `-checklinkname=0` is needed to link. `nosqlite,nowebtorrent,noboltdb` keeps the size under the limit; without the last two it was 13.0 MiB. `purego_utp` is needed too: without it the library needs a C++ library the APK doesn't carry, and fails to load.
 - **32-bit is lightly tested upstream.** anacrolix's CI only compiles it. The Stick is 32-bit, and played a whole film twice without crashing.
 - **libtorrent's piece deadlines go.** anacrolix uses priorities instead.
-- **Partly fetched pieces** aren't deleted in the spike. #698 has to delete old ones outside the window.
+- **Partly fetched pieces** weren't deleted in the spike. #698 deletes old ones outside the window.
 
 ## Consequences
 
