@@ -17,8 +17,6 @@ import (
 
 const modulePath = "github.com/anacrolix/torrent"
 
-// The real client's code has to be in the AAR, or a build that can't link or load it would pass.
-// Go leaves out code nothing refers to.
 var newClient = torrent.NewClient
 
 // Version is the anacrolix/torrent version built in, such as "v1.64.0", or "" if the library
