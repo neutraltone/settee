@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import app.opentv.data.model.Channel
 import app.opentv.data.repo.LineupChannel
 import app.opentv.ui.ChannelsViewModel

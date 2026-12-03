@@ -6,7 +6,7 @@
 package app.opentv
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
 import app.opentv.data.model.Source

@@ -55,7 +55,8 @@ instrumented tests. A UI or view-model test sets up through `TestGraph` (`@get:R
 counts the graph's background work so a test settles and then checks, and never waits a set time (ADR 0008; how-to in
 `docs/ARCHITECTURE.md` › Testing). A repository test over Room runs in real time (`testing { }`), or in virtual time only with
 Room on the same dispatcher (`TestGraph(virtualTime = true)`), never `runTest` over a real database. `detektTestWaits` fails a
-test that uses `Thread.sleep`, `waitUntil`, `ServiceLocator.get` or a manual looper idle. Production code a test reaches through the
+test that uses `Thread.sleep`, `waitUntil`, `ServiceLocator.get`, a manual looper idle or a Compose rule from outside
+`junit4.v2`. Production code a test reaches through the
 graph takes its `AppDispatchers` (a class's `dispatchers` parameter), not `Dispatchers.IO`/`Default` by name.
 
 **CI runs the full checks, not your machine.** The developer's Mac is shared by several agent sessions'
@@ -99,8 +100,9 @@ user-owned repo. If a PR is behind, use **Update branch** and let CI run again.
 
 **A failing test your PR doesn't touch is flaky, not yours to fix there.** Re-run the failed job once
 and comment on #617 (the test, its line, the run, and whether the re-run passed). Don't open a
-one-test `test:` PR: the cause is shared by most UI tests (they can't see when Room and IO work has
-finished), and #615/#616 fix it structurally. If it fails again on the re-run, or your PR touches it,
+one-test `test:` PR: look on #617 for a cause several tests share, and fix that. Two have been: tests
+that couldn't see when Room and IO work had finished (#615, #616), and the older Compose rule drawing a
+screen off the main thread (ADR 0008). If it fails again on the re-run, or your PR touches it,
 it's real: fix it in the PR. Don't add a test-retry plugin; a test that passes on retry is still flaky.
 
 `screenshots.yml` renders the screenshots of a PR's merge base and head in one job, and writes a before |
