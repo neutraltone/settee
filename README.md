@@ -90,15 +90,8 @@ Download `settee.apk` from [the latest release](https://github.com/neutraltone/s
 `https://github.com/neutraltone/settee/releases/latest/download/settee.apk` always serves the
 newest version. Once it's installed, Settee offers each new release itself.
 
-### Fire TV Stick
-
-1. Install **Downloader** (by AFTVnews) from the Amazon Appstore.
-2. Let it install apps: **Settings → My Fire TV → Developer Options → Install unknown apps →
-   Downloader → On**. If Developer Options is missing, open **Settings → My Fire TV → About** and
-   press Select on the device name seven times.
-3. Open Downloader, type the code **6405610** into its address box (or `aftv.news/6405610`, or the
-   full address above), then **Go**. When the download finishes, choose **Install**, then
-   **Delete** to free the space.
+The [install guide](site/content/docs/01.install.md) has the steps for a Fire TV Stick, Android TV
+and Google TV, and phones and tablets. The Downloader code is **6405610**.
 
 Every release is built by GitHub Actions from a tagged commit, so you can check the APK against
 the source. See [docs/RELEASING.md](docs/RELEASING.md).
