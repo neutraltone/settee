@@ -449,7 +449,7 @@ next start (`OpenTvApp`). A torrent has no restarts by itself. The engine has it
 people and its file list, and the player one of 3 minutes on it playing (`StartUpWatch`), which stops it; its failures (`TorrentFailedException`) have their
 own sentences, Pick another stream and, but on a device that can't run it, Try again.
 
-A film that fits in the free space is kept whole. Of a bigger one, only a window around the viewer is, and
+A film that fits in the free space is kept whole, and the rest of it is fetched after the window. Of a bigger one, only a window around the viewer is, and
 the parts farthest from it are deleted once more is held than the window needs (ADR 0014); skipping back to one
 fetches it again, and the player says so. The engine is `AnacrolixEngine`, over the Go code in `torrentlib/`,
 whose rules on what to keep, delete and fetch first (`torrentlib/window`) are tested without a network.
