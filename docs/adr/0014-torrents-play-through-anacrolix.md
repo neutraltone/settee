@@ -45,9 +45,9 @@ The first pair alone missed the second limit by 11%, so we repeated it. Before t
 
 ## Costs
 
-- **Build tools.** CI needs Go, gomobile and the Android NDK. #698 decides whether to build the AAR in CI or commit it.
+- **Build tools.** Building the AAR needs Go, gomobile and the Android NDK. GitHub builds it once per change to `torrentlib/` and attaches it to a pre-release. The app's build downloads it and checks its SHA-256 (#711, `docs/RELEASING.md`), so nobody else needs those tools.
 - **Our own bindings.** There's no maintained Java API for anacrolix, which is why ADR 0012 rejected it. Settee now maintains a small Go wrapper (about 700 lines in the spike).
-- **Build flags.** `-checklinkname=0` is needed to link. `nosqlite,nowebtorrent,noboltdb` keeps the size under the limit; without the last two it was 13.0 MiB.
+- **Build flags.** `-checklinkname=0` is needed to link. `nosqlite,nowebtorrent,noboltdb` keeps the size under the limit; without the last two it was 13.0 MiB. `purego_utp` is needed too: without it the library needs a C++ library the APK doesn't carry, and fails to load.
 - **32-bit is lightly tested upstream.** anacrolix's CI only compiles it. The Stick is 32-bit, and played a whole film twice without crashing.
 - **libtorrent's piece deadlines go.** anacrolix uses priorities instead.
 - **Partly fetched pieces** aren't deleted in the spike. #698 has to delete old ones outside the window.

@@ -272,7 +272,7 @@ of them differ, comment with the new numbers (see **Comment**). If nothing chang
 ### A matching issue that is closed
 
 Find the release that was current when it was closed: the newest GitHub release published before
-its `closedAt` (`gh release list -R neutraltone/settee --limit 100 --json tagName,publishedAt`).
+its `closedAt` (`gh release list -R neutraltone/settee --exclude-pre-releases --limit 100 --json tagName,publishedAt`).
 If Sentry's `release` breakdown shows events in a release **newer** than that one (compare as version
 numbers, so `1.10.0` is newer than `1.9.0`), the crash has come back: reopen the issue
 (`gh issue reopen <n> -R neutraltone/settee`) and comment saying which newer release it appeared in,

@@ -108,6 +108,20 @@ val syncFfmpegAar =
         into(ffmpegAarDir)
     }
 
+// The torrent library GitHub built (torrentlib/, ADR 0014), so nobody needs Go or the NDK. Nothing is
+// packaged from it until #698 adds it as a dependency; every build already fetches and checks it.
+val torrentLibrary = torrentLibraryPin(
+    providers.fileContents(rootProject.layout.projectDirectory.file("torrentlib.properties")).asText.get(),
+)
+val fetchTorrentLibrary =
+    tasks.register<FetchTorrentLibrary>("fetchTorrentLibrary") {
+        description = "Downloads the torrent library once and stops the build if its SHA-256 is wrong."
+        url.set(torrentLibrary.url)
+        sha256.set(torrentLibrary.sha256)
+        aar.set(layout.buildDirectory.file("torrentlib/torrentlib.aar"))
+    }
+tasks.named("preBuild") { dependsOn(fetchTorrentLibrary) }
+
 android {
     namespace = "app.opentv"
     // Compose 1.13 needs the 37.1 minor release; `compileSdk = 37` means 37.0 and fails the AAR check.

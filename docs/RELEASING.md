@@ -134,6 +134,27 @@ This is the owner's job. The passwords and backups stay with them, not with CI o
    install it over the first (through the in-app updater or `adb install -r settee.apk`). It
    must install without asking you to uninstall, and keep your sources.
 
+## The torrent library
+
+`torrentlib/` is Go code (ADR 0014). `.github/workflows/torrent-library.yml` builds it and attaches
+`torrentlib.aar` to a pre-release called `torrentlib-<version>`. That is never the latest release, and
+release-please ignores its tag. The app's build downloads the version in `torrentlib.properties` and
+stops if its SHA-256 is wrong. Building Settee needs neither Go nor the NDK.
+
+To make a new version:
+
+1. Change the code in `torrentlib/`, commit it and push your branch. The workflow runs on any branch.
+2. When it has finished, copy the `version=` and `sha256=` lines from the new release's notes into
+   `torrentlib.properties`, commit and push. Until you do, the Screenshot tools check fails.
+
+There is no version number to choose: it's the folder's git hash (`tools/torrentlib/version.sh`). The
+same code always has the same version, on any branch, and a published version is never built again.
+Every file in the folder counts, so even a changed comment or test makes a new version. Don't delete
+these releases: building an old commit of Settee downloads the version it names.
+
+If two branches change the code, merging them makes a third version, so do both steps again.
+`build.sh` in that folder pins the NDK and the build flags, and `go.mod` pins Go, anacrolix and gomobile.
+
 ## Built-in keys
 
 A release carries three keys of Settee's own, from Actions secrets: `OPENSUBTITLES_API_KEY`,

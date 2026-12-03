@@ -46,6 +46,8 @@ python3 -m unittest discover -s tools/check # tests for check.py
 python3 -m unittest discover -s tools/signing  # tests for check-apk-signer.sh
 python3 -m unittest discover -s tools/keys     # tests for the release's built-in key check
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:generateBaselineProfile  # regenerate the baseline profile on an Android 13+ TV emulator; commit it (docs/PERFORMANCE.md)
+torrentlib/build.sh --test                  # the torrent library's Go tests (needs Go; building the app doesn't)
+tools/torrentlib/check-pin.sh               # torrentlib.properties names the build of this Go code (docs/RELEASING.md)
 tools/render-launcher-art.sh                # regenerate the mark's drawables, SVGs and launcher PNGs
 python3 -m unittest discover -s tools/launcher-art  # every copy of the mark matches its generator
 ```
@@ -87,7 +89,7 @@ timeout.
 `.github/workflows/build.yml` runs one job per required check: **Test and assemble** (unit tests, debug
 APK, and a fail if the build changed `app/schemas/`), **Android Lint**, **ktlint**, **detekt** (with `detektTestWaits`),
 **Screenshot tools** (the Python tests in `tools/screenshots/`, `tools/perf/`, `tools/check/`, `tools/signing/`, `tools/keys/` and `tools/launcher-art/`) and **gitleaks** (every commit
-a PR adds, reverted ones included, not other branches; pushes to `main` scan its whole history). `pr-hygiene.yml` runs `tools/check-message-test.sh` and checks the PR title with
+a PR adds, reverted ones included, not other branches; pushes to `main` scan its whole history). **Screenshot tools** also fails if `torrentlib.properties` doesn't name the build of `torrentlib/`'s code. `torrent-library.yml` tests, builds and publishes that library on any branch that changes it (docs/RELEASING.md). `pr-hygiene.yml` runs `tools/check-message-test.sh` and checks the PR title with
 `tools/check-message.sh`. Lint and detekt fail only on findings missing from `app/lint-baseline.xml` /
 `app/detekt-baseline.xml`: fix a new finding, don't regenerate a baseline to hide it. detekt's
 `ForbiddenImport` bans `RoundedCornerShape` outside `ui/design`, where `SetteeShapes` lives. `.gitleaks.toml`
