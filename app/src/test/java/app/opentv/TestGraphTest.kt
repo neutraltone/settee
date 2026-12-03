@@ -6,12 +6,13 @@
 package app.opentv
 
 import android.app.Application
+import android.os.Looper
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -116,6 +117,25 @@ class TestGraphTest {
         assertThat(read?.name).isEqualTo("Provider")
     }
 
+    // Compose's default test dispatcher resumed the effect on Room's thread instead, where it drew the screen
+    // while the main thread drew it too.
+    @Test
+    fun `a screen's own work carries on on the main thread after a Room read`() {
+        aChannel()
+        slowProviders = true
+        var resumedOn: Thread? = null
+        compose.setTvContent {
+            LaunchedEffect(Unit) {
+                db.sources().byId(1)
+                resumedOn = Thread.currentThread()
+            }
+        }
+
+        compose.waitForIdle()
+
+        assertThat(resumedOn).isEqualTo(Looper.getMainLooper().thread)
+    }
+
     @Test
     fun `an assertion straight after a screen showing a slow Room read appears sees the rows`() {
         aChannel()
@@ -207,6 +227,28 @@ class TestGraphTest {
         }.exceptionOrNull()
 
         assertThat(failure).hasMessageThat().contains("never released")
+    }
+
+    // A save reads before it writes. Held there, it keeps the database's one write lock, and Room needs that
+    // lock to start watching a table for a screen. Those threads wait while counted as busy, so the check
+    // meant to look while the read was held waited for it too.
+    @Test
+    fun `a read inside a save isn't held, since a screen starting to watch a table would wait for it`() {
+        val saving = TestGraph(name = "held-save").apply { heldMillis = FORGOTTEN_MILLIS }
+
+        val failure = runCatching {
+            saving.around {
+                val movies = saving.database.movies()
+                saving.hold()
+                saving.launch { movies.inTransaction { movies.lastSeenOf(1) } }
+                saving.awaitIdle()
+                saving.launch { saving.database.sources().observeAll().collect {} }
+                saving.awaitIdle()
+                saving.release()
+            }
+        }.exceptionOrNull()
+
+        assertThat(failure).isNull()
     }
 
     @Test

@@ -9,7 +9,7 @@ import android.graphics.SurfaceTexture
 import android.view.Surface
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes

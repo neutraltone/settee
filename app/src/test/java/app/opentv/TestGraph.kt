@@ -328,7 +328,9 @@ class TestGraph(
             drawn.cancel()
             viewModels.clear()
             tracked.forEach { it.viewModelScope.cancel() }
-            synchronized(jobs) { jobs.toList() }.forEach { it.cancel() }
+            // Walked, not toList(), which reads the size first and throws if the last job is garbage
+            // collected before it's read.
+            synchronized(jobs) { buildList { for (job in jobs) add(job) } }.forEach { it.cancel() }
             // Even work that hasn't reached the database yet: cancelled on its way to a thread, it
             // only ends once it gets there, which can be after this test has finished.
             if (dispatcher == null) {

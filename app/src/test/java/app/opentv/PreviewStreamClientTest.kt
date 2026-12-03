@@ -6,7 +6,7 @@
 package app.opentv
 
 import android.app.Application
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import app.opentv.data.model.Channel
 import app.opentv.player.PlayerController
 import app.opentv.ui.LivePreviewPlayer

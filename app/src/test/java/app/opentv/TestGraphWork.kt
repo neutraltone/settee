@@ -187,6 +187,9 @@ internal class ReadGate(var heldMillis: Long) {
     var forgotten = false
         private set
 
+    /** How many transactions deep the thread is in a save. */
+    private val saveDepth = ThreadLocal<Int>()
+
     fun hold() = synchronized(this) { if (gate == null) gate = TestGraph.Held() }
 
     fun release() = synchronized(this) {
@@ -198,12 +201,27 @@ internal class ReadGate(var heldMillis: Long) {
      * Holds [sql] here, on the thread about to run it, when it's a read of rows and a hold is on. Never
      * on the main thread: the test runs there, so a read held on it could only be released after it
      * gave up, which held every check behind it for [heldMillis] and failed the test (VodLoadFailedTest
-     * on CI, when a view model on Main read its rows while Compose settled).
+     * on CI, when a view model on Main read its rows while Compose settled). Nor inside a save, which
+     * would keep the database's one write lock. Room takes that lock to start watching a table for a
+     * screen, on threads counted as busy, so the checks waited too, and again nothing released it.
      */
     fun onStatement(sql: String) {
-        if (Looper.myLooper() == Looper.getMainLooper()) return
+        if (inSave(sql) || Looper.myLooper() == Looper.getMainLooper()) return
         val held = gate ?: return
         if (readsCatalogueRows(sql.trimStart()) && !held.awaitMillis(heldMillis)) forgotten = true
+    }
+
+    // Room keeps a transaction on one thread. A read transaction (BEGIN DEFERRED) takes no write lock,
+    // so it isn't a save; one begun inside a save is counted, or its end would be taken for the save's.
+    private fun inSave(sql: String): Boolean {
+        val depth = saveDepth.get() ?: 0
+        val now = when {
+            WRITE_BEGINS.containsMatchIn(sql) || (depth > 0 && sql.startsWith("BEGIN ")) -> depth + 1
+            depth > 0 && sql == "END TRANSACTION" -> depth - 1
+            else -> depth
+        }
+        if (now != depth) saveDepth.set(now)
+        return now > 0
     }
 
     // A count or an EXISTS is a quick check, however big the table: only reads of rows are held.
@@ -211,6 +229,7 @@ internal class ReadGate(var heldMillis: Long) {
         sql.startsWith("SELECT", ignoreCase = true) && !QUICK.containsMatchIn(sql) && CATALOGUE.containsMatchIn(sql)
 
     private companion object {
+        val WRITE_BEGINS = Regex("^BEGIN (IMMEDIATE|EXCLUSIVE)")
         val QUICK = Regex("""^SELECT\s+(COUNT\(|EXISTS\()""", RegexOption.IGNORE_CASE)
         val CATALOGUE = Regex("""\b(movies|series|episodes|channels)\b""", RegexOption.IGNORE_CASE)
     }
