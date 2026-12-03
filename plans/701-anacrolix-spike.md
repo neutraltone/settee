@@ -478,3 +478,16 @@ Film: 2,801 MiB, about 3 Mbps; room about 2.4 GiB. One seeder on the Mac, over w
 - Whether a choked peer can still request an evicted piece under `NoUpload` (the research left this open).
   Watch for `"peer requested piece we don't have"` in `GoLog`.
 - Whether Fire OS lets the shell set `debug.settee.torrent`. If not, use the hidden Settings row.
+
+### Repeat readings, 2026-12-02/03 (runs 7, 8, 9)
+
+- **Run 7 (readahead only, weak) is invalid.** Settee's 15-second first-frame limit fired at the start, so nothing
+  was read from 21:57:58 to 22:07:25. Playback then started again (UI sounds at 22:07:08 suggest a remote).
+  Its 237 s of waits and 91 MB can't be scored. The script's check missed it; it now stops when the start
+  screenshot has no picture.
+- **Run 8 (two copies, weak):** 1,158 s of waits. Run 1 was 978 s, so two copies vary by 18% between runs,
+  more than run 2's 11% miss.
+- **Run 9 (readahead only, uncapped, whole film):** reached the end, 1,113 evictions, 576 MiB held at most, no
+  crash. 2,996 s of waits against run 3's 53 s. It took about 126 min for 122.5 min of film, so about 3 min
+  frozen; run 3 had almost none. Wi-Fi may have been slower late on; not separated. 5 min memory 146.4 MB,
+  +45.8 over run 5: a pass, narrowly.

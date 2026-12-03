@@ -208,6 +208,8 @@ def one_run(n):
             raise Stop(f"run {n}: Settee gave up waiting for a first picture")
         mem("start")
         shot(OUT / f"run{n}-start.png")
+        if (OUT / f"run{n}-start.png").stat().st_size < 500_000:  # the test film's frames are far bigger
+            raise Stop(f"run {n}: no picture at the start")
         started = time.time()
         time.sleep(285)
         mem("5min")
