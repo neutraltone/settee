@@ -1,5 +1,7 @@
 # Big torrents play through two copies that take turns
 
+_Superseded by ADR 0014. This was never built._
+
 A torrent bigger than the room on the box can't play today (ADR 0012): libtorrent has no call to drop a verified piece, so the chosen file has to fit under `TorrentEngineConfig.pieceCacheCapBytes` (4 GiB) and the free space less `keepFreeBytes` (`TorrentCache.room()`). On the Stick, with about 3 GB free, that rules out most 1080p films and nearly every 4K one. The 4 GiB cap rules out most 4K films even on a box with plenty of room.
 
 We hold only a **window** of the file, and we hold it in **two copies of the torrent that take turns**, each in a libtorrent session of its own. One copy fetches the stretch being watched. A few minutes before playback reaches the end of that stretch, the other copy starts empty and fetches from there on. Reads move over to it at the switch point, and the first copy is deleted with its file once playback is far enough past. libtorrent never has to forget a piece: each copy only ever holds pieces really on disk. Everything is done from Kotlin with jlibtorrent 2.1.2.1 as it ships, and nothing outside `LibtorrentEngine` changes (ADR 0012's promise holds).
