@@ -45,6 +45,9 @@ class AnacrolixEngine(
 
         @Volatile var peersSeen = 0
 
+        /** Whether the whole film is kept; null until the file list is in and that's decided. Worker only. */
+        var keptWhole: Boolean? = null
+
         /** Ready for reads; set under the lock. */
         var engine: Engine? = null
     }
@@ -128,7 +131,7 @@ class AnacrolixEngine(
             )
             Torrentlib.StateFailed ->
                 if (now.failure == Torrentlib.FailureDiskFull) {
-                    noRoom(run, cache.space(), now)
+                    noRoom(run, now)
                 } else {
                     fail(run, TorrentFailure.ENGINE_ERROR, now.detail)
                 }
@@ -150,27 +153,34 @@ class AnacrolixEngine(
     private fun found(run: Run, now: Status) {
         val space = cache.space()
         if (!space.plays(now.fileSize, now.pieceLength)) {
-            noRoom(run, space, now)
+            noRoom(run, now)
             return
         }
+        val whole = space.fits(now.fileSize)
+        run.keptWhole = whole
+        val window = config.window
         engine.play(
             Window().apply {
-                keepWhole = space.fits(now.fileSize)
-                aheadBytes = config.windowAheadBytes
-                behindBytes = config.windowBehindBytes
-                urgentBytes = config.urgentBytes
-                endBytes = config.endBytes(now.pieceLength)
-                limitBytes = config.windowSpace(now.pieceLength)
-                partialIdleMillis = config.partialIdleMillis
+                keepWhole = whole
+                aheadBytes = window.aheadBytes
+                behindBytes = window.behindBytes
+                urgentBytes = window.urgentBytes
+                endBytes = window.endBytes(now.pieceLength)
+                limitBytes = window.space(now.pieceLength)
+                partialIdleMillis = window.partialIdleMillis
             },
         )
         lock.withLock { run.engine = engine }
         publish(run, TorrentStatus.Ready(now.fileSize, now.peers.toInt()))
     }
 
-    private fun noRoom(run: Run, space: TorrentSpace, now: Status) {
-        val needed = freeSpaceText(space.freeNeeded(now.fileSize, now.pieceLength))
-        fail(run, TorrentFailure.NOT_ENOUGH_SPACE, "needs $needed free")
+    /** There's too little space to start the film, or, once it's playing, the box has filled up. */
+    private fun noRoom(run: Run, now: Status) {
+        val space = cache.space()
+        val needed = run.keptWhole
+            ?.let { space.freeNeededToPlay(now.fileSize, now.pieceLength, it) }
+            ?: space.freeNeeded(now.fileSize, now.pieceLength)
+        fail(run, TorrentFailure.NOT_ENOUGH_SPACE, needsSpaceDetail(needed))
     }
 
     private fun publish(run: Run, next: TorrentStatus) = lock.withLock {

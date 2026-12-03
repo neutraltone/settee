@@ -53,11 +53,18 @@ data class TorrentSpace(val room: Long, private val config: TorrentEngineConfig)
     fun fits(fileSize: Long): Boolean = fileSize <= room
 
     fun plays(fileSize: Long, pieceLength: Long = UNKNOWN_PIECE_LENGTH): Boolean =
-        fits(fileSize) || room >= config.windowSpace(pieceLength)
+        fits(fileSize) || room >= config.window.space(pieceLength)
 
     /** The free space the box must have before a film plays. */
     fun freeNeeded(fileSize: Long, pieceLength: Long = UNKNOWN_PIECE_LENGTH): Long =
-        minOf(fileSize, config.windowSpace(pieceLength)) + config.keepFreeBytes
+        minOf(fileSize, config.window.space(pieceLength)) + config.keepFreeBytes
+
+    /**
+     * The free space a film already playing needs: all of it if it's [keptWhole], even where the window alone
+     * would need less, since which of the two was settled when it started.
+     */
+    fun freeNeededToPlay(fileSize: Long, pieceLength: Long, keptWhole: Boolean): Long =
+        (if (keptWhole) fileSize else config.window.space(pieceLength)) + config.keepFreeBytes
 
     /** The free space that lets any film play, when its pieces are of a usual size. */
     val freeNeededForAny: Long get() = freeNeeded(Long.MAX_VALUE)
@@ -67,9 +74,3 @@ data class TorrentSpace(val room: Long, private val config: TorrentEngineConfig)
         const val UNKNOWN_PIECE_LENGTH = 0L
     }
 }
-
-/** Free space as Android's own storage settings count it, in decimal gigabytes. */
-fun freeSpaceText(bytes: Long, locale: Locale = Locale.getDefault()): String =
-    String.format(locale, "%.1f GB", bytes / BYTES_IN_GB)
-
-private const val BYTES_IN_GB = 1e9

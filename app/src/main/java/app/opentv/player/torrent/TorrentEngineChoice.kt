@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
 import android.os.SystemClock
 import android.util.Log
 import app.opentv.BuildConfig
+import app.opentv.core.JourneyTimer
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -24,6 +25,19 @@ fun torrentEngineFor(cache: TorrentCache, switchable: Boolean = BuildConfig.TORR
     val old = systemProperty("debug.settee.torrent") == "libtorrent"
     Log.i(TAG, "Torrent engine: ${if (old) "libtorrent" else "anacrolix"}")
     return TorrentReadingsLog(if (old) LibtorrentEngine(cache) else AnacrolixEngine(cache))
+}
+
+/**
+ * In a test build, logs how long each torrent took from being asked for to its first picture, and how much
+ * of that was waiting for the torrent (#712), whichever engine plays it. Null in any other build.
+ */
+fun torrentStartLog(
+    switchable: Boolean = BuildConfig.TORRENT_ENGINE_SWITCH,
+): ((JourneyTimer.FinishedJourney) -> Unit)? = if (switchable) ::logStart else null
+
+private fun logStart(start: JourneyTimer.FinishedJourney) {
+    val waited = start.torrentMillis ?: return
+    Log.i(TAG, "First picture after ${start.totalMillis} ms, $waited ms of it waiting for the torrent")
 }
 
 // Only android.os.SystemProperties reads one, and it isn't public. The shell can set debug.* without root.

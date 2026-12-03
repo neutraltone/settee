@@ -7,7 +7,6 @@ package app.opentv.player.torrent
 
 import com.google.common.truth.Truth.assertThat
 import java.io.File
-import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -135,10 +134,12 @@ class TorrentCacheTest {
     }
 
     @Test
-    fun `free space is written in gigabytes with one decimal, so the window's 960 MiB reads 1 GB`() {
-        assertThat(freeSpaceText(960 * mib, Locale.UK)).isEqualTo("1.0 GB")
-        assertThat(freeSpaceText(712 * mib, Locale.UK)).isEqualTo("0.7 GB")
-        assertThat(freeSpaceText(960 * mib, Locale.GERMANY)).isEqualTo("1,0 GB")
+    fun `once a film is playing, the free space it needs is its own size if kept whole, and the window's if not`() {
+        val space = cache().space()
+
+        assertThat(space.freeNeededToPlay(gib, pieceLength = 0, keptWhole = true)).isEqualTo(1536 * mib)
+        assertThat(space.freeNeededToPlay(10 * gib, pieceLength = 0, keptWhole = false)).isEqualTo(960 * mib)
+        assertThat(space.freeNeededToPlay(10 * gib, pieceLength = 64 * mib, keptWhole = false)).isEqualTo(1152 * mib)
     }
 
     @Test

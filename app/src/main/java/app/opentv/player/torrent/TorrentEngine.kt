@@ -5,6 +5,7 @@
  */
 package app.opentv.player.torrent
 
+import app.opentv.core.sizeText
 import java.io.IOException
 import kotlinx.coroutines.flow.StateFlow
 
@@ -121,6 +122,9 @@ enum class TorrentFailure {
     /** The library reported an error of its own, in [TorrentStatus.Failed.detail]. */
     ENGINE_ERROR,
 }
+
+/** The detail for [TorrentFailure.NOT_ENOUGH_SPACE]: the free space the box must have before it plays. */
+fun needsSpaceDetail(bytes: Long): String = "needs ${sizeText(bytes)} free"
 
 /** A read that couldn't finish because the torrent failed or was stopped. */
 class TorrentReadException(message: String) : IOException(message)

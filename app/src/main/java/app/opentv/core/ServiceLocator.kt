@@ -63,6 +63,7 @@ import app.opentv.player.torrent.TorrentCache
 import app.opentv.player.torrent.TorrentEngine
 import app.opentv.player.torrent.TorrentEngineConfig
 import app.opentv.player.torrent.torrentEngineFor
+import app.opentv.player.torrent.torrentStartLog
 import app.opentv.recording.BookingSpace
 import app.opentv.recording.FreeSpace
 import app.opentv.recording.RecordingEngine
@@ -444,7 +445,7 @@ object ServiceLocator {
          * which never sends one, a line in logcat instead.
          */
         val journeys: JourneyTimer by lazy {
-            JourneyTimer { slow ->
+            JourneyTimer(finished = torrentStartLog()) { slow ->
                 if (BuildConfig.DEBUG) {
                     val waited = "${slow.networkMillis} ms on the network"
                     Log.w("SlowJourney", "${slow.journey.tag} took ${slow.ownMillis} ms of Settee's own, and $waited")

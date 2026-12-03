@@ -23,13 +23,16 @@ import okhttp3.EventListener
  * recordings read through [streaming] or [streamWait] and which can stay open for hours, is only the
  * wait of the start of playback that asked for it: a Live Preview playing on Home never hides a slow Movies.
  *
- * Starting, ending and the network marks are a clock read and a few array writes under a lock. Nothing
- * is allocated until a journey has been slow, but for the one small listener per HTTP call that
+ * A test build can give [finished], which hears of every journey that reaches its end, slow or not (#712).
+ *
+ * Starting, ending and the network marks are a clock read and a few array writes under a lock. Without
+ * [finished], nothing is allocated until a journey has been slow, but for the one small listener per HTTP call that
  * remembers when the call started (OkHttp makes one per call however it's given), and one
  * object per open of a torrent. Knows nothing of Sentry: [CrashReports] decides what's sent.
  */
 class JourneyTimer(
     private val now: () -> Long = SystemClock::elapsedRealtime,
+    private val finished: ((FinishedJourney) -> Unit)? = null,
     private val slow: (SlowJourney) -> Unit,
 ) {
     /**
@@ -76,6 +79,34 @@ class JourneyTimer(
         val endedAt: Long,
     ) : HandledReport
 
+    /**
+     * A journey that reached its end: how long it took in all, and how much of that was waiting for a
+     * torrent, which is null when none was opened for it.
+     */
+    class FinishedJourney(val journey: Journey, val totalMillis: Long, val torrentMillis: Long?)
+
+    /** Each journey's own waits in flight, since when, and how long they kept it waiting before that. */
+    private class Waits(journeys: Int) {
+        private val inFlight = IntArray(journeys)
+        private val since = LongArray(journeys)
+        private val waited = LongArray(journeys)
+
+        fun reset(i: Int) {
+            inFlight[i] = 0
+            waited[i] = 0
+        }
+
+        fun begin(i: Int, at: Long) {
+            if (inFlight[i]++ == 0) since[i] = at
+        }
+
+        fun end(i: Int, at: Long) {
+            if (inFlight[i] > 0 && --inFlight[i] == 0) waited[i] += at - since[i]
+        }
+
+        fun total(i: Int, at: Long): Long = waited[i] + if (inFlight[i] > 0) at - since[i] else 0
+    }
+
     private val lock = Any()
     private val journeys = Journey.entries
     private val startedAt = LongArray(journeys.size) { NOT_RUNNING }
@@ -86,19 +117,21 @@ class JourneyTimer(
     private var counter = 0L
     private val startedAs = LongArray(journeys.size)
 
-    // Each journey's own calls and torrent waits in flight, since when, and how long they kept it
-    // waiting before that.
-    private val inFlight = IntArray(journeys.size)
-    private val inFlightSince = LongArray(journeys.size)
-    private val waited = LongArray(journeys.size)
+    /** Calls and torrents together, so overlapping ones count once. */
+    private val waits = Waits(journeys.size)
+
+    /** Torrents alone, for [finished]. */
+    private val torrentWaits = Waits(journeys.size)
+    private val torrentOpened = BooleanArray(journeys.size)
 
     /** Starts timing [journey], again if it's running, [at] a time on this timer's clock: now, unless earlier. */
     fun start(journey: Journey, at: Long = now()) = synchronized(lock) {
         val i = journey.ordinal
         startedAt[i] = at
         startedAs[i] = ++counter
-        inFlight[i] = 0
-        waited[i] = 0
+        waits.reset(i)
+        torrentWaits.reset(i)
+        torrentOpened[i] = false
     }
 
     /** Stops timing [journey] without an end, as when the viewer leaves before it's done. */
@@ -114,19 +147,28 @@ class JourneyTimer(
      * Tells [slow] if Settee's own part of it passed the threshold, the first time this process.
      */
     fun end(journey: Journey, source: ReportedSource? = null) {
+        var done: FinishedJourney? = null
         val slowOne = synchronized(lock) {
             val i = journey.ordinal
             val started = startedAt[i]
             if (started == NOT_RUNNING) return
             startedAt[i] = NOT_RUNNING
             val ended = now()
-            val network = waited[i] + if (inFlight[i] > 0) ended - inFlightSince[i] else 0
+            if (finished != null) {
+                val torrent = if (torrentOpened[i]) torrentWaits.total(i, ended) else null
+                done = FinishedJourney(journey, ended - started, torrent)
+            }
+            val network = waits.total(i, ended)
             val own = (ended - started - network).coerceAtLeast(0)
-            if (own <= journey.thresholdMillis || reported[i]) return
-            reported[i] = true
-            SlowJourney(journey, own, network, source, started, ended)
+            if (own <= journey.thresholdMillis || reported[i]) {
+                null
+            } else {
+                reported[i] = true
+                SlowJourney(journey, own, network, source, started, ended)
+            }
         }
-        slow(slowOne)
+        done?.let { finished?.invoke(it) }
+        slowOne?.let(slow)
     }
 
     /** Marks the network waits of every call but a stream's. Given to every HTTP client. */
@@ -135,7 +177,7 @@ class JourneyTimer(
     /** Marks a stream's calls, the players' and recordings', which only a start of playback waits on. */
     val streaming: EventListener.Factory = EventListener.Factory { CallWait(streaming = true) }
 
-    /** Marks a stream's waits that aren't an HTTP client's calls: one [StreamWait] for each open of it. */
+    /** Marks a torrent's waits, which aren't an HTTP client's calls: one [StreamWait] for each open of it. */
     fun streamWait(): StreamWait = StreamWait(synchronized(lock) { ++counter })
 
     private fun waitsOn(i: Int, streaming: Boolean, number: Long) = startedAt[i] != NOT_RUNNING &&
@@ -143,33 +185,39 @@ class JourneyTimer(
         (!streaming || journeys[i].waitsOnStream)
 
     /** Something numbered [number] is being waited on, by the journeys that were running at that number. */
-    private fun began(number: Long, streaming: Boolean) {
+    private fun began(number: Long, streaming: Boolean, torrent: Boolean = false) {
         val at = now()
         for (i in journeys.indices) {
-            if (waitsOn(i, streaming, number) && inFlight[i]++ == 0) inFlightSince[i] = at
+            if (!waitsOn(i, streaming, number)) continue
+            waits.begin(i, at)
+            if (torrent) {
+                torrentOpened[i] = true
+                torrentWaits.begin(i, at)
+            }
         }
     }
 
     /** What [began] with [number] is over, for the journeys still in the run it was counted for. */
-    private fun ended(number: Long, streaming: Boolean) {
+    private fun ended(number: Long, streaming: Boolean, torrent: Boolean = false) {
         val at = now()
         for (i in journeys.indices) {
-            val counted = waitsOn(i, streaming, number) && inFlight[i] > 0
-            if (counted && --inFlight[i] == 0) waited[i] += at - inFlightSince[i]
+            if (!waitsOn(i, streaming, number)) continue
+            waits.end(i, at)
+            if (torrent) torrentWaits.end(i, at)
         }
     }
 
     /**
-     * The waits on one open of a stream, all of them only for the start of playback running when it was
+     * The waits on one open of a torrent, all of them only for the start of playback running when it was
      * made. Numbering the open rather than each wait keeps the last stream out: the player goes on
      * reading it while the next one is being resolved, which is Settee's own time.
      */
     inner class StreamWait internal constructor(private val number: Long) {
         /** Something is about to block on the stream. Every one is followed by its own [end]. */
-        fun begin() = synchronized(lock) { began(number, streaming = true) }
+        fun begin() = synchronized(lock) { began(number, streaming = true, torrent = true) }
 
         /** It no longer does, whether it got what it wanted, failed or was cancelled. */
-        fun end() = synchronized(lock) { ended(number, streaming = true) }
+        fun end() = synchronized(lock) { ended(number, streaming = true, torrent = true) }
     }
 
     /** One call: the journeys running when it started are waiting on it until it ends. */

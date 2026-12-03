@@ -37,7 +37,8 @@ class TorrentWaitJourneyTest {
 
     private val clock = AtomicLong(1_000_000)
     private val slow = mutableListOf<JourneyTimer.SlowJourney>()
-    private val timer = JourneyTimer(now = clock::get, slow = { slow += it })
+    private val finished = mutableListOf<JourneyTimer.FinishedJourney>()
+    private val timer = JourneyTimer(now = clock::get, finished = { finished += it }, slow = { slow += it })
     private val engine = FakeTorrentEngine(ByteArray(100), pieceLength = 16)
     private val sources = TorrentDataSource.Factory(engine, timer)
     private val source = sources.createDataSource()
@@ -212,6 +213,44 @@ class TorrentWaitJourneyTest {
 
         assertThat(slow.map { it.journey }).isEqualTo(others)
         assertThat(slow.map { it.networkMillis }.distinct()).containsExactly(0L)
+    }
+
+    @Test
+    fun `every start that plays tells how long it took, and how much of that was waiting for the torrent`() {
+        timer.start(Journey.PLAYBACK_START)
+        pass(1_000)
+        openAfter(400)
+        readAfter(300)
+        pass(200)
+        timer.end(Journey.PLAYBACK_START)
+
+        assertThat(slow).isEmpty()
+        assertThat(finished.single().totalMillis).isEqualTo(1_900)
+        assertThat(finished.single().torrentMillis).isEqualTo(700)
+    }
+
+    @Test
+    fun `an HTTP call isn't waiting for the torrent`() {
+        timer.start(Journey.PLAYBACK_START)
+        val call = timer.network.create(CALL).apply { callStart(CALL) }
+        pass(2_000)
+        call.callEnd(CALL)
+        openAfter(400)
+        timer.end(Journey.PLAYBACK_START)
+
+        assertThat(finished.single().torrentMillis).isEqualTo(400)
+    }
+
+    @Test
+    fun `a start of something else has no torrent wait, and one that fails isn't told of`() {
+        timer.start(Journey.PLAYBACK_START)
+        timer.end(Journey.PLAYBACK_START)
+        timer.start(Journey.PLAYBACK_START)
+        openAfter(400)
+        timer.cancel(Journey.PLAYBACK_START)
+        timer.end(Journey.PLAYBACK_START)
+
+        assertThat(finished.single().torrentMillis).isNull()
     }
 
     /** The torrent opened, ready after [millis]. */

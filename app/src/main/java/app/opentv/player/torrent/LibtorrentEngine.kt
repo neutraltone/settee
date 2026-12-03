@@ -132,7 +132,10 @@ class LibtorrentEngine(
         when {
             size < 0 -> fail(run, TorrentFailure.ENGINE_ERROR, "No file $index of ${files.numFiles()}")
             // Not what the picker goes by: libtorrent can't delete a piece, so the whole file has to fit.
-            !cache.space().fits(size) -> fail(run, TorrentFailure.NOT_ENOUGH_SPACE, "$size bytes")
+            !cache.space().fits(size) -> {
+                val needed = cache.space().freeNeededToPlay(size, pieceLength = 0, keptWhole = true)
+                fail(run, TorrentFailure.NOT_ENOUGH_SPACE, needsSpaceDetail(needed))
+            }
             else -> {
                 val priorities = Array(files.numFiles()) { Priority.IGNORE }
                 priorities[index] = Priority.NORMAL

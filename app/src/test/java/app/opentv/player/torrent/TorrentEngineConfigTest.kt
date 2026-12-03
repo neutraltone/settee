@@ -36,6 +36,17 @@ class TorrentEngineConfigTest {
     }
 
     @Test
+    fun `a window that couldn't play a film is refused`() {
+        assertThrows(IllegalArgumentException::class.java) { TorrentWindow(aheadBytes = 0) }
+        assertThrows(IllegalArgumentException::class.java) { TorrentWindow(behindBytes = -1) }
+        assertThrows(IllegalArgumentException::class.java) { TorrentWindow(urgentBytes = 0) }
+        assertThrows(IllegalArgumentException::class.java) { TorrentWindow(aheadBytes = 10, urgentBytes = 11) }
+        assertThrows(IllegalArgumentException::class.java) { TorrentWindow(smallestEndBytes = 0) }
+        assertThrows(IllegalArgumentException::class.java) { TorrentWindow(smallestSlackBytes = -1) }
+        assertThrows(IllegalArgumentException::class.java) { TorrentWindow(partialIdleMillis = 0) }
+    }
+
+    @Test
     fun `the session never seeds, opens no router port and stays off the local network`() {
         val settings = LibtorrentSettings.from(TorrentEngineConfig())
 

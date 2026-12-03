@@ -33,22 +33,21 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.opentv.R
+import app.opentv.core.sizeText
 import app.opentv.data.model.StreamLink
 import app.opentv.data.repo.RankedStream
-import app.opentv.player.torrent.freeSpaceText
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
-import java.text.NumberFormat
 
 /** How much free space the torrents greyed for want of it need. */
 @Composable
 internal fun NeedsSpaceLine(freeNeeded: Long, modifier: Modifier = Modifier) {
     Text(
-        stringResource(R.string.vod_addon_needs_space, freeSpaceText(freeNeeded)),
+        stringResource(R.string.vod_addon_needs_space, sizeText(freeNeeded)),
         style = SetteeType.Body,
         color = SetteeColors.QuietText,
         modifier = modifier,
@@ -60,13 +59,13 @@ internal fun NeedsSpaceLine(freeNeeded: Long, modifier: Modifier = Modifier) {
  * has room for. Others are still listed, greyed, so the viewer sees an add-on found something and how to
  * play it.
  */
-internal fun AddonSearch.Results.pickable(stream: RankedStream): Boolean =
-    stream.stream.link !is StreamLink.Torrent || (torrentsOn && !lacksSpace(stream))
+internal fun AddonSearch.Results.pickable(ranked: RankedStream): Boolean =
+    ranked.stream.link !is StreamLink.Torrent || (torrentsOn && !lacksSpace(ranked))
 
-/** Whether there's too little free space for [stream], a torrent. One whose size nobody said is given a go. */
-internal fun AddonSearch.Results.lacksSpace(stream: RankedStream): Boolean = stream.stream.link is StreamLink.Torrent &&
-    stream.sizeBytes != null &&
-    torrentSpace?.plays(stream.sizeBytes) == false
+/** Whether there's too little free space for [ranked], a torrent. One whose size nobody said is given a go. */
+internal fun AddonSearch.Results.lacksSpace(ranked: RankedStream): Boolean = ranked.stream.link is StreamLink.Torrent &&
+    ranked.sizeBytes != null &&
+    torrentSpace?.plays(ranked.sizeBytes) == false
 
 /**
  * One row per stream, greyed and passed over by the Highlight for one that can't be picked. Until the
@@ -159,23 +158,10 @@ private fun TorrentBadge(highlighted: Boolean) {
 private fun streamLabel(stream: RankedStream, sharers: String?): String = listOfNotNull(
     stream.stream.addonName,
     stream.qualityLabel.ifEmpty { null },
-    stream.sizeBytes?.let(::sizeText),
+    stream.sizeBytes?.let { sizeText(it) },
     sharers,
 ).joinToString(" · ")
 
 @Composable
 private fun sharersText(sharers: Int?): String? =
     sharers?.let { pluralStringResource(R.plurals.vod_addon_sharers, it, it) }
-
-/** A size as add-ons and Stremio write them, in binary gigabytes or megabytes, in the viewer's digits. */
-private fun sizeText(bytes: Long): String {
-    val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
-    return if (bytes >= GIGABYTE) {
-        "${format.format(bytes.toDouble() / GIGABYTE)} GB"
-    } else {
-        "${format.format(bytes.toDouble() / MEGABYTE)} MB"
-    }
-}
-
-private const val GIGABYTE = 1L shl 30
-private const val MEGABYTE = 1L shl 20

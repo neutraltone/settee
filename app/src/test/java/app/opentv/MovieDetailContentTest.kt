@@ -387,7 +387,7 @@ class MovieDetailContentTest {
 
         compose.onNodeWithText("Choose a stream").assertIsDisplayed()
         compose.onNode(hasText("The Quiet Road 2160p") and isFocused()).assertExists()
-        compose.onNodeWithText("Second add-on · 4K · 9 GB").assertIsDisplayed()
+        compose.onNodeWithText("Second add-on · 4K · 9.7 GB").assertIsDisplayed()
         compose.onNodeWithText("First add-on · FHD").assertIsDisplayed()
         captureScreen("movie_detail_addon_picker")
 
@@ -488,7 +488,7 @@ class MovieDetailContentTest {
         settle()
 
         val torrentRow = compose.onNode(hasText("The Quiet Road 1080p WEB") and hasClickAction())
-        compose.onNodeWithText("Torrents add-on · FHD · 2 GB · 45 people sharing").assertIsDisplayed()
+        compose.onNodeWithText("Torrents add-on · FHD · 2.1 GB · 45 people sharing").assertIsDisplayed()
         torrentRow.assertIsNotEnabled()
         // Marked at a glance, and only the torrent: the direct streams above it carry no badge.
         compose.onAllNodesWithText("Torrent").assertCountEquals(1)
