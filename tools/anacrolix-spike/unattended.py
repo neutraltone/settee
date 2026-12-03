@@ -28,6 +28,7 @@ RUNS = {
     # the repeat: readahead only against two copies, in the other order, then the whole film
     7: ("anacrolix-readahead", BIG, WEAK, 22, "rewind"), 8: ("libtorrent", BIG, WEAK, 22, "rewind"),
     9: ("anacrolix-readahead", BIG, HEALTHY, 145, "end"),
+    10: ("anacrolix-readahead", BIG, WEAK, 22, "rewind"), 11: ("anacrolix", BIG, WEAK, 22, "rewind"),
 }
 
 
