@@ -38,6 +38,10 @@ export PATH="$work/bin:$PATH"
 gomobile bind -target=android/arm,android/arm64 -androidapi "$android_api" -tags "$tags" \
   -ldflags="$ldflags" -javapkg app.opentv -o "$out" .
 
+# gomobile's R8 rules keep everything under -javapkg, which is all of Settee: nothing of the app would be
+# shrunk. The app has rules for this library alone (app/proguard-rules.pro).
+zip -qd "$out" proguard.txt
+
 # Every library it needs must be one Android has, or it won't load on a device.
 unzip -q "$out" -d "$work/aar"
 readelf="$(echo "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-readelf)"
