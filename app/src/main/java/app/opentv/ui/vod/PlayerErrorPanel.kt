@@ -73,7 +73,7 @@ internal fun PlayerErrorPanel(
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(48.dp)) {
             Text(error.title, SetteeType.ScreenTitle)
             Spacer(Modifier.height(12.dp))
-            ErrorMessage(error.reason.sentence, report?.detail ?: error.reason.detail) {
+            ErrorMessage(error.reason.sentence, report?.detail ?: error.reason.detailLine) {
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     val another = error.anotherStreamOf

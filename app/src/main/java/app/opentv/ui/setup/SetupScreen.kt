@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.opentv.R
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.CatalogueRefresh.Setup
 import app.opentv.data.repo.CatalogueRefresh.StepDone
@@ -145,9 +146,11 @@ private fun Finished(setup: Setup, rises: Boolean) {
         Text(summary(setup), SetteeType.Synopsis, color = SetteeColors.QuietText, textAlign = TextAlign.Center)
         setup.done.filter { it.failed }.forEach { done ->
             // Why, where it's known; otherwise the step's own sentence, which still says what happens next.
-            val failure = done.failure ?: done.step.failure?.let { ViewerError(stringResource(it)) } ?: return@forEach
+            val failure = done.failure
+                ?: done.step.failure?.let { ViewerError(stringResource(it), code = ErrorCode.of(it)) }
+                ?: return@forEach
             Spacer(Modifier.height(16.dp))
-            ErrorMessage(failure.sentence, failure.detail)
+            ErrorMessage(failure.sentence, failure.detailLine)
         }
     }
 }

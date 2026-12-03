@@ -150,7 +150,7 @@ private fun ErrorsPart(context: Context, report: DiagnosticsReport) {
             errors.asReversed().forEach { error ->
                 val times = if (error.count > 1) "  " + stringResource(R.string.diagnostics_times, error.count) else ""
                 Quiet(context.time(error.atUtcMillis) + times)
-                ErrorMessage(error.sentence, error.detail, textAlign = TextAlign.Start)
+                ErrorMessage(error.sentence, error.detailLine, textAlign = TextAlign.Start)
             }
         }
     }

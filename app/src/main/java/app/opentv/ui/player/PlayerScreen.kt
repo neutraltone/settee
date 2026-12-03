@@ -803,7 +803,7 @@ fun LivePlayerContent(
                         Spacer(Modifier.height(12.dp))
                         ErrorMessage(
                             current.reason.sentence,
-                            report?.detail ?: current.reason.detail,
+                            report?.detail ?: current.reason.detailLine,
                             actions = if (current.canRetry) {
                                 {
                                     Spacer(Modifier.height(14.dp))

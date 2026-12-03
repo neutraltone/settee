@@ -21,7 +21,7 @@ const val ERROR_DETAIL_TAG = "error_detail"
 
 /**
  * An error as Voice writes it (docs/LOOK.md): the [sentence] saying what happened and what to do,
- * with the [detail] (code · status · format) in a small quiet line under it for anyone who wants it.
+ * with the [detail] (code · kind · status · format) in a small quiet line under it for anyone who wants it.
  * Takes plain strings, so it never decides what a failure says: docs/ERRORS.md lists that.
  *
  * [actions] are the error's own buttons, such as Try again, as one row under the detail line.

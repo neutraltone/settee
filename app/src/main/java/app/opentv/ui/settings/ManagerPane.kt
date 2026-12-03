@@ -66,7 +66,7 @@ internal fun ManagerPane(viewModel: WebManagerViewModel = viewModel()) {
                 stringResource(R.string.common_try_again),
                 onClick = viewModel::start,
                 note = reason.sentence,
-                detail = reason.detail,
+                detail = reason.detailLine,
             )
         }
         ManagerServer.State.Idle -> Unit

@@ -132,7 +132,7 @@ fun RecordingsContent(
             deleteFailure?.let {
                 ErrorMessage(
                     it.sentence,
-                    it.detail,
+                    it.detailLine,
                     Modifier.padding(bottom = HEADING_GAP),
                     textAlign = TextAlign.Start,
                 )
@@ -368,9 +368,9 @@ private fun Leading(row: RecordingsRow, tint: Color) {
 @Composable
 private fun Reason(reason: ViewerError, text: Color, quiet: Color) {
     Text(reason.sentence, SetteeType.Body, color = text, maxLines = 2)
-    if (reason.detail.isNotBlank()) {
+    if (reason.detailLine.isNotBlank()) {
         Text(
-            reason.detail,
+            reason.detailLine,
             SetteeType.Body,
             color = quiet,
             maxLines = 1,

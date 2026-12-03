@@ -504,7 +504,7 @@ only diagnostic the user had. So the code isn't hidden, it moves: `ErrorMessage`
 the HTTP status and the stream's format, in a quiet line under the sentence. Both are built from
 the failure's type, never an exception's message, which can carry a provider URL, login or MAC.
 
-[`docs/ERRORS.md`](ERRORS.md) lists every failure, its string and its detail line.
+[`docs/ERRORS.md`](ERRORS.md) lists every failure, its stable code, its string and its detail line.
 
 ### Downloaded Subtitles are drawn by Settee, not side-loaded into ExoPlayer
 

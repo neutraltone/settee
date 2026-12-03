@@ -191,7 +191,7 @@ private fun FocusOnceShown(requester: FocusRequester, shown: Any) {
 /** Why the add-ons gave nothing, and Try again when there's [onRetry], which has the Highlight. */
 @Composable
 private fun AddonsFailed(error: ViewerError, onRetry: (() -> Unit)?) {
-    ErrorMessage(error.sentence, error.detail, textAlign = TextAlign.Start)
+    ErrorMessage(error.sentence, error.detailLine, textAlign = TextAlign.Start)
     if (onRetry != null) {
         val retry = remember { FocusRequester() }
         FocusOnceShown(retry, error)

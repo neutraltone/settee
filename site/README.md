@@ -13,12 +13,16 @@ npm run dev       # live reload at http://localhost:3000
 npm run build     # the static site, into .output/public
 npm run preview   # serves that build at http://localhost:4173, as Netlify does
 npm run check     # checks that build's links, images and #anchors
+npm run check:codes  # checks the troubleshooting page has every code in docs/ERRORS.md
 npm test          # tests for scripts/
 npm run screenshots  # copies in the screenshots screenshots.json lists
 ```
 
 A link to a page that doesn't exist fails the build, and the output names the page it's on. A missing
-image or `#anchor` fails `npm run check`. CI's Site job runs the build, the check and the tests.
+image or `#anchor` fails `npm run check`. CI's Site job runs the build, the checks and the tests.
+
+On the troubleshooting page each entry's heading starts `### [P12]{#P12}`, which gives it the anchor `#P12`.
+The app links to these, so an anchor stays even if the rest of the heading is reworded.
 
 ## Where things go
 

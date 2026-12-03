@@ -89,7 +89,7 @@ timeout.
 `.github/workflows/build.yml` runs one job per required check: **Test and assemble** (unit tests, debug
 APK, and a fail if the build changed `app/schemas/`), **Android Lint**, **ktlint**, **detekt** (with `detektTestWaits`),
 **Screenshot tools** (the Python tests in `tools/screenshots/`, `tools/perf/`, `tools/check/`, `tools/signing/`, `tools/keys/`, `tools/ci/` and `tools/launcher-art/`), **Site** (in `site/`: `npm ci`, `npm test`, `npm run build`, and `npm run check` for
-broken links, images and anchors) and **gitleaks** (every commit
+broken links, images and anchors, and `npm run check:codes` for error codes) and **gitleaks** (every commit
 a PR adds, reverted ones included, not other branches; pushes to `main` scan its whole history). `pr-hygiene.yml` runs `tools/check-message-test.sh` and checks the PR title with
 `tools/check-message.sh`. Lint and detekt fail only on findings missing from `app/lint-baseline.xml` /
 `app/detekt-baseline.xml`: fix a new finding, don't regenerate a baseline to hide it. detekt's
@@ -211,9 +211,12 @@ list. `OpenTvDatabaseTest` pins which are wiped and which migrate.
 `player/PlayerController` keeps one `ExoPlayer` per screen and swaps media items (debounced 350 ms;
 never release/rebuild on channel change). Retries 403/429/5xx with backoff; not 401/404/410.
 `PlaybackErrors` turns failures into actionable sentences — don't hide them. Every error, in playback
-or not, is a sentence plus a detail line (code · status · format) drawn by `ui/design`'s
+or not, is a sentence plus a detail line (code · kind · status · format) drawn by `ui/design`'s
 `ErrorMessage`; `ErrorWording` words failures outside playback. `docs/ERRORS.md` lists them all:
-keep it up to date whenever a mapping changes or a new failure can reach the screen.
+keep it up to date whenever a mapping changes or a new failure can reach the screen. Each problem has a
+stable code (`core/ErrorCode.kt`, such as `P12`), listed there and never changed or reused once released,
+and an entry in the website's troubleshooting page (`site/content/docs/09.troubleshooting.md`). A new or
+changed error updates its entry too. `ErrorCodesTest` and the Site check fail when they differ.
 
 ## Conventions
 

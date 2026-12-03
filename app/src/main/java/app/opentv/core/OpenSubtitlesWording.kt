@@ -13,13 +13,10 @@ fun ErrorWording.ofOpenSubtitles(error: Throwable): ViewerError = when (error) {
     is OpenSubtitlesFailure.NoResults -> of(R.string.error_opensubtitles_none, "NoResults")
     is OpenSubtitlesFailure.DownloadLimit -> ofOpenSubtitlesLimit(error)
     is OpenSubtitlesFailure.SignInRejected ->
-        ViewerError(
-            resources.getString(R.string.error_opensubtitles_sign_in),
-            ViewerError.detailOf("SignInRejected", "HTTP 401"),
-        )
+        of(R.string.error_opensubtitles_sign_in, ViewerError.detailOf("SignInRejected", "HTTP 401"))
     is OpenSubtitlesFailure.KeyRejected ->
-        ViewerError(
-            resources.getString(R.string.error_opensubtitles_key_rejected),
+        of(
+            R.string.error_opensubtitles_key_rejected,
             ViewerError.detailOf("KeyRejected", "HTTP ${error.status}"),
         )
     is OpenSubtitlesFailure.TokenRejected ->
@@ -69,14 +66,15 @@ private fun ErrorWording.ofOpenSubtitlesUnreachable(error: OpenSubtitlesFailure.
 /** Today's downloads used up, saying when more come where OpenSubtitles said, on the device's clock. */
 private fun ErrorWording.ofOpenSubtitlesLimit(error: OpenSubtitlesFailure.DownloadLimit): ViewerError {
     val resetsAt = error.resetsAt
-    val sentence = when {
-        !error.signedIn -> resources.getString(R.string.error_opensubtitles_limit_anonymous)
-        resetsAt != null -> resources.getString(
-            R.string.error_opensubtitles_limit_account,
+    val detail = ViewerError.detailOf("DownloadLimit", "HTTP 406")
+    return when {
+        !error.signedIn -> of(R.string.error_opensubtitles_limit_anonymous, detail)
+        resetsAt != null -> ViewerError(
             // In the app's language, as the sentence around it is, on the device's clock, in the viewer's zone.
-            clock.formatTime(resetsAt),
+            resources.getString(R.string.error_opensubtitles_limit_account, clock.formatTime(resetsAt)),
+            detail,
+            ErrorCode.of(R.string.error_opensubtitles_limit_account),
         )
-        else -> resources.getString(R.string.error_opensubtitles_limit_account_unknown)
+        else -> of(R.string.error_opensubtitles_limit_account_unknown, detail)
     }
-    return ViewerError(sentence, ViewerError.detailOf("DownloadLimit", "HTTP 406"))
 }

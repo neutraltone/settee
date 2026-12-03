@@ -109,7 +109,7 @@ internal fun AddonsPane(viewModel: AddonsViewModel = viewModel()) {
                 adding = false
                 viewModel.clearStatus()
             },
-            error = failed?.let { it.error.sentence to it.error.detail },
+            error = failed?.let { it.error.sentence to it.error.detailLine },
             beside = {
                 AddonsFromPhone(onDone = {
                     adding = false

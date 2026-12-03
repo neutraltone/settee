@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.ui.settings.AddonsViewModel
 import com.google.common.truth.Truth.assertThat
@@ -40,7 +41,11 @@ class AddonsViewModelTest {
         val failed = addons.status.value
 
         assertThat((failed as AddonsViewModel.Status.Failed).error).isEqualTo(
-            ViewerError("Can't reach the add-on. Check this device is online and the address is right.", "UnknownHost"),
+            ViewerError(
+                "Can't reach the add-on. Check this device is online and the address is right.",
+                "UnknownHost",
+                ErrorCode.A1,
+            ),
         )
         assertThat(graph.settings.stremioAddons.value).isEmpty()
     }

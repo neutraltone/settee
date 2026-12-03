@@ -104,7 +104,7 @@ fun PhonePairingScreen(
                     Spacer(Modifier.height(10.dp))
                     val wording = ServiceLocator.get(LocalContext.current).errorWording
                     val reason = remember(current) { describePairingFailure(wording, current) }
-                    ErrorMessage(reason.sentence, reason.detail)
+                    ErrorMessage(reason.sentence, reason.detailLine)
                     Spacer(Modifier.height(24.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         PillButton(

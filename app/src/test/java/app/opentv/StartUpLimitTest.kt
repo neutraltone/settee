@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.Playable
@@ -198,6 +199,7 @@ class StartUpLimitTest {
                 reason = ViewerError(
                     "Couldn't reach your NAS. Check it's on and the details in Recording settings are right.",
                     "StartUpLimit",
+                    ErrorCode.N1,
                 ),
                 canRetry = true,
             ),
@@ -231,6 +233,7 @@ class StartUpLimitTest {
         val TIMED_OUT = ViewerError(
             "Your provider stopped responding. It may be busy, so try again in a moment.",
             "StartUpLimit",
+            ErrorCode.C3,
         )
     }
 }

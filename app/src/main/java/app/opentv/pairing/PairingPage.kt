@@ -227,11 +227,13 @@ $PROVIDER_FORM_SCRIPT
     /** Why the TV turned a sign-in down: the sentence and detail line `ErrorMessage` draws on the TV. */
     data class Error(val sentence: String, val detail: String)
 
-    fun message(title: String, body: String): String = page(
+    /** [detail] is the detail line, when the page is an error. */
+    fun message(title: String, body: String, detail: String? = null): String = page(
         token = null,
         content = """
         <h1>${escape(title)}</h1>
         <p class="sub">${escape(body)}</p>
+        ${detail?.let { "<p class=\"sub\">${escape(it)}</p>" }.orEmpty()}
         """.trimIndent(),
     )
 

@@ -59,7 +59,7 @@ internal fun PhoneQrPanel(
                     stringResource(R.string.common_try_again),
                     onClick = onRetry,
                     note = reason.sentence,
-                    detail = reason.detail,
+                    detail = reason.detailLine,
                 )
             }
             else -> Unit

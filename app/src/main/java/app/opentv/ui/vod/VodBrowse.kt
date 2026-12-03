@@ -637,7 +637,7 @@ internal fun EmptyBrowse(empty: VodEmpty) {
         is VodEmpty.Failed -> Message(
             empty.reason.sentence,
             title = empty.title,
-            detail = empty.report?.detail ?: empty.reason.detail,
+            detail = empty.report?.detail ?: empty.reason.detailLine,
         ) {
             val tryAgain = remember { FocusRequester() }
             Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {

@@ -38,13 +38,13 @@ class ErrorMessageTest {
                 ErrorMessage(
                     sentence = "Your provider refused this. Your account may be in use on another device, " +
                         "so stop it there and try again.",
-                    detail = "IO bad HTTP status · HTTP 403 · HEVC, 1920x1080",
+                    detail = "P1 · IO bad HTTP status · HTTP 403 · HEVC, 1920x1080",
                 )
             }
         }
 
         compose.onNodeWithText("Your provider refused this.", substring = true).assertExists()
-        compose.onNodeWithTag(ERROR_DETAIL_TAG).assertTextEquals("IO bad HTTP status · HTTP 403 · HEVC, 1920x1080")
+        compose.onNodeWithTag(ERROR_DETAIL_TAG).assertTextEquals("P1 · IO bad HTTP status · HTTP 403 · HEVC, 1920x1080")
         captureScreen("ds_error_message")
     }
 

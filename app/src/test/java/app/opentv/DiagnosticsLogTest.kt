@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.diagnostics.DiagnosticsLog
 import app.opentv.diagnostics.OpenKind
@@ -31,12 +32,15 @@ class DiagnosticsLogTest {
 
     @Test
     fun `an error the player showed is still there after the app restarts`() = runTest(dispatcher) {
-        log().errorShown(ViewerError("This channel isn't available right now.", "IO bad HTTP status · HTTP 404"))
+        log().errorShown(
+            ViewerError("This channel isn't available right now.", "IO bad HTTP status · HTTP 404", ErrorCode.P2),
+        )
         advanceUntilIdle()
 
         val errors = log().errors()
 
         assertThat(errors.map { it.detail }).containsExactly("IO bad HTTP status · HTTP 404")
+        assertThat(errors.single().detailLine).isEqualTo("P2 · IO bad HTTP status · HTTP 404")
         assertThat(errors.single().atUtcMillis).isEqualTo(1_700_000_000_000L)
     }
 

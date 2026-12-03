@@ -110,7 +110,7 @@ internal fun OpenSubtitlesResultsPanel(
                 val error = wording.ofOpenSubtitles(it)
                 ErrorMessage(
                     error.sentence,
-                    error.detail,
+                    error.detailLine,
                     Modifier.padding(bottom = 12.dp),
                     textAlign = TextAlign.Start,
                 )

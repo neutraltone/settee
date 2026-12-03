@@ -63,7 +63,7 @@ internal fun GuidePane(viewModel: EpgViewModel = viewModel()) {
                 onClick = { details = feed.id },
                 value = if (feed.enabled) on else off,
                 note = ViewerError.fromStored(feed.lastResult)?.sentence ?: feed.lastResult.ifBlank { null },
-                detail = ViewerError.fromStored(feed.lastResult)?.detail,
+                detail = ViewerError.fromStored(feed.lastResult)?.detailLine,
                 onOptions = { details = feed.id },
             )
         }
@@ -125,7 +125,7 @@ private fun LastResult(feed: EpgFeed) {
     val padding = Modifier.padding(top = 12.dp)
     when {
         failure != null ->
-            ErrorMessage(failure.sentence, failure.detail, modifier = padding, textAlign = TextAlign.Start)
+            ErrorMessage(failure.sentence, failure.detailLine, modifier = padding, textAlign = TextAlign.Start)
         feed.lastResult.isNotBlank() ->
             Text(feed.lastResult, SetteeType.Body, color = SetteeColors.QuietText, modifier = padding)
     }

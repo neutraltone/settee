@@ -156,9 +156,9 @@ and Back send nothing, and Always send turns crash and error reports on and send
 Report goes and the line of detail says "Sent to Settee". Errors that are certainly not Settee's, such
 as no internet or a wrong password, are never reported either way, and a problem with your provider
 that Settee doesn't show you as an error is never reported at all. A report
-contains only what kind of error it was (the code that starts the line of detail, not the sentence
-on screen), the line of detail under it (such as the error code, the HTTP status and the stream's
-format) with any web addresses and MAC addresses cut out, the screen it was on, what kind of provider it was (Xtream, M3U, Stalker or
+contains only what kind of error it was (the part of the line of detail after its code such as "P12",
+not the sentence on screen), the line of detail under it (such as the kind of error, the HTTP status and the
+stream's format, but not the code) with any web addresses and MAC addresses cut out, the screen it was on, what kind of provider it was (Xtream, M3U, Stalker or
 Stremio), whether Settee sent it or you did, and the version and device details listed above, with the
 random id only if crash reports have been turned on on this device. It never contains your
 provider's address, name, username, password or MAC, the channel or title, or the stream's address.

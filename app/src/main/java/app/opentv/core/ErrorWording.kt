@@ -69,14 +69,12 @@ class ErrorWording(
             ?: error
         if (failure is ProviderException) return ofProvider(failure, fallback)
         val sentence = networkSentenceOf(failure, onTelevision) ?: fallback
-        return ViewerError(resources.getString(sentence), ViewerError.detailOf(codeOf(failure)))
+        return of(sentence, codeOf(failure))
     }
 
     /** Anything else's [error]: always [sentence], with what went wrong on the detail line. */
-    fun of(error: Throwable, @StringRes sentence: Int): ViewerError = ViewerError(
-        resources.getString(sentence),
-        ViewerError.detailOf(codeOf(error), (error as? HttpStatus)?.status?.let { "HTTP $it" }),
-    )
+    fun of(error: Throwable, @StringRes sentence: Int): ViewerError =
+        of(sentence, codeOf(error), (error as? HttpStatus)?.status?.let { "HTTP $it" })
 
     /**
      * A guide's [error] in words. The provider's own guide ([fromProvider]) is worded as the provider
@@ -86,9 +84,9 @@ class ErrorWording(
         error is NotAGuideException || error is GuideAddressException -> of(error, R.string.error_not_a_guide)
         fromProvider -> ofProvider(error, R.string.error_guide)
         // Only the status: the exception's type says nothing the status doesn't.
-        error is GuideDownloadException -> ViewerError(
-            resources.getString(if (error.status in NOT_A_GUIDE) R.string.error_not_a_guide else R.string.error_guide),
-            ViewerError.detailOf("HTTP ${error.status}"),
+        error is GuideDownloadException -> of(
+            if (error.status in NOT_A_GUIDE) R.string.error_not_a_guide else R.string.error_guide,
+            "HTTP ${error.status}",
         )
         else -> of(error, R.string.error_guide)
     }
@@ -107,10 +105,7 @@ class ErrorWording(
             Problem.NOT_A_PANEL -> R.string.error_not_a_panel
             Problem.HTTP_STATUS, Problem.BAD_REPLY -> fallback
         }
-        return ViewerError(
-            resources.getString(sentence),
-            ViewerError.detailOf(codeName(error.problem.name), status?.let { "HTTP $it" }),
-        )
+        return of(sentence, codeName(error.problem.name), status?.let { "HTTP $it" })
     }
 
     /** A failure that's about the hardware: [tv]'s sentence on a television, [device]'s elsewhere. */
@@ -131,25 +126,26 @@ class ErrorWording(
         return ofHardware(tv, device, codeOf(error))
     }
 
-    /** A failure the app found itself, with no exception behind it. */
-    fun of(@StringRes sentence: Int, code: String? = null): ViewerError =
-        ViewerError(resources.getString(sentence), ViewerError.detailOf(code))
+    /** A failure the app found itself, with its own [ErrorCode] and whichever of [details] are known. */
+    fun of(@StringRes sentence: Int, vararg details: String?): ViewerError =
+        ViewerError(resources.getString(sentence), ViewerError.detailOf(*details), ErrorCode.of(sentence))
 
     /** A failure the app found itself, about [count] things, worded with [sentence]'s plural for [count]. */
-    fun ofCount(@PluralsRes sentence: Int, count: Int, code: String? = null): ViewerError =
-        ViewerError(resources.getQuantityString(sentence, count, count), ViewerError.detailOf(code))
+    fun ofCount(@PluralsRes sentence: Int, count: Int, code: String? = null): ViewerError = ViewerError(
+        resources.getQuantityString(sentence, count, count),
+        ViewerError.detailOf(code),
+        ErrorCode.of(sentence),
+    )
 
     /** A provider answering [status], with [fallback] for a status that says nothing a viewer could act on. */
-    fun ofHttpStatus(status: Int, @StringRes fallback: Int): ViewerError = ViewerError(
-        resources.getString(
-            when (status) {
-                HttpURLConnection.HTTP_UNAUTHORIZED, HttpURLConnection.HTTP_FORBIDDEN -> R.string.error_login
-                TOO_MANY_REQUESTS -> R.string.error_http_429
-                in SERVER_ERRORS -> R.string.error_http_5xx
-                else -> fallback
-            },
-        ),
-        ViewerError.detailOf("HTTP $status"),
+    fun ofHttpStatus(status: Int, @StringRes fallback: Int): ViewerError = of(
+        when (status) {
+            HttpURLConnection.HTTP_UNAUTHORIZED, HttpURLConnection.HTTP_FORBIDDEN -> R.string.error_login
+            TOO_MANY_REQUESTS -> R.string.error_http_429
+            in SERVER_ERRORS -> R.string.error_http_5xx
+            else -> fallback
+        },
+        "HTTP $status",
     )
 
     /**

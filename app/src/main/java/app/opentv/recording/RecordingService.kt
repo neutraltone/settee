@@ -166,14 +166,14 @@ class RecordingService : Service() {
             }
             // As playback words a refusal, so a recording and the channel it's of say the same thing.
             is StreamCapture.Ending.Refused ->
-                ViewerError(PlaybackErrors.describeHttpStatus(this, ending.status), "HTTP ${ending.status}")
+                ViewerError.of(this, PlaybackErrors.httpSentence(ending.status), "HTTP ${ending.status}")
             is StreamCapture.Ending.NoLink -> PlaybackErrors.describe(this, ending.failure, ending.cause)
             StreamCapture.Ending.StreamStopped -> channelStopped()
         }
 
-    private fun channelStopped() = ViewerError(getString(R.string.rec_error_channel_stopped), "ChannelStopped")
+    private fun channelStopped() = ViewerError.of(this, R.string.rec_error_channel_stopped, "ChannelStopped")
 
-    private fun stoppedEarly() = ViewerError(getString(R.string.rec_error_stopped_early), "Stopped")
+    private fun stoppedEarly() = ViewerError.of(this, R.string.rec_error_stopped_early, "Stopped")
 
     private fun stopCapture(id: Long) {
         val capture = captures[id] ?: return

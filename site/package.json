@@ -11,6 +11,7 @@
     "build": "npm run assets && nuxt generate",
     "preview": "node scripts/serve.mjs",
     "check": "node scripts/check-links.mjs",
+    "check:codes": "node scripts/check-error-codes.mjs",
     "test": "node --test scripts/*.test.mjs",
     "screenshots": "node scripts/copy-screenshots.mjs"
   },

@@ -14,6 +14,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
@@ -63,7 +64,11 @@ class OversizeTrackTest {
         assertThat(state).isEqualTo(
             PlayerController.State.Error(
                 title = "Film",
-                reason = ViewerError("This video is too big for this device to play.", "HEVC, 3840x1600"),
+                reason = ViewerError(
+                    "This video is too big for this device to play.",
+                    "HEVC, 3840x1600",
+                    ErrorCode.P13,
+                ),
                 canRetry = false,
             ),
         )
@@ -108,7 +113,7 @@ class OversizeTrackTest {
         players.formats = listOf(hevc(3840, 1600))
 
         assertThat((playUntilSettled() as PlayerController.State.Error).reason)
-            .isEqualTo(ViewerError("This video is too big for this device to play.", "HEVC, 3840x1600"))
+            .isEqualTo(ViewerError("This video is too big for this device to play.", "HEVC, 3840x1600", ErrorCode.P13))
         assertThat(started).isEmpty()
     }
 
@@ -125,7 +130,9 @@ class OversizeTrackTest {
         )
 
         assertThat((playUntilSettled() as PlayerController.State.Error).reason)
-            .isEqualTo(ViewerError("This video is too big for this device to play.", "Dolby Vision, 3840x2160"))
+            .isEqualTo(
+                ViewerError("This video is too big for this device to play.", "Dolby Vision, 3840x2160", ErrorCode.P13),
+            )
         assertThat(started).isEmpty()
     }
 
@@ -144,7 +151,9 @@ class OversizeTrackTest {
         )
 
         assertThat((playUntilSettled() as PlayerController.State.Error).reason)
-            .isEqualTo(ViewerError("This video is too big for this device to play.", "Dolby Vision, 3840x2160"))
+            .isEqualTo(
+                ViewerError("This video is too big for this device to play.", "Dolby Vision, 3840x2160", ErrorCode.P13),
+            )
     }
 
     private fun hevc(width: Int, height: Int): Format =

@@ -109,7 +109,7 @@ private fun CantOpen(
     Message(
         said.sentence,
         Modifier.padding(horizontal = SetteeSpace.ScreenSide, vertical = SetteeSpace.ScreenTopBottom),
-        detail = said.detail,
+        detail = said.detailLine,
     ) {
         if (search == UpdateSearch.CHECKING) {
             AerialTv(stringResource(R.string.progress_still_working), size = AerialTvSize.Small)

@@ -150,7 +150,7 @@ class AddonsPaneTest {
 
         val inWindow = hasAnyAncestor(isDialog())
         compose.onAllNodes(hasText("Can't reach the add-on.", substring = true) and inWindow).onFirst().assertExists()
-        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("Connect") and inWindow, useUnmergedTree = true)
+        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("A1 · Connect") and inWindow, useUnmergedTree = true)
             .assertExists()
         compose.onNodeWithText("That address didn't give an add-on", substring = true).assertDoesNotExist()
         assertThat(keyboard.textShownBy()).isEqualTo("http://127.0.0.1:9/manifest.json")

@@ -10,6 +10,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
@@ -51,6 +52,7 @@ class FirstFrameLimitTest {
                 reason = ViewerError(
                     "This device couldn't show this video. Try again, or pick something else.",
                     "H.264, 1280x720",
+                    ErrorCode.P14,
                 ),
                 canRetry = true,
             ),

@@ -219,7 +219,7 @@ class OpenSubtitlesSettingsTest {
         show()
 
         waitFor("Can't reach OpenSubtitles.", substring = true)
-        compose.onNodeWithText("IO").assertExists()
+        compose.onNodeWithText("B2 · IO").assertExists()
         // The error stands in for the downloads left, rather than under an empty line where they'd be.
         compose.onAllNodes(hasText("") and hasAnyAncestor(hasTestTag(SettingsTags.CODE_BLOCK)), useUnmergedTree = true)
             .assertCountEquals(0)

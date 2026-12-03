@@ -99,3 +99,8 @@ a[href$='/content/docs/10.privacy.md'],
 a[href$='/content/docs/10.privacy.md'] + span {
   display: none;
 }
+
+/* A troubleshooting code's anchor (`### [P12]{#P12} ...`) stops clear of the bar, as its heading would. */
+h3 span[id] {
+  scroll-margin-top: calc(var(--ui-header-height) + 5rem);
+}

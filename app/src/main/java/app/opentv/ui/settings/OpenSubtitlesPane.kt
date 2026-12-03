@@ -78,7 +78,7 @@ internal fun OpenSubtitlesPane(openSubtitles: OpenSubtitles) {
                     ?: "".takeIf { entry.accountProblem == null },
             )
             entry.accountProblem?.let {
-                ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start)
+                ErrorMessage(it.sentence, it.detailLine, textAlign = TextAlign.Start)
             }
             if (entry.offersSignInAgain) {
                 val signInAgain = remember { FocusRequester() }
@@ -313,7 +313,7 @@ private fun SignInStatus(signingIn: Boolean, problem: ViewerError?, returnTo: Fo
                 val report = rememberErrorReport(it, source = null)
                 ErrorMessage(
                     it.sentence,
-                    report?.detail ?: it.detail,
+                    report?.detail ?: it.detailLine,
                     Modifier.padding(top = 12.dp),
                     textAlign = TextAlign.Start,
                     // Kept once Report goes, so it can hand the Highlight back.

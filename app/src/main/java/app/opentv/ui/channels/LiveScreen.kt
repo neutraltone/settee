@@ -54,6 +54,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.core.ReportedSource
 import app.opentv.core.ServiceLocator
+import app.opentv.core.ViewerError
 import app.opentv.core.findActivity
 import app.opentv.data.model.Channel
 import app.opentv.data.model.GuideProgramme
@@ -517,12 +518,13 @@ private fun NothingToShow(openSidebar: () -> Unit, takeFocus: Boolean) {
 @Composable
 private fun LoadFailed(failure: ProviderFailure?, onRetry: () -> Unit, onEditProvider: () -> Unit) {
     val report = rememberErrorReport(failure?.error, ReportedSource.of(failure?.kind))
-    // With no saved failure to say why, the generic sentence; it has no detail to show.
+    // With no saved failure to say why, the generic sentence, with only its code under it.
+    val error = failure?.error ?: ViewerError.of(LocalContext.current, R.string.guide_load_failed_desc)
     Message(
-        failure?.error?.sentence ?: stringResource(R.string.guide_load_failed_desc),
+        error.sentence,
         title = failure?.let { stringResource(R.string.guide_load_failed_title_named, it.name) }
             ?: stringResource(R.string.guide_load_failed_title),
-        detail = report?.detail ?: failure?.error?.detail.orEmpty(),
+        detail = report?.detail ?: error.detailLine,
     ) {
         val tryAgain = remember { FocusRequester() }
         Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {

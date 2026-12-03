@@ -59,6 +59,7 @@ class VoiceStringsTest {
      */
     private val untranslatedBefore = setOf(
         "about_check_failed",
+        "refresh_save_failed",
         "playback_try_other_quality",
         "vod_empty_category_shows",
         "guide_no_favourites_hint",

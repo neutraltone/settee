@@ -655,7 +655,7 @@ class SettingsScreenTest {
         compose.onNode(hasText("Check for updates") and hasText("Couldn't check for updates", substring = true))
             .assertExists()
         // The detail goes on its own quiet line, as every error's does.
-        compose.onNode(hasText("Check for updates") and hasText("HTTP 503")).assertExists()
+        compose.onNode(hasText("Check for updates") and hasText("U1 · HTTP 503")).assertExists()
         compose.onNode(hasText("You're on the latest version.", substring = true)).assertDoesNotExist()
 
         compose.onNode(hasText("Licences")).requestFocus()

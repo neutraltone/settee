@@ -424,7 +424,7 @@ private fun NoEpisodes(nav: ShowPageNav, fetch: EpisodeFetch) {
     }
     ErrorMessage(
         failure.sentence,
-        report?.detail ?: failure.detail,
+        report?.detail ?: failure.detailLine,
         textAlign = TextAlign.Start,
         modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH),
         actions = buttons,

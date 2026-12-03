@@ -31,6 +31,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import app.opentv.core.CrashReports
 import app.opentv.core.DailyCap
+import app.opentv.core.ErrorCode
 import app.opentv.core.ReportedSource
 import app.opentv.core.ViewerError
 import app.opentv.data.model.SourceKind
@@ -196,7 +197,7 @@ class ErrorReportsTest {
         awaitText(report)
         enterMovies()
         compose.onNode(hasText(tryAgain)).assertIsFocused()
-        assertDetail("HTTP 503")
+        assertDetail("C5 · HTTP 503")
         captureScreen("movies_load_failed_report")
 
         press(Key.DirectionRight)
@@ -213,7 +214,7 @@ class ErrorReportsTest {
         assertNone(question)
         assertNone(report)
         compose.onNode(hasText(tryAgain)).assertIsFocused()
-        assertDetail("HTTP 503 · $sentToSettee")
+        assertDetail("C5 · HTTP 503 · $sentToSettee")
         captureScreen("movies_load_failed_report_sent")
 
         val sentReport = sentEnvelopes().single()
@@ -237,7 +238,7 @@ class ErrorReportsTest {
 
         awaitSent(1)
         assertNone(report)
-        assertDetail("HTTP 503 · $sentToSettee")
+        assertDetail("C5 · HTTP 503 · $sentToSettee")
         captureScreen("movies_load_failed_sent_by_itself")
         val sentReport = sentEnvelopes().single()
         assertThat(sentReport).contains(""""sent-by":"settee"""")
@@ -283,7 +284,7 @@ class ErrorReportsTest {
     fun `Always send turns crash reports on and sends the film's report, which never names it`() {
         val error = PlayerController.State.Error(
             "Heat",
-            ViewerError("The stream stopped.", "IoBadHttpStatus · HTTP 403 · H.264 1920×1080"),
+            ViewerError("The stream stopped.", "IoBadHttpStatus · HTTP 403 · H.264 1920×1080", ErrorCode.P1),
             canRetry = true,
         )
         // Over the player once it has failed, as it comes, rather than the screen's first frame.
@@ -315,6 +316,7 @@ class ErrorReportsTest {
         assertThat(sentReport).contains(""""sent-by":"viewer"""")
         assertThat(sentReport).doesNotContain("Heat")
         assertThat(sentReport).doesNotContain("The stream stopped")
+        assertThat(sentReport).doesNotContain("P1 ")
     }
 
     @Test

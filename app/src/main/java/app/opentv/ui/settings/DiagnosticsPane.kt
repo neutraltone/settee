@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
+import app.opentv.core.ErrorCode
 import app.opentv.core.ServiceLocator
 import app.opentv.diagnostics.DiagnosticsExport
 import app.opentv.diagnostics.DiagnosticsReport
@@ -53,8 +54,11 @@ internal fun DiagnosticsPane(onOpenReport: () -> Unit, gather: GatherReport? = n
             }
         },
         note = saveNote(saving),
-        detail = ((saving as? SaveState.Done)?.result as? DiagnosticsExport.Result.Failed)?.let {
-            graph.errorWording.of(it.cause, R.string.sync_nas_failed).detail
+        detail = when (val result = (saving as? SaveState.Done)?.result) {
+            is DiagnosticsExport.Result.Failed ->
+                graph.errorWording.of(result.cause, R.string.sync_nas_failed).detailLine
+            DiagnosticsExport.Result.NotConfigured -> ErrorCode.N2.name
+            else -> null
         },
     )
     val shown = report
@@ -100,7 +104,7 @@ private fun PartRow(@StringRes label: Int, onOpenReport: () -> Unit, summary: Di
         stringResource(label),
         onClick = onOpenReport,
         note = summary?.text ?: stringResource(R.string.diagnostics_gathering),
-        detail = summary?.failure?.detail,
+        detail = summary?.failure?.detailLine,
         opens = true,
     )
 }

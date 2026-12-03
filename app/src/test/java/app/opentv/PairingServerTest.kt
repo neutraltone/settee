@@ -190,6 +190,8 @@ class PairingServerTest {
         assertThat(shown(first)).contains(context.resources.getQuantityString(R.plurals.pairing_phone_wrong_code, 4, 4))
         assertThat(last).contains(context.getString(R.string.pairing_phone_too_many_title))
         assertThat(last).contains(context.getString(R.string.pairing_phone_too_many_body))
+        assertThat(shown(first)).contains(">D1<")
+        assertThat(last).contains(">D6<")
     }
 
     @Test

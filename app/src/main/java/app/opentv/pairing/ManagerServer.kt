@@ -407,7 +407,7 @@ class ManagerServer(
             TestDto(ok = true, error = null)
         } else {
             val reason = wording.of(result.exceptionOrNull()!!, R.string.recset_status_failed)
-            TestDto(ok = false, error = reason.sentence, detail = reason.detail)
+            TestDto(ok = false, error = reason.sentence, detail = reason.detailLine)
         }
         output.write(
             PairingHttp.httpResponse("200 OK", "application/json", json.encodeToString(TestDto.serializer(), dto)),
@@ -428,7 +428,9 @@ class ManagerServer(
             writeJson(
                 output,
                 AddResultDto.serializer(),
-                AddResultDto(ok = false, error = sentence(R.string.manager_page_provider_required)),
+                wording.of(R.string.manager_page_provider_required).let {
+                    AddResultDto(ok = false, error = it.sentence, detail = it.detailLine)
+                },
             )
             return
         }
@@ -439,13 +441,15 @@ class ManagerServer(
     private suspend fun addSource(draft: Source): AddResultDto {
         val id = sourceRepository.save(draft)
         val saved = sourceRepository.byId(id)
-            ?: return AddResultDto(ok = false, error = wording.of(R.string.refresh_save_failed).sentence)
+            ?: return wording.of(R.string.refresh_save_failed).let {
+                AddResultDto(ok = false, error = it.sentence, detail = it.detailLine)
+            }
         // The page can't edit a provider it sent, so one kept after failing would make the corrected
         // retry a second copy.
         return when (val r = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(saved, keepIfFails = false))) {
             is CatalogueRefresh.Outcome.ChannelsLoaded -> AddResultDto(ok = true, channels = r.channels)
             is CatalogueRefresh.Outcome.AddFailed ->
-                AddResultDto(ok = false, error = r.reason.sentence, detail = r.reason.detail)
+                AddResultDto(ok = false, error = r.reason.sentence, detail = r.reason.detailLine)
         }
     }
 
@@ -456,7 +460,9 @@ class ManagerServer(
             writeJson(
                 output,
                 TestResultDto.serializer(),
-                TestResultDto(ok = false, error = sentence(R.string.manager_page_provider_required)),
+                wording.of(R.string.manager_page_provider_required).let {
+                    TestResultDto(ok = false, error = it.sentence, detail = it.detailLine)
+                },
             )
             return
         }
@@ -465,7 +471,7 @@ class ManagerServer(
             TestResultDto(ok = true, message = result.getOrNull()?.let(wording.tests::of))
         } else {
             val reason = wording.ofProvider(result.exceptionOrNull()!!, R.string.error_test_failed)
-            TestResultDto(ok = false, error = reason.sentence, detail = reason.detail)
+            TestResultDto(ok = false, error = reason.sentence, detail = reason.detailLine)
         }
         writeJson(output, TestResultDto.serializer(), dto)
     }

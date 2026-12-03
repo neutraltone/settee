@@ -33,7 +33,7 @@ internal fun GoneDetail(onBack: () -> Unit) {
     ScreenFrame {
         Message(
             body = gone.sentence,
-            detail = gone.detail,
+            detail = gone.detailLine,
             below = { ActionButton(stringResource(R.string.common_back), onBack, Modifier.focusRequester(back)) },
         )
     }

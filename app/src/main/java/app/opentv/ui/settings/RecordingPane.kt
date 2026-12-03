@@ -102,7 +102,7 @@ internal fun RecordingPane() {
         onClick = { choosing = RecordingChoice.Target },
         value = stringResource(target.label),
         note = targetProblem?.sentence ?: if (target == RecordingTarget.INTERNAL) storageNote() else null,
-        detail = targetProblem?.detail,
+        detail = targetProblem?.detailLine,
     )
     when (target) {
         RecordingTarget.SMB -> NasRows(settings)
@@ -111,7 +111,7 @@ internal fun RecordingPane() {
             onClick = { pickFolder() },
             value = usbLabel?.takeIf { usbTree != null } ?: stringResource(R.string.settings_row_not_set),
             note = usbProblem?.sentence,
-            detail = usbProblem?.detail,
+            detail = usbProblem?.detailLine,
         )
         RecordingTarget.INTERNAL -> Unit
     }
@@ -212,7 +212,7 @@ private fun TestConnectionRow(nas: NasDetails) {
                     graph.errorWording.of(it, R.string.recset_status_failed)
                 }
                 note = failure?.sentence ?: resources.getString(R.string.recset_status_connected)
-                detail = failure?.detail
+                detail = failure?.detailLine
             }
         },
         note = note,

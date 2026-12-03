@@ -332,6 +332,9 @@ jobs:
       - name: Links, images and anchors
         run: npm run check
 
+      - name: Every error code has a troubleshooting entry
+        run: npm run check:codes
+
   gitleaks:
     name: gitleaks
     runs-on: ubuntu-latest

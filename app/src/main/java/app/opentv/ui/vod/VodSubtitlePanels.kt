@@ -145,7 +145,7 @@ fun SubtitleNote(subtitles: VodSubtitles, modifier: Modifier = Modifier) {
         )
         is VodSubtitles.Note.Failed -> {
             val error = wording.ofOpenSubtitles(current.error)
-            ErrorMessage(error.sentence, error.detail, box, textAlign = TextAlign.Start)
+            ErrorMessage(error.sentence, error.detailLine, box, textAlign = TextAlign.Start)
         }
     }
 }

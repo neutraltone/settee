@@ -8,12 +8,12 @@ package app.opentv.core
 /**
  * An Error Report (ADR 0010): one failure on screen that could be Settee's, as the viewer saw it,
  * [sentBy] Settee on its own while Crash Reports are on, or by the viewer from the error's Report
- * while they're off. Only its [detail] line (code · status · format), which CrashReports scrubs
+ * while they're off. Only its [detail] (kind · status · format, never the code), which CrashReports scrubs
  * before it goes, never the sentence; its [kind]; and the kind of [source] it came from. No stack
  * trace: a failure reaches the screen as a [ViewerError], a sentence and a detail line, with no
  * exception left to send.
  *
- * The kind is the detail line's first code: the [ErrorWording] or [app.opentv.player.PlaybackErrors]
+ * The kind is the detail's first part: the [ErrorWording] or [app.opentv.player.PlaybackErrors]
  * category the sentence was chosen by (a provider's problem, an exception's type, Media3's error
  * code, or an HTTP status), and the one part of a failure that's the same in every language and
  * survives being saved, as a Source's last refresh failure is.
@@ -50,7 +50,7 @@ class ErrorReport(val detail: String, val source: ReportedSource?, val sentBy: S
             "HTTP 401",
         )
 
-        /** Whether [error] is reported: it has a detail line, and isn't certainly the viewer's own. */
+        /** Whether [error] is reported: it has a detail, which a code isn't, and isn't certainly the viewer's own. */
         fun offeredFor(error: ViewerError): Boolean =
             error.detail.isNotBlank() && error.detail.split(SEPARATOR).none { it.trim() in VIEWERS_OWN }
     }

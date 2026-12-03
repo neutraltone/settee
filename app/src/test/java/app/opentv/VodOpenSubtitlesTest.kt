@@ -265,7 +265,7 @@ class VodOpenSubtitlesTest {
             hasText("This device couldn't keep that subtitle. Try again, or pick a different one."),
             useUnmergedTree = true,
         ).assertIsDisplayed()
-        compose.onNode(hasText("NotSaved · FileNotFound"), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNode(hasText("B10 · NotSaved · FileNotFound"), useUnmergedTree = true).assertIsDisplayed()
         captureScreen("opensubtitles_results_not_saved")
     }
 

@@ -107,7 +107,7 @@ class DatabaseGateTest {
         compose.onNodeWithText(
             "Settee can't read what it saved on this TV. Checking for an update that fixes it.",
         ).assertExists()
-        compose.onNodeWithTag(ERROR_DETAIL_TAG, useUnmergedTree = true).assertTextEquals("IllegalState")
+        compose.onNodeWithTag(ERROR_DETAIL_TAG, useUnmergedTree = true).assertTextEquals("S1 · IllegalState")
         compose.onNodeWithText("Check again").assertDoesNotExist()
     }
 

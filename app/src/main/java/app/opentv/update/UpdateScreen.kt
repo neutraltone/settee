@@ -153,7 +153,7 @@ fun UpdateFailedPanel(reason: ViewerError, onTryAgain: () -> Unit, onClose: () -
         PanelTitle(stringResource(R.string.update_failed_title))
         ErrorMessage(
             reason.sentence,
-            reason.detail,
+            reason.detailLine,
             textAlign = TextAlign.Start,
             modifier = Modifier.padding(bottom = 12.dp),
         )

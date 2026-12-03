@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.opentv.PANEL_SOURCE
 import app.opentv.R
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Recording
 import app.opentv.data.model.RecordingStatus
@@ -65,7 +66,7 @@ class FailInterruptedTest {
         val row = recordings.byId(id)!!
         assertThat(row.status).isEqualTo(RecordingStatus.FAILED)
         assertThat(ViewerError.fromStored(row.error!!)).isEqualTo(
-            ViewerError(context.getString(R.string.rec_error_interrupted), "Interrupted"),
+            ViewerError(context.getString(R.string.rec_error_interrupted), "Interrupted", ErrorCode.R7),
         )
         assertThat(
             context.getString(R.string.rec_error_interrupted),

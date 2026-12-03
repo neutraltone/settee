@@ -91,7 +91,7 @@ internal fun ProvidersPane(
                 // Lined up with the row's label, and kept under it, so it reads as that provider's.
                 ErrorMessage(
                     failure.sentence,
-                    report?.detail ?: failure.detail,
+                    report?.detail ?: failure.detailLine,
                     Modifier.padding(horizontal = ListRowInset, vertical = 6.dp),
                     textAlign = TextAlign.Start,
                 )
