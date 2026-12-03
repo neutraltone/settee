@@ -93,3 +93,9 @@ h2,
 h3 {
   font-family: var(--font-serif);
 }
+
+/* The privacy page is made by a script, so Docus's "Edit this page" link would lead nowhere. */
+a[href$='/content/docs/10.privacy.md'],
+a[href$='/content/docs/10.privacy.md'] + span {
+  display: none;
+}
