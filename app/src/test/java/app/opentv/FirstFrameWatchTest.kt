@@ -124,7 +124,7 @@ class FirstFrameWatchTest {
         scope.advanceTimeBy(4_000)
         assertThat(late).isEmpty()
 
-        scope.advanceTimeBy(1_500)
+        scope.advanceTimeBy(1_000 + MARGIN_MILLIS)
         assertThat(late).hasSize(1)
     }
 
@@ -159,5 +159,8 @@ class FirstFrameWatchTest {
 
     private companion object {
         const val LIMIT_MILLIS = 15_000L
+
+        /** A couple of the watch's ticks, so the test doesn't depend on where one falls. */
+        const val MARGIN_MILLIS = 500L
     }
 }

@@ -445,8 +445,8 @@ fetches from, was rejected: any app on the box could reach it, and it's one more
 The engine runs only while a torrent plays: the controller stops it, which deletes its pieces, when it
 plays something else, stops or is released, but only if it started it, since the engine is the app's.
 Turning Torrents off stops it too (`ServiceLocator.torrentEngine`), and leftovers from a crash go at the
-next start (`OpenTvApp`). A torrent has no start-up limit and no restarts by itself: the engine has its
-own limit on finding people and its file list, and its failures (`TorrentFailedException`) have their
+next start (`OpenTvApp`). A torrent has no restarts by itself. The engine has its own limit on finding
+people and its file list, and the player one of 3 minutes on it playing (`StartUpWatch`), which stops it; its failures (`TorrentFailedException`) have their
 own sentences, Pick another stream and, but on a device that can't run it, Try again.
 
 ### Retries are tuned for IPTV, not for CDNs

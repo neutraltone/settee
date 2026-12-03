@@ -90,10 +90,10 @@ internal class FirstFrameWatch(
 }
 
 /**
- * Whether the player is still fetching the [neededMillis] of the stream it starts with. Buffering isn't enough
+ * Whether the player is still fetching the [forPlaybackMillis] of the stream it starts with. Buffering isn't enough
  * to go on: the player calls it that until the first frame, however much a stuck decoder has been given. A
  * player that has stopped loading has a full buffer or the whole stream, so it isn't waiting either.
  */
 @OptIn(UnstableApi::class)
-internal fun ExoPlayer.isWaitingForData(neededMillis: Int): Boolean =
-    playbackState == Player.STATE_BUFFERING && isLoading && totalBufferedDuration < neededMillis
+internal fun ExoPlayer.isWaitingForData(forPlaybackMillis: Int): Boolean =
+    playbackState == Player.STATE_BUFFERING && isLoading && totalBufferedDuration < forPlaybackMillis

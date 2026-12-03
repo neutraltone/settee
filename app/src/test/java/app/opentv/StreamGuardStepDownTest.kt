@@ -42,7 +42,7 @@ class StreamGuardStepDownTest {
         ANY_SIZE_DECODERS,
         moveDown = { null },
         onTelevision = onTelevision,
-        onCantPlay = { _, _ -> },
+        onCantPlay = { _, _, _ -> },
     )
 
     private fun noticeFor(onTelevision: Boolean, from: String, to: String): String? {

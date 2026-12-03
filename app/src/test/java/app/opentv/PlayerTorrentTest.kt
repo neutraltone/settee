@@ -120,6 +120,46 @@ class PlayerTorrentTest {
         controller.release()
     }
 
+    @Test
+    fun `a torrent that hasn't played in 3 minutes stops, offers another stream, and Try again starts it afresh`() {
+        players.hanging = true
+        players.limitStartUp = true
+        val controller = players.controller(resolve = ::resolve, torrentEngine = engine)
+        controller.play(PlayerController.Request(film), debounce = false)
+        players.until { players.played.isNotEmpty() }
+
+        players.advance(LIMIT_MILLIS - MARGIN_MILLIS)
+        assertThat(controller.state.value).isInstanceOf(PlayerController.State.Buffering::class.java)
+        players.advance(MARGIN_MILLIS)
+
+        val error = controller.state.value as PlayerController.State.Error
+        assertThat(error.reason.sentence).isEqualTo(
+            "This torrent found people sharing it, but didn't start in time. Try again, or pick another stream.",
+        )
+        assertThat(error.reason.detail).isEqualTo("TorrentStalled")
+        assertThat(error.canRetry).isTrue()
+        assertThat(error.anotherStreamOf).isEqualTo(MediaKey.Movie(1))
+        assertThat(engine.status.value).isEqualTo(TorrentStatus.Idle)
+
+        controller.retry()
+        players.until { players.played.size == 2 }
+        assertThat(engine.started).containsExactly(TORRENT, TORRENT)
+        controller.release()
+    }
+
+    @Test
+    fun `a torrent that played in time isn't stopped by the limit`() {
+        players.limitStartUp = true
+        val controller = players.controller(resolve = ::resolve, torrentEngine = engine)
+        controller.play(PlayerController.Request(film), debounce = false)
+        players.until { controller.state.value is PlayerController.State.Playing }
+
+        players.advance(LIMIT_MILLIS * 2)
+
+        assertThat(controller.state.value).isInstanceOf(PlayerController.State.Playing::class.java)
+        controller.release()
+    }
+
     private fun resolve(key: MediaKey): Playable {
         val url = (key as MediaKey.AddonStream).url
         return Playable.Ready(
@@ -135,5 +175,10 @@ class PlayerTorrentTest {
 
     private companion object {
         val TORRENT = TorrentRequest("0123456789abcdef0123456789abcdef01234567", fileIndex = 1)
+
+        const val LIMIT_MILLIS = 180_000L
+
+        /** More than handing a stream over takes here, so the limit's edges can be told apart. */
+        const val MARGIN_MILLIS = 2_000L
     }
 }
