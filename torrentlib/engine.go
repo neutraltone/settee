@@ -350,10 +350,9 @@ func (r *run) watch() {
 	defer ticker.Stop()
 	gotInfo := r.t.GotInfo()
 	var rules *window.Rules
-	var lastBytes int64
-	var lastSample, lastRedial time.Time
-	var samples []int64
-	bands := map[int]torrent.PiecePriority{}
+	var lastRedial time.Time
+	var speed speedSampler
+	var order fetchOrder
 	for {
 		select {
 		case <-r.ctx.Done():
@@ -365,44 +364,66 @@ func (r *run) watch() {
 			}
 		case chosen := <-r.begun:
 			rules = &chosen
-			r.fetch(chosen, bands)
+			r.fetch(chosen, &order)
 		case <-r.moved:
 			if rules != nil {
-				r.fetch(*rules, bands)
+				r.fetch(*rules, &order)
 				r.delete(*rules, time.Now())
 			}
 		case now := <-ticker.C:
 			if rules != nil {
-				r.fetch(*rules, bands)
+				r.fetch(*rules, &order)
 				r.delete(*rules, now)
 			}
 			if now.Sub(lastRedial) >= redialEvery && r.status().FetchingAgain {
 				lastRedial = now
 				r.t.AddPeers(r.left.take())
 			}
-			if now.Sub(lastSample) < time.Second {
-				continue
-			}
-			stats := r.t.Stats()
-			bytes := stats.BytesReadUsefulData.Int64()
-			if !lastSample.IsZero() {
-				samples = append(samples, int64(float64(bytes-lastBytes)/now.Sub(lastSample).Seconds()))
-				if len(samples) > rateSamples {
-					samples = samples[1:]
-				}
-			}
-			lastBytes, lastSample = bytes, now
-			r.mu.Lock()
-			r.peers = stats.ActivePeers
-			if len(samples) == rateSamples {
-				r.rate = 0
-				for _, s := range samples {
-					r.rate += s / rateSamples
-				}
-			}
-			r.mu.Unlock()
+			r.sample(&speed, now)
 		}
 	}
+}
+
+// speedSampler measures how fast the torrent arrives, as the average of its last few seconds.
+type speedSampler struct {
+	bytes   int64
+	at      time.Time
+	samples []int64
+}
+
+// due says whether it's time for the next sample.
+func (s *speedSampler) due(now time.Time) bool { return now.Sub(s.at) >= time.Second }
+
+// add takes how many bytes have arrived in all, and returns the speed, or UnknownRate until there are
+// enough samples.
+func (s *speedSampler) add(bytes int64, now time.Time) int64 {
+	if !s.at.IsZero() {
+		s.samples = append(s.samples, int64(float64(bytes-s.bytes)/now.Sub(s.at).Seconds()))
+		if len(s.samples) > rateSamples {
+			s.samples = s.samples[1:]
+		}
+	}
+	s.bytes, s.at = bytes, now
+	if len(s.samples) < rateSamples {
+		return UnknownRate
+	}
+	rate := int64(0)
+	for _, sample := range s.samples {
+		rate += sample / rateSamples
+	}
+	return rate
+}
+
+// sample brings the number of peers and the speed up to date.
+func (r *run) sample(speed *speedSampler, now time.Time) {
+	if !speed.due(now) {
+		return
+	}
+	stats := r.t.Stats()
+	rate := speed.add(stats.BytesReadUsefulData.Int64(), now)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.peers, r.rate = stats.ActivePeers, rate
 }
 
 func (r *run) chooseFile() bool {
@@ -449,34 +470,61 @@ func (r *run) readPosition() int64 {
 	return r.position
 }
 
+// fetchOrder is what fetch last told anacrolix.
+type fetchOrder struct {
+	set        bool
+	order      window.Order
+	priorities map[int]torrent.PiecePriority
+}
+
 // fetch gives each piece the rules want its place in the order, and takes it from those they no longer
-// want. bands is what was set last time.
-func (r *run) fetch(rules window.Rules, bands map[int]torrent.PiecePriority) {
-	first, rest := rules.Fetch(r.readPosition())
+// want.
+func (r *run) fetch(rules window.Rules, last *fetchOrder) {
+	order := rules.Fetch(r.readPosition())
+	if last.set && order == last.order {
+		return
+	}
 	want := func(i int) torrent.PiecePriority {
 		switch {
-		case first.Has(i):
+		case order.First.Has(i):
 			return torrent.PiecePriorityReadahead
-		case rest.Has(i):
+		case order.Next.Has(i):
+			return torrent.PiecePriorityHigh
+		case order.Last.Has(i):
 			return torrent.PiecePriorityNormal
 		}
 		return torrent.PiecePriorityNone
 	}
-	set := func(i int) {
-		if p := want(i); p != bands[i] && r.ctx.Err() == nil {
+	set := func(i int) bool {
+		if r.ctx.Err() != nil {
+			return false
+		}
+		if p := want(i); p != last.priorities[i] {
 			r.t.Piece(i).SetPriority(p)
-			bands[i] = p
+			last.priorities[i] = p
+		}
+		return true
+	}
+	if last.priorities == nil {
+		last.priorities = map[int]torrent.PiecePriority{}
+	}
+	// The most urgent first: setting a whole film's takes a while, and fetching starts with the first set.
+	for _, pieces := range []window.Range{order.First, order.Next, order.Last} {
+		for i := pieces.From; i < pieces.To; i++ {
+			if !set(i) {
+				return
+			}
 		}
 	}
-	for i := first.From; i < rest.To; i++ {
-		set(i)
-	}
-	for i := range bands {
-		set(i)
-		if bands[i] == torrent.PiecePriorityNone {
-			delete(bands, i)
+	for i := range last.priorities {
+		if !set(i) {
+			return
+		}
+		if last.priorities[i] == torrent.PiecePriorityNone {
+			delete(last.priorities, i)
 		}
 	}
+	last.set, last.order = true, order
 }
 
 func (r *run) delete(rules window.Rules, now time.Time) {
@@ -489,6 +537,13 @@ func (r *run) delete(rules window.Rules, now time.Time) {
 		if r.ctx.Err() != nil {
 			return
 		}
+		// A piece the store has just marked whole is, for a moment, not yet whole to anacrolix. Deleted
+		// then, anacrolix would go on to believe it has it. So one counts as whole once anacrolix has
+		// finished with it too, and any other waits for the next time round. anacrolix is asked outside
+		// the store's locks, as it calls the store holding its own.
+		if byIndex[i].Complete && !settled(r.t.PieceState(i)) {
+			continue
+		}
 		if !r.store.delete(byIndex[i]) {
 			continue
 		}
@@ -500,6 +555,9 @@ func (r *run) delete(rules window.Rules, now time.Time) {
 		r.mu.Unlock()
 	}
 }
+
+// settled says whether anacrolix believes a piece is whole, and isn't part way through checking or marking it.
+func settled(s torrent.PieceState) bool { return s.Complete && !s.Checking && !s.Marking }
 
 func (r *run) read(position int64, max int, timeout time.Duration) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(r.ctx, timeout)

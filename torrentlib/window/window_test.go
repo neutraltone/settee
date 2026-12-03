@@ -108,32 +108,48 @@ func TestAPieceThatHasAllArrivedButIsNotCheckedYetStays(t *testing.T) {
 	expectDeleted(t, r, []Piece{{Index: 700, Bytes: 4 * mib, LastWrite: now.Add(-time.Hour)}})
 }
 
-func TestTheNext16MiBIsFetchedFirstThenTheRestOfTheWindow(t *testing.T) {
-	first, rest := bigFilm().Fetch(middle)
-	if first != (Range{512, 516}) || rest != (Range{516, 576}) {
-		t.Errorf("first %v, rest %v", first, rest)
+func expectFetched(t *testing.T, r Rules, position int64, first, next, last Range) {
+	t.Helper()
+	if got, want := r.Fetch(position), (Order{first, next, last}); got != want {
+		t.Errorf("fetched %v, want %v", got, want)
 	}
+}
+
+func TestTheNext16MiBIsFetchedFirstThenTheRestOfTheWindow(t *testing.T) {
+	expectFetched(t, bigFilm(), middle, Range{512, 516}, Range{516, 576}, Range{})
 }
 
 func TestFetchingFromPartWayThroughAPieceTakesThePieceAtEachEdge(t *testing.T) {
-	first, rest := bigFilm().Fetch(middle + mib)
-	if first != (Range{512, 517}) || rest != (Range{517, 577}) {
-		t.Errorf("first %v, rest %v", first, rest)
-	}
+	expectFetched(t, bigFilm(), middle+mib, Range{512, 517}, Range{517, 577}, Range{})
 }
 
 func TestNothingIsFetchedPastTheEndOfTheFile(t *testing.T) {
-	first, rest := bigFilm().Fetch(4092 * mib)
-	if first != (Range{1023, 1024}) || rest != (Range{1024, 1024}) {
-		t.Errorf("first %v, rest %v", first, rest)
-	}
+	expectFetched(t, bigFilm(), 4092*mib, Range{1023, 1024}, Range{1024, 1024}, Range{})
 }
 
 func TestAPieceBiggerThanTheFirstBandIsStillFetchedFirst(t *testing.T) {
 	r := bigFilm()
 	r.PieceLength = 64 * mib
-	first, rest := r.Fetch(middle)
-	if first != (Range{32, 33}) || rest != (Range{33, 36}) {
-		t.Errorf("first %v, rest %v", first, rest)
-	}
+	expectFetched(t, r, middle, Range{32, 33}, Range{33, 36}, Range{})
+}
+
+func TestTheRestOfAFilmThatFitsIsFetchedAfterTheWindow(t *testing.T) {
+	r := bigFilm()
+	r.KeepWhole = true
+	// The rest is the whole film, so what was skipped past is fetched too.
+	expectFetched(t, r, middle, Range{512, 516}, Range{516, 576}, Range{0, 1024})
+}
+
+func TestAtTheEndOfAFilmThatFitsTheRestIsStillFetched(t *testing.T) {
+	r := bigFilm()
+	r.KeepWhole = true
+	expectFetched(t, r, 4092*mib, Range{1023, 1024}, Range{1024, 1024}, Range{0, 1024})
+}
+
+func TestOnlyTheFilmsOwnPiecesAreFetchedFromATorrentOfSeveralFiles(t *testing.T) {
+	r := bigFilm()
+	r.KeepWhole = true
+	r.FileOffset = 402 * mib // half way through piece 100
+	r.FileLength = 400 * mib
+	expectFetched(t, r, 0, Range{100, 105}, Range{105, 165}, Range{100, 201})
 }

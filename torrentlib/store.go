@@ -77,11 +77,11 @@ func (s *pieceStore) OpenTorrent(context.Context, *metainfo.Info, metainfo.Hash)
 
 // piece finds or makes the piece, or returns nil when it isn't there and shouldn't be made, or the
 // store has closed.
-func (s *pieceStore) piece(index int, length int64, make bool) *heldPiece {
+func (s *pieceStore) piece(index int, length int64, create bool) *heldPiece {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	p := s.pieces[index]
-	if s.closed || p != nil || !make {
+	if s.closed || p != nil || !create {
 		return p
 	}
 	p = &heldPiece{path: filepath.Join(s.dir, strconv.Itoa(index)), length: length}
@@ -283,7 +283,8 @@ func (sp storePiece) MarkComplete() error {
 	return nil
 }
 
-// MarkNotComplete is called when a piece fails its hash, and anacrolix then fetches all of it again.
+// MarkNotComplete is called when a piece fails its hash, or can't be read for it. anacrolix then fetches
+// all of it again.
 func (sp storePiece) MarkNotComplete() error {
 	if p := sp.s.piece(sp.index, sp.length, false); p != nil {
 		p.mu.Lock()

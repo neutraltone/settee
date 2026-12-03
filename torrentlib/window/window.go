@@ -53,11 +53,21 @@ func (r Rules) pieces(from, to int64) Range {
 	}
 }
 
-// Fetch is what to fetch with the read position at position: first, then rest. They don't overlap.
-func (r Rules) Fetch(position int64) (first, rest Range) {
-	first = r.pieces(position, position+max(r.UrgentBytes, 1))
-	all := r.pieces(position, position+r.AheadBytes)
-	return first, Range{first.To, max(first.To, all.To)}
+// Order is which pieces to fetch, the most urgent first. A piece in more than one range belongs to the
+// first of them.
+type Order struct{ First, Next, Last Range }
+
+// Fetch is what to fetch with the read position at position: what plays next, then the rest of the
+// window. A film that's kept whole has the rest of it fetched last, so skipping about in it never waits
+// once it has all arrived.
+func (r Rules) Fetch(position int64) (o Order) {
+	o.First = r.pieces(position, position+max(r.UrgentBytes, 1))
+	ahead := r.pieces(position, position+r.AheadBytes)
+	o.Next = Range{o.First.To, max(o.First.To, ahead.To)}
+	if r.KeepWhole {
+		o.Last = r.pieces(0, r.FileLength)
+	}
+	return o
 }
 
 // Delete lists the pieces to delete, in order. Abandoned parts go first: they can't be played. Then
