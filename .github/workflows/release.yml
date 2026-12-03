@@ -20,6 +20,8 @@ permissions:
   contents: write
   # To read Build's "Test and assemble" result for the tagged commit.
   checks: read
+  # To read whether that job's tests ran, or were skipped because only the website changed.
+  actions: read
 
 jobs:
   release:
@@ -95,7 +97,8 @@ jobs:
       # second run here could only re-roll a flaky test, and that blocked v1.4.0, which Build had
       # passed, three times. So Build's verdict is used, waiting for it if it is still running, and the
       # suite runs here only when there is no pass to use: Build failed, was cancelled, never ran (an
-      # old tag), or hasn't finished within 30 minutes.
+      # old tag), or hasn't finished within 30 minutes. Nor is it a pass if its Unit tests step was
+      # skipped, which is how the job goes green on a commit that only changed site/ (#296).
       - name: Did Build pass this commit?
         id: build
         env:
@@ -103,21 +106,27 @@ jobs:
         run: |
           SHA=$(git rev-parse HEAD)
           while :; do
-            # The newest run of the check, as "status conclusion url"; "none none none" when there is none.
-            read -r status conclusion url < <(gh api \
+            # The newest run of the check, as "status conclusion url id", "none" for each when there is none.
+            read -r status conclusion url job < <(gh api \
               "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?check_name=Test%20and%20assemble" \
-              --jq '(.check_runs | sort_by(.started_at) | last) // {} | "\(.status // "none") \(.conclusion // "none") \(.html_url // "none")"')
+              --jq '(.check_runs | sort_by(.started_at) | last) // {} | "\(.status // "none") \(.conclusion // "none") \(.html_url // "none") \(.id // "none")"')
             if [ "$status" = completed ]; then break; fi
             # Build starts on the same push as this, so a missing check is one that never ran.
             if [ "$status" = none ] && [ "$SECONDS" -ge 120 ]; then break; fi
             if [ "$SECONDS" -ge 1800 ]; then break; fi
             sleep 30
           done
+          # A check run Actions made has its job's id. Whatever goes wrong here, the tests run.
+          tests=none
           if [ "$conclusion" = success ]; then
+            tests=$(gh api "repos/${GITHUB_REPOSITORY}/actions/jobs/${job}" \
+              --jq '.steps[] | select(.name == "Unit tests") | .conclusion') || tests=unknown
+          fi
+          if [ "$conclusion" = success ] && [ "$tests" = success ]; then
             echo "Build's Test and assemble passed ${SHA}: ${url}"
             echo "passed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No passing Test and assemble for ${SHA} (${status}, ${conclusion}), so the tests run here."
+            echo "::notice::No passing Test and assemble for ${SHA} (${status}, ${conclusion}, unit tests: ${tests}), so the tests run here."
           fi
 
       - name: Unit tests

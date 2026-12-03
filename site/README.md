@@ -12,10 +12,12 @@ npm ci
 npm run dev       # live reload at http://localhost:3000
 npm run build     # the static site, into .output/public
 npm run preview   # serves that build at http://localhost:4173, as Netlify does
+npm run check     # checks that build's links, images and #anchors
 npm test          # tests for scripts/
 ```
 
-A link to a page that doesn't exist fails the build, and the output names the page it's on.
+A link to a page that doesn't exist fails the build, and the output names the page it's on. A missing
+image or `#anchor` fails `npm run check`. CI's Site job runs the build, the check and the tests.
 
 ## Where things go
 

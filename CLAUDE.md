@@ -43,6 +43,7 @@ python3 -m unittest discover -s tools/screenshots  # screenshot comparison tests
 tools/perf/stick_baseline.py --help         # measure performance on a Fire TV Stick (docs/PERFORMANCE.md)
 python3 -m unittest discover -s tools/perf  # tests for that script
 python3 -m unittest discover -s tools/check # tests for check.py
+python3 -m unittest discover -s tools/ci    # tests for the site-only check and the workflows that use it
 python3 -m unittest discover -s tools/signing  # tests for check-apk-signer.sh
 python3 -m unittest discover -s tools/keys     # tests for the release's built-in key check
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:generateBaselineProfile  # regenerate the baseline profile on an Android 13+ TV emulator; commit it (docs/PERFORMANCE.md)
@@ -87,12 +88,22 @@ timeout.
 
 `.github/workflows/build.yml` runs one job per required check: **Test and assemble** (unit tests, debug
 APK, and a fail if the build changed `app/schemas/`), **Android Lint**, **ktlint**, **detekt** (with `detektTestWaits`),
-**Screenshot tools** (the Python tests in `tools/screenshots/`, `tools/perf/`, `tools/check/`, `tools/signing/`, `tools/keys/` and `tools/launcher-art/`) and **gitleaks** (every commit
+**Screenshot tools** (the Python tests in `tools/screenshots/`, `tools/perf/`, `tools/check/`, `tools/signing/`, `tools/keys/`, `tools/ci/` and `tools/launcher-art/`), **Site** (in `site/`: `npm ci`, `npm test`, `npm run build`, and `npm run check` for
+broken links, images and anchors) and **gitleaks** (every commit
 a PR adds, reverted ones included, not other branches; pushes to `main` scan its whole history). `pr-hygiene.yml` runs `tools/check-message-test.sh` and checks the PR title with
 `tools/check-message.sh`. Lint and detekt fail only on findings missing from `app/lint-baseline.xml` /
 `app/detekt-baseline.xml`: fix a new finding, don't regenerate a baseline to hide it. detekt's
 `ForbiddenImport` bans `RoundedCornerShape` outside `ui/design`, where `SetteeShapes` lives. `.gitleaks.toml`
 adds rules for Xtream credentials in URLs and MAG MACs; use placeholders such as `u`/`p`, `example.com` or `00:1A:79:00:00:01` in tests.
+
+When a PR or a push to `main` changes only `site/`, the five Android jobs (the ones before Site) pass
+without doing their work; Site, gitleaks and PR title always run. `tools/ci/site-only.sh` decides, as
+the second step of each of those jobs, and any doubt or failure means the work is done. Every step
+added to one of them needs the same `if:`, which `tools/ci/test_workflows.py` checks. Never make them
+depend on another job: GitHub counts a skipped required check as passed. `docs/PRIVACY.md` is
+outside `site/`, so changing it runs everything. `release.yml` trusts Test and assemble only if its
+**Unit tests** step ran, so don't rename that step.
+
 `RoomMigrationTest` walks every exported schema to the latest with `OpenTvDatabase.MIGRATIONS`.
 
 Branch protection requires a PR to be up to date with `main` before it merges. Two PRs that were each
@@ -109,7 +120,7 @@ it's real: fix it in the PR. Don't add a test-retry plugin; a test that passes o
 `screenshots.yml` renders the screenshots of a PR's merge base and head in one job, and writes a before |
 after table of the changed screens into the description between `<!-- screenshots:start -->` markers,
 uploading the images with `gh --attach` as `RELEASE_PLEASE_TOKEN`, since Actions' own token can't (later pushes also get a comment of what changed since the
-previous one). It only reports, never fails, and skips Dependabot and release-please. Nothing is
+previous one). It only reports, never fails, and skips Dependabot, release-please and PRs that only touch `site/`. Nothing is
 committed: there are no reference images.
 
 The debug build has `applicationIdSuffix = ".debug"` (`uk.neutraltone.settee.debug`), so it installs

@@ -12,7 +12,8 @@ Releases are cut by merging the release PR. GitHub Actions does the rest.
    release, then calls `.github/workflows/release.yml`, which assembles the release APK and
    attaches `settee-vx.y.z.apk` and `settee.apk`. It doesn't run the tests a second time: it waits
    for Build's Test and assemble on the release commit and uses its verdict, running the tests
-   itself only when that check failed, was cancelled or never ran. For the few minutes that takes,
+   itself only when that check failed, was cancelled, never ran, or passed without running them
+   because the commit only changed `site/`. For the few minutes that takes,
    the release exists without an APK: the in-app updater ignores it until the APK lands, but the
    `releases/latest/download/settee.apk` link 404s.
 
@@ -50,8 +51,8 @@ changing.
   checked PR title). A merge commit makes release-please list the change twice, once for the merge
   and once for the branch's commit.
 - **Settings → Branches → `main`:** require a pull request, with no approvals, and these status
-  checks: `Test and assemble`, `Android Lint`, `ktlint`, `detekt`, `Screenshot tools`, `gitleaks`
-  and `PR title`. Leave out `Screenshots`, which only reports. Don't require branches to be up to
+  checks: `Test and assemble`, `Android Lint`, `ktlint`, `detekt`, `Screenshot tools`, `Site`,
+  `gitleaks` and `PR title`. Leave out `Screenshots`, which only reports. Don't require branches to be up to
   date, or parallel PRs keep re-running each other's checks. Admins can bypass all of this.
 - **Checks on the release PR:** a PR opened with the default `GITHUB_TOKEN` is authored by
   `github-actions`, which GitHub treats as a first-time contributor, so its check runs wait for a
