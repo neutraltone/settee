@@ -11,6 +11,9 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 
 /**
  * A [TorrentEngine] for tests: the selected file is [content], cut into pieces of [pieceLength]
@@ -26,6 +29,9 @@ class FakeTorrentEngine(private val content: ByteArray, val pieceLength: Int = 1
 
     private val _status = MutableStateFlow<TorrentStatus>(TorrentStatus.Idle)
     override val status: StateFlow<TorrentStatus> = _status
+
+    /** Whether something is waiting on [status], as a data source opening does until the torrent is ready. */
+    val opening: Boolean get() = _status.subscriptionCount.value > 0
 
     /** Every request [start] was given, in order. */
     val started = mutableListOf<TorrentRequest>()
@@ -68,10 +74,18 @@ class FakeTorrentEngine(private val content: ByteArray, val pieceLength: Int = 1
 
     fun arriveAll() = arrive(*IntArray(pieceCount) { it })
 
-    /** Waits until a read is blocked on a missing piece, so a test can then let it arrive. */
-    fun awaitBlockedRead(timeoutMillis: Long = 5_000) = lock.withLock {
+    /** How many reads are in progress, blocked on a missing piece. */
+    val blockedReads: Int get() = lock.withLock { waitingReads }
+
+    /** Waits until something is waiting on [status], as a data source opening does. */
+    fun awaitOpening(timeoutMillis: Long = 5_000) = runBlocking {
+        withTimeout(timeoutMillis) { _status.subscriptionCount.first { it > 0 } }
+    }
+
+    /** Waits until [reads] reads are blocked on missing pieces, so a test can then let them arrive. */
+    fun awaitBlockedRead(timeoutMillis: Long = 5_000, reads: Int = 1) = lock.withLock {
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
-        while (waitingReads == 0) {
+        while (waitingReads < reads) {
             val left = deadline - System.nanoTime()
             check(left > 0) { "No read blocked" }
             changed.awaitNanos(left)
