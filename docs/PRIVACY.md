@@ -1,9 +1,9 @@
 # Privacy
 
-Settee collects nothing about you. There is no analytics SDK, no telemetry, and no network call to
-any domain the project controls, because the project controls none. The only reports Settee can ever
-send are crash and error reports, once you've turned them on, and an error report you choose to send
-from an error's Report button: see [Crash reports](#crash-reports) below.
+Settee collects nothing about you. There is no analytics SDK and no telemetry. Settee has a
+website, but the app never contacts it: scanning a QR code opens it on your phone. The only reports
+Settee can ever send are crash and error reports, once you've turned them on, and an error report you
+choose to send from an error's Report button: see [Crash reports](#crash-reports) below.
 
 ## What is stored, and where
 
@@ -176,7 +176,7 @@ panels are HTTP-only; refusing them would make the app useless to most of the pe
 
 Be aware of what that means: **on an HTTP connection, your provider username and password are
 sent unencrypted**, and anyone able to observe the network between you and your provider can
-read them. This is a property of how these services are built, not of OpenTV. If your provider
+read them. This is a property of how these services are built, not of Settee. If your provider
 offers an HTTPS endpoint, use it.
 
 ## Uninstalling

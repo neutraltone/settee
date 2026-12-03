@@ -1,8 +1,10 @@
 // Copies the app's fonts, their licences and Settee's mark into public/, unmodified, so the app's
-// copies stay the only ones in the repo. Runs before every build and dev server.
-import { cpSync, mkdirSync, rmSync } from 'node:fs'
+// copies stay the only ones in the repo. Also makes the privacy page from docs/PRIVACY.md. Runs before
+// every build and dev server.
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { privacyPage } from './privacy-page.mjs'
 
 const site = fileURLToPath(new URL('..', import.meta.url))
 const repo = join(site, '..')
@@ -26,3 +28,6 @@ for (const [folder, files] of Object.entries(copies)) {
   mkdirSync(target, { recursive: true })
   for (const file of files) cpSync(file, join(target, basename(file)))
 }
+
+const privacy = readFileSync(join(repo, 'docs/PRIVACY.md'), 'utf8')
+writeFileSync(join(site, 'content/docs/10.privacy.md'), privacyPage(privacy))

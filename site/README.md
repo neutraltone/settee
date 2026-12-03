@@ -13,6 +13,7 @@ npm run dev       # live reload at http://localhost:3000
 npm run build     # the static site, into .output/public
 npm run preview   # serves that build at http://localhost:4173, as Netlify does
 npm test          # tests for scripts/
+npm run screenshots  # copies in the screenshots screenshots.json lists
 ```
 
 A link to a page that doesn't exist fails the build, and the output names the page it's on.
@@ -23,7 +24,9 @@ A link to a page that doesn't exist fails the build, and the output names the pa
 |---|---|
 | Front page | `app/pages/index.vue` |
 | Docs pages | `content/docs/` |
-| Images | `public/images/<page>/`, written as `/images/<page>/name.png` |
+| Images | `public/images/<page>/`, written as `/images/<page>/name.webp` |
+| Which screenshots to copy in | `screenshots.json` |
+| Privacy page | Made from `docs/PRIVACY.md` on every build and never committed here: change it there |
 | Colours, type and corners | `app/app.css` and `app/app.config.ts`, from `docs/LOOK.md` |
 | Header and footer parts | `app/components/app/`, named after the Docus part each replaces |
 | Fonts and Settee's mark | Copied from the app by `scripts/copy-assets.mjs` on every build, never committed here |
@@ -31,6 +34,18 @@ A link to a page that doesn't exist fails the build, and the output names the pa
 Don't restructure Docus's docs layout, so an upgrade stays a version bump. Icons must come from the
 `lucide` or `simple-icons` sets, which are bundled. Any other icon isn't drawn, and nothing is ever
 fetched from another site.
+
+### Screenshots
+
+`screenshots.json` lists each page's screenshots, and where in the repo each one comes from:
+
+```json
+{ "player": { "bar.webp": "docs/screenshots/01-live-tv.png" } }
+```
+
+`npm run screenshots` writes `public/images/player/bar.webp`. Commit it, and run it again when that
+screen changes, because a build doesn't. Use `.webp`, which is far smaller than PNG. Artwork in a
+screenshot needs its credits linked from the page, as the front page does.
 
 ### Docs pages
 
