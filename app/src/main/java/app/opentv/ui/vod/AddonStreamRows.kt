@@ -33,7 +33,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.opentv.R
-import app.opentv.core.sizeText
+import app.opentv.core.freeSpaceText
 import app.opentv.data.model.StreamLink
 import app.opentv.data.repo.RankedStream
 import app.opentv.ui.design.HighlightStyle
@@ -42,12 +42,13 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import java.text.NumberFormat
 
 /** How much free space the torrents greyed for want of it need. */
 @Composable
 internal fun NeedsSpaceLine(freeNeeded: Long, modifier: Modifier = Modifier) {
     Text(
-        stringResource(R.string.vod_addon_needs_space, sizeText(freeNeeded)),
+        stringResource(R.string.vod_addon_needs_space, freeSpaceText(freeNeeded)),
         style = SetteeType.Body,
         color = SetteeColors.QuietText,
         modifier = modifier,
@@ -158,10 +159,27 @@ private fun TorrentBadge(highlighted: Boolean) {
 private fun streamLabel(stream: RankedStream, sharers: String?): String = listOfNotNull(
     stream.stream.addonName,
     stream.qualityLabel.ifEmpty { null },
-    stream.sizeBytes?.let { sizeText(it) },
+    stream.sizeBytes?.let(::sizeText),
     sharers,
 ).joinToString(" · ")
 
 @Composable
 private fun sharersText(sharers: Int?): String? =
     sharers?.let { pluralStringResource(R.plurals.vod_addon_sharers, it, it) }
+
+/**
+ * A size as add-ons and Stremio write them, in binary gigabytes or megabytes, in the viewer's digits: the
+ * same number as in the stream's title beside it. The free-space line is decimal ([freeSpaceText]), as
+ * Android's storage settings are, so the two aren't quite the same unit.
+ */
+private fun sizeText(bytes: Long): String {
+    val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
+    return if (bytes >= GIGABYTE) {
+        "${format.format(bytes.toDouble() / GIGABYTE)} GB"
+    } else {
+        "${format.format(bytes.toDouble() / MEGABYTE)} MB"
+    }
+}
+
+private const val GIGABYTE = 1L shl 30
+private const val MEGABYTE = 1L shl 20
