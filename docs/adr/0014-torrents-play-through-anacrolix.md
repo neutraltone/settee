@@ -1,0 +1,59 @@
+# Torrents play through anacrolix, which can forget the parts already watched
+
+A torrent bigger than the free space on the box can't play in the engine Settee ships today (ADR 0012). ADR 0013 planned to fix that with two libtorrent copies that take turns. We will instead use **anacrolix/torrent** (Go, MPL-2.0, v1.64.0 when measured), because it can delete a piece that has been watched and fetch it again if the viewer skips back. One torrent and one set of peers then last for the whole film.
+
+This **replaces ADR 0012's choice of library and all of ADR 0013**. ADR 0012's other decisions stay: the `TorrentEngine` interface, Android 8.0 and up, ARM only, compressed native libraries, and nothing running between plays. Until #698 lands, the app still ships libtorrent and the whole file has to fit.
+
+## How it works
+
+- **Our own storage.** Each piece is a file. Settee keeps a window around the play position (256 MiB ahead and 256 MiB behind when measured) and deletes complete pieces outside it.
+- **Two levels of priority.** The next 16 MiB is fetched first. The rest of the window is fetched at normal priority.
+- **No uploading** (`NoUpload`). anacrolix disconnects a peer that asks for a deleted piece, so Settee doesn't offer any.
+- **In the app's own process.** gomobile builds the Go code into an AAR, which a new `TorrentEngine` calls. There's no local web server.
+
+## Measured on the Stick
+
+Fire TV Stick (AFTSS, Fire OS 7, 1 GB), 2–3 December 2026. The film was 2,801 MiB and the room about 2.4 GiB. #701 set four limits before any testing:
+
+| #701's limit | Result | Met? |
+|---|---|---|
+| A file bigger than the room plays to the end | The 2 h film did: 1,113 pieces deleted, 576 MiB held at most, no crash | Yes |
+| Waits no longer than the two copies in a weak swarm | 1,033 s on average, against 1,068 s | Yes, but a tie |
+| Within 50 MB of one libtorrent session's memory | 8 and 18 MB more | Yes |
+| Adds at most 11 MiB to the APK | Native libraries 9.6 MiB compressed (libtorrent's are 11.0); dex growth not measured | Yes |
+
+Waits in the slow-connection runs, two each:
+
+| Engine | Runs | Average |
+|---|---|---:|
+| Two copies | 978 s, 1,158 s | 1,068 s |
+| anacrolix | 1,082 s, 984 s | 1,033 s |
+| anacrolix, next pieces only | 560 s, 643 s | 602 s |
+
+The first pair alone missed the second limit by 11%, so we repeated it. Before that repeat we decided to compare averages and call anything within 10% a tie. Since it's a tie, waiting isn't why we chose anacrolix. We chose it for one set of peers, a window of 576 MiB instead of 1,088 MiB, and less code to keep two sessions in step.
+
+**"Next pieces only"** leaves out the normal-priority band. It waited 44% less, but on the whole film it waited 2,996 s against 53 s, the picture froze for about three minutes, and its memory was up to 46 MB over. The Wi-Fi may have caused some of that. So the band stays, and its size is worth tuning.
+
+## What the tests don't show
+
+- **No real swarm.** One seeder on a Mac, over weak Wi-Fi, stood in for both swarms. #701 asked for about 10 peers and 25–35.
+- **What not uploading costs.** Other peers may slow down or drop someone who never uploads. One seeder can't show that.
+- **Frozen picture.** Waiting means a read waited for data. The player's buffer hides some of it, and freezing wasn't measured in the slow runs.
+- **One invalid run.** Settee's 15-second first-picture limit spoiled one test; it isn't counted.
+
+#698 must try both swarm sizes on the Stick before release. If not uploading costs too much there, reopen this decision.
+
+## Costs
+
+- **Build tools.** CI needs Go, gomobile and the Android NDK. #698 decides whether to build the AAR in CI or commit it.
+- **Our own bindings.** There's no maintained Java API for anacrolix, which is why ADR 0012 rejected it. Settee now maintains a small Go wrapper (about 700 lines in the spike).
+- **Build flags.** `-checklinkname=0` is needed to link. `nosqlite,nowebtorrent,noboltdb` keeps the size under the limit; without the last two it was 13.0 MiB.
+- **32-bit is lightly tested upstream.** anacrolix's CI only compiles it. The Stick is 32-bit, and played a whole film twice without crashing.
+- **libtorrent's piece deadlines go.** anacrolix uses priorities instead.
+- **Partly fetched pieces** aren't deleted in the spike. #698 has to delete old ones outside the window.
+
+## Consequences
+
+- jlibtorrent is removed once anacrolix does everything it did, including torrents that fit.
+- Free space, not file size, decides whether a torrent plays (#698).
+- The throwaway code is on `prototype/701-anacrolix`. It has no tests, so #698 doesn't copy it as it stands.
