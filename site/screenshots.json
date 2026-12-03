@@ -5,5 +5,8 @@
     "film.webp": "docs/screenshots/03-film.png",
     "recordings.webp": "docs/screenshots/06-recordings.png",
     "your-devices.webp": "docs/screenshots/07-your-devices.png"
+  },
+  "recordings": {
+    "recordings.webp": "docs/screenshots/06-recordings.png"
   }
 }
