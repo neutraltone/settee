@@ -7,3 +7,8 @@ dist
 # Copied from the app by scripts/copy-assets.mjs on every build
 public/fonts/
 public/brand/
+
+# Made from docs/PRIVACY.md by scripts/copy-assets.mjs on every build, so the text has one source.
+/content/docs/10.privacy.md
+
+# public/images/ isn't here: screenshots are committed (scripts/copy-screenshots.mjs).

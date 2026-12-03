@@ -1,0 +1,9 @@
+{
+  "front": {
+    "live-tv.webp": "docs/screenshots/01-live-tv.png",
+    "home.webp": "docs/screenshots/02-home.png",
+    "film.webp": "docs/screenshots/03-film.png",
+    "recordings.webp": "docs/screenshots/06-recordings.png",
+    "your-devices.webp": "docs/screenshots/07-your-devices.png"
+  }
+}
