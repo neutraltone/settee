@@ -40,6 +40,7 @@ import app.opentv.data.repo.TitleCover
 import app.opentv.ui.ContinueWatchingShelf
 import app.opentv.ui.OnShellReturn
 import app.opentv.ui.PickRow
+import app.opentv.ui.RestoreTo
 import app.opentv.ui.ResumeItem
 import app.opentv.ui.RowPick
 import app.opentv.ui.WhenDrawn
@@ -56,7 +57,7 @@ import app.opentv.ui.options.LeaveDirectly
 import app.opentv.ui.options.rememberRowHighlight
 import app.opentv.ui.railReturnItem
 import app.opentv.ui.rememberOpeningPlace
-import app.opentv.ui.restoreTarget
+import app.opentv.ui.restoreTo
 
 /**
  * For you's rows, top to bottom: Continue Watching, then [rows]. While [resumeLoading], Continue
@@ -203,7 +204,7 @@ internal fun <T> ScreenFrameScope.ForYou(
 /**
  * Where the Highlight goes back to on For you when Back to the main screen couldn't put it straight
  * back on its card (KeptShell asks, [OnShellReturn]): the card last highlighted, or, when it has left
- * its row while the viewer was away, the card now in its place, as Home works it out ([restoreTarget]).
+ * its row while the viewer was away, the card now in its place, as Home works it out ([restoreTo]).
  * Without this nothing on For you answered, and the Highlight fell to its first card.
  */
 @Stable
@@ -230,7 +231,7 @@ private class ForYouReturn(private val last: MutableState<RowPick?>) {
 private fun ForYouReturn.rememberTarget(column: LazyListState, keys: RowKeys, rows: () -> List<PickRow>): RowPick? {
     val pick = restoring
     // Worked out only while putting the Highlight back, so not on every recomposition.
-    val target = pick?.let { restoreTarget(rows(), it) }
+    val target = pick?.let { (restoreTo(rows(), it) as? RestoreTo.Card)?.pick }
     LaunchedEffect(target) {
         // Nowhere left to go (every row gone): nothing to follow the rows for any more.
         if (target == null) restoring = null else column.scrollToItem(keys.all.indexOf(target.row))
@@ -259,7 +260,7 @@ private fun rowKeys(resume: List<ResumeItem>, rows: List<TitleRow<*>>, resumeLoa
     return RowKeys(cwPlace + rows.map { it.key }, cw + rows.filter { it.titles.isNotEmpty() }.map { it.key })
 }
 
-/** For you's rows with cards in them, as [restoreTarget] takes them. */
+/** For you's rows with cards in them, as [restoreTo] takes them. */
 private fun <T> pickRows(
     keys: RowKeys,
     resume: List<ResumeItem>,

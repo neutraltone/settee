@@ -275,8 +275,8 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
     // Until its card has the highlight, the pick being restored follows the rows as they change, so
     // it lands on the card itself rather than on where the card stood.
     var restoring by remember { mutableStateOf(picked?.takeIf { takeFocus }) }
-    val rows = shelves.map(HomeShelf::row)
-    val target = restoring?.let { restoreTarget(rows, it) }
+    val restoreTo = restoring?.let { restoreTo(shelves.map(HomeShelf::row), it) }
+    val target = (restoreTo as? RestoreTo.Card)?.pick
     val start = remember { FocusRequester() }
     val focus = rememberRestoreFocus(target, start) { restoring = null }
 
@@ -314,7 +314,7 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
     }
     LaunchedEffect(target?.rowIndex) { target?.let { column.scrollToItem(it.rowIndex) } }
     // The picked card's row can still be loading: its place holds the Highlight until the card lands.
-    val waiting = rememberWaitingPlace(rows, restoring, column) { restoring = null }
+    val waiting = rememberWaitingPlace(restoreTo, restoring, column, start) { restoring = it }
     // Whatever leads Home holds or takes its opening Highlight, as on For you: the rows can come in
     // any order, and Continue Watching, which usually leads, can come back empty.
     val top = shelves.firstOrNull()
