@@ -18,6 +18,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
+import androidx.media3.exoplayer.drm.DrmSessionManager
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
@@ -26,6 +27,9 @@ import androidx.media3.test.utils.ExoPlayerTestRunner
 import androidx.media3.test.utils.FakeAudioRenderer
 import androidx.media3.test.utils.FakeClock
 import androidx.media3.test.utils.FakeMediaSource
+import androidx.media3.test.utils.FakeSampleStream.FakeSampleStreamItem
+import androidx.media3.test.utils.FakeSampleStream.FakeSampleStreamItem.END_OF_STREAM_ITEM
+import androidx.media3.test.utils.FakeSampleStream.FakeSampleStreamItem.oneByteSample
 import androidx.media3.test.utils.FakeTimeline
 import androidx.media3.test.utils.FakeVideoRenderer
 import androidx.media3.test.utils.TestExoPlayerBuilder
@@ -184,6 +188,18 @@ class TestPlayers(private val context: Context) {
     /** Whether the fake decoder shows anything. Without, it starts and never shows a frame. */
     var showPictures = true
 
+    /** Whether the fake decoder holds the player in buffering, as a real one does until it shows a frame. */
+    var decoderStuck = false
+
+    /**
+     * Where the only samples the streams of controllers made from now on send are, in milliseconds. The
+     * stream then goes on loading and sends nothing more, unless it [thenEnds]. Null sends a whole stream.
+     */
+    var sendsOnly: List<Long>? = null
+
+    /** Whether a stream that [sendsOnly] a few samples ends after them. */
+    var thenEnds = false
+
     /**
      * Whether the streams of [controller]s made from now on never start and never fail, after any
      * failing ones, as from a panel that takes the connection and sends nothing.
@@ -239,14 +255,17 @@ class TestPlayers(private val context: Context) {
             journeys = journeys,
             buildPlayer = { builder ->
                 val starts = window.takeUnless { hanging }
-                val sources = FakeSources(starts, played, failing, formats, formatsAt, failure)
+                val sources = FakeSources(starts, played, failing, formats, formatsAt, failure, samples())
                 val device = deviceSound
                 if (device == null) {
                     TestExoPlayerBuilder(context)
                         .setClock(clock)
                         .setRenderersFactory { handler, video, audio, _, _ ->
                             val events = clock.createHandler(handler.looper, null)
-                            arrayOf(PicturingRenderer(events, video) { showPictures }, FakeAudioRenderer(events, audio))
+                            arrayOf(
+                                PicturingRenderer(events, video, { showPictures }, { decoderStuck }),
+                                FakeAudioRenderer(events, audio),
+                            )
                         }
                         .setMediaSourceFactory(sources)
                         .build()
@@ -257,7 +276,7 @@ class TestPlayers(private val context: Context) {
                         .setRenderersFactory { handler, video, audio, _, _ ->
                             val events = clock.createHandler(handler.looper, null)
                             arrayOf(
-                                PicturingRenderer(events, video) { showPictures },
+                                PicturingRenderer(events, video, { showPictures }, { decoderStuck }),
                                 SoundRenderer(events, audio, device::contains),
                                 SoundRenderer(events, audio) { true },
                             )
@@ -367,7 +386,12 @@ class TestPlayers(private val context: Context) {
         private val events: HandlerWrapper,
         private val listener: VideoRendererEventListener,
         private val showsPictures: () -> Boolean,
+        private val stuck: () -> Boolean,
     ) : FakeVideoRenderer(events, listener) {
+        override fun isReady() = !stuck() && super.isReady()
+
+        override fun isEnded() = !stuck() && super.isEnded()
+
         override fun onFormatChanged(format: Format) {
             super.onFormatChanged(format)
             if (showsPictures()) events.post { listener.onRenderedFirstFrame(Any(), 0L) }
@@ -387,7 +411,14 @@ class TestPlayers(private val context: Context) {
         }
     }
 
+    private fun samples(): List<FakeSampleStreamItem>? = sendsOnly?.let { sent ->
+        val start = FakeTimeline.TimelineWindowDefinition.DEFAULT_WINDOW_OFFSET_IN_FIRST_PERIOD_US
+        sent.map { oneByteSample(start + it * 1000, C.BUFFER_FLAG_KEY_FRAME) } +
+            listOfNotNull(END_OF_STREAM_ITEM.takeIf { thenEnds })
+    }
+
     /** With no [window], the player waits for one for ever, buffering, and never reports an error. */
+    @Suppress("LongParameterList") // What the controllers' streams do, one property each.
     private class FakeSources(
         private val window: FakeTimeline.TimelineWindowDefinition?,
         private val played: MutableList<String>,
@@ -395,15 +426,19 @@ class TestPlayers(private val context: Context) {
         private val formats: List<Format>,
         private val formatsAt: Map<String, List<Format>>,
         private val failure: () -> IOException = { IOException("Connection dropped") },
+        private val samples: List<FakeSampleStreamItem>? = null,
     ) : MediaSource.Factory {
         override fun createMediaSource(mediaItem: MediaItem): MediaSource {
             val address = mediaItem.localConfiguration?.uri.toString()
             played += address
             if (failing-- > 0) return FailingSource(failure)
-            return FakeMediaSource(
-                window?.let(::FakeTimeline),
-                *formatsAt.getOrDefault(address, formats).toTypedArray(),
-            )
+            val timeline = window?.let(::FakeTimeline)
+            val carried = formatsAt.getOrDefault(address, formats).toTypedArray()
+            return if (samples == null) {
+                FakeMediaSource(timeline, *carried)
+            } else {
+                FakeMediaSource(timeline, DrmSessionManager.DRM_UNSUPPORTED, { _, _ -> samples }, *carried)
+            }
         }
 
         override fun setDrmSessionManagerProvider(provider: DrmSessionManagerProvider) = this

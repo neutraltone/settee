@@ -10,6 +10,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import app.opentv.R
 import app.opentv.core.ViewerError
@@ -64,7 +65,10 @@ internal class StreamGuard(
     private var timeNoticeOnArrival = false
     private val loggedTracks = HashSet<String>()
 
-    private val firstFrame = FirstFrameWatch(scope) { format ->
+    /** Never true until [watch] is given the player. */
+    private var waitingForData: () -> Boolean = { false }
+
+    private val firstFrame = FirstFrameWatch(scope, { waitingForData() }) { format ->
         cantPlay(PlaybackErrors.noFirstFrame(context, format, onTelevision), canRetry = true)
     }
 
@@ -80,6 +84,12 @@ internal class StreamGuard(
 
     /** What the player reports its decoders to, for the first-frame limit. */
     val firstFrameListener: AnalyticsListener get() = firstFrame
+
+    /** Has [player], which buffers as [plan] says, report its decoders for the first-frame limit. */
+    fun watch(player: ExoPlayer, plan: BufferPlan) {
+        waitingForData = { player.isWaitingForData(plan.forPlaybackMillis) }
+        player.addAnalyticsListener(firstFrameListener)
+    }
 
     /** The stream playing is on its way out, however late its first frame is. */
     fun leaving() {

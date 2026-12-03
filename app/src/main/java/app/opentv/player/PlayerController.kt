@@ -360,7 +360,7 @@ class PlayerController(
             val handleAudioFocus = !options.preview
             setAudioAttributes(MEDIA_AUDIO, handleAudioFocus)
             addAnalyticsListener(DecoderLog.listener)
-            addAnalyticsListener(guard.firstFrameListener)
+            guard.watch(this, bufferPlan)
             addAnalyticsListener(opens)
             addListener(object : Player.Listener {
                 override fun onTracksChanged(tracks: Tracks) {

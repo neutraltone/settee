@@ -40,8 +40,9 @@ import org.robolectric.annotation.Config
 class FirstFrameWatchTest {
 
     private val scope = TestScope()
+    private var waitingForData = false
     private val late = mutableListOf<Format?>()
-    private val watch = FirstFrameWatch(scope) { late += it }
+    private val watch = FirstFrameWatch(scope, { waitingForData }) { late += it }
     private val hevc = Format.Builder().setSampleMimeType(MimeTypes.VIDEO_H265).build()
 
     private val event = AnalyticsListener.EventTime(
@@ -110,6 +111,21 @@ class FirstFrameWatchTest {
         afterTheLimit()
 
         assertThat(late).isEmpty()
+    }
+
+    @Test
+    fun `a wait for data part-way through stops the clock and carries on from where it was`() {
+        decoderStarted()
+        scope.advanceTimeBy(10_000)
+        waitingForData = true
+        scope.advanceTimeBy(60_000)
+        waitingForData = false
+
+        scope.advanceTimeBy(4_000)
+        assertThat(late).isEmpty()
+
+        scope.advanceTimeBy(1_500)
+        assertThat(late).hasSize(1)
     }
 
     @Test
