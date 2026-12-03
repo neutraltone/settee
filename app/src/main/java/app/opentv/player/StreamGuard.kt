@@ -27,7 +27,8 @@ import kotlinx.coroutines.launch
 /**
  * Watches one [PlayerController]'s streams for what no error would ever report: a video this device
  * can't take, a decoder that shows nothing, sound nobody will hear. Asks [moveDown] for another Quality
- * first; without one, calls [onCantPlay] with the reason and whether a Retry could help. A stream that
+ * first; without one, calls [onCantPlay] with the reason, whether a Retry could help and if a
+ * torrent stalled. A stream that
  * never starts at all goes straight to [onCantPlay] (see [StartUpWatch]).
  */
 // One function for each thing that can happen to a stream, which the controller tells it about.
@@ -41,7 +42,7 @@ internal class StreamGuard(
     private val moveDown: (forSound: Boolean) -> Step?,
     /** Picks "this TV" over "this device" in what [onCantPlay] is given and in the notices. */
     private val onTelevision: Boolean,
-    private val onCantPlay: (reason: ViewerError, canRetry: Boolean) -> Unit,
+    private val onCantPlay: (reason: ViewerError, canRetry: Boolean, torrentStalled: Boolean) -> Unit,
 ) {
     /** A move from the Quality called [from] to [to]. */
     data class Step(val from: String, val to: PlayerController.Quality)
@@ -64,22 +65,35 @@ internal class StreamGuard(
     private var timeNoticeOnArrival = false
     private val loggedTracks = HashSet<String>()
 
-    private val firstFrame = FirstFrameWatch(scope) { format ->
+    private lateinit var waitingForData: () -> Boolean
+
+    private val firstFrame = FirstFrameWatch(scope, { waitingForData() }) { format ->
         cantPlay(PlaybackErrors.noFirstFrame(context, format, onTelevision), canRetry = true)
     }
 
     /** Where the stream on the player is kept, if it's a finished recording, for the start-up limit's sentence. */
     private var recordedOn: RecordedOn? = null
 
+    /** Whether the stream on the player is a torrent, which has a longer start-up limit and its own sentence. */
+    private var torrent = false
+
     // Straight to the sentence: a panel that sends nothing usually does so on every Quality, so stepping
     // down would only make the viewer wait the limit again for each. Try again is theirs to choose.
     private val startUp =
         StartUpWatch(scope) {
-            giveUp(PlaybackErrors.describe(context, PlaybackErrors.Stopped.START_UP_LIMIT, recordedOn), canRetry = true)
+            val stopped =
+                if (torrent) PlaybackErrors.Stopped.TORRENT_STALLED else PlaybackErrors.Stopped.START_UP_LIMIT
+            giveUp(PlaybackErrors.describe(context, stopped, recordedOn), canRetry = true, torrentStalled = torrent)
         }
 
-    /** What the player reports its decoders to, for the first-frame limit. */
-    val firstFrameListener: AnalyticsListener get() = firstFrame
+    /**
+     * What the player reports its decoders to, for the first-frame limit, which doesn't count time spent
+     * [waitingForData]. Asked for here, not when this is made, because the player is made after it.
+     */
+    fun firstFrameListener(waitingForData: () -> Boolean): AnalyticsListener {
+        this.waitingForData = waitingForData
+        return firstFrame
+    }
 
     /** The stream playing is on its way out, however late its first frame is. */
     fun leaving() {
@@ -91,12 +105,15 @@ internal class StreamGuard(
      * A stream has just been handed to the player. [limitStartUp] gives up on it if it never starts (see
      * [StartUpWatch]); not for a recording still being written, which waits on the recording growing,
      * from a local file or the viewer's NAS, where the timed-out sentence blames a provider that isn't there.
-     * [recordedOn] is where a finished recording is kept, null for anything else.
+     * [recordedOn] is where a finished recording is kept, null for anything else. A [torrent] has longer.
      */
-    fun started(limitStartUp: Boolean, recordedOn: RecordedOn? = null) {
+    fun started(limitStartUp: Boolean, recordedOn: RecordedOn? = null, torrent: Boolean = false) {
         this.recordedOn = recordedOn
+        this.torrent = torrent
         firstFrame.newStream()
-        if (limitStartUp) startUp.newStream()
+        if (limitStartUp) {
+            if (torrent) startUp.newStream(StartUpWatch.TORRENT_LIMIT_MILLIS) else startUp.newStream()
+        }
         loggedTracks.clear()
         playing = false
     }
@@ -197,10 +214,10 @@ internal class StreamGuard(
      * a limit still counting would fire later and cover the sentence with its own, or step down a Quality
      * behind it: a decoder that started late on a stream the start-up limit gave up on, say.
      */
-    private fun giveUp(reason: ViewerError, canRetry: Boolean) {
+    private fun giveUp(reason: ViewerError, canRetry: Boolean, torrentStalled: Boolean = false) {
         leaving()
         stopSaying()
-        onCantPlay(reason, canRetry)
+        onCantPlay(reason, canRetry, torrentStalled)
     }
 
     /** Takes down what's showing: it would only contradict what's about to be said. */

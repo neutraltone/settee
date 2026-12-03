@@ -53,13 +53,15 @@ class StreamGuardStartUpTest {
             lower
         },
         onTelevision = true,
-        onCantPlay = { reason, canRetry -> gaveUp += reason to canRetry },
+        onCantPlay = { reason, canRetry, _ -> gaveUp += reason to canRetry },
     )
+
+    private val decoders = guard.firstFrameListener { false }
 
     @After
     fun close() = scope.cancel()
 
-    private fun decoderStarted() = guard.firstFrameListener.onVideoDecoderInitialized(
+    private fun decoderStarted() = decoders.onVideoDecoderInitialized(
         AnalyticsListener.EventTime(0L, Timeline.EMPTY, 0, null, 0L, Timeline.EMPTY, 0, null, 0L, 0L),
         "decoder",
         0L,

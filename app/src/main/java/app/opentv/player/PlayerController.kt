@@ -228,12 +228,15 @@ class PlayerController(
             }
         },
         onTelevision = onTelevision,
-    ) { reason, canRetry ->
+    ) { reason, canRetry, torrentStalled ->
         // Before anything reports an error, so none flashes up. The player's stopped and marked so
         // first, so a state it's already reporting can't cover the sentence.
         gaveUp = true
         player.stop()
-        states.publish(State.Error(_title.value, reason, canRetry))
+        // Left running, it would go on fetching, and showing the viewer's address, behind the sentence.
+        if (torrentStalled) torrents.play(null)
+        val another = (onPlayer?.key as? MediaKey.AddonStream)?.title?.takeIf { torrentStalled }
+        states.publish(State.Error(_title.value, reason, canRetry, another))
     }
 
     /** A short message for the viewer, up for about 5 seconds. It takes no focus. */
@@ -360,7 +363,7 @@ class PlayerController(
             val handleAudioFocus = !options.preview
             setAudioAttributes(MEDIA_AUDIO, handleAudioFocus)
             addAnalyticsListener(DecoderLog.listener)
-            addAnalyticsListener(guard.firstFrameListener)
+            addAnalyticsListener(guard.firstFrameListener { isWaitingForData(bufferPlan.forPlaybackMillis) })
             addAnalyticsListener(opens)
             addListener(object : Player.Listener {
                 override fun onTracksChanged(tracks: Tracks) {
@@ -562,9 +565,7 @@ class PlayerController(
                 gaveUp = false
                 hadPlayed = false
                 recordedOn = playable.recordedOn
-                // A torrent has the engine's own limit on finding people and its file list, and its own
-                // sentences for missing it; the start-up limit's would blame a provider.
-                guard.started(limitStartUp && playable.torrent == null, recordedOn)
+                guard.started(limitStartUp, recordedOn, torrent = playable.torrent != null)
                 clearMediaItems()
                 // Each stream starts with text off, then applySubtitlePreference picks its track.
                 // Left on from the last stream, the selector would choose a track itself, in the

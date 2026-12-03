@@ -124,6 +124,51 @@ class FirstFrameLimitTest {
     }
 
     @Test
+    fun `time spent waiting for data doesn't count`() {
+        players.sendsOnly = listOf(0)
+        players.showPictures = false
+        val controller = players.controller()
+        startUntilDecoderStarts(controller)
+        assertThat(controller.player.playbackState).isEqualTo(Player.STATE_BUFFERING)
+        assertThat(controller.player.isLoading).isTrue()
+
+        players.advance(LIMIT_MILLIS * 3)
+
+        assertThat(controller.state.value).isInstanceOf(PlayerController.State.Buffering::class.java)
+    }
+
+    @Test
+    fun `a decoder stuck with data still fails, though the player calls that buffering`() {
+        players.sendsOnly = listOf(0, 10_000)
+        players.showPictures = false
+        players.decoderStuck = true
+        val controller = players.controller()
+        startUntilDecoderStarts(controller)
+        assertThat(controller.player.playbackState).isEqualTo(Player.STATE_BUFFERING)
+        assertThat(controller.player.isLoading).isTrue()
+
+        players.advance(LIMIT_MILLIS)
+
+        assertThat(controller.state.value).isInstanceOf(PlayerController.State.Error::class.java)
+    }
+
+    @Test
+    fun `a decoder stuck with all there is of the stream fails, however short it is`() {
+        players.showPictures = false
+        players.decoderStuck = true
+        players.sendsOnly = listOf(0, 1_000)
+        players.thenEnds = true
+        val controller = players.controller()
+        startUntilDecoderStarts(controller)
+        players.until { !controller.player.isLoading }
+        assertThat(controller.player.playbackState).isEqualTo(Player.STATE_BUFFERING)
+
+        players.advance(LIMIT_MILLIS)
+
+        assertThat(controller.state.value).isInstanceOf(PlayerController.State.Error::class.java)
+    }
+
+    @Test
     fun `stopping ends the wait`() {
         players.showPictures = false
         val controller = players.controller()
@@ -139,6 +184,22 @@ class FirstFrameLimitTest {
     private fun start(controller: PlayerController, channel: Long = 1) {
         controller.play(PlayerController.Request(MediaKey.Live(channel)), debounce = false)
         players.until { controller.player.playbackState == Player.STATE_READY }
+    }
+
+    private fun startUntilDecoderStarts(controller: PlayerController) {
+        var started = false
+        controller.player.addAnalyticsListener(object : AnalyticsListener {
+            override fun onVideoDecoderInitialized(
+                eventTime: AnalyticsListener.EventTime,
+                decoderName: String,
+                initializedTimestampMs: Long,
+                initializationDurationMs: Long,
+            ) {
+                started = true
+            }
+        })
+        controller.play(PlayerController.Request(MediaKey.Movie(1)), debounce = false)
+        players.until { started }
     }
 
     private fun startUntilFirstFrame(controller: PlayerController) {

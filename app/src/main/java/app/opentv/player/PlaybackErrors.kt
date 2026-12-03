@@ -148,6 +148,9 @@ object PlaybackErrors {
         /** Nothing played within [StartUpWatch]'s limit. */
         START_UP_LIMIT,
 
+        /** A torrent found people and its file list, but hadn't played within [StartUpWatch]'s limit for one (#708). */
+        TORRENT_STALLED,
+
         /** A live stream came to an end, and restarting it hasn't helped (#472). */
         STREAM_ENDED,
     }
@@ -163,6 +166,7 @@ object PlaybackErrors {
                 // A NAS that's off can take longer than the limit to refuse, once the retries add up.
                 Stopped.START_UP_LIMIT ->
                     if (recordedOn == RecordedOn.NAS) R.string.sync_nas_failed else R.string.error_timed_out
+                Stopped.TORRENT_STALLED -> R.string.error_torrent_timed_out
                 Stopped.STREAM_ENDED -> R.string.error_live_ended
             },
         ),
@@ -282,7 +286,7 @@ fun anotherStreamOf(error: PlaybackException, key: MediaKey?): MediaKey.Title? =
     (key as? MediaKey.AddonStream)?.title?.takeIf { isUnreadable(error) || torrentFailureOf(error) != null }
 
 /**
- * Why a torrent couldn't play (#670). The engine's limit on finding people does the start-up limit's job,
+ * Why a torrent couldn't play (#670). The engine's limit on finding people comes before the start-up limit,
  * so its sentences say what it found: nobody, or people but no file list in time. The detail line names
  * the failure and what the engine said, such as how many people it found, never Media3's code, which for
  * every one of these would be the same unspecified input error.
