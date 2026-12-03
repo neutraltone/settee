@@ -48,6 +48,7 @@ python3 -m unittest discover -s tools/keys     # tests for the release's built-i
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:generateBaselineProfile  # regenerate the baseline profile on an Android 13+ TV emulator; commit it (docs/PERFORMANCE.md)
 tools/render-launcher-art.sh                # regenerate the mark's drawables, SVGs and launcher PNGs
 python3 -m unittest discover -s tools/launcher-art  # every copy of the mark matches its generator
+cd site && npm ci && npm run dev            # the website (site/README.md); `npm run build` is what Netlify runs
 ```
 
 Tests live in `app/src/test` (JUnit4, Truth, Robolectric, Room testing, coroutines-test, Roborazzi for screenshots); there are no
@@ -209,6 +210,9 @@ keep it up to date whenever a mapping changes or a new failure can reach the scr
 - Every `.kt` file starts with the GPL header block used throughout the repo.
 - Comments explain *why* an obvious approach was rejected (see `EpgRepository`, `PlayerController`); don't
   restate code.
+- **Docs:** a PR that changes how something is used updates its page under `site/content/docs/` in the
+  same PR, like `docs/ERRORS.md`. Pages link to each other by address (`/docs/install`), and a released
+  address never disappears: a page that moves gets a redirect in `site/netlify.toml`.
 - **Screenshots:** a ticket that changes a screen adds or updates screenshot coverage in that screen's UI
   tests: the screen with its initial highlight showing, plus each state the tests already cover.
   A screenshot is one extra `captureScreen("<screen>_<state>")` line in an existing test, not a
@@ -227,7 +231,8 @@ keep it up to date whenever a mapping changes or a new failure can reach the scr
 - **`feat`, `fix` and `perf` titles describe what a viewer notices** ("episodes show how far through
   them you are", not "add ViewerLibrary"), because release-please turns them into `CHANGELOG.md` and
   the app shows that, filtered by `update/ReleaseNotes`, as its What's new and update-available notes.
-  Other types never reach a viewer.
+  Other types never reach a viewer. A PR that only changes the website (`site/`) is titled `docs`,
+  `chore`, `ci` or `build`, never `feat`, `fix` or `perf`, which would put it in the app's What's new.
 - **Releases:** one branch and PR per ticket, squash-merged so the PR title becomes the commit on
   `main`. release-please (`.github/workflows/release-please.yml`) keeps a `chore(main): release x.y.z`
   PR open that bumps `appVersionName` in `app/build.gradle.kts` (`versionCode` is derived from it) and

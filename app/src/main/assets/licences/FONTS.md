@@ -18,5 +18,8 @@ designer's repository has since redrawn it much thinner.
 Upstream: [noirblancrouge/YoungSerif](https://github.com/noirblancrouge/YoungSerif) and
 [huertatipografica/Alegreya-Sans](https://github.com/huertatipografica/Alegreya-Sans).
 
+The website (`site/`) serves the same three font files, unmodified, with this note and both licences beside
+them at `/fonts/`. Its build copies them from here.
+
 `FontFilesTest` fails if a file here stops matching its hash. To update a font, replace the file with the
 published one and change its row, never edit the file itself.

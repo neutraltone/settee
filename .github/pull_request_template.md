@@ -12,4 +12,5 @@ Closes #
 - [ ] Checked with a remote: every new or changed screen is reachable and usable with the D-pad
       alone, with visible focus (CI can't check this)
 - [ ] Device and Android version tested on:
+- [ ] Docs updated (`site/content/docs/`), or no docs change needed
 - [ ] Ran `/code-review` against `main` (or had the change reviewed some other way)
