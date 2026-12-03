@@ -5,6 +5,7 @@
 #
 # This folder's git hash is the library's version, so keep everything that decides what gets built in here.
 set -euo pipefail
+from="$PWD"
 cd "$(dirname "$0")"
 
 ndk_version=27.3.13750724
@@ -24,7 +25,10 @@ if [ "${1:-}" = --ndk ]; then
   exit 0
 fi
 
-out="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+case "${1:?usage: build.sh <output.aar>}" in
+  /*) out="$1" ;;
+  *) out="$from/$1" ;;
+esac
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$ndk_version"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
