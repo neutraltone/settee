@@ -453,7 +453,7 @@ A film that fits in the free space is kept whole, and the rest of it is fetched 
 the parts farthest from it are deleted once more is held than the window needs (ADR 0014); skipping back to one
 fetches it again, and the player says so. The engine is `AnacrolixEngine`, over the Go code in `torrentlib/`,
 whose rules on what to keep, delete and fetch first (`torrentlib/window`) are tested without a network.
-Until #713, a `.pr` build can run `LibtorrentEngine` instead (`TorrentEngineChoice.kt`).
+A `.pr` build also logs its readings (`TorrentReadings.kt`, docs/PERFORMANCE.md).
 
 ### Retries are tuned for IPTV, not for CDNs
 

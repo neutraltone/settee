@@ -5,7 +5,6 @@
  */
 package app.opentv.player.torrent
 
-import android.annotation.SuppressLint
 import android.os.SystemClock
 import android.util.Log
 import app.opentv.BuildConfig
@@ -16,39 +15,27 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * The app's engine. A test build (`.pr`) can run the old one instead, to compare them (#712):
- * `adb shell setprop debug.settee.torrent libtorrent`, then force-stop Settee. It logs the same readings
- * from either. A release or debug build has no switch: [switchable] is false there.
+ * The app's engine. In a test build (`.pr`) it logs its readings too, for tuning the provisional limits on the
+ * Stick (docs/PERFORMANCE.md, "Torrent engine"); [logged] is false in a release or debug build.
  */
-fun torrentEngineFor(cache: TorrentCache, switchable: Boolean = BuildConfig.TORRENT_ENGINE_SWITCH): TorrentEngine {
-    if (!switchable) return AnacrolixEngine(cache)
-    val old = systemProperty("debug.settee.torrent") == "libtorrent"
-    Log.i(TAG, "Torrent engine: ${if (old) "libtorrent" else "anacrolix"}")
-    return TorrentReadingsLog(if (old) LibtorrentEngine(cache) else AnacrolixEngine(cache))
-}
+fun torrentEngineFor(cache: TorrentCache, logged: Boolean = BuildConfig.TORRENT_READINGS): TorrentEngine =
+    if (logged) TorrentReadingsLog(AnacrolixEngine(cache)) else AnacrolixEngine(cache)
 
 /**
  * In a test build, logs how long each torrent took from being asked for to its first picture, and how much
- * of that was waiting for the torrent (#712), whichever engine plays it. Null in any other build.
+ * of that was waiting for the torrent (#712). Null in any other build.
  */
-fun torrentStartLog(
-    switchable: Boolean = BuildConfig.TORRENT_ENGINE_SWITCH,
-): ((JourneyTimer.FinishedJourney) -> Unit)? = if (switchable) ::logStart else null
+fun torrentStartLog(logged: Boolean = BuildConfig.TORRENT_READINGS): ((JourneyTimer.FinishedJourney) -> Unit)? =
+    if (logged) ::logStart else null
 
 private fun logStart(start: JourneyTimer.FinishedJourney) {
     val waited = start.torrentMillis ?: return
     Log.i(TAG, "First picture after ${start.totalMillis} ms, $waited ms of it waiting for the torrent")
 }
 
-// Only android.os.SystemProperties reads one, and it isn't public. The shell can set debug.* without root.
-@SuppressLint("PrivateApi")
-private fun systemProperty(name: String): String? = runCatching {
-    Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as String
-}.getOrNull()
-
 /**
- * Logs what #712 compares, the same way for any [engine]: each read that waited half a second or more, and
- * every 10 seconds the total waited, peers, speed and the engine's own readings. Never a name or a hash.
+ * Logs each read of [engine] that waited half a second or more, and every 10 seconds the total waited, peers,
+ * speed and the engine's own readings. Never a name or a hash.
  */
 private class TorrentReadingsLog(private val engine: TorrentEngine) : TorrentEngine by engine {
     private val waited = AtomicLong()
