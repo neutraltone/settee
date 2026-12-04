@@ -2,7 +2,7 @@
 
 A torrent bigger than the free space on the box can't play in the engine Settee ships today (ADR 0012). ADR 0013 planned to fix that with two libtorrent copies that take turns. We will instead use **anacrolix/torrent** (Go, MPL-2.0, v1.64.0 when measured), because it can delete a piece that has been watched and fetch it again if the viewer skips back. One torrent and one set of peers then last for the whole film.
 
-This **replaces ADR 0012's choice of library and all of ADR 0013**. ADR 0012's other decisions stay: the `TorrentEngine` interface, Android 8.0 and up, ARM only, compressed native libraries, and nothing running between plays. Until #713, the app still ships libtorrent as well, which only a test build can switch to.
+This **replaces ADR 0012's choice of library and all of ADR 0013**. ADR 0012's other decisions stay: the `TorrentEngine` interface, Android 8.0 and up, ARM only, compressed native libraries, and nothing running between plays. libtorrent was removed from the app in #713.
 
 ## How it works
 
