@@ -413,6 +413,14 @@
     <string name="report_question_send">Gửi</string>
     <string name="report_question_dont_send">Không gửi</string>
     <string name="report_question_always_send">Luôn gửi</string>
+    <string name="help_button">Trợ giúp</string>
+    <string name="help_error">Lỗi này nghĩa là gì và nên thử điều gì.</string>
+    <string name="help_xtream">Cách thêm đăng nhập Xtream, từng bước một.</string>
+    <string name="help_m3u">Cách thêm danh sách phát M3U, từng bước một.</string>
+    <string name="help_stalker">Cách thêm cổng Stalker, từng bước một.</string>
+    <string name="help_settings">Chức năng của từng cài đặt.</string>
+    <string name="help_scan">Quét mã bằng điện thoại hoặc nhập địa chỉ này vào trình duyệt trên điện thoại.</string>
+    <string name="help_qr_desc">Mã QR của trang trợ giúp này</string>
     <string name="error_torrents_off">Torrent đang tắt. Bật trong Cài đặt, Tiện ích bổ sung để phát các mục này.</string>
     <string name="error_torrent_nobody_sharing">Hiện không ai chia sẻ torrent này nên không thể phát. Hãy chọn luồng khác.</string>
     <string name="error_torrent_no_space">Không đủ dung lượng trống để phát torrent này. Hãy chọn luồng nhỏ hơn hoặc giải phóng dung lượng.</string>

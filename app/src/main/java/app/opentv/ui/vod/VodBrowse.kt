@@ -8,10 +8,8 @@ package app.opentv.ui.vod
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -64,6 +62,7 @@ import app.opentv.data.repo.TitleCover
 import app.opentv.ui.Backdrop
 import app.opentv.ui.ErrorReporting
 import app.opentv.ui.ExpectedRows
+import app.opentv.ui.HelpActionButton
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.ReportButton
 import app.opentv.ui.ResumeItem
@@ -72,6 +71,7 @@ import app.opentv.ui.VodViewModel
 import app.opentv.ui.activityViewModelStoreOwner
 import app.opentv.ui.browseKey
 import app.opentv.ui.design.ActionButton
+import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.CategoriesSidebarWidth
 import app.opentv.ui.design.Message
@@ -627,7 +627,6 @@ private fun BrowseSidebar(
 
 private const val FOR_YOU = "for-you"
 private const val FIND_MAX_LENGTH = 40
-private val BUTTON_GAP = 12.dp
 
 @Composable
 internal fun EmptyBrowse(empty: VodEmpty) {
@@ -640,7 +639,7 @@ internal fun EmptyBrowse(empty: VodEmpty) {
             detail = empty.report?.detail ?: empty.reason.detailLine,
         ) {
             val tryAgain = remember { FocusRequester() }
-            Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
+            ButtonRow {
                 ActionButton(
                     stringResource(R.string.common_try_again),
                     empty.onRetry,
@@ -648,6 +647,7 @@ internal fun EmptyBrowse(empty: VodEmpty) {
                 )
                 ActionButton(stringResource(R.string.guide_edit_provider), empty.onEditProvider)
                 ReportButton(empty.report, returnTo = tryAgain)
+                HelpActionButton(empty.reason)
             }
         }
         is VodEmpty.WayForward -> Message(empty.body, title = empty.title) {

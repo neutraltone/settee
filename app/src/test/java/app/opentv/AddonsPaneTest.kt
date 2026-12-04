@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
@@ -157,6 +158,10 @@ class AddonsPaneTest {
         assertThat(keyboard.highlighted()).isTrue()
         assertThat(graph.settings.stremioAddons.value).isEmpty()
         captureScreen("settings_addons_failed")
+        compose.onNode(hasText("Save") and hasClickAction()).requestFocus()
+        compose.onNode(isFocused() and inWindow).performKeyInput { pressKey(Key.DirectionRight) }
+        compose.waitForIdle()
+        compose.assertHelpOpens("/docs/troubleshooting#A1")
     }
 
     @Test

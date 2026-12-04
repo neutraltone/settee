@@ -418,6 +418,14 @@
     <string name="report_question_send">إرسال</string>
     <string name="report_question_dont_send">عدم الإرسال</string>
     <string name="report_question_always_send">الإرسال دائمًا</string>
+    <string name="help_button">مساعدة</string>
+    <string name="help_error">ماذا يعني هذا الخطأ وما الذي يمكنك تجربته.</string>
+    <string name="help_xtream">كيفية إضافة تسجيل دخول Xtream، خطوة بخطوة.</string>
+    <string name="help_m3u">كيفية إضافة قائمة تشغيل M3U، خطوة بخطوة.</string>
+    <string name="help_stalker">كيفية إضافة بوابة Stalker، خطوة بخطوة.</string>
+    <string name="help_settings">ما يفعله كل إعداد.</string>
+    <string name="help_scan">امسح الرمز بهاتفك، أو اكتب هذا العنوان في متصفحه.</string>
+    <string name="help_qr_desc">رمز QR لصفحة المساعدة هذه</string>
     <string name="error_torrents_off">التورنت متوقف. شغّله من الإعدادات، الإضافات، لتشغيل هذه.</string>
     <string name="error_torrent_nobody_sharing">لا أحد يشارك هذا التورنت الآن، لذا لا يمكن تشغيله. اختر بثًا آخر.</string>
     <string name="error_torrent_no_space">لا توجد مساحة فارغة كافية لتشغيل هذا التورنت. اختر بثًا أصغر، أو أفرغ بعض المساحة.</string>

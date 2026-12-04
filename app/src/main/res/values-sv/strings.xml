@@ -414,6 +414,14 @@
     <string name="report_question_send">Skicka</string>
     <string name="report_question_dont_send">Skicka inte</string>
     <string name="report_question_always_send">Skicka alltid</string>
+    <string name="help_button">Hjälp</string>
+    <string name="help_error">Vad felet betyder och vad du kan prova.</string>
+    <string name="help_xtream">Så lägger du till en Xtream-inloggning, steg för steg.</string>
+    <string name="help_m3u">Så lägger du till en M3U-spellista, steg för steg.</string>
+    <string name="help_stalker">Så lägger du till en Stalker-portal, steg för steg.</string>
+    <string name="help_settings">Vad varje inställning gör.</string>
+    <string name="help_scan">Skanna koden med telefonen eller skriv den här adressen i dess webbläsare.</string>
+    <string name="help_qr_desc">QR-kod för den här hjälpsidan</string>
     <string name="error_torrents_off">Torrenter är avstängda. Slå på dem under Inställningar, Tillägg, för att spela upp dem.</string>
     <string name="error_torrent_nobody_sharing">Ingen delar den här torrenten just nu, så den kan inte spelas upp. Välj en annan ström.</string>
     <string name="error_torrent_no_space">Det finns inte tillräckligt med ledigt utrymme för den här torrenten. Välj en mindre ström eller frigör utrymme.</string>

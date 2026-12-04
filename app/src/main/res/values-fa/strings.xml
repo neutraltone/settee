@@ -414,6 +414,14 @@
     <string name="report_question_send">ارسال</string>
     <string name="report_question_dont_send">ارسال نشود</string>
     <string name="report_question_always_send">همیشه ارسال</string>
+    <string name="help_button">راهنما</string>
+    <string name="help_error">این خطا چه معنایی دارد و چه کاری را امتحان کنید.</string>
+    <string name="help_xtream">روش افزودن ورود Xtream، گام به گام.</string>
+    <string name="help_m3u">روش افزودن فهرست پخش M3U، گام به گام.</string>
+    <string name="help_stalker">روش افزودن درگاه Stalker، گام به گام.</string>
+    <string name="help_settings">کار هر تنظیم.</string>
+    <string name="help_scan">کد را با گوشی خود اسکن کنید یا این نشانی را در مرورگر آن بنویسید.</string>
+    <string name="help_qr_desc">کد QR این صفحهٔ راهنما</string>
     <string name="error_torrents_off">تورنت‌ها خاموش هستند. برای پخش این‌ها، آن‌ها را در تنظیمات، افزونه‌ها روشن کنید.</string>
     <string name="error_torrent_nobody_sharing">در حال حاضر کسی این تورنت را به اشتراک نمی‌گذارد، پس پخش نمی‌شود. جریان دیگری انتخاب کنید.</string>
     <string name="error_torrent_no_space">فضای خالی کافی برای پخش این تورنت نیست. جریان کوچک‌تری انتخاب کنید یا کمی فضا آزاد کنید.</string>

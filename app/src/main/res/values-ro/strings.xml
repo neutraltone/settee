@@ -415,6 +415,14 @@
     <string name="report_question_send">Trimite</string>
     <string name="report_question_dont_send">Nu trimite</string>
     <string name="report_question_always_send">Trimite mereu</string>
+    <string name="help_button">Ajutor</string>
+    <string name="help_error">Ce înseamnă această eroare și ce poți încerca.</string>
+    <string name="help_xtream">Cum adaugi o autentificare Xtream, pas cu pas.</string>
+    <string name="help_m3u">Cum adaugi o listă M3U, pas cu pas.</string>
+    <string name="help_stalker">Cum adaugi un portal Stalker, pas cu pas.</string>
+    <string name="help_settings">Ce face fiecare setare.</string>
+    <string name="help_scan">Scanează codul cu telefonul sau scrie această adresă în browserul lui.</string>
+    <string name="help_qr_desc">Codul QR al acestei pagini de ajutor</string>
     <string name="error_torrents_off">Torrentele sunt oprite. Pornește-le din Setări, Suplimente, ca să le redai.</string>
     <string name="error_torrent_nobody_sharing">Nimeni nu partajează acest torrent acum, așa că nu poate fi redat. Alege alt stream.</string>
     <string name="error_torrent_no_space">Nu este destul spațiu liber pentru a reda acest torrent. Alege un stream mai mic sau eliberează spațiu.</string>

@@ -413,6 +413,14 @@
     <string name="report_question_send">发送</string>
     <string name="report_question_dont_send">不发送</string>
     <string name="report_question_always_send">始终发送</string>
+    <string name="help_button">帮助</string>
+    <string name="help_error">此错误的含义以及可以尝试的办法。</string>
+    <string name="help_xtream">添加 Xtream 登录的分步说明。</string>
+    <string name="help_m3u">添加 M3U 播放列表的分步说明。</string>
+    <string name="help_stalker">添加 Stalker 门户的分步说明。</string>
+    <string name="help_settings">各项设置的作用。</string>
+    <string name="help_scan">用手机扫描二维码，或在手机浏览器中输入此地址。</string>
+    <string name="help_qr_desc">此帮助页面的二维码</string>
     <string name="error_torrents_off">种子已关闭。在设置的附加组件中开启后即可播放这些。</string>
     <string name="error_torrent_nobody_sharing">现在没有人分享这个种子，所以无法播放。请选择其他流。</string>
     <string name="error_torrent_no_space">可用空间不足，无法播放这个种子。请选择更小的流，或腾出一些空间。</string>

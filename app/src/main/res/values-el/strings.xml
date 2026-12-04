@@ -414,6 +414,14 @@
     <string name="report_question_send">Αποστολή</string>
     <string name="report_question_dont_send">Χωρίς αποστολή</string>
     <string name="report_question_always_send">Πάντα αποστολή</string>
+    <string name="help_button">Βοήθεια</string>
+    <string name="help_error">Τι σημαίνει αυτό το σφάλμα και τι να δοκιμάσετε.</string>
+    <string name="help_xtream">Πώς να προσθέσετε μια σύνδεση Xtream, βήμα προς βήμα.</string>
+    <string name="help_m3u">Πώς να προσθέσετε μια λίστα M3U, βήμα προς βήμα.</string>
+    <string name="help_stalker">Πώς να προσθέσετε μια πύλη Stalker, βήμα προς βήμα.</string>
+    <string name="help_settings">Τι κάνει κάθε ρύθμιση.</string>
+    <string name="help_scan">Σαρώστε τον κωδικό με το τηλέφωνό σας ή πληκτρολογήστε αυτή τη διεύθυνση στο πρόγραμμα περιήγησής του.</string>
+    <string name="help_qr_desc">Κωδικός QR για αυτή τη σελίδα βοήθειας</string>
     <string name="error_torrents_off">Τα torrent είναι απενεργοποιημένα. Ενεργοποιήστε τα στις Ρυθμίσεις, Πρόσθετα, για να τα παίξετε.</string>
     <string name="error_torrent_nobody_sharing">Κανείς δεν μοιράζεται αυτό το torrent αυτή τη στιγμή, οπότε δεν μπορεί να παιχτεί. Διαλέξτε άλλη ροή.</string>
     <string name="error_torrent_no_space">Δεν υπάρχει αρκετός ελεύθερος χώρος για αυτό το torrent. Διαλέξτε μικρότερη ροή ή ελευθερώστε χώρο.</string>

@@ -413,6 +413,14 @@
     <string name="report_question_send">ส่ง</string>
     <string name="report_question_dont_send">ไม่ส่ง</string>
     <string name="report_question_always_send">ส่งทุกครั้ง</string>
+    <string name="help_button">ช่วยเหลือ</string>
+    <string name="help_error">ข้อผิดพลาดนี้หมายถึงอะไรและควรลองทำอะไร</string>
+    <string name="help_xtream">วิธีเพิ่มการเข้าสู่ระบบ Xtream ทีละขั้นตอน</string>
+    <string name="help_m3u">วิธีเพิ่มเพลย์ลิสต์ M3U ทีละขั้นตอน</string>
+    <string name="help_stalker">วิธีเพิ่มพอร์ทัล Stalker ทีละขั้นตอน</string>
+    <string name="help_settings">การตั้งค่าแต่ละรายการทำอะไร</string>
+    <string name="help_scan">สแกนโค้ดด้วยโทรศัพท์ หรือพิมพ์ที่อยู่นี้ในเบราว์เซอร์ของโทรศัพท์</string>
+    <string name="help_qr_desc">คิวอาร์โค้ดของหน้าช่วยเหลือนี้</string>
     <string name="error_torrents_off">ทอร์เรนต์ปิดอยู่ เปิดได้ที่ การตั้งค่า ส่วนเสริม เพื่อเล่นรายการเหล่านี้</string>
     <string name="error_torrent_nobody_sharing">ตอนนี้ไม่มีใครแชร์ทอร์เรนต์นี้ จึงเล่นไม่ได้ เลือกสตรีมอื่น</string>
     <string name="error_torrent_no_space">พื้นที่ว่างไม่พอสำหรับเล่นทอร์เรนต์นี้ เลือกสตรีมที่เล็กกว่า หรือเพิ่มพื้นที่ว่าง</string>

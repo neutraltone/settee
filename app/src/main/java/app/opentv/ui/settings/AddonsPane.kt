@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.data.model.StremioAddon
+import app.opentv.ui.HelpButton
 import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.ListRow
 import app.opentv.ui.design.PanelRow
@@ -110,6 +111,7 @@ internal fun AddonsPane(viewModel: AddonsViewModel = viewModel()) {
                 viewModel.clearStatus()
             },
             error = failed?.let { it.error.sentence to it.error.detailLine },
+            errorAction = { failed?.let { HelpButton(it.error) } },
             beside = {
                 AddonsFromPhone(onDone = {
                     adding = false

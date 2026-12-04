@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -40,7 +41,7 @@ import androidx.compose.ui.unit.dp
  *
  * [error] is why a save that had to be checked elsewhere was turned down, as a sentence and its
  * detail line: the screen stays, with what was typed, so the viewer can fix it rather than type it
- * all again.
+ * all again. [errorAction] is that error's button, beside Save.
  *
  * [beside] is another way to give the same thing, drawn to the right of the box, such as a QR code
  * for a phone.
@@ -59,6 +60,7 @@ fun EntryScreen(
     allowBlank: Boolean = false,
     refusal: (String) -> String? = { null },
     error: Pair<String, String>? = null,
+    errorAction: (@Composable () -> Unit)? = null,
     beside: (@Composable () -> Unit)? = null,
 ) {
     val text = rememberTextFieldState(initial)
@@ -109,7 +111,10 @@ fun EntryScreen(
                     Text(it, SetteeType.Body, color = SetteeColors.QuietText)
                 }
                 Spacer(Modifier.height(SetteeSpace.RowGap))
-                ActionButton(saveLabel, onClick = save)
+                ButtonRow(alignment = Alignment.Start) {
+                    ActionButton(saveLabel, onClick = save)
+                    errorAction?.invoke()
+                }
             }
         }
         beside?.invoke()

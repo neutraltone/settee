@@ -161,6 +161,11 @@ class VodLoadFailedTest {
         awaitText(app.getString(R.string.common_try_again))
         assertNone(app.getString(R.string.vod_no_movies_provider))
         captureScreen("movies_load_failed")
+        enter("Movies")
+        compose.onNode(hasText(app.getString(R.string.common_try_again))).assertIsFocused()
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.assertHelpOpens("/docs/troubleshooting#C")
     }
 
     @Test

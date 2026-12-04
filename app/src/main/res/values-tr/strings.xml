@@ -414,6 +414,14 @@
     <string name="report_question_send">Gönder</string>
     <string name="report_question_dont_send">Gönderme</string>
     <string name="report_question_always_send">Her zaman gönder</string>
+    <string name="help_button">Yardım</string>
+    <string name="help_error">Bu hatanın anlamı ve neler denenebileceği.</string>
+    <string name="help_xtream">Xtream girişi nasıl eklenir, adım adım.</string>
+    <string name="help_m3u">M3U oynatma listesi nasıl eklenir, adım adım.</string>
+    <string name="help_stalker">Stalker portalı nasıl eklenir, adım adım.</string>
+    <string name="help_settings">Her ayarın ne yaptığı.</string>
+    <string name="help_scan">Kodu telefonunuzla tarayın veya bu adresi telefonun tarayıcısına yazın.</string>
+    <string name="help_qr_desc">Bu yardım sayfasının QR kodu</string>
     <string name="error_torrents_off">Torrentler kapalı. Bunları oynatmak için Ayarlar, Eklentiler bölümünden açın.</string>
     <string name="error_torrent_nobody_sharing">Şu anda bu torrenti kimse paylaşmıyor, bu yüzden oynatılamıyor. Başka bir yayın seçin.</string>
     <string name="error_torrent_no_space">Bu torrenti oynatmak için yeterli boş alan yok. Daha küçük bir yayın seçin veya yer açın.</string>

@@ -416,6 +416,14 @@
     <string name="report_question_send">Надіслати</string>
     <string name="report_question_dont_send">Не надсилати</string>
     <string name="report_question_always_send">Завжди надсилати</string>
+    <string name="help_button">Довідка</string>
+    <string name="help_error">Що означає ця помилка і що можна зробити.</string>
+    <string name="help_xtream">Як додати вхід Xtream, крок за кроком.</string>
+    <string name="help_m3u">Як додати плейлист M3U, крок за кроком.</string>
+    <string name="help_stalker">Як додати портал Stalker, крок за кроком.</string>
+    <string name="help_settings">Що робить кожне налаштування.</string>
+    <string name="help_scan">Відскануйте код телефоном або введіть цю адресу в його браузері.</string>
+    <string name="help_qr_desc">QR-код цієї сторінки довідки</string>
     <string name="error_torrents_off">Торенти вимкнено. Увімкніть їх у Налаштування, Доповнення, щоб відтворити.</string>
     <string name="error_torrent_nobody_sharing">Зараз цей торент ніхто не роздає, тому його не можна відтворити. Виберіть інший потік.</string>
     <string name="error_torrent_no_space">Недостатньо вільного місця для цього торента. Виберіть менший потік або звільніть місце.</string>

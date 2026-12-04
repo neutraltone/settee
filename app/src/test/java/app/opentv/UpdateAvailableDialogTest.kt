@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import android.view.KeyEvent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
@@ -149,6 +150,9 @@ class UpdateAvailableDialogTest {
         compose.onNodeWithText("Try again").assertIsFocused().performClick()
         assertThat(tries).isEqualTo(1)
         captureScreen("update_failed")
+        compose.pressKeyOnPanel(KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.pressKeyOnPanel(KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.assertHelpOpens("/docs/troubleshooting")
     }
 
     @Test

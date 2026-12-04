@@ -10,14 +10,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
+import app.opentv.core.ErrorCode
+import app.opentv.core.ViewerError
 import app.opentv.pairing.PairingServer
 import app.opentv.ui.onboarding.Listening
 import app.opentv.ui.onboarding.PairingConnecting
+import app.opentv.ui.onboarding.PairingFailed
 import app.opentv.ui.onboarding.PairingStarting
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +63,21 @@ class PhonePairingScreenTest {
 
         compose.onNodeWithText("192.168.0.14:41234/k7mx4ht").assertIsDisplayed()
         captureScreen("phone_pairing_listening")
+    }
+
+    @Test
+    fun `when pairing has stopped, Try again has the Highlight, with Help after Type it here`() {
+        compose.setTvContent {
+            PairingFailed(ViewerError("The code ran out.", "TimedOut", ErrorCode.D1), onTryAgain = {}, onTypeHere = {})
+        }
+
+        compose.onNodeWithText("Try again").assertIsFocused()
+        captureScreen("phone_pairing_failed")
+        repeat(2) {
+            compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+            compose.waitForIdle()
+        }
+        compose.assertHelpOpens("/docs/troubleshooting#D1")
     }
 
     @Test

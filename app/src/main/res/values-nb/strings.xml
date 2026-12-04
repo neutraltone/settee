@@ -414,6 +414,14 @@
     <string name="report_question_send">Send</string>
     <string name="report_question_dont_send">Ikke send</string>
     <string name="report_question_always_send">Send alltid</string>
+    <string name="help_button">Hjelp</string>
+    <string name="help_error">Hva denne feilen betyr, og hva du kan prøve.</string>
+    <string name="help_xtream">Slik legger du til en Xtream-innlogging, trinn for trinn.</string>
+    <string name="help_m3u">Slik legger du til en M3U-spilleliste, trinn for trinn.</string>
+    <string name="help_stalker">Slik legger du til en Stalker-portal, trinn for trinn.</string>
+    <string name="help_settings">Hva hver innstilling gjør.</string>
+    <string name="help_scan">Skann koden med telefonen, eller skriv denne adressen i nettleseren på den.</string>
+    <string name="help_qr_desc">QR-kode for denne hjelpesiden</string>
     <string name="error_torrents_off">Torrenter er slått av. Slå dem på under Innstillinger, Tillegg, for å spille dem av.</string>
     <string name="error_torrent_nobody_sharing">Ingen deler denne torrenten akkurat nå, så den kan ikke spilles av. Velg en annen strøm.</string>
     <string name="error_torrent_no_space">Det er ikke nok ledig plass til å spille av denne torrenten. Velg en mindre strøm, eller frigjør plass.</string>

@@ -5,13 +5,17 @@
  */
 package app.opentv
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.test.core.app.ApplicationProvider
 import app.opentv.core.ErrorWording
 import app.opentv.ui.DatabaseGate
@@ -133,6 +137,9 @@ class DatabaseGateTest {
         ).assertExists()
         compose.onNodeWithText("Check again").assertIsFocused()
         captureScreen("database_unreadable_no_update")
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        compose.waitForIdle()
+        compose.assertHelpOpens("/docs/troubleshooting#S1")
     }
 
     @Test

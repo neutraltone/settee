@@ -416,6 +416,14 @@
     <string name="report_question_send">Odeslat</string>
     <string name="report_question_dont_send">Neodesílat</string>
     <string name="report_question_always_send">Vždy odeslat</string>
+    <string name="help_button">Nápověda</string>
+    <string name="help_error">Co tato chyba znamená a co zkusit.</string>
+    <string name="help_xtream">Jak přidat přihlášení Xtream, krok za krokem.</string>
+    <string name="help_m3u">Jak přidat playlist M3U, krok za krokem.</string>
+    <string name="help_stalker">Jak přidat portál Stalker, krok za krokem.</string>
+    <string name="help_settings">Co dělá každé nastavení.</string>
+    <string name="help_scan">Naskenujte kód telefonem nebo zadejte tuto adresu do jeho prohlížeče.</string>
+    <string name="help_qr_desc">QR kód této stránky nápovědy</string>
     <string name="error_torrents_off">Torrenty jsou vypnuté. Zapněte je v Nastavení, Doplňky, abyste je mohli přehrát.</string>
     <string name="error_torrent_nobody_sharing">Tento torrent teď nikdo nesdílí, takže ho nelze přehrát. Vyberte jiný stream.</string>
     <string name="error_torrent_no_space">Na přehrání tohoto torrentu není dost volného místa. Vyberte menší stream nebo uvolněte místo.</string>

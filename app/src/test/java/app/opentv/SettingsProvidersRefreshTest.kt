@@ -22,6 +22,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Channel
 import app.opentv.data.model.Source
@@ -172,6 +173,41 @@ class SettingsProvidersRefreshTest {
         press(KeyEvent.KEYCODE_DPAD_DOWN)
         highlighted().assertTextContains(app().getString(R.string.report_button))
         captureScreen("settings_providers_refresh_failed_report")
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        // Saved with no code, as before there were any.
+        compose.assertHelpOpens("/docs/troubleshooting")
+        press(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP)
+        highlighted().assertTextContains("Refresh again")
+    }
+
+    @Test
+    fun `without Report, Help is Down from Refresh again, and the next Down leaves the failure`() {
+        storeChannels(saveProvider("Locked films on 464", loginRejected.copy(code = ErrorCode.C1)))
+        show()
+        waitFor("Locked films on 464")
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        compose.onNodeWithText("Refresh again").requestFocus()
+
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.assertHelpOpens("/docs/troubleshooting#C1")
+        captureScreen("settings_providers_refresh_failed_help")
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        highlighted().assertTextContains("Add a provider")
+    }
+
+    @Test
+    fun `when a failure clears from under its Help, the Highlight goes back to its provider`() {
+        saveProvider("First films on 464")
+        val id = saveProvider("Mended films on 464", loginRejected)
+        show()
+        waitFor("Mended films on 464")
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        compose.helpButton().requestFocus()
+
+        runBlocking { graph.sourceRepository.saveRefreshResult(id, null) }
+        compose.onAllNodes(hasText("Help")).assertCountEquals(0)
+
+        highlighted().assertTextContains("Mended films on 464")
     }
 
     @Test

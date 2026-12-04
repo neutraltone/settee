@@ -212,6 +212,14 @@
     <string name="report_question_send">Send</string>
     <string name="report_question_dont_send">Don\'t send</string>
     <string name="report_question_always_send">Always send</string>
+    <string name="help_button">Help</string>
+    <string name="help_error">What this error means and what to try.</string>
+    <string name="help_xtream">How to add an Xtream login, step by step.</string>
+    <string name="help_m3u">How to add an M3U playlist, step by step.</string>
+    <string name="help_stalker">How to add a Stalker portal, step by step.</string>
+    <string name="help_settings">What each setting does.</string>
+    <string name="help_scan">Scan the code with your phone, or type this address in its browser.</string>
+    <string name="help_qr_desc">QR code for this help page</string>
     <string name="settings_pane_about">About</string>
     <string name="settings_pane_about_hint">Settee\'s version, updates and licences</string>
     <string name="settings_row_on">On</string>

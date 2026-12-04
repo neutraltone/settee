@@ -8,7 +8,6 @@ package app.opentv.ui.channels
 import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,12 +61,14 @@ import app.opentv.data.repo.CategoryGroup
 import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
 import app.opentv.ui.ChannelsViewModel
+import app.opentv.ui.HelpActionButton
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.LocalShellCovered
 import app.opentv.ui.ProviderFailure
 import app.opentv.ui.ReportButton
 import app.opentv.ui.dayLabel
 import app.opentv.ui.design.ActionButton
+import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.CategoriesSidebarWidth
 import app.opentv.ui.design.Message
@@ -527,10 +528,11 @@ private fun LoadFailed(failure: ProviderFailure?, onRetry: () -> Unit, onEditPro
         detail = report?.detail ?: error.detailLine,
     ) {
         val tryAgain = remember { FocusRequester() }
-        Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
+        ButtonRow {
             ActionButton(stringResource(R.string.common_try_again), onRetry, Modifier.focusRequester(tryAgain))
             ActionButton(stringResource(R.string.guide_edit_provider), onEditProvider)
             ReportButton(report, returnTo = tryAgain)
+            HelpActionButton(error)
         }
     }
 }
@@ -548,4 +550,3 @@ private const val FAVOURITES = "pinned:favourites"
 private const val ALL_CHANNELS = "pinned:all"
 private const val FIND_MAX_LENGTH = 40
 private val GUIDE_GAP = 14.dp
-private val BUTTON_GAP = 12.dp

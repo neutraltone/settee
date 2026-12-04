@@ -57,6 +57,24 @@ capital letter and number, exactly as the app shows it. The letter is the area:
 
 The tables' Detail column is what follows the code; "none" there means the code is alone.
 
+## Help
+
+`help_button` (Help) is the last of an error's buttons, after Report, so the Highlight starts where it
+would without it. OK opens a Side Panel with `help_error`, the error's entry on the website's
+troubleshooting page as a QR code (`help_qr_desc`) and as an address, and `help_scan` saying what to do
+with them. An error saved before codes opens the top of that page. The app only draws the address, and
+never opens it. Back closes the panel, and the Highlight is back on Help. Where the error's own action is
+a list row, Help is the next thing Down after Report.
+
+An error whose buttons have nowhere to go has no Help:
+
+- the Live Preview tile, and a live channel's error without Try again;
+- the note over a film about its subtitles, and the external player's toast;
+- a list row's note and detail, and a recording's row;
+- a recording that couldn't be deleted, since any press clears the message;
+- Setup's summary, and the Diagnostics report's own text;
+- OpenSubtitles' allowance check under the account's name, unless it offers Sign in again.
+
 ## Error Reports
 
 An error that could be Settee's fault is reported (ADR 0010). It's never reported in a build without
@@ -65,8 +83,8 @@ Settee's Sentry key.
 - **Crash and error reports on:** Settee sends it as it's shown, once per failure on each screen while
   the app stays open, and the detail line ends " · " and `report_sent_to_settee` ("Sent to Settee").
   Nothing to press.
-- **Crash and error reports off:** `report_button` (Report) is the last button in the error's own row,
-  after Try again, Provider setup or Back, so the main action keeps the Highlight it starts with and
+- **Crash and error reports off:** `report_button` (Report) is in the error's own row, with only Help to
+  its right, after Try again, Provider setup or Back, so the main action keeps the Highlight it starts with and
   Report is Right along the row. Where the error's own action is a list row (a provider's Refresh again
   in Settings › Providers, OpenSubtitles' sign-in row), Report is the next thing Down from it. OK opens
   the Side Panel `report_question_title` (Send a report?), with `report_question_body` saying what's
@@ -84,7 +102,7 @@ Reported on:
 - playback: a film, episode or catch-up that stopped, and a live channel that failed
   ([Playback](#playback)). A live channel without Try again shows no Report, since the Highlight stays
   on the full-screen catcher, where Up and Down change channel, but is still sent while reports are
-  on. With Try again, Report is Right of it; Up, Down and the channel keys still change channel;
+  on. With Try again, Report and Help are Right of it; Up, Down and the channel keys still change channel;
 - Test connection and Save and load on a provider's form, Report after Save and load;
 - OpenSubtitles' sign-in ([OpenSubtitles](#opensubtitles)).
 

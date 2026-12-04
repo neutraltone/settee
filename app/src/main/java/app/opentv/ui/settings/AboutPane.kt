@@ -29,8 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.opentv.BuildConfig
 import app.opentv.R
+import app.opentv.core.HelpTopic
 import app.opentv.core.ServiceLocator
 import app.opentv.core.ViewerError
+import app.opentv.ui.HelpListRow
 import app.opentv.ui.design.ListRow
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
@@ -118,6 +120,7 @@ internal fun AboutPane(onOpenLicences: () -> Unit, checkForUpdate: UpdateCheck) 
         },
         opens = true,
     )
+    HelpListRow(HelpTopic.SETTINGS)
     ListRow(
         stringResource(R.string.about_licence_label),
         onClick = { context.openLink("https://www.gnu.org/licenses/gpl-3.0.html") },

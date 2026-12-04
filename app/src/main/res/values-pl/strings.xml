@@ -416,6 +416,14 @@
     <string name="report_question_send">Wyślij</string>
     <string name="report_question_dont_send">Nie wysyłaj</string>
     <string name="report_question_always_send">Zawsze wysyłaj</string>
+    <string name="help_button">Pomoc</string>
+    <string name="help_error">Co oznacza ten błąd i co można zrobić.</string>
+    <string name="help_xtream">Jak dodać login Xtream, krok po kroku.</string>
+    <string name="help_m3u">Jak dodać playlistę M3U, krok po kroku.</string>
+    <string name="help_stalker">Jak dodać portal Stalker, krok po kroku.</string>
+    <string name="help_settings">Do czego służy każde ustawienie.</string>
+    <string name="help_scan">Zeskanuj kod telefonem lub wpisz ten adres w jego przeglądarce.</string>
+    <string name="help_qr_desc">Kod QR tej strony pomocy</string>
     <string name="error_torrents_off">Torrenty są wyłączone. Włącz je w Ustawienia, Dodatki, aby je odtworzyć.</string>
     <string name="error_torrent_nobody_sharing">Nikt teraz nie udostępnia tego torrenta, więc nie można go odtworzyć. Wybierz inny strumień.</string>
     <string name="error_torrent_no_space">Brakuje wolnego miejsca, by odtworzyć ten torrent. Wybierz mniejszy strumień lub zwolnij trochę miejsca.</string>

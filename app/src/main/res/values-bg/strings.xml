@@ -414,6 +414,14 @@
     <string name="report_question_send">Изпрати</string>
     <string name="report_question_dont_send">Не изпращай</string>
     <string name="report_question_always_send">Винаги изпращай</string>
+    <string name="help_button">Помощ</string>
+    <string name="help_error">Какво означава тази грешка и какво да опитате.</string>
+    <string name="help_xtream">Как да добавите вход за Xtream, стъпка по стъпка.</string>
+    <string name="help_m3u">Как да добавите M3U плейлист, стъпка по стъпка.</string>
+    <string name="help_stalker">Как да добавите Stalker портал, стъпка по стъпка.</string>
+    <string name="help_settings">Какво прави всяка настройка.</string>
+    <string name="help_scan">Сканирайте кода с телефона си или въведете този адрес в браузъра му.</string>
+    <string name="help_qr_desc">QR код за тази помощна страница</string>
     <string name="error_torrents_off">Торентите са изключени. Включете ги от Настройки, Добавки, за да пуснете тези.</string>
     <string name="error_torrent_nobody_sharing">В момента никой не споделя този торент, така че не може да се пусне. Изберете друг поток.</string>
     <string name="error_torrent_no_space">Няма достатъчно свободно място за този торент. Изберете по-малък поток или освободете място.</string>

@@ -415,6 +415,14 @@
     <string name="report_question_send">Envoyer</string>
     <string name="report_question_dont_send">Ne pas envoyer</string>
     <string name="report_question_always_send">Toujours envoyer</string>
+    <string name="help_button">Aide</string>
+    <string name="help_error">Ce que signifie cette erreur et quoi essayer.</string>
+    <string name="help_xtream">Comment ajouter un identifiant Xtream, étape par étape.</string>
+    <string name="help_m3u">Comment ajouter une playlist M3U, étape par étape.</string>
+    <string name="help_stalker">Comment ajouter un portail Stalker, étape par étape.</string>
+    <string name="help_settings">À quoi sert chaque réglage.</string>
+    <string name="help_scan">Scannez le code avec votre téléphone ou saisissez cette adresse dans son navigateur.</string>
+    <string name="help_qr_desc">Code QR de cette page d’aide</string>
     <string name="error_torrents_off">Les torrents sont désactivés. Activez-les dans Paramètres, Modules, pour les lire.</string>
     <string name="error_torrent_nobody_sharing">Personne ne partage ce torrent pour le moment, il ne peut donc pas être lu. Choisissez un autre flux.</string>
     <string name="error_torrent_no_space">Il n\'y a pas assez d\'espace libre pour lire ce torrent. Choisissez un flux plus petit ou libérez de l\'espace.</string>

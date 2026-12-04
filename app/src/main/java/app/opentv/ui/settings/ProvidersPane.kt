@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import app.opentv.R
 import app.opentv.core.ReportedSource
 import app.opentv.core.findActivity
 import app.opentv.data.model.Source
+import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.SourcesViewModel
 import app.opentv.ui.design.ErrorMessage
@@ -68,12 +70,14 @@ internal fun ProvidersPane(
             val row = screenRow(providerRow(source.id)) { onEditProvider(source.id) }
             val failure = failures[source.id]?.error
             var againHighlighted by remember { mutableStateOf(false) }
-            // Read as the failure goes, before Refresh again leaves: with the Highlight on it, Compose
+            var buttonsHighlighted by remember { mutableStateOf(false) }
+            // Read as the failure goes, before its row and buttons leave: with the Highlight on one, Compose
             // would hand it to the top of the list, so it goes back to this provider's row instead.
-            val giveBack = failure == null && againHighlighted
+            val giveBack = failure == null && (againHighlighted || buttonsHighlighted)
             LaunchedEffect(failure) {
                 if (!giveBack) return@LaunchedEffect
                 againHighlighted = false
+                buttonsHighlighted = false
                 withFrameNanos {}
                 runCatching { row.requester.requestFocus() }
             }
@@ -88,6 +92,7 @@ internal fun ProvidersPane(
                 val report = rememberErrorReport(failure, ReportedSource.of(source.kind))
                 val again = remember { FocusRequester() }
                 val reportFocus = remember { FocusRequester() }
+                val helpFocus = remember { FocusRequester() }
                 // Lined up with the row's label, and kept under it, so it reads as that provider's.
                 ErrorMessage(
                     failure.sentence,
@@ -102,13 +107,19 @@ internal fun ProvidersPane(
                     modifier = Modifier
                         .focusRequester(again)
                         // Said outright: left to itself, Down picks the next row, being in line with it,
-                        // over Report, which sits to the left under its label.
-                        .focusProperties { if (report?.offered == true) down = reportFocus }
+                        // over the buttons, which sit to the left under its label.
+                        .focusProperties { down = if (report?.offered == true) reportFocus else helpFocus }
                         .onFocusChanged { againHighlighted = it.isFocused },
                 )
-                // The error's own action here is a row, so Report is the next thing Down from it.
-                Column(Modifier.padding(horizontal = ListRowInset)) {
+                // The error's own action here is a row, so Report is the next thing Down from it, then Help.
+                Column(
+                    Modifier
+                        .padding(horizontal = ListRowInset)
+                        .onFocusChanged { buttonsHighlighted = it.hasFocus },
+                    verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+                ) {
                     ReportButton(report, returnTo = again, Modifier.focusRequester(reportFocus))
+                    HelpButton(failure, Modifier.focusRequester(helpFocus))
                 }
             }
         }
@@ -153,6 +164,8 @@ internal fun ProvidersPane(
         })
     }
 }
+
+private val BUTTON_GAP = 8.dp
 
 /** A provider's row, as [SettingsMemory.openedRow] names it. */
 internal fun providerRow(sourceId: Long) = "provider:$sourceId"

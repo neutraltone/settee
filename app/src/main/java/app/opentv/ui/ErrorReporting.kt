@@ -108,7 +108,7 @@ fun rememberErrorReport(error: ViewerError?, source: ReportedSource?): ErrorRepo
 }
 
 /**
- * Report, the last button in [reporting]'s error's row while it's [offered][ErrorReporting.offered]:
+ * Report, the last button but Help in [reporting]'s error's row while it's [offered][ErrorReporting.offered]:
  * OK asks in a Side Panel whether to send it. Once it's sent, Report goes, and the Highlight goes to
  * [returnTo], the error's main action (Try again, or its first button), rather than nowhere.
  */

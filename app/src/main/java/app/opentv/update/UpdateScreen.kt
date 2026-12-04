@@ -28,6 +28,7 @@ import app.opentv.R
 import app.opentv.core.ErrorWording
 import app.opentv.core.ServiceLocator
 import app.opentv.core.ViewerError
+import app.opentv.ui.HelpPanelRow
 import app.opentv.ui.design.AerialTv
 import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.ErrorMessage
@@ -159,6 +160,7 @@ fun UpdateFailedPanel(reason: ViewerError, onTryAgain: () -> Unit, onClose: () -
         )
         PanelRow(stringResource(R.string.common_try_again), onClick = onTryAgain)
         PanelRow(stringResource(R.string.update_close), onClick = onClose)
+        HelpPanelRow(reason)
     }
 }
 

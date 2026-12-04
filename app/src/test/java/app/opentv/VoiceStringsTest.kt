@@ -99,6 +99,15 @@ class VoiceStringsTest {
     }
 
     @Test
+    fun `Help's words have a translation in every language`() {
+        val help = english.keys.filter { it.startsWith("help_") }
+        assertWithMessage("Help's strings").that(help).hasSize(8)
+        val missing = locales.flatMap { (locale, strings) -> (help - strings.keys).map { "$locale/$it" } }
+
+        assertWithMessage("Help's strings with no translation").that(missing).isEmpty()
+    }
+
+    @Test
     fun `no error or empty state has an em dash or an exclamation mark, in any language`() {
         val offenders = locales.flatMap { (locale, strings) ->
             voiceKeys.mapNotNull { key ->

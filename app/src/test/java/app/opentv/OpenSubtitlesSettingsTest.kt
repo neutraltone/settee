@@ -151,6 +151,11 @@ class OpenSubtitlesSettingsTest {
 
         waitFor("OpenSubtitles didn't accept that username or password. Check them and try again.")
         assertThat(openSubtitles.account.signedInAs.value).isNull()
+        // Never reported, so Help is the first thing Down.
+        compose.onNodeWithTag(OPENSUBTITLES_SIGN_IN_HERE_TAG).assertIsFocused()
+        captureScreen("settings_opensubtitles_sign_in_failed")
+        press(Key.DirectionDown)
+        compose.assertHelpOpens("/docs/troubleshooting#B")
     }
 
     @Test
@@ -166,6 +171,8 @@ class OpenSubtitlesSettingsTest {
         captureScreen("settings_opensubtitles_sign_in_failed_report")
         press(Key.DirectionDown)
         row(report).assertIsFocused()
+        press(Key.DirectionDown)
+        compose.assertHelpOpens("/docs/troubleshooting#B")
     }
 
     /** Signed in, then OpenSubtitles turns down the token and the saved password alike. */
@@ -263,10 +270,12 @@ class OpenSubtitlesSettingsTest {
         press(Key.DirectionRight)
         row("Sign in again").assertIsFocused()
         press(Key.DirectionDown)
+        compose.assertHelpOpens("/docs/troubleshooting#B")
+        press(Key.DirectionDown)
         row("Sign out").assertIsFocused()
         press(Key.DirectionDown)
         row("Fetch missing subtitles by themselves").assertIsFocused()
-        press(Key.DirectionUp, times = 2)
+        press(Key.DirectionUp, times = 3)
         row("Sign in again").assertIsFocused()
     }
 

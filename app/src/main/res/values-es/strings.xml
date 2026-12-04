@@ -415,6 +415,14 @@
     <string name="report_question_send">Enviar</string>
     <string name="report_question_dont_send">No enviar</string>
     <string name="report_question_always_send">Enviar siempre</string>
+    <string name="help_button">Ayuda</string>
+    <string name="help_error">Qué significa este error y qué puedes probar.</string>
+    <string name="help_xtream">Cómo añadir un acceso Xtream, paso a paso.</string>
+    <string name="help_m3u">Cómo añadir una lista M3U, paso a paso.</string>
+    <string name="help_stalker">Cómo añadir un portal Stalker, paso a paso.</string>
+    <string name="help_settings">Qué hace cada ajuste.</string>
+    <string name="help_scan">Escanea el código con tu teléfono o escribe esta dirección en su navegador.</string>
+    <string name="help_qr_desc">Código QR de esta página de ayuda</string>
     <string name="error_torrents_off">Los torrents están desactivados. Actívalos en Ajustes, Complementos, para reproducirlos.</string>
     <string name="error_torrent_nobody_sharing">Ahora mismo nadie comparte este torrent, así que no se puede reproducir. Elige otra fuente.</string>
     <string name="error_torrent_no_space">No hay suficiente espacio libre para reproducir este torrent. Elige una fuente más pequeña o libera espacio.</string>

@@ -29,6 +29,7 @@ import app.opentv.core.ofOpenSubtitles
 import app.opentv.data.model.SubtitleKind
 import app.opentv.data.remote.OpenSubtitlesFailure
 import app.opentv.data.remote.SubtitleResult
+import app.opentv.ui.HelpButton
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
@@ -96,7 +97,7 @@ internal fun OpenSubtitlesResultsPanel(
             },
         )
     }
-    val problem = downloadFailure ?: problemIn(results)
+    val problem = (downloadFailure ?: problemIn(results))?.let(wording::ofOpenSubtitles)
     val waiting = waitingFor(results)?.let { stringResource(it) }
     PlayerChoicePanel(
         title = stringResource(R.string.opensubtitles_name),
@@ -107,16 +108,16 @@ internal fun OpenSubtitlesResultsPanel(
         empty = waiting ?: "",
         footer = {
             problem?.let {
-                val error = wording.ofOpenSubtitles(it)
                 ErrorMessage(
-                    error.sentence,
-                    error.detailLine,
+                    it.sentence,
+                    it.detailLine,
                     Modifier.padding(bottom = 12.dp),
                     textAlign = TextAlign.Start,
                 )
             }
             Text(stringResource(R.string.opensubtitles_attribution), SetteeType.Body, color = SetteeColors.QuietText)
         },
+        footerAction = problem?.let { { HelpButton(it) } },
     )
 }
 

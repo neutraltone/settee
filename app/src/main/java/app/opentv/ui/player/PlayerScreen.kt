@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -83,6 +82,7 @@ import app.opentv.data.repo.toRecord
 import app.opentv.player.PlaybackQueue
 import app.opentv.player.PlayerController
 import app.opentv.player.SettledChannel
+import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.design.AerialTv
 import app.opentv.ui.design.ErrorMessage
@@ -448,11 +448,11 @@ fun LivePlayerContent(
     val rootFocus = remember { FocusRequester() }
     val listFocus = remember { FocusRequester() }
     val retryFocus = remember { FocusRequester() }
-    // Where the Highlight is on a retryable error, for Report beside Try again (ADR 0010): the key
-    // handler sees Left, Right and OK first, and only leaves them to the buttons when it knows.
+    // Where the Highlight is on a retryable error, for Report (ADR 0010) and Help beside Try again: the
+    // key handler sees Left, Right and OK first, and only leaves them to the buttons when it knows.
     var errorHighlighted by remember { mutableStateOf(false) }
     var retryHighlighted by remember { mutableStateOf(false) }
-    var reportOffered by remember { mutableStateOf(false) }
+    var helpHighlighted by remember { mutableStateOf(false) }
 
     // While live TV is paused, how long until the forward buffer is full and the pause can't hold.
     var pauseLeftMillis by remember { mutableLongStateOf(0L) }
@@ -514,10 +514,10 @@ fun LivePlayerContent(
         overlayOpen = channelListVisible || panel != PlayerPanel.NONE,
         controlsVisible = controlsVisible,
         retryableError = (controller.state.value as? PlayerController.State.Error)?.canRetry == true,
-        report = when {
-            !reportOffered -> ReportPlace.NONE
-            errorHighlighted && !retryHighlighted -> ReportPlace.HIGHLIGHTED
-            else -> ReportPlace.BESIDE_TRY_AGAIN
+        errorButton = when {
+            !errorHighlighted || retryHighlighted -> ErrorButton.TRY_AGAIN
+            helpHighlighted -> ErrorButton.HELP
+            else -> ErrorButton.REPORT
         },
     )
 
@@ -591,10 +591,9 @@ fun LivePlayerContent(
     // aren't here: they're dialogs, with focus of their own, and this window's waits for them.
     val retryError = (state as? PlayerController.State.Error)?.takeIf { it.canRetry }
     val reportedSource by controller.reportedSource.collectAsState()
-    // Every failure is reported while reports are on; Report itself only beside Try again, since
-    // without it the Highlight stays on the full-screen catcher and couldn't reach it.
+    // Every failure is reported while reports are on; Report itself, and Help, only beside Try again,
+    // since without it the Highlight stays on the full-screen catcher and couldn't reach them.
     val report = rememberErrorReport((state as? PlayerController.State.Error)?.reason, reportedSource)
-    SideEffect { reportOffered = retryError != null && report?.offered == true }
     val focusOn = when {
         channelListVisible -> listFocus
         controlsVisible -> if (panel != PlayerPanel.NONE) panelFocus else barReturn
@@ -816,6 +815,10 @@ fun LivePlayerContent(
                                                 .onFocusChanged { retryHighlighted = it.isFocused },
                                         )
                                         ReportButton(report, returnTo = retryFocus)
+                                        HelpButton(
+                                            current.reason,
+                                            Modifier.onFocusChanged { helpHighlighted = it.isFocused },
+                                        )
                                     }
                                 }
                             } else {

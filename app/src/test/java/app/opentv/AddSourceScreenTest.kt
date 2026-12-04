@@ -213,6 +213,9 @@ class AddSourceScreenTest {
         device.remote(KeyEvent.KEYCODE_DPAD_RIGHT)
         device.remote(KeyEvent.KEYCODE_DPAD_RIGHT)
         compose.onNode(isFocused()).assertTextContains(app.getString(R.string.report_button))
+        device.remote(KeyEvent.KEYCODE_DPAD_RIGHT)
+        // The form's own Help comes first on the screen, beside its title.
+        compose.assertHelpOpens("/docs/troubleshooting#C5") { compose.helpButton(nth = 1) }
     }
 
     @Test
@@ -327,7 +330,7 @@ class AddSourceScreenTest {
             downs = 0,
             shown = listOf("Server address", "Username", "Password"),
             hidden = listOf("Playlist URL", "Portal URL", "MAC address"),
-            screenshot = "add_source_form_xtream",
+            guide = "xtream",
         )
     }
 
@@ -338,7 +341,7 @@ class AddSourceScreenTest {
             downs = 1,
             shown = listOf("Playlist URL"),
             hidden = listOf("Server address", "Username", "Password", "Portal URL", "MAC address"),
-            screenshot = "add_source_form_m3u",
+            guide = "m3u",
         )
     }
 
@@ -349,7 +352,7 @@ class AddSourceScreenTest {
             downs = 2,
             shown = listOf("Portal URL", "MAC address"),
             hidden = listOf("Server address", "Username", "Password", "Playlist URL"),
-            screenshot = "add_source_form_stalker",
+            guide = "stalker",
         )
     }
 
@@ -370,13 +373,7 @@ class AddSourceScreenTest {
     }
 
     /** Opens [option] with the remote from the page, [downs] rows below the first, and checks its form. */
-    private fun opensItsOwnForm(
-        option: String,
-        downs: Int,
-        shown: List<String>,
-        hidden: List<String>,
-        screenshot: String,
-    ) {
+    private fun opensItsOwnForm(option: String, downs: Int, shown: List<String>, hidden: List<String>, guide: String) {
         show()
         repeat(downs) { device.remote(KeyEvent.KEYCODE_DPAD_DOWN) }
         compose.onNodeWithText(option).assertIsFocused()
@@ -387,7 +384,14 @@ class AddSourceScreenTest {
         hidden.forEach { compose.onNodeWithText(it).assertDoesNotExist() }
         // Advanced starts collapsed.
         compose.onNodeWithText("User-Agent").assertDoesNotExist()
-        captureScreen(screenshot)
+        captureScreen("add_source_form_$guide")
+
+        // The name still has the Highlight: Help is Up from it.
+        assertThat(device.highlighted(device.box())).isTrue()
+        device.remote(KeyEvent.KEYCODE_DPAD_UP)
+        compose.assertHelpOpens("/docs/providers/$guide")
+        device.remote(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertThat(device.highlighted(device.box())).isTrue()
 
         Espresso.pressBack()
 

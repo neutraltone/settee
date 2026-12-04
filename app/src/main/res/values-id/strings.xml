@@ -413,6 +413,14 @@
     <string name="report_question_send">Kirim</string>
     <string name="report_question_dont_send">Jangan kirim</string>
     <string name="report_question_always_send">Selalu kirim</string>
+    <string name="help_button">Bantuan</string>
+    <string name="help_error">Arti kesalahan ini dan apa yang bisa dicoba.</string>
+    <string name="help_xtream">Cara menambahkan login Xtream, langkah demi langkah.</string>
+    <string name="help_m3u">Cara menambahkan playlist M3U, langkah demi langkah.</string>
+    <string name="help_stalker">Cara menambahkan portal Stalker, langkah demi langkah.</string>
+    <string name="help_settings">Kegunaan setiap pengaturan.</string>
+    <string name="help_scan">Pindai kode dengan ponsel Anda, atau ketik alamat ini di browsernya.</string>
+    <string name="help_qr_desc">Kode QR untuk halaman bantuan ini</string>
     <string name="error_torrents_off">Torrent nonaktif. Aktifkan di Pengaturan, Add-on, untuk memutarnya.</string>
     <string name="error_torrent_nobody_sharing">Tidak ada yang membagikan torrent ini sekarang, jadi tidak bisa diputar. Pilih stream lain.</string>
     <string name="error_torrent_no_space">Ruang kosong tidak cukup untuk memutar torrent ini. Pilih stream yang lebih kecil, atau kosongkan ruang.</string>

@@ -41,9 +41,11 @@ import app.opentv.data.remote.OpenSubtitlesSession
 import app.opentv.data.repo.OpenSubtitles
 import app.opentv.data.repo.OpenSubtitlesAccount
 import app.opentv.pairing.PairingServer
+import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.ListRow
+import app.opentv.ui.design.ListRowInset
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
@@ -88,6 +90,9 @@ internal fun OpenSubtitlesPane(openSubtitles: OpenSubtitles) {
                     opens = true,
                     modifier = Modifier.focusRequester(signInAgain),
                 )
+                // A sign-in that failed has a Help of its own.
+                val problem = entry.accountProblem.takeIf { entry.problem == null }
+                problem?.let { HelpButton(it, Modifier.padding(start = ListRowInset)) }
                 SignInStatus(entry.signingIn, entry.problem, returnTo = signInAgain)
             }
             ListRow(stringResource(R.string.opensubtitles_sign_out), onClick = account::signOut)
@@ -294,8 +299,8 @@ private fun SignInWindows(
 
 /**
  * Signing in, or why the last try failed, in space that's always there so nothing below moves. A
- * failure that could be Settee's has Report under it, the only button of its own, and once it's been
- * sent the Highlight goes back to the sign-in row above, [returnTo].
+ * failure has Help under it, after Report where it could be Settee's. Once it's been sent the Highlight
+ * goes back to the sign-in row above, [returnTo].
  */
 @Composable
 private fun SignInStatus(signingIn: Boolean, problem: ViewerError?, returnTo: FocusRequester) =
@@ -316,8 +321,13 @@ private fun SignInStatus(signingIn: Boolean, problem: ViewerError?, returnTo: Fo
                     report?.detail ?: it.detailLine,
                     Modifier.padding(top = 12.dp),
                     textAlign = TextAlign.Start,
-                    // Kept once Report goes, so it can hand the Highlight back.
-                    actions = report?.let { { ReportButton(it, returnTo) } },
+                    actions = {
+                        // Under each other: the error's action is the row above, so they follow it Down.
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ReportButton(report, returnTo)
+                            HelpButton(it)
+                        }
+                    },
                 )
             }
         }

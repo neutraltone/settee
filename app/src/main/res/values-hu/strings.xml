@@ -414,6 +414,14 @@
     <string name="report_question_send">Küldés</string>
     <string name="report_question_dont_send">Ne küldje</string>
     <string name="report_question_always_send">Mindig küldje</string>
+    <string name="help_button">Súgó</string>
+    <string name="help_error">Mit jelent ez a hiba, és mivel próbálkozhatsz.</string>
+    <string name="help_xtream">Xtream-bejelentkezés hozzáadása lépésről lépésre.</string>
+    <string name="help_m3u">M3U lejátszási lista hozzáadása lépésről lépésre.</string>
+    <string name="help_stalker">Stalker portál hozzáadása lépésről lépésre.</string>
+    <string name="help_settings">Mire valók az egyes beállítások.</string>
+    <string name="help_scan">Olvasd be a kódot a telefonoddal, vagy írd be ezt a címet a böngészőjébe.</string>
+    <string name="help_qr_desc">A súgóoldal QR-kódja</string>
     <string name="error_torrents_off">A torrentek ki vannak kapcsolva. Kapcsold be őket a Beállítások, Bővítmények alatt a lejátszáshoz.</string>
     <string name="error_torrent_nobody_sharing">Ezt a torrentet most senki sem osztja meg, ezért nem játszható le. Válassz másik streamet.</string>
     <string name="error_torrent_no_space">Nincs elég szabad hely a torrent lejátszásához. Válassz kisebb streamet, vagy szabadíts fel helyet.</string>

@@ -25,8 +25,8 @@ const val ERROR_DETAIL_TAG = "error_detail"
  * Takes plain strings, so it never decides what a failure says: docs/ERRORS.md lists that.
  *
  * [actions] are the error's own buttons, such as Try again, as one row under the detail line.
- * An error that could be Settee's adds Report as the last of them, and once it's been reported its
- * caller says so at the end of the [detail] (ADR 0010): neither is this one's to word.
+ * An error that could be Settee's adds Report, and once it's been reported its caller says so at the
+ * end of the [detail] (ADR 0010): neither is this one's to word. Help is the last of them (#305).
  */
 @Composable
 fun ErrorMessage(

@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
@@ -242,6 +243,10 @@ class VodOpenSubtitlesTest {
         assertThat(sentence.bottom).isAtMost(detail.top)
         assertThat(detail.bottom).isAtMost(credit.top)
         captureScreen("opensubtitles_results_failed")
+        // Off the message, which has the Highlight, and onto its Help.
+        compose.onNode(isFocused()).assert(hasText(app.getString(R.string.error_opensubtitles_trouble)))
+        press(Key.DirectionDown)
+        compose.assertHelpOpens("/docs/troubleshooting#B")
     }
 
     @Test
