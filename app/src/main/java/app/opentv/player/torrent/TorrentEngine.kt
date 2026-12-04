@@ -5,6 +5,7 @@
  */
 package app.opentv.player.torrent
 
+import app.opentv.core.freeSpaceText
 import java.io.IOException
 import kotlinx.coroutines.flow.StateFlow
 
@@ -42,6 +43,11 @@ interface TorrentEngine {
     fun stop()
 }
 
+/** An engine with readings of its own, for a test build's log. */
+interface MeasuredTorrentEngine {
+    fun readings(): String
+}
+
 /**
  * One file of a torrent, as an add-on's stream gives it: the info hash (40 hex characters), the
  * file's index in the torrent (null when the add-on leaves it to the largest file, as Stremio does),
@@ -72,9 +78,15 @@ sealed interface TorrentStatus {
 
     /**
      * The file is known and there's room for it; reads can begin. [bytesPerSecond] is how fast it's
-     * arriving, null until it has been measured.
+     * arriving, null until it has been measured. [fetchingAgain] while the player waits for a part that
+     * was cleared to make room.
      */
-    data class Ready(val fileSize: Long, val peers: Int, val bytesPerSecond: Long? = null) : TorrentStatus {
+    data class Ready(
+        val fileSize: Long,
+        val peers: Int,
+        val bytesPerSecond: Long? = null,
+        val fetchingAgain: Boolean = false,
+    ) : TorrentStatus {
         /**
          * Whether it's arriving slower than a film [durationMillis] long plays, on average across the
          * file: false while either is unknown.
@@ -98,7 +110,7 @@ enum class TorrentFailure {
     /** Nobody was found sharing the file. */
     NOBODY_SHARING,
 
-    /** The file is bigger than the cache cap, or than the free space less what's kept back. */
+    /** Neither the film nor the window around the viewer fits in the free space less what's kept back. */
     NOT_ENOUGH_SPACE,
 
     /** People were found, but the torrent's file list didn't arrive in time. */
@@ -110,6 +122,9 @@ enum class TorrentFailure {
     /** The library reported an error of its own, in [TorrentStatus.Failed.detail]. */
     ENGINE_ERROR,
 }
+
+/** The detail for [TorrentFailure.NOT_ENOUGH_SPACE]: the free space the box must have before it plays. */
+fun needsSpaceDetail(bytes: Long): String = "needs ${freeSpaceText(bytes)} free"
 
 /** A read that couldn't finish because the torrent failed or was stopped. */
 class TorrentReadException(message: String) : IOException(message)

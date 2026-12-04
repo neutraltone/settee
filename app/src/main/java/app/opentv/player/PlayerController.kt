@@ -300,7 +300,7 @@ class PlayerController(
             val custom = buildMap<String, androidx.media3.datasource.DataSource.Factory> {
                 options.smbDataSourceFactory?.let { put("smb", it) }
                 options.growingDataSourceFactory?.let { put("optvrec", it) }
-                options.torrentEngine?.let { put("magnet", TorrentDataSource.Factory(it)) }
+                options.torrentEngine?.let { put("magnet", TorrentDataSource.Factory(it, options.journeys)) }
             }
             if (custom.isEmpty()) default else RoutingDataSourceFactory(default, custom)
         }

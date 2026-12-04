@@ -214,6 +214,10 @@ jobs:
       - name: Launcher artwork tests
         run: python3 -m unittest discover -s tools/launcher-art
 
+      # Without it, changed Go code would merge while the app kept using the old library.
+      - name: Torrent library is the one built from this code
+        run: tools/torrentlib/check-pin.sh
+
   gitleaks:
     name: gitleaks
     runs-on: ubuntu-latest

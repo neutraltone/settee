@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.media3.common.C
+import app.opentv.player.torrent.FakeTorrentEngine
 import app.opentv.player.torrent.TorrentStatus
 import app.opentv.ui.vod.TorrentProgress
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,7 +78,27 @@ class TorrentProgressTest {
         compose.onNodeWithText(SLOW).assertDoesNotExist()
     }
 
+    @Test
+    fun `a part that was cleared says it's being fetched again, beside the count`() {
+        val engine = FakeTorrentEngine(ByteArray(64))
+        engine.becomeReady(peers = 6, fetchingAgain = true)
+        compose.setTvContent { Column { TorrentProgress(engine.status, durationMillis = { durationMillis }) } }
+
+        compose.onNodeWithText("Fetching it from 6 people").assertIsDisplayed()
+        compose.onNodeWithText(AGAIN).assertIsDisplayed()
+        captureScreen("vod_player_torrent_fetching_again")
+    }
+
+    @Test
+    fun `a part arriving for the first time says nothing about fetching again`() {
+        status.value = arriving(1_500_000)
+        show()
+
+        compose.onNodeWithText(AGAIN).assertDoesNotExist()
+    }
+
     private companion object {
+        const val AGAIN = "This part was cleared to make room, so it's being fetched again."
         const val SLOW =
             "It's arriving slower than it plays, so it will keep stopping. A smaller copy may play smoothly."
     }
