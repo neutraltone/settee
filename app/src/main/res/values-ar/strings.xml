@@ -428,6 +428,7 @@
     <string name="help_xtream">كيفية إضافة تسجيل دخول Xtream، خطوة بخطوة.</string>
     <string name="help_m3u">كيفية إضافة قائمة تشغيل M3U، خطوة بخطوة.</string>
     <string name="help_stalker">كيفية إضافة بوابة Stalker، خطوة بخطوة.</string>
+    <string name="help_stremio">كيفية إضافة إضافة Stremio، وما يمكنها تشغيله.</string>
     <string name="help_settings">ما يفعله كل إعداد.</string>
     <string name="help_scan">امسح الرمز بهاتفك، أو اكتب هذا العنوان في متصفحه.</string>
     <string name="help_qr_desc">رمز QR لصفحة المساعدة هذه</string>

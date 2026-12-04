@@ -424,6 +424,7 @@
     <string name="help_xtream">Så lägger du till en Xtream-inloggning, steg för steg.</string>
     <string name="help_m3u">Så lägger du till en M3U-spellista, steg för steg.</string>
     <string name="help_stalker">Så lägger du till en Stalker-portal, steg för steg.</string>
+    <string name="help_stremio">Så lägger du till ett Stremio-tillägg, och vad det kan spela upp.</string>
     <string name="help_settings">Vad varje inställning gör.</string>
     <string name="help_scan">Skanna koden med telefonen eller skriv den här adressen i dess webbläsare.</string>
     <string name="help_qr_desc">QR-kod för den här hjälpsidan</string>

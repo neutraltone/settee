@@ -19,6 +19,7 @@ enum class HelpTopic(val slug: String) {
     XTREAM("providers/xtream"),
     M3U("providers/m3u"),
     STALKER("providers/stalker"),
+    STREMIO("providers/stremio"),
     SETTINGS("settings"),
     TROUBLESHOOTING("troubleshooting"),
     ;

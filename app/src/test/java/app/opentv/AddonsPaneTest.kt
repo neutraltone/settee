@@ -161,7 +161,10 @@ class AddonsPaneTest {
         compose.onNode(hasText("Save") and hasClickAction()).requestFocus()
         compose.onNode(isFocused() and inWindow).performKeyInput { pressKey(Key.DirectionUp) }
         compose.waitForIdle()
-        compose.assertHelpOpens("/docs/troubleshooting#A1")
+        // The window's own Help, not the pane's Help row behind it.
+        compose.assertHelpOpens("/docs/troubleshooting#A1") {
+            compose.onAllNodes(hasText("Help") and hasClickAction() and inWindow).onFirst()
+        }
     }
 
     @Test
@@ -325,6 +328,17 @@ class AddonsPaneTest {
         compose.onNode(isDialog()).assertDoesNotExist()
         compose.onNode(torrents).assertIsOff()
         assertThat(graph.settings.torrentsEnabled.value).isFalse()
+    }
+
+    @Test
+    fun `Help, after Torrents, opens the guide to add-ons`() {
+        show(SettingsMemory(SettingsSection.Addons))
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        compose.onNode(hasText("Torrents") and isToggleable()).requestFocus()
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        captureScreen("settings_addons_help")
+
+        compose.assertHelpOpens("/docs/providers/stremio")
     }
 
     private companion object {

@@ -118,6 +118,7 @@ private val HelpTopic.description
         HelpTopic.XTREAM -> R.string.help_xtream
         HelpTopic.M3U -> R.string.help_m3u
         HelpTopic.STALKER -> R.string.help_stalker
+        HelpTopic.STREMIO -> R.string.help_stremio
         HelpTopic.SETTINGS -> R.string.help_settings
         HelpTopic.TROUBLESHOOTING -> R.string.help_error
     }

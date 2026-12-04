@@ -424,6 +424,7 @@
     <string name="help_xtream">روش افزودن ورود Xtream، گام به گام.</string>
     <string name="help_m3u">روش افزودن فهرست پخش M3U، گام به گام.</string>
     <string name="help_stalker">روش افزودن درگاه Stalker، گام به گام.</string>
+    <string name="help_stremio">روش افزودن افزونه Stremio، و آنچه می‌تواند پخش کند.</string>
     <string name="help_settings">کار هر تنظیم.</string>
     <string name="help_scan">کد را با گوشی خود اسکن کنید یا این نشانی را در مرورگر آن بنویسید.</string>
     <string name="help_qr_desc">کد QR این صفحهٔ راهنما</string>

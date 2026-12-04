@@ -426,6 +426,7 @@
     <string name="help_xtream">Як додати вхід Xtream, крок за кроком.</string>
     <string name="help_m3u">Як додати плейлист M3U, крок за кроком.</string>
     <string name="help_stalker">Як додати портал Stalker, крок за кроком.</string>
+    <string name="help_stremio">Як додати доповнення Stremio і що воно може відтворювати.</string>
     <string name="help_settings">Що робить кожне налаштування.</string>
     <string name="help_scan">Відскануйте код телефоном або введіть цю адресу в його браузері.</string>
     <string name="help_qr_desc">QR-код цієї сторінки довідки</string>

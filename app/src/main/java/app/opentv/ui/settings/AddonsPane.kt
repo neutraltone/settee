@@ -20,8 +20,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
+import app.opentv.core.HelpTopic
 import app.opentv.data.model.StremioAddon
 import app.opentv.ui.HelpButton
+import app.opentv.ui.HelpListRow
 import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.EntryError
 import app.opentv.ui.design.ListRow
@@ -33,8 +35,9 @@ import app.opentv.ui.design.SidePanel
 import app.opentv.ui.design.Text
 
 /**
- * Add-ons: a row per Stremio add-on, whose details hold where it's from and Remove, and a row to
- * add one by its address. Settee ships none and points at none; the viewer brings their own.
+ * Add-ons: a row per Stremio add-on, whose details hold where it's from and Remove, a row to add one
+ * by its address, the Torrents switch, and Help. Settee ships none and points at none; the viewer
+ * brings their own.
  */
 @Composable
 internal fun AddonsPane(viewModel: AddonsViewModel = viewModel()) {
@@ -73,6 +76,7 @@ internal fun AddonsPane(viewModel: AddonsViewModel = viewModel()) {
         )
     }
     TorrentsRow(viewModel)
+    HelpListRow(HelpTopic.STREMIO)
 
     details?.let { addon ->
         SidePanel(onBack = { details = null }) {

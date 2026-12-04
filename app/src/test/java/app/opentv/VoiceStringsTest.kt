@@ -100,7 +100,7 @@ class VoiceStringsTest {
     @Test
     fun `Help's words have a translation in every language`() {
         val help = english.keys.filter { it.startsWith("help_") }
-        assertWithMessage("Help's strings").that(help).hasSize(8)
+        assertWithMessage("Help's strings").that(help).hasSize(9)
         val missing = locales.flatMap { (locale, strings) -> (help - strings.keys).map { "$locale/$it" } }
 
         assertWithMessage("Help's strings with no translation").that(missing).isEmpty()

@@ -423,6 +423,7 @@
     <string name="help_xtream">Cách thêm đăng nhập Xtream, từng bước một.</string>
     <string name="help_m3u">Cách thêm danh sách phát M3U, từng bước một.</string>
     <string name="help_stalker">Cách thêm cổng Stalker, từng bước một.</string>
+    <string name="help_stremio">Cách thêm tiện ích Stremio, và những gì nó phát được.</string>
     <string name="help_settings">Chức năng của từng cài đặt.</string>
     <string name="help_scan">Quét mã bằng điện thoại hoặc nhập địa chỉ này vào trình duyệt trên điện thoại.</string>
     <string name="help_qr_desc">Mã QR của trang trợ giúp này</string>

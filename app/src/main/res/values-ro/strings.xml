@@ -425,6 +425,7 @@
     <string name="help_xtream">Cum adaugi o autentificare Xtream, pas cu pas.</string>
     <string name="help_m3u">Cum adaugi o listă M3U, pas cu pas.</string>
     <string name="help_stalker">Cum adaugi un portal Stalker, pas cu pas.</string>
+    <string name="help_stremio">Cum adaugi un supliment Stremio și ce poate reda.</string>
     <string name="help_settings">Ce face fiecare setare.</string>
     <string name="help_scan">Scanează codul cu telefonul sau scrie această adresă în browserul lui.</string>
     <string name="help_qr_desc">Codul QR al acestei pagini de ajutor</string>
