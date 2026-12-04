@@ -22,41 +22,63 @@ import androidx.compose.ui.focus.onFocusChanged
 import app.opentv.ui.vod.CardFocus
 
 /**
+ * Whether the first card of the place [row], a row still on its way, has the Highlight. [onLeft] when
+ * the viewer moves off it: losing it because the place went isn't that, so only while [row] still says
+ * the place that had it.
+ */
+@Stable
+internal class PlaceHighlight(
+    private val row: State<String?>,
+    private val onHeld: () -> Unit,
+    private val onLeft: () -> Unit,
+) {
+    // The place that had the Highlight, by key.
+    private var holder: String? = null
+
+    private val requester = FocusRequester()
+
+    val modifier: Modifier = Modifier.focusRequester(requester).onFocusChanged {
+        if (it.isFocused) {
+            holder = row.value
+            onHeld()
+        } else if (holder != null && holder == row.value) {
+            holder = null
+            onLeft()
+        }
+    }
+
+    fun forget() {
+        holder = null
+    }
+
+    /** Asks for the Highlight; false when the card couldn't take it. */
+    fun request(): Boolean = runCatching { requester.requestFocus() }.getOrNull() == true
+}
+
+/**
  * The Highlight on a screen's opening card while its top row is still a skeleton (#581): the place
  * holds it so the remote has somewhere to be, and when the row's cards land, the Highlight goes to
  * its first card, where the screen would have opened. When the place goes with nothing to take
  * over, as Continue Watching does when it comes back empty, the place now at the top takes it.
  */
 @Stable
-internal class OpeningPlace(private val topPlace: State<String?>) {
+internal class OpeningPlace(topPlace: State<String?>) {
     /** Whether the place had the Highlight when it went, so the row taking over takes it. */
     var held by mutableStateOf(false)
         private set
 
     private var handing: CardFocus? = null
 
-    // The place that had the Highlight, by key: losing it while that place still leads is the viewer
-    // moving, but losing it because the place went isn't, and whatever leads now takes it over.
-    private var holder: String? = null
-
-    private val requester = FocusRequester()
-
-    private val modifier: Modifier = Modifier.focusRequester(requester).onFocusChanged {
-        if (it.isFocused) {
-            held = true
-            holder = topPlace.value
-        } else if (topPlace.value != null && topPlace.value == holder) {
-            letGo()
-        }
-    }
+    // Lost because the place went, the Highlight is taken over by whatever leads now.
+    private val highlight = PlaceHighlight(topPlace, onHeld = { held = true }, onLeft = ::letGo)
 
     private fun letGo() {
         held = false
-        holder = null
+        highlight.forget()
     }
 
     /** For the place's opening card when [opens], to hear the Highlight come and go; else nothing. */
-    fun modifierIf(opens: Boolean): Modifier? = modifier.takeIf { opens }
+    fun modifierIf(opens: Boolean): Modifier? = highlight.modifier.takeIf { opens }
 
     /**
      * Where a row's Highlight goes: its first card when it [takesOver] the place that had it, else
@@ -76,7 +98,7 @@ internal class OpeningPlace(private val topPlace: State<String?>) {
      */
     fun takeOver() {
         if (!held) return
-        if (runCatching { requester.requestFocus() }.getOrNull() != true) letGo()
+        if (!highlight.request()) letGo()
     }
 }
 

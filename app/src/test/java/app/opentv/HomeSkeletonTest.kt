@@ -5,18 +5,23 @@
  */
 package app.opentv
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import app.opentv.core.ViewerError
@@ -69,7 +74,12 @@ class HomeSkeletonTest {
     private val resumed = mutableListOf<MediaKey>()
     private var firstRowsDrawn = 0
 
-    private fun setHome() = compose.setTvContent {
+    private var away by mutableStateOf(false)
+
+    private fun setHome() = compose.setTvContent { Home() }
+
+    @Composable
+    private fun Home(onLeave: () -> Unit = {}) {
         HomeContent(
             continueWatching = continueWatching,
             favouriteShows = emptyList(),
@@ -77,7 +87,8 @@ class HomeSkeletonTest {
             favouriteChannels = emptyList(),
             onResume = { resumed += it },
             onOpenSeries = {},
-            onOpenMovie = {},
+            onOpenMovie = { onLeave() },
+            onWatchLive = { onLeave() },
             onPlayChannel = {},
             takeFocus = true,
             recentMovies = recentMovies,
@@ -89,9 +100,40 @@ class HomeSkeletonTest {
         )
     }
 
+    /** Home, which a pick leaves and the test comes back to, as from a title's page. */
+    private fun setHomeToLeave() = compose.setTvContent {
+        val kept = rememberSaveableStateHolder()
+        if (away) return@setTvContent
+        kept.SaveableStateProvider("home") { Home(onLeave = { away = true }) }
+    }
+
+    /** Opens Ronin from Recently added movies, then comes back to that row, with [rowsNow] applied meanwhile. */
+    private fun openRoninAndComeBack(rowsNow: () -> Unit) {
+        recentMovies = movies
+        loading = emptySet()
+        setHomeToLeave()
+        compose.onNodeWithText("Ronin").performClick()
+        compose.waitForIdle()
+        assertThat(away).isTrue()
+        rowsNow()
+        away = false
+        compose.waitForIdle()
+    }
+
+    private fun recentMoviesLoadingAgain() {
+        recentMovies = emptyList()
+        loading = setOf(HomeRowKind.RECENT_MOVIES)
+    }
+
     private fun press(key: Key) {
         compose.onRoot().performKeyInput { pressKey(key) }
         compose.waitForIdle()
+    }
+
+    private fun assertFavouriteMoviesPlaceHasHighlight() {
+        val highlighted = compose.onNode(hasTestTag(SKELETON_CARD) and isFocused()).getUnclippedBoundsInRoot()
+        val title = compose.onNodeWithText("Favourite movies").getUnclippedBoundsInRoot()
+        assertThat(highlighted.top).isGreaterThan(title.top)
     }
 
     private fun openingSkeleton() = compose.onAllNodesWithTag(SKELETON_CARD).onFirst()
@@ -160,7 +202,7 @@ class HomeSkeletonTest {
         openingSkeleton().assertIsFocused()
         captureScreen("home_skeleton_live_preview")
 
-        live = LiveTile(LiveNow(LivePreview.Playable(channel4), nowTitle = "Countdown", nextTitle = null), null, null)
+        live = liveTile
         liveLoading = false
         compose.waitForIdle()
 
@@ -237,6 +279,131 @@ class HomeSkeletonTest {
 
         compose.onNodeWithText("Heat").assertIsFocused()
     }
+
+    @Test
+    fun `back on Home while the picked card's row loads, its place has the Highlight until the card lands`() {
+        continueWatching = listOf(collateral)
+        openRoninAndComeBack { recentMoviesLoadingAgain() }
+
+        openingSkeleton().assertIsFocused()
+        captureScreen("home_skeleton_back_to_picked")
+
+        recentMovies = movies
+        loading = emptySet()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Ronin").assertIsFocused()
+    }
+
+    @Test
+    fun `back on Home while the picked card's row leads it and loads, the card still gets the Highlight`() {
+        openRoninAndComeBack { recentMoviesLoadingAgain() }
+
+        openingSkeleton().assertIsFocused()
+
+        recentMovies = movies
+        loading = emptySet()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Ronin").assertIsFocused()
+    }
+
+    @Test
+    fun `moving off the picked card's loading row keeps the Highlight where the viewer put it`() {
+        continueWatching = listOf(collateral)
+        openRoninAndComeBack { recentMoviesLoadingAgain() }
+
+        press(Key.DirectionUp)
+        compose.onNodeWithText("Collateral").assertIsFocused()
+        recentMovies = movies
+        loading = emptySet()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Collateral").assertIsFocused()
+    }
+
+    @Test
+    fun `the picked card's loading row coming back empty hands the Highlight to a row with cards`() {
+        continueWatching = listOf(collateral)
+        openRoninAndComeBack { recentMoviesLoadingAgain() }
+
+        loading = emptySet()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Collateral").assertIsFocused()
+    }
+
+    @Test
+    fun `with the picked card's row gone and the rest loading, the Highlight stays where it waits`() {
+        continueWatching = listOf(collateral)
+        openRoninAndComeBack {
+            continueWatching = emptyList()
+            recentMovies = emptyList()
+            loading = setOf(HomeRowKind.CONTINUE_WATCHING, HomeRowKind.FAVOURITE_MOVIES)
+        }
+        assertFavouriteMoviesPlaceHasHighlight()
+
+        continueWatching = listOf(collateral)
+        loading = setOf(HomeRowKind.FAVOURITE_MOVIES)
+        compose.waitForIdle()
+        assertFavouriteMoviesPlaceHasHighlight()
+
+        favouriteMovies = listOf(Cover(VodTitle.OfMovie(movie(6, "Thief"))))
+        loading = emptySet()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Thief").assertIsFocused()
+    }
+
+    @Test
+    fun `with the picked card's row gone, the wait moves on when the row waited at comes back empty`() {
+        continueWatching = listOf(collateral)
+        openRoninAndComeBack {
+            continueWatching = emptyList()
+            recentMovies = emptyList()
+            loading = setOf(HomeRowKind.CONTINUE_WATCHING, HomeRowKind.FAVOURITE_MOVIES)
+        }
+
+        loading = setOf(HomeRowKind.CONTINUE_WATCHING)
+        compose.waitForIdle()
+        openingSkeleton().assertIsFocused()
+
+        continueWatching = listOf(collateral)
+        loading = emptySet()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Collateral").assertIsFocused()
+    }
+
+    @Test
+    fun `back on Home while the Live Preview picked loads, its place has the Highlight until the tile lands`() {
+        live = liveTile
+        loading = emptySet()
+        recentMovies = movies
+        setHomeToLeave()
+        compose.onNodeWithText("Channel 4").performClick()
+        compose.waitForIdle()
+        assertThat(away).isTrue()
+        live = null
+        liveLoading = true
+        away = false
+        compose.waitForIdle()
+        openingSkeleton().assertIsFocused()
+
+        live = liveTile
+        liveLoading = false
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Channel 4").assertIsFocused()
+    }
+
+    private val liveTile
+        get() = LiveTile(LiveNow(LivePreview.Playable(channel4), nowTitle = "Countdown", nextTitle = null), null, null)
+
+    private val collateral =
+        ResumeItem(MediaKey.Movie(9), "Collateral", posterUrl = null, progress = 0.4f, titleKey = "movie:1:9")
+
+    private val movies = listOf(movie(2, "Heat"), movie(4, "Ronin")).map { Cover(VodTitle.OfMovie(it)) }
 
     private val channel4 = Channel(
         id = 40,
