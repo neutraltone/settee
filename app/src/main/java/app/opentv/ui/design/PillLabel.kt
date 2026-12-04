@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -40,14 +41,7 @@ fun rememberPillLabels(
     icon: Dp,
     iconGap: Dp,
 ): List<PillLabel> {
-    val measurer = rememberTextMeasurer()
-    val locale = LocalConfiguration.current.locales[0]
-    // In the face Text will draw each in, so these are the widths the Row will find.
-    val natural = remember(labels, locale, measurer) {
-        labels.map { label ->
-            measurer.measure(label, SetteeType.Body.forText(label, locale), maxLines = 1, softWrap = false).size.width
-        }
-    }
+    val natural = rememberNaturalWidths(labels)
     return with(LocalDensity.current) {
         fitLabels(
             natural,
@@ -55,13 +49,56 @@ fun rememberPillLabels(
             labelled = (padding * 2 + icon + iconGap).roundToPx(),
             iconOnly = (padding * 2 + icon).roundToPx(),
             shortest = MinPillLabel.roundToPx(),
-        ).mapIndexed { index, fit ->
-            when {
-                fit == null -> PillLabel.IconOnly
-                fit < natural[index] -> PillLabel.Cut(fit.toDp())
-                else -> PillLabel.Whole
-            }
+        ).let { pillLabels(it, natural) }
+    }
+}
+
+/**
+ * As [rememberPillLabels], but no label is ever cut: where they don't all fit, the pill with the
+ * Highlight ([highlighted], an index into [labels], or null when it's elsewhere) keeps its whole
+ * label, and the longest of the others show their icon alone until the rest fit (docs/LOOK.md, Details).
+ * For a page's buttons, where a row of cut labels read as squashed and a label is only needed to say
+ * what OK will do.
+ */
+@Composable
+fun rememberWholeLabels(
+    labels: List<String>,
+    highlighted: Int?,
+    rowWidth: Int,
+    gap: Dp,
+    padding: Dp,
+    icon: Dp,
+    iconGap: Dp,
+): List<PillLabel> {
+    val natural = rememberNaturalWidths(labels)
+    return with(LocalDensity.current) {
+        wholeLabels(
+            natural,
+            highlighted,
+            room = rowWidth - gap.roundToPx() * (labels.size - 1),
+            labelled = (padding * 2 + icon + iconGap).roundToPx(),
+            iconOnly = (padding * 2 + icon).roundToPx(),
+        ).let { pillLabels(it, natural) }
+    }
+}
+
+/** Each of [labels]' widths in the face Text will draw it in, so these are the widths the Row will find. */
+@Composable
+private fun rememberNaturalWidths(labels: List<String>): List<Int> {
+    val measurer = rememberTextMeasurer()
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(labels, locale, measurer) {
+        labels.map { label ->
+            measurer.measure(label, SetteeType.Body.forText(label, locale), maxLines = 1, softWrap = false).size.width
         }
+    }
+}
+
+private fun Density.pillLabels(fits: List<Int?>, natural: List<Int>): List<PillLabel> = fits.mapIndexed { index, fit ->
+    when {
+        fit == null -> PillLabel.IconOnly
+        fit < natural[index] -> PillLabel.Cut(fit.toDp())
+        else -> PillLabel.Whole
     }
 }
 
@@ -98,6 +135,31 @@ private fun evenShare(wanted: List<Int>, budget: Int): Int {
         left -= width
     }
     return wanted.maxOrNull() ?: 0
+}
+
+/**
+ * How wide each pill's label is, in pixels, given the labels' [natural] widths and the [room] the pills
+ * have between their gaps; null for a pill shown as its icon alone. The [highlighted] pill keeps its whole
+ * label, cut only when the others as icons still leave it too little; of the rest, the longest show their
+ * icon alone until the others fit whole. A pill takes [labelled] around its label, or [iconOnly] without.
+ */
+internal fun wholeLabels(natural: List<Int>, highlighted: Int?, room: Int, labelled: Int, iconOnly: Int): List<Int?> {
+    // A pixel each in hand, as in fitLabels.
+    val usable = room - natural.size
+    val shown = natural.indices.toMutableSet()
+    fun width() = shown.sumOf { natural[it] + labelled } + (natural.size - shown.size) * iconOnly
+    while (width() > usable) {
+        val longest = shown.filter { it != highlighted }.maxByOrNull { natural[it] } ?: break
+        shown.remove(longest)
+    }
+    return natural.indices.map { index ->
+        when {
+            index !in shown -> null
+            index == highlighted -> minOf(natural[index], usable - (width() - natural[index]))
+                .takeIf { it > 0 }
+            else -> natural[index]
+        }
+    }
 }
 
 /** The least of a label worth showing, about four letters and an ellipsis; any less and it's the icon alone. */

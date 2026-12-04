@@ -54,6 +54,7 @@ import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.PillButton
+import app.opentv.ui.design.PillLabel
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.ScreenFrameScope
 import app.opentv.ui.design.SetteeColors
@@ -364,7 +365,8 @@ private fun PlayFromStartPanel(onResume: () -> Unit, onPlayFromStart: () -> Unit
 /**
  * The hero's buttons: Play (Resume when [resumes]), the Quality pill when [showsPill], the star, Mark
  * watched (Mark unwatched when [watched]), and Add-on sources when [onAddonSources] is given. One row,
- * which shares its width where the labels don't all fit. Menu or a held OK on Resume calls
+ * where the labels don't all fit, the highlighted button keeps its whole label and the others show
+ * their icon alone, longest first. Menu or a held OK on Resume calls
  * [onResumeOptions], where there is one. With Play off, [playFocus] goes on the star
  * instead, so the page opens there.
  */
@@ -391,15 +393,31 @@ private fun MovieButtons(
     val mark = stringResource(if (watched) R.string.options_mark_unwatched else R.string.options_mark_watched)
     val addons = stringResource(R.string.vod_addon_sources).takeIf { onAddonSources != null }
     BoxWithConstraints(modifier) {
-        val labels = listOfNotNull(play, quality, star, mark, addons)
-        val fits = rememberButtonLabels(labels, constraints.maxWidth, SetteeSpace.CardGap)
-        fun fit(label: String) = fits[labels.indexOf(label)]
+        val row = rememberButtonRow(
+            listOfNotNull(
+                "play" to play,
+                quality?.let { "quality" to it },
+                "star" to star,
+                "mark" to mark,
+                addons?.let { "addons" to it },
+            ),
+            constraints.maxWidth,
+        )
+        fun fit(label: String) = row.fit(label)
         Row(horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap)) {
             PillButton(
                 label = play,
                 icon = Icons.Filled.PlayArrow,
                 onClick = onPlay,
-                modifier = (if (plays) Modifier.focusRequester(playFocus) else Modifier).returnSpot(spot, null),
+                modifier = (
+                    if (plays) {
+                        Modifier.focusRequester(
+                            playFocus,
+                        )
+                    } else {
+                        Modifier
+                    }
+                    ).returnSpot(spot, null).then(row.tracking("play")),
                 enabled = plays,
                 fit = fit(play),
                 onOptions = onResumeOptions,
@@ -409,21 +427,23 @@ private fun MovieButtons(
                     label = quality,
                     icon = Icons.Filled.HighQuality,
                     onClick = onQuality,
-                    modifier = Modifier.returnSpot(spot, null),
+                    modifier = Modifier.returnSpot(spot, null).then(row.tracking("quality")),
                     fit = fit(quality),
                 )
             }
             FavouriteButton(
                 favourite,
                 onSetFavourite,
-                (if (plays) Modifier else Modifier.focusRequester(playFocus)).returnSpot(spot, null),
+                (if (plays) Modifier else Modifier.focusRequester(playFocus))
+                    .returnSpot(spot, null)
+                    .then(row.tracking("star")),
                 fit(star),
             )
             PillButton(
                 label = mark,
                 icon = if (watched) Icons.Filled.RemoveDone else Icons.Filled.Check,
                 onClick = { onSetWatched(!watched) },
-                modifier = Modifier.returnSpot(spot, null),
+                modifier = Modifier.returnSpot(spot, null).then(row.tracking("mark")),
                 fit = fit(mark),
             )
             if (addons != null && onAddonSources != null) {
@@ -431,10 +451,45 @@ private fun MovieButtons(
                     label = addons,
                     icon = Icons.Filled.Extension,
                     onClick = onAddonSources,
-                    modifier = Modifier.returnSpot(spot, null),
+                    modifier = Modifier.returnSpot(spot, null).then(row.tracking("addons")),
                     fit = fit(addons),
                 )
             }
+        }
+    }
+}
+
+/**
+ * How a row of buttons, each a key and its label, shows its labels, following which has the Highlight
+ * so its label stays whole: by key, as Mark watched's label flips under it.
+ */
+@Stable
+private class ButtonRow(
+    private val labels: List<String>,
+    private val fits: List<PillLabel>,
+    private val onFocus: (String, Boolean) -> Unit,
+) {
+    fun fit(label: String): PillLabel = fits[labels.indexOf(label)]
+
+    /** Follows whether the button [key] has the Highlight. */
+    fun tracking(key: String): Modifier = Modifier.onFocusChanged { onFocus(key, it.isFocused) }
+}
+
+@Composable
+private fun rememberButtonRow(buttons: List<Pair<String, String>>, rowWidth: Int): ButtonRow {
+    var highlighted by remember { mutableStateOf<String?>(null) }
+    val labels = buttons.map { it.second }
+    val fits = rememberButtonLabels(
+        labels,
+        buttons.indexOfFirst { it.first == highlighted }.takeIf { it >= 0 },
+        rowWidth,
+        SetteeSpace.CardGap,
+    )
+    return ButtonRow(labels, fits) { key, focused ->
+        if (focused) {
+            highlighted = key
+        } else if (highlighted == key) {
+            highlighted = null
         }
     }
 }

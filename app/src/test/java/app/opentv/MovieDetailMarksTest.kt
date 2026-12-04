@@ -214,20 +214,37 @@ class MovieDetailMarksTest {
     }
 
     @Test
-    fun `long labels share the one row, each still named`() {
+    fun `where long labels don't fit, the highlighted button keeps its label and others show their icon`() {
         favourite = true
         versions = fourVersions
         fontScale = 1.5f
         show(resumes = true, status = CoverStatus.Watched, addons = true)
 
-        val row = listOf("Resume", "Quality", "Remove favourite", "Mark unwatched", "Add-on sources").map { label ->
+        val labels = listOf("Resume", "Quality", "Remove favourite", "Mark unwatched", "Add-on sources")
+        fun row() = labels.map { label ->
             val named = hasText(label) or hasContentDescription(label)
             compose.onNode(named and hasClickAction()).fetchSemanticsNode().boundsInRoot
         }
-        assertThat(row.map { it.top }.distinct()).hasSize(1)
-        assertThat(row.last().right).isAtMost(compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
-        assertThat(row.zipWithNext().all { (left, right) -> left.right <= right.left }).isTrue()
+        fun assertOneRow() {
+            val bounds = row()
+            assertThat(bounds.map { it.top }.distinct()).hasSize(1)
+            assertThat(bounds.last().right).isAtMost(compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
+            assertThat(bounds.zipWithNext().all { (left, right) -> left.right <= right.left }).isTrue()
+        }
+        assertOneRow()
         captureScreen("movie_detail_long_labels")
+        compose.onNode(hasText("Resume") and isFocused()).assertExists()
+        compose.onNode(hasText("Remove favourite")).assertDoesNotExist()
+        compose.onNode(hasContentDescription("Remove favourite") and hasClickAction()).assertExists()
+        compose.onNode(hasText("Mark unwatched")).assertExists()
+
+        repeat(2) { press(Key.DirectionRight) }
+
+        assertOneRow()
+        captureScreen("movie_detail_long_labels_favourite")
+        compose.onNode(hasText("Remove favourite") and isFocused()).assertExists()
+        // The longest of the others makes room: no label is ever cut.
+        assertThat(labels.count { compose.onAllNodes(hasText(it)).fetchSemanticsNodes().isEmpty() }).isAtLeast(1)
     }
 
     @Test

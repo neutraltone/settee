@@ -67,10 +67,14 @@ fun PillButton(
     }
 }
 
-/** How each [PillButton] with an icon shows its label, in a row of them [rowWidth] pixels wide, [gap] apart. */
+/**
+ * How each [PillButton] with an icon shows its label, in a row of them [rowWidth] pixels wide, [gap] apart,
+ * with the Highlight on the [highlighted] one (an index into [labels]), if any: whole or not at all
+ * ([rememberWholeLabels]).
+ */
 @Composable
-fun rememberButtonLabels(labels: List<String>, rowWidth: Int, gap: Dp): List<PillLabel> =
-    rememberPillLabels(labels, rowWidth, gap, ButtonPadding, ButtonIcon, ButtonIconGap)
+fun rememberButtonLabels(labels: List<String>, highlighted: Int?, rowWidth: Int, gap: Dp): List<PillLabel> =
+    rememberWholeLabels(labels, highlighted, rowWidth, gap, ButtonPadding, ButtonIcon, ButtonIconGap)
 
 private val ButtonPadding = 22.dp
 private val ButtonIcon = 22.dp
