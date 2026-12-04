@@ -380,12 +380,14 @@ never a shimmer. Only the card a screen opens on can take the Highlight, outside
 Highlight holds steady, and OK does nothing on it.
 
 ### Error message
-A sentence in the Voice saying what happened and what to do, then a small Mushroom line with the code,
-status and format, then the error's own buttons in one row. Never a provider URL, username, password or
+A sentence in the Voice saying what happened and what to do, then a small Mushroom line with the problem's
+code (such as `P12`), then what kind of failure it was, the status and the format, then the error's own buttons in one row. Never a provider URL, username, password or
 MAC. An error that might be Settee's fault (ADR 0010) is sent as it's shown while crash and error
-reports are on, and the Mushroom line ends " · Sent to Settee". While they're off, a Report pill ends
-the button row, after Try again, Provider setup or Back, and opens the Send a report? Side Panel; once
-it's sent, Report goes and the Highlight returns to the error's main action.
+reports are on, and the Mushroom line ends " · Sent to Settee". While they're off, a Report pill comes
+after Try again, Provider setup or Back, and opens the Send a report? Side Panel; once it's sent, Report
+goes and the Highlight returns to the error's main action. A Help pill is always last, after Report, and
+opens a Side Panel with the problem's page as a QR code and an address. Where the error's own action is a
+list row, Report and then Help are Down from it.
 
 ## Do's and Don'ts
 

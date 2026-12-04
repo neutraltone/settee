@@ -216,8 +216,16 @@ One of a few things Settee times (opening the app, opening Movies or Shows, a Ca
 _Avoid_: Performance trace, timing, metrics
 
 **Error Report**:
-One error that could be Settee's fault, as the viewer saw it, sent to Sentry: its kind and detail line, the screen, the Provider's kind and who sent it, never the Provider's address, name or login. With Crash Reports on, Settee sends it as the error is shown, once per failure, and the detail line ends "Sent to Settee". With them off, the error's Report asks whether to send it: Send sends that one and leaves them off, Always send turns them on.
+One error that could be Settee's fault, as the viewer saw it, sent to Sentry: its kind and detail line, the screen, the Provider's kind and who sent it, never the Provider's address, name or login. The detail sent is the detail line without its Error Code. With Crash Reports on, Settee sends it as the error is shown, once per failure, and the detail line ends "Sent to Settee". With them off, the error's Report asks whether to send it: Send sends that one and leaves them off, Always send turns them on.
 _Avoid_: Feedback, bug report, Crash Report (that one is a crash or freeze)
+
+**Error Code**:
+A problem's short, fixed name, such as P12, drawn first in an error's detail line. It names the problem's entry on the website's troubleshooting page, and is never sent in an Error Report. It's never reused for a different problem.
+_Avoid_: Kind (that's the failure's own type, which an Error Report does send), status
+
+**Help**:
+The last of an error's buttons, and a button where Settings or a provider's form may need explaining. It opens a Side Panel with a page of the website as a QR code and an address, to read on a phone.
+_Avoid_: Support, info, more
 
 **Privacy**:
 The Settings section where a viewer turns Crash Reports on or off for this device, and sees what one contains.
