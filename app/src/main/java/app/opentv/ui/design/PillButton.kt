@@ -6,9 +6,11 @@
 package app.opentv.ui.design
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -52,7 +54,12 @@ fun PillButton(
         ) {
             if (icon != null) {
                 val named = label.takeIf { fit == PillLabel.IconOnly }
-                Icon(icon, contentDescription = named, tint = colour, modifier = Modifier.size(ButtonIcon))
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = named, tint = colour, modifier = Modifier.size(ButtonIcon))
+                    // An empty line of the label's text, so a pill shown as its icon alone is as tall as the
+                    // labelled ones beside it, whatever the font size.
+                    if (fit == PillLabel.IconOnly) Text("", style = SetteeType.Body, modifier = Modifier.width(0.dp))
+                }
             }
             if (fit != PillLabel.IconOnly) {
                 Text(

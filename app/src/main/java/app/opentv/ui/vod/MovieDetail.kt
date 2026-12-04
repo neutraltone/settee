@@ -54,7 +54,6 @@ import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.PillButton
-import app.opentv.ui.design.PillLabel
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.ScreenFrameScope
 import app.opentv.ui.design.SetteeColors
@@ -63,7 +62,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Shelf
 import app.opentv.ui.design.SkeletonShelf
 import app.opentv.ui.design.Text
-import app.opentv.ui.design.rememberButtonLabels
+import app.opentv.ui.design.rememberButtonRow
 import app.opentv.ui.design.rememberShelfMemory
 import app.opentv.ui.design.shelfCard
 import app.opentv.ui.options.OptionsSubject
@@ -403,7 +402,6 @@ private fun MovieButtons(
             ),
             constraints.maxWidth,
         )
-        fun fit(label: String) = row.fit(label)
         Row(horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap)) {
             PillButton(
                 label = play,
@@ -419,7 +417,7 @@ private fun MovieButtons(
                     }
                     ).returnSpot(spot, null).then(row.tracking("play")),
                 enabled = plays,
-                fit = fit(play),
+                fit = row.fit("play"),
                 onOptions = onResumeOptions,
             )
             if (quality != null) {
@@ -428,7 +426,7 @@ private fun MovieButtons(
                     icon = Icons.Filled.HighQuality,
                     onClick = onQuality,
                     modifier = Modifier.returnSpot(spot, null).then(row.tracking("quality")),
-                    fit = fit(quality),
+                    fit = row.fit("quality"),
                 )
             }
             FavouriteButton(
@@ -437,14 +435,14 @@ private fun MovieButtons(
                 (if (plays) Modifier else Modifier.focusRequester(playFocus))
                     .returnSpot(spot, null)
                     .then(row.tracking("star")),
-                fit(star),
+                row.fit("star"),
             )
             PillButton(
                 label = mark,
                 icon = if (watched) Icons.Filled.RemoveDone else Icons.Filled.Check,
                 onClick = { onSetWatched(!watched) },
                 modifier = Modifier.returnSpot(spot, null).then(row.tracking("mark")),
-                fit = fit(mark),
+                fit = row.fit("mark"),
             )
             if (addons != null && onAddonSources != null) {
                 PillButton(
@@ -452,44 +450,9 @@ private fun MovieButtons(
                     icon = Icons.Filled.Extension,
                     onClick = onAddonSources,
                     modifier = Modifier.returnSpot(spot, null).then(row.tracking("addons")),
-                    fit = fit(addons),
+                    fit = row.fit("addons"),
                 )
             }
-        }
-    }
-}
-
-/**
- * How a row of buttons, each a key and its label, shows its labels, following which has the Highlight
- * so its label stays whole: by key, as Mark watched's label flips under it.
- */
-@Stable
-private class ButtonRow(
-    private val labels: List<String>,
-    private val fits: List<PillLabel>,
-    private val onFocus: (String, Boolean) -> Unit,
-) {
-    fun fit(label: String): PillLabel = fits[labels.indexOf(label)]
-
-    /** Follows whether the button [key] has the Highlight. */
-    fun tracking(key: String): Modifier = Modifier.onFocusChanged { onFocus(key, it.isFocused) }
-}
-
-@Composable
-private fun rememberButtonRow(buttons: List<Pair<String, String>>, rowWidth: Int): ButtonRow {
-    var highlighted by remember { mutableStateOf<String?>(null) }
-    val labels = buttons.map { it.second }
-    val fits = rememberButtonLabels(
-        labels,
-        buttons.indexOfFirst { it.first == highlighted }.takeIf { it >= 0 },
-        rowWidth,
-        SetteeSpace.CardGap,
-    )
-    return ButtonRow(labels, fits) { key, focused ->
-        if (focused) {
-            highlighted = key
-        } else if (highlighted == key) {
-            highlighted = null
         }
     }
 }
