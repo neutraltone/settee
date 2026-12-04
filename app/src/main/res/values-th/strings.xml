@@ -423,6 +423,7 @@
     <string name="help_xtream">วิธีเพิ่มการเข้าสู่ระบบ Xtream ทีละขั้นตอน</string>
     <string name="help_m3u">วิธีเพิ่มเพลย์ลิสต์ M3U ทีละขั้นตอน</string>
     <string name="help_stalker">วิธีเพิ่มพอร์ทัล Stalker ทีละขั้นตอน</string>
+    <string name="help_stremio">วิธีเพิ่มส่วนเสริม Stremio และสิ่งที่เล่นได้</string>
     <string name="help_settings">การตั้งค่าแต่ละรายการทำอะไร</string>
     <string name="help_scan">สแกนโค้ดด้วยโทรศัพท์ หรือพิมพ์ที่อยู่นี้ในเบราว์เซอร์ของโทรศัพท์</string>
     <string name="help_qr_desc">คิวอาร์โค้ดของหน้าช่วยเหลือนี้</string>

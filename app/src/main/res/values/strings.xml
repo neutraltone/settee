@@ -217,6 +217,7 @@
     <string name="help_xtream">How to add an Xtream login, step by step.</string>
     <string name="help_m3u">How to add an M3U playlist, step by step.</string>
     <string name="help_stalker">How to add a Stalker portal, step by step.</string>
+    <string name="help_stremio">How to add a Stremio add-on, and what it can play.</string>
     <string name="help_settings">What each setting does.</string>
     <string name="help_scan">Scan the code with your phone, or type this address in its browser.</string>
     <string name="help_qr_desc">QR code for this help page</string>

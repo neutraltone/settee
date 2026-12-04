@@ -424,6 +424,7 @@
     <string name="help_xtream">Xtream-bejelentkezés hozzáadása lépésről lépésre.</string>
     <string name="help_m3u">M3U lejátszási lista hozzáadása lépésről lépésre.</string>
     <string name="help_stalker">Stalker portál hozzáadása lépésről lépésre.</string>
+    <string name="help_stremio">Stremio-bővítmény hozzáadása, és hogy mit tud lejátszani.</string>
     <string name="help_settings">Mire valók az egyes beállítások.</string>
     <string name="help_scan">Olvasd be a kódot a telefonoddal, vagy írd be ezt a címet a böngészőjébe.</string>
     <string name="help_qr_desc">A súgóoldal QR-kódja</string>

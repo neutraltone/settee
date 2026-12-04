@@ -423,6 +423,7 @@
     <string name="help_xtream">Xtreamログインの追加方法を順に説明します。</string>
     <string name="help_m3u">M3Uプレイリストの追加方法を順に説明します。</string>
     <string name="help_stalker">Stalkerポータルの追加方法を順に説明します。</string>
+    <string name="help_stremio">Stremioアドオンの追加方法と、再生できるものを説明します。</string>
     <string name="help_settings">各設定の説明です。</string>
     <string name="help_scan">スマートフォンでコードを読み取るか、ブラウザにこのアドレスを入力してください。</string>
     <string name="help_qr_desc">このヘルプページのQRコード</string>

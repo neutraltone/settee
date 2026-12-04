@@ -423,6 +423,7 @@
     <string name="help_xtream">Xtream 로그인을 추가하는 방법을 단계별로 설명합니다.</string>
     <string name="help_m3u">M3U 재생목록을 추가하는 방법을 단계별로 설명합니다.</string>
     <string name="help_stalker">Stalker 포털을 추가하는 방법을 단계별로 설명합니다.</string>
+    <string name="help_stremio">Stremio 애드온을 추가하는 방법과 재생할 수 있는 것을 설명합니다.</string>
     <string name="help_settings">각 설정의 기능입니다.</string>
     <string name="help_scan">휴대전화로 코드를 스캔하거나 브라우저에 이 주소를 입력하세요.</string>
     <string name="help_qr_desc">이 도움말 페이지의 QR 코드</string>

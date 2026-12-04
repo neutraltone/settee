@@ -424,6 +424,7 @@
     <string name="help_xtream">Näin lisäät Xtream-kirjautumisen vaihe vaiheelta.</string>
     <string name="help_m3u">Näin lisäät M3U-soittolistan vaihe vaiheelta.</string>
     <string name="help_stalker">Näin lisäät Stalker-portaalin vaihe vaiheelta.</string>
+    <string name="help_stremio">Näin lisäät Stremio-lisäosan, ja mitä se voi toistaa.</string>
     <string name="help_settings">Mitä kukin asetus tekee.</string>
     <string name="help_scan">Skannaa koodi puhelimellasi tai kirjoita tämä osoite sen selaimeen.</string>
     <string name="help_qr_desc">Tämän ohjesivun QR-koodi</string>
