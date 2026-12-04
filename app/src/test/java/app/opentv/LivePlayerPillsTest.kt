@@ -33,9 +33,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The live player's pills in longer languages (#507): one row, every label readable on one line or
- * else its icon alone. Its own class, beside LivePlayerContentTest, which is already as long as a
- * class may be.
+ * The live player's pills in longer languages (#507): one row, every label whole on one line or else
+ * its icon alone, the highlighted pill always keeping its label. Its own class, beside
+ * LivePlayerContentTest, which is already as long as a class may be.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = TV_1080P, application = android.app.Application::class)
@@ -76,11 +76,27 @@ class LivePlayerPillsTest {
 
     @Test
     @Config(qualifiers = "+de")
-    fun `in German at a larger font size the pills share the row, cutting labels short rather than wrapping`() {
+    fun `in German at a larger font size the highlighted pill keeps its label, all others go to icons`() {
         showPills(fontScale = 1.3f)
 
         assertPillsFit(GERMAN)
+        compose.assertNoLabelCut(GERMAN)
         captureScreen("live_player_pills_de_font_1_3")
+
+        // Down to Aufnehmen, then along to Seitenverhältnis, the longest.
+        press(Key.DirectionDown)
+        repeat(2) { press(Key.DirectionRight) }
+
+        compose.assertHighlightKeepsLabel("Seitenverhältnis", GERMAN)
+        assertPillsFit(GERMAN)
+        assertThat(compose.showsLabel("Sleep-Timer")).isFalse()
+        captureScreen("live_player_pills_de_font_1_3_aspect_ratio")
+
+        // On to Sleep-Timer, which gets its label back.
+        press(Key.DirectionRight)
+
+        compose.assertHighlightKeepsLabel("Sleep-Timer", GERMAN)
+        assertPillsFit(GERMAN)
     }
 
     /**

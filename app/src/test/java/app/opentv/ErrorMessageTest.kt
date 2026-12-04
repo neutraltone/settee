@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.ui.HelpButton
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ERROR_DETAIL_TAG
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
@@ -86,7 +86,7 @@ class ErrorMessageTest {
                     stopped.sentence,
                     stopped.detailLine,
                     help = { HelpButton(stopped) },
-                    actions = { ButtonRow { PillButton("Try again", {}) } },
+                    actions = { ButtonFlow { PillButton("Try again", {}) } },
                 )
             }
         }
@@ -118,7 +118,7 @@ class ErrorMessageTest {
                         stopped.detailLine,
                         textAlign = TextAlign.Start,
                         help = { HelpButton(stopped) },
-                        actions = { ButtonRow { PillButton("Try again", {}) } },
+                        actions = { ButtonFlow { PillButton("Try again", {}) } },
                     )
                 }
             }

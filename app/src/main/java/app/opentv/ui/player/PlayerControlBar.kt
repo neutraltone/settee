@@ -51,23 +51,22 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.Icon
+import app.opentv.ui.design.PillIcon
+import app.opentv.ui.design.PillLabel
 import app.opentv.ui.design.SeekBar
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
-import app.opentv.ui.design.forText
+import app.opentv.ui.design.rememberButtonRow
 import app.opentv.ui.design.rememberTextHeight
+import app.opentv.ui.design.rememberWholeLabels
 import app.opentv.ui.formatPlaybackTime
 
 /**
@@ -298,7 +297,7 @@ internal fun PlayerControlBar(
             Box(Modifier.height(pillRowHeight)) {
                 if (pillsUp) {
                     PillRow(pills, firstPill = firstPill, up = subtitles) { pill ->
-                        lower.remembered(BarSpot.Pill(pill.label))
+                        lower.remembered(BarSpot.Pill(pill.kind))
                     }
                 }
             }
@@ -368,8 +367,8 @@ private fun PlaybackTimes(positionMs: Long, durationMs: Long) {
 }
 
 /**
- * A place on the controls the Highlight can be. Pills go by label, which stays put
- * as others come and go.
+ * A place on the controls the Highlight can be. Pills go by kind, which stays put
+ * as others come and go and as a pill's label changes.
  */
 private sealed interface BarSpot {
     data object Start : BarSpot
@@ -386,7 +385,7 @@ private sealed interface BarSpot {
 
     data object Audio : BarSpot
 
-    data class Pill(val label: String) : BarSpot
+    data class Pill(val kind: PlayerPill.Kind) : BarSpot
 }
 
 /** Where the Highlight was last on the controls. */
@@ -407,7 +406,7 @@ private class LastHighlight {
         return when {
             lostWith(hasPrevious, hasNext) -> BarSpot.Start
             pill == null -> last
-            pillsUp && pills.any { it.label == pill.label } -> pill
+            pillsUp && pills.any { it.kind == pill.kind } -> pill
             else -> BarSpot.Start
         }
     }
@@ -425,11 +424,10 @@ private class LastHighlight {
  * The pills, with Up back to the row above ([up]) and the remote kept inside the row's ends. [each]
  * is a pill's own modifier.
  *
- * One row, never scrolled or wrapped (#507): where the labels don't all fit, as in German or Russian
- * at a larger font size, the pills share the width, the shortest keeping their whole label and the
- * longest cut to an ellipsis, and a pill whose label can't keep a recognisable start shows its icon
- * alone. Measured here rather than left to the Row, which gave the first pills all they wanted and
- * squeezed the last until their labels wrapped and were clipped.
+ * One row, never scrolled or wrapped (#507), and no label ever cut: where they don't all fit, as in
+ * German or Russian at a larger font size, the pill with the Highlight keeps its whole label and the
+ * others all show their icon alone ([rememberButtonRow]). It follows the Highlight by
+ * the pill's kind, as Record's label changes to Stop under it.
  */
 @Composable
 private fun PillRow(
@@ -438,38 +436,25 @@ private fun PillRow(
     up: FocusRequester,
     each: (PlayerPill) -> Modifier,
 ) {
-    val measurer = rememberTextMeasurer()
-    val locale = LocalConfiguration.current.locales[0]
-    val labels = pills.map { it.label }
-    // In the face Text will draw each in, so these are the widths the Row will find.
-    val natural = remember(labels, locale, measurer) {
-        labels.map { label ->
-            measurer.measure(label, SetteeType.Body.forText(label, locale), maxLines = 1, softWrap = false).size.width
-        }
-    }
     BoxWithConstraints {
-        val density = LocalDensity.current
-        val fits = with(density) {
-            fitLabels(
-                natural,
-                room = constraints.maxWidth - PillGap.roundToPx() * (pills.size - 1),
-                labelled = (PillPadding * 2 + PillIcon + PillIconGap).roundToPx(),
-                iconOnly = (PillPadding * 2 + PillIcon).roundToPx(),
-                shortest = MinPillLabel.roundToPx(),
+        val row = rememberButtonRow(pills.map { it.kind.name to it.label }) { labels, highlighted ->
+            rememberWholeLabels(
+                labels,
+                highlighted,
+                rowWidth = constraints.maxWidth,
+                gap = PillGap,
+                padding = PillPadding,
+                icon = PillIconSize,
+                iconGap = PillIconGap,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(PillGap)) {
             pills.forEachIndexed { index, pill ->
-                val fit = fits[index]
-                val label = when {
-                    fit == null -> PillLabel.IconOnly
-                    fit < natural[index] -> PillLabel.Cut(with(density) { fit.toDp() })
-                    else -> PillLabel.Whole
-                }
                 Pill(
                     pill,
-                    label = label,
+                    label = row.fit(pill.kind.name),
                     modifier = each(pill)
+                        .then(row.tracking(pill.kind.name))
                         .then(if (index == 0) Modifier.focusRequester(firstPill) else Modifier)
                         .focusProperties {
                             this.up = up
@@ -481,52 +466,6 @@ private fun PillRow(
             }
         }
     }
-}
-
-/** How a pill shows its label. */
-private sealed interface PillLabel {
-    /** No label: the icon alone, which then names the pill. */
-    data object IconOnly : PillLabel
-
-    data object Whole : PillLabel
-
-    /** Cut to [width] with an ellipsis. */
-    data class Cut(val width: Dp) : PillLabel
-}
-
-/**
- * How wide each pill's label may be, in pixels, given the labels' [natural] widths and the [room]
- * the pills have between their gaps; null for a pill shown as its icon alone. A pill takes
- * [labelled] around its label, or [iconOnly] without one. Labels share what's left evenly, any
- * shorter than an even share keeping their own width; when that share is under [shortest], the
- * longest label goes, its pill to its icon, and the rest share again.
- */
-internal fun fitLabels(natural: List<Int>, room: Int, labelled: Int, iconOnly: Int, shortest: Int): List<Int?> {
-    // A pixel each in hand, so rounding between this sum and the Row's never squeezes the last pill.
-    val usable = room - natural.size
-    val shown = natural.indices.toMutableList()
-    var share = 0
-    while (shown.isNotEmpty()) {
-        val budget = usable - labelled * shown.size - iconOnly * (natural.size - shown.size)
-        share = evenShare(shown.map { natural[it] }, budget)
-        if (share >= shortest) break
-        shown.remove(shown.maxBy { natural[it] })
-    }
-    return natural.indices.map { if (it in shown) minOf(natural[it], share) else null }
-}
-
-/**
- * The widest each of [wanted] may be for them to add up to [budget], those under it keeping their
- * own; as wide as the widest when they all fit.
- */
-private fun evenShare(wanted: List<Int>, budget: Int): Int {
-    var left = budget
-    wanted.sorted().forEachIndexed { index, width ->
-        val share = left / (wanted.size - index)
-        if (width > share) return share
-        left -= width
-    }
-    return wanted.maxOrNull() ?: 0
 }
 
 /**
@@ -569,12 +508,7 @@ private fun Pill(pill: PlayerPill, label: PillLabel, modifier: Modifier = Modifi
             Modifier.padding(horizontal = PillPadding, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                pill.icon,
-                contentDescription = pill.label.takeIf { label == PillLabel.IconOnly },
-                tint = colour,
-                modifier = Modifier.size(PillIcon),
-            )
+            PillIcon(pill.icon, pill.label, label, colour, PillIconSize)
             if (label != PillLabel.IconOnly) {
                 Spacer(Modifier.width(PillIconGap))
                 Text(
@@ -590,12 +524,9 @@ private fun Pill(pill: PlayerPill, label: PillLabel, modifier: Modifier = Modifi
 }
 
 private val PillPadding = 16.dp
-private val PillIcon = 20.dp
+private val PillIconSize = 20.dp
 private val PillIconGap = 8.dp
 private val PillGap = 10.dp
-
-/** The least of a label worth showing, about four letters and an ellipsis; any less and it's the icon alone. */
-private val MinPillLabel = 44.dp
 
 /** The pills' row at the usual font size; it grows by as much as their label's line does. */
 private val PillRowHeight = 42.dp

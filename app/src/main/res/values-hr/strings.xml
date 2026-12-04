@@ -223,6 +223,10 @@
     <string name="vod_recommended">Preporučeno za vas</string>
     <string name="vod_recently_added">Nedavno dodano</string>
     <string name="vod_resume">Nastavi</string>
+    <string name="options_mark_watched">Označi kao pogledano</string>
+    <string name="options_mark_unwatched">Označi kao nepogledano</string>
+    <string name="options_play_from_start">Reproduciraj od početka</string>
+    <string name="vod_play_from_start_title">Reproducirati od početka?</string>
     <string name="vod_addon_sources">Izvori dodataka</string>
     <string name="vod_addon_pick_title">Odaberite stream</string>
     <string name="vod_addon_loading">Traženje streamova iz vaših dodataka…</string>

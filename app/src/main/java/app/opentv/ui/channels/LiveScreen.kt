@@ -68,7 +68,7 @@ import app.opentv.ui.ProviderFailure
 import app.opentv.ui.ReportButton
 import app.opentv.ui.dayLabel
 import app.opentv.ui.design.ActionButton
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.CategoriesSidebarWidth
 import app.opentv.ui.design.Message
@@ -529,7 +529,7 @@ private fun LoadFailed(failure: ProviderFailure?, onRetry: () -> Unit, onEditPro
         help = { HelpButton(error) },
     ) {
         val tryAgain = remember { FocusRequester() }
-        ButtonRow {
+        ButtonFlow {
             ActionButton(stringResource(R.string.common_try_again), onRetry, Modifier.focusRequester(tryAgain))
             ActionButton(stringResource(R.string.guide_edit_provider), onEditProvider)
             ReportButton(report, returnTo = tryAgain)

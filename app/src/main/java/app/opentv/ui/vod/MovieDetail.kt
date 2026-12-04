@@ -20,11 +20,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RemoveDone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +52,7 @@ import app.opentv.data.repo.Opened
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
+import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.ScreenFrameScope
@@ -58,6 +62,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Shelf
 import app.opentv.ui.design.SkeletonShelf
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.rememberButtonRow
 import app.opentv.ui.design.rememberShelfMemory
 import app.opentv.ui.design.shelfCard
 import app.opentv.ui.options.OptionsSubject
@@ -77,6 +82,7 @@ import kotlinx.coroutines.launch
 fun MovieDetailScreen(
     movieId: Long,
     onPlay: (Movie) -> Unit,
+    onPlayFromStart: (Movie) -> Unit,
     onPlayAddonStream: (MediaKey.AddonStream) -> Unit,
     onOpenMovie: (Movie) -> Unit,
     onOpenPerson: (String) -> Unit,
@@ -136,8 +142,15 @@ fun MovieDetailScreen(
         onOpenMovie = onOpenMovie,
         onOpenPerson = onOpenPerson,
         onPlay = { onPlay(m) },
+        onPlayFromStart = { onPlayFromStart(m) },
         onPlayAddonStream = { stream -> stream.keyFor(MediaKey.Movie(m.id))?.let(onPlayAddonStream) },
         onSetFavourite = { viewModel.setMovieFavourite(m, it) },
+        onSetWatched = { watched ->
+            scope.launch {
+                viewModel.markMovie(m, watched).join()
+                resumes = viewModel.resumesPartway(m)
+            }
+        },
         versions = versions,
         onChooseVersion = { chosen ->
             scope.launch {
@@ -159,7 +172,9 @@ fun MovieDetailScreen(
  * film kept from an add-on ([PageVersions.playOpensPicker]), Play opens that picker instead, and is
  * off with no add-on set up. [versions] adds the Quality
  * pill when the film's Versions differ, whose choice goes to [onChooseVersion]; Play asks first when only
- * another language plays, and is off, saying why, when nothing does.
+ * another language plays, and is off, saying why, when nothing does. Mark watched, or Mark unwatched on
+ * a Watched film, calls [onSetWatched]. Holding OK on Resume, Menu or a long press asks whether to play
+ * it from the start instead, which calls [onPlayFromStart].
  */
 @Composable
 internal fun MovieDetailContent(
@@ -172,16 +187,17 @@ internal fun MovieDetailContent(
     onOpenMovie: (Movie) -> Unit,
     onOpenPerson: (String) -> Unit,
     onPlay: () -> Unit,
+    onPlayFromStart: () -> Unit,
     onPlayAddonStream: (StremioStream) -> Unit,
     onSetFavourite: (Boolean) -> Unit,
+    onSetWatched: (Boolean) -> Unit,
     versions: PageVersions = PageVersions(),
     onChooseVersion: (MediaKey) -> Unit = {},
 ) {
     val playFocus = remember { FocusRequester() }
     val spot = rememberReturnSpot(movie.id)
     val likeThisRow = rememberLazyListState()
-    var choosingQuality by remember(movie.id) { mutableStateOf(false) }
-    var askingLanguage by remember(movie.id) { mutableStateOf(false) }
+    val prompts = remember(movie.id) { MoviePrompts() }
     val scope = rememberCoroutineScope()
     val picker = rememberAddonPickerState(movie.id)
     // A film kept from an add-on plays only through the picker, so with no add-on left it can't play.
@@ -189,6 +205,9 @@ internal fun MovieDetailContent(
     val plays = versions.plays && (!versions.playOpensPicker || throughPicker != null)
 
     FirstHighlight(movie, spot, similar, likeThisRow, playFocus)
+
+    val play = { fromStart: Boolean -> if (fromStart) onPlayFromStart() else onPlay() }
+    val playOrAsk = { fromStart: Boolean -> if (!prompts.asksFirst(versions, fromStart)) play(fromStart) }
 
     val page = rememberScrollState()
     ScreenFrame(backdrop = { HeroBackdrop(movie.backdropUrl, movie.posterUrl) }) {
@@ -207,13 +226,12 @@ internal fun MovieDetailContent(
                         showsPill = versions.showsPill,
                         favourite = favourite,
                         onSetFavourite = onSetFavourite,
-                        onPlay = playAction(
-                            viaPicker = throughPicker?.let { find -> { picker.ask(find) } },
-                            asksLanguage = versions.otherLanguage != null,
-                            askLanguage = { askingLanguage = true },
-                            play = onPlay,
-                        ),
-                        onQuality = { choosingQuality = true },
+                        watched = status == CoverStatus.Watched,
+                        onSetWatched = onSetWatched,
+                        onPlay = throughPicker?.let { find -> { picker.ask(find) } } ?: { playOrAsk(false) },
+                        // The picker's streams have no one Version to play from the start.
+                        onResumeOptions = prompts::askFromStart.takeIf { resumes && !versions.playOpensPicker },
+                        onQuality = { prompts.choosingQuality = true },
                         // Play is already this film's way to the picker when it's kept from an add-on.
                         onAddonSources = findAddonStreams?.takeUnless { versions.playOpensPicker }
                             ?.let { find -> { picker.ask(find) } },
@@ -225,14 +243,7 @@ internal fun MovieDetailContent(
                         },
                     )
                 }
-                versions.cantPlay?.let {
-                    Text(
-                        cantPlayText(it),
-                        style = SetteeType.Body,
-                        color = SetteeColors.QuietText,
-                        modifier = Modifier.padding(top = 10.dp),
-                    )
-                }
+                CantPlayLine(versions)
                 PeopleRows(movie, onOpenPerson, spot, Modifier.padding(top = SetteeSpace.RowGap))
                 if (similar == null) {
                     Spacer(Modifier.height(SetteeSpace.RowGap))
@@ -253,33 +264,110 @@ internal fun MovieDetailContent(
         }
     }
 
-    VersionPrompts(
-        versions,
-        choosingQuality = choosingQuality,
-        askingLanguage = askingLanguage,
-        onChooseVersion = onChooseVersion,
-        onPlay = onPlay,
-        onClose = {
-            choosingQuality = false
-            askingLanguage = false
-        },
-    )
+    MoviePromptPanels(prompts, versions, onChooseVersion, playOrAsk, play)
 
     if (findAddonStreams != null) AddonStreamPicker(picker, findAddonStreams) { onPlayAddonStream(it.stream) }
 }
 
-/** What Play does: opens the add-on picker [viaPicker] if given, else asks about the language first, or plays. */
-private fun playAction(
-    viaPicker: (() -> Unit)?,
-    asksLanguage: Boolean,
-    askLanguage: () -> Unit,
-    play: () -> Unit,
-): () -> Unit = viaPicker ?: if (asksLanguage) askLanguage else play
+/** Which of a film's page's questions is open over it. */
+@Stable
+private class MoviePrompts {
+    var choosingQuality by mutableStateOf(false)
+    var askingLanguage by mutableStateOf(false)
+        private set
+    var askingFromStart by mutableStateOf(false)
+        private set
+
+    /** Where agreeing to another language then plays from. */
+    var fromStart = false
+        private set
+
+    fun askFromStart() {
+        askingFromStart = true
+    }
+
+    /** Asks before playing when only another language plays; returns whether it did. */
+    fun asksFirst(versions: PageVersions, fromStart: Boolean): Boolean {
+        this.fromStart = fromStart
+        askingLanguage = versions.otherLanguage != null
+        return askingLanguage
+    }
+
+    fun close() {
+        choosingQuality = false
+        askingLanguage = false
+        askingFromStart = false
+    }
+}
 
 /**
- * The hero's buttons: Play (Resume when [resumes]), the Quality pill when [showsPill], the star, and
- * Add-on sources when [onAddonSources] is given. With Play off, [playFocus] goes on the star instead,
- * so the page opens there.
+ * The page's open question, if any. [playOrAsk] may ask about the language next; [play] plays at once. Each
+ * is told whether from the start.
+ */
+@Composable
+private fun MoviePromptPanels(
+    prompts: MoviePrompts,
+    versions: PageVersions,
+    onChooseVersion: (MediaKey) -> Unit,
+    playOrAsk: (fromStart: Boolean) -> Unit,
+    play: (fromStart: Boolean) -> Unit,
+) {
+    VersionPrompts(
+        versions,
+        choosingQuality = prompts.choosingQuality,
+        askingLanguage = prompts.askingLanguage,
+        onChooseVersion = onChooseVersion,
+        onPlay = { play(prompts.fromStart) },
+        onClose = prompts::close,
+    )
+    if (prompts.askingFromStart) {
+        PlayFromStartPanel(
+            onResume = { playOrAsk(false) },
+            onPlayFromStart = { playOrAsk(true) },
+            onClose = prompts::close,
+        )
+    }
+}
+
+/** Why Play is off, when nothing of the film plays here. */
+@Composable
+private fun CantPlayLine(versions: PageVersions) {
+    versions.cantPlay?.let {
+        Text(
+            cantPlayText(it),
+            style = SetteeType.Body,
+            color = SetteeColors.QuietText,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+}
+
+/** Asks, over a film part way through, whether to play it from the start rather than pick it back up. */
+@Composable
+private fun PlayFromStartPanel(onResume: () -> Unit, onPlayFromStart: () -> Unit, onClose: () -> Unit) {
+    ConfirmPanel(
+        title = stringResource(R.string.vod_play_from_start_title),
+        confirm = stringResource(R.string.options_play_from_start),
+        keep = stringResource(R.string.vod_resume),
+        onConfirm = {
+            onClose()
+            onPlayFromStart()
+        },
+        onKeep = {
+            onClose()
+            onResume()
+        },
+        onBack = onClose,
+    )
+}
+
+/**
+ * The hero's buttons: Play (Resume when [resumes]), the Quality pill when [showsPill], the star, Mark
+ * watched (Mark unwatched when [watched]), and Add-on sources when [onAddonSources] is given. One row,
+ * where the labels don't all fit, the highlighted button keeps its whole label and all the others show
+ * their icon alone. Menu or a held OK on Resume calls
+ * [onResumeOptions], where there is one. With Play off, [playFocus] goes on the star
+ * instead, so the page opens there.
  */
 @Composable
 private fun MovieButtons(
@@ -288,41 +376,83 @@ private fun MovieButtons(
     showsPill: Boolean,
     favourite: Boolean?,
     onSetFavourite: (Boolean) -> Unit,
+    watched: Boolean,
+    onSetWatched: (Boolean) -> Unit,
     onPlay: () -> Unit,
+    onResumeOptions: (() -> Unit)?,
     onQuality: () -> Unit,
     onAddonSources: (() -> Unit)?,
     playFocus: FocusRequester,
     spot: ReturnSpot,
     modifier: Modifier = Modifier,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap), modifier = modifier) {
-        PillButton(
-            label = stringResource(if (resumes) R.string.vod_resume else R.string.vod_play),
-            icon = Icons.Filled.PlayArrow,
-            onClick = onPlay,
-            modifier = (if (plays) Modifier.focusRequester(playFocus) else Modifier).returnSpot(spot, null),
-            enabled = plays,
+    val play = stringResource(if (resumes) R.string.vod_resume else R.string.vod_play)
+    val quality = stringResource(R.string.vod_quality).takeIf { showsPill }
+    val star = favouriteLabel(favourite)
+    val mark = stringResource(if (watched) R.string.options_mark_unwatched else R.string.options_mark_watched)
+    val addons = stringResource(R.string.vod_addon_sources).takeIf { onAddonSources != null }
+    BoxWithConstraints(modifier) {
+        val row = rememberButtonRow(
+            listOfNotNull(
+                "play" to play,
+                quality?.let { "quality" to it },
+                "star" to star,
+                "mark" to mark,
+                addons?.let { "addons" to it },
+            ),
+            constraints.maxWidth,
         )
-        if (showsPill) {
+        Row(horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap)) {
             PillButton(
-                label = stringResource(R.string.vod_quality),
-                icon = Icons.Filled.HighQuality,
-                onClick = onQuality,
-                modifier = Modifier.returnSpot(spot, null),
+                label = play,
+                icon = Icons.Filled.PlayArrow,
+                onClick = onPlay,
+                modifier = (
+                    if (plays) {
+                        Modifier.focusRequester(
+                            playFocus,
+                        )
+                    } else {
+                        Modifier
+                    }
+                    ).returnSpot(spot, null).then(row.tracking("play")),
+                enabled = plays,
+                fit = row.fit("play"),
+                onOptions = onResumeOptions,
             )
-        }
-        FavouriteButton(
-            favourite,
-            onSetFavourite,
-            (if (plays) Modifier else Modifier.focusRequester(playFocus)).returnSpot(spot, null),
-        )
-        if (onAddonSources != null) {
+            if (quality != null) {
+                PillButton(
+                    label = quality,
+                    icon = Icons.Filled.HighQuality,
+                    onClick = onQuality,
+                    modifier = Modifier.returnSpot(spot, null).then(row.tracking("quality")),
+                    fit = row.fit("quality"),
+                )
+            }
+            FavouriteButton(
+                favourite,
+                onSetFavourite,
+                (if (plays) Modifier else Modifier.focusRequester(playFocus))
+                    .returnSpot(spot, null)
+                    .then(row.tracking("star")),
+                row.fit("star"),
+            )
             PillButton(
-                label = stringResource(R.string.vod_addon_sources),
-                icon = Icons.Filled.Extension,
-                onClick = onAddonSources,
-                modifier = Modifier.returnSpot(spot, null),
+                label = mark,
+                icon = if (watched) Icons.Filled.RemoveDone else Icons.Filled.Check,
+                onClick = { onSetWatched(!watched) },
+                modifier = Modifier.returnSpot(spot, null).then(row.tracking("mark")),
+                fit = row.fit("mark"),
             )
+            if (addons != null && onAddonSources != null) {
+                PillButton(
+                    label = addons,
+                    icon = Icons.Filled.Extension,
+                    onClick = onAddonSources,
+                    modifier = Modifier.returnSpot(spot, null).then(row.tracking("addons")),
+                    fit = row.fit("addons"),
+                )
+            }
         }
     }
 }

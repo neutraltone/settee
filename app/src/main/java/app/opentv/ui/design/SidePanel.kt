@@ -204,8 +204,9 @@ fun NotesPanel(
 
 /**
  * Asks before something that can't be undone, such as removing a provider: [confirm] above [keep],
- * with the Highlight starting on [keep], so a stray OK changes nothing. Back keeps it too. A prompt
- * that needs explaining has a [title] and a short [body] above the choices.
+ * with the Highlight starting on [keep], so a stray OK changes nothing. Back keeps it too, unless
+ * keeping does something of its own and [onBack] only closes the panel. A prompt that needs explaining
+ * has a [title] and a short [body] above the choices.
  */
 @Composable
 fun ConfirmPanel(
@@ -215,9 +216,10 @@ fun ConfirmPanel(
     onKeep: () -> Unit,
     title: String? = null,
     body: String? = null,
+    onBack: () -> Unit = onKeep,
 ) {
     val keepRow = remember { FocusRequester() }
-    SidePanel(onBack = onKeep, startOn = keepRow) {
+    SidePanel(onBack = onBack, startOn = keepRow) {
         title?.let { PanelTitle(it) }
         body?.let { PanelBody(it) }
         PanelRow(confirm, onClick = onConfirm)

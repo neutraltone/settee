@@ -71,7 +71,7 @@ import app.opentv.ui.VodViewModel
 import app.opentv.ui.activityViewModelStoreOwner
 import app.opentv.ui.browseKey
 import app.opentv.ui.design.ActionButton
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.CategoriesSidebarWidth
 import app.opentv.ui.design.Message
@@ -640,7 +640,7 @@ internal fun EmptyBrowse(empty: VodEmpty) {
             help = { HelpButton(empty.reason) },
         ) {
             val tryAgain = remember { FocusRequester() }
-            ButtonRow {
+            ButtonFlow {
                 ActionButton(
                     stringResource(R.string.common_try_again),
                     empty.onRetry,

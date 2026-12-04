@@ -221,6 +221,10 @@
     <string name="vod_recommended">为你推荐</string>
     <string name="vod_recently_added">最近添加</string>
     <string name="vod_resume">继续播放</string>
+    <string name="options_mark_watched">标记为已观看</string>
+    <string name="options_mark_unwatched">标记为未观看</string>
+    <string name="options_play_from_start">从头播放</string>
+    <string name="vod_play_from_start_title">从头播放？</string>
     <string name="vod_addon_sources">插件来源</string>
     <string name="vod_addon_pick_title">选择播放源</string>
     <string name="vod_addon_loading">正在从你的插件中查找播放源…</string>

@@ -43,8 +43,8 @@ class RetiredTitlesTest {
         test.syncVod()
 
         assertThat(library.resumeFrom(movie(3))).isEqualTo(600_000L)
-        assertThat(library.marks.statusOf(movie(3))).isInstanceOf(WatchStatus.InProgress::class.java)
-        assertThat(library.marks.statusOf(movie(1))).isEqualTo(WatchStatus.Unwatched)
+        assertThat(library.marks.ownStatusOf(movie(3))).isInstanceOf(WatchStatus.InProgress::class.java)
+        assertThat(library.marks.ownStatusOf(movie(1))).isEqualTo(WatchStatus.Unwatched)
         assertThat(everyPosition()).hasSize(1)
     }
 
@@ -57,7 +57,7 @@ class RetiredTitlesTest {
         panel.replies["get_vod_streams"] = films(2 to "550")
         test.syncVod()
 
-        assertThat(library.marks.statusOf(movie(2))).isEqualTo(WatchStatus.Watched)
+        assertThat(library.marks.ownStatusOf(movie(2))).isEqualTo(WatchStatus.Watched)
     }
 
     @Test
@@ -85,7 +85,7 @@ class RetiredTitlesTest {
         test.syncVod()
 
         assertThat(library.resumeFrom(movie(2))).isEqualTo(900_000L)
-        assertThat(library.marks.statusOf(movie(3))).isEqualTo(WatchStatus.Unwatched)
+        assertThat(library.marks.ownStatusOf(movie(3))).isEqualTo(WatchStatus.Unwatched)
         assertThat(everyPosition()).hasSize(1)
     }
 

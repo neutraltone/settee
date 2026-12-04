@@ -221,6 +221,10 @@
     <string name="vod_recommended">Đề xuất cho bạn</string>
     <string name="vod_recently_added">Mới thêm gần đây</string>
     <string name="vod_resume">Tiếp tục</string>
+    <string name="options_mark_watched">Đánh dấu đã xem</string>
+    <string name="options_mark_unwatched">Đánh dấu chưa xem</string>
+    <string name="options_play_from_start">Phát từ đầu</string>
+    <string name="vod_play_from_start_title">Phát từ đầu?</string>
     <string name="vod_addon_sources">Nguồn tiện ích</string>
     <string name="vod_addon_pick_title">Chọn một luồng</string>
     <string name="vod_addon_loading">Đang tìm luồng từ tiện ích của bạn…</string>

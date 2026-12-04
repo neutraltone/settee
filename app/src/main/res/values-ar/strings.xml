@@ -226,6 +226,10 @@
     <string name="vod_recommended">موصى به لك</string>
     <string name="vod_recently_added">أضيف مؤخرًا</string>
     <string name="vod_resume">استئناف</string>
+    <string name="options_mark_watched">تحديد كمُشاهَد</string>
+    <string name="options_mark_unwatched">تحديد كغير مُشاهَد</string>
+    <string name="options_play_from_start">التشغيل من البداية</string>
+    <string name="vod_play_from_start_title">التشغيل من البداية؟</string>
     <string name="vod_addon_sources">مصادر الإضافات</string>
     <string name="vod_addon_pick_title">اختر بثًا</string>
     <string name="vod_addon_loading">جارٍ البحث عن مصادر البث من إضافاتك…</string>

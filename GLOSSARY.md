@@ -131,7 +131,7 @@ A movie or episode the Profile has started but not yet Watched.
 _Avoid_: Half-watched, partially watched, resumable
 
 **Unwatched**:
-A movie or episode the Profile has never played, or has marked unwatched. Episodes are never assumed Watched just because a later one was.
+A movie or episode the Profile has never played, or has marked unwatched. Marking one unwatched covers every Version of it. Episodes are never assumed Watched just because a later one was.
 
 **Up Next**:
 For a series, the episode after the one the Profile most recently Watched: the next in its season, or the first of the following season. A series with no later episode has no Up Next until the provider adds one.

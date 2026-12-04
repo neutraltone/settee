@@ -101,6 +101,7 @@ class DetailPageBackInAppTest {
                 movieId = film.id,
                 onBack = {},
                 onPlay = {},
+                onPlayFromStart = {},
                 onPlayAddonStream = {},
                 onOpenMovie = { leave() },
                 onOpenPerson = { leave() },

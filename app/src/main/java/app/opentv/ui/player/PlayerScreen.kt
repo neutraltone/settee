@@ -84,7 +84,7 @@ import app.opentv.player.SettledChannel
 import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.design.AerialTv
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.SetteeColors
@@ -826,7 +826,7 @@ fun LivePlayerContent(
                             actions = if (current.canRetry) {
                                 {
                                     Spacer(Modifier.height(14.dp))
-                                    ButtonRow(gap = 16.dp) {
+                                    ButtonFlow(gap = 16.dp) {
                                         PillButton(
                                             stringResource(R.string.common_try_again),
                                             onClick = { controller.retry() },
@@ -1166,6 +1166,7 @@ private fun livePills(
         val recording = record == ItemOption.StopRecording
         add(
             PlayerPill(
+                PlayerPill.Kind.Record,
                 stringResource(if (recording) R.string.common_stop else R.string.player_record),
                 if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
                 onRecord,
@@ -1174,23 +1175,43 @@ private fun livePills(
     }
     if (ItemOption.Quality in options) {
         add(
-            PlayerPill(stringResource(R.string.player_quality), Icons.Filled.HighQuality) {
+            PlayerPill(PlayerPill.Kind.Quality, stringResource(R.string.player_quality), Icons.Filled.HighQuality) {
                 onPanel(PlayerPanel.QUALITY)
             },
         )
     }
     if (ItemOption.AspectRatio in options) {
         add(
-            PlayerPill(stringResource(R.string.player_aspect_ratio_title), Icons.Filled.AspectRatio) {
+            PlayerPill(
+                PlayerPill.Kind.AspectRatio,
+                stringResource(R.string.player_aspect_ratio_title),
+                Icons.Filled.AspectRatio,
+            ) {
                 onPanel(PlayerPanel.ASPECT)
             },
         )
     }
     if (ItemOption.SleepTimer in options) {
-        add(PlayerPill(stringResource(R.string.settings_sleep_timer), Icons.Filled.Bedtime, onSleepTimer))
+        add(
+            PlayerPill(
+                PlayerPill.Kind.SleepTimer,
+                stringResource(R.string.settings_sleep_timer),
+                Icons.Filled.Bedtime,
+                onSleepTimer,
+            ),
+        )
     }
-    onPopOut?.let { add(PlayerPill(stringResource(R.string.player_pop_out), Icons.Filled.PictureInPictureAlt, it)) }
-    add(PlayerPill(stringResource(R.string.player_options), Icons.Filled.MoreHoriz, onOptions))
+    onPopOut?.let {
+        add(
+            PlayerPill(
+                PlayerPill.Kind.PopOut,
+                stringResource(R.string.player_pop_out),
+                Icons.Filled.PictureInPictureAlt,
+                it,
+            ),
+        )
+    }
+    add(PlayerPill(PlayerPill.Kind.Options, stringResource(R.string.player_options), Icons.Filled.MoreHoriz, onOptions))
 }
 
 private const val LIVE_POLL_MILLIS = 500L

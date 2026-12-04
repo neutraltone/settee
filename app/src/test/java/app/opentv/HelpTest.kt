@@ -29,7 +29,7 @@ import app.opentv.core.ViewerError
 import app.opentv.ui.HelpButton
 import app.opentv.ui.TitleWithHelp
 import app.opentv.ui.design.ActionButton
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.SetteeColors
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -107,7 +107,7 @@ class HelpTest {
     @Test
     fun `Help rests as quiet words with no fill, and takes the coral Highlight like any button`() {
         compose.setTvContent {
-            ButtonRow {
+            ButtonFlow {
                 ActionButton("Try again", onClick = {})
                 HelpButton(ViewerError("The stream stopped.", "HTTP 403", ErrorCode.P12))
             }

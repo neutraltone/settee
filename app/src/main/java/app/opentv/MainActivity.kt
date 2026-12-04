@@ -549,6 +549,11 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                                 onPlay = { movie ->
                                     navController.navigate(Routes.vodPlayer(MediaKey.Movie(movie.id)))
                                 },
+                                onPlayFromStart = { movie ->
+                                    navController.navigate(
+                                        Routes.vodPlayer(MediaKey.Movie(movie.id), fromStart = true),
+                                    )
+                                },
                                 onPlayAddonStream = { key -> navController.navigate(Routes.vodPlayer(key)) },
                                 onOpenMovie = { movie -> navController.navigate(Routes.movieDetail(movie.id)) },
                                 onOpenPerson = { name -> navController.navigate(Routes.person(name)) },

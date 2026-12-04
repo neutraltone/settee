@@ -27,7 +27,7 @@ import app.opentv.core.ViewerError
 import app.opentv.ui.design.ActionButton
 import app.opentv.ui.design.AerialTv
 import app.opentv.ui.design.AerialTvSize
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.Message
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.update.UpdateChecker.Outcome
@@ -121,7 +121,7 @@ private fun CantOpen(
             AerialTv(stringResource(R.string.progress_still_working), size = AerialTvSize.Small)
         } else {
             val found = search == UpdateSearch.FOUND
-            ButtonRow {
+            ButtonFlow {
                 ActionButton(
                     stringResource(if (found) R.string.database_see_update else R.string.database_check_again),
                     onClick = { checks++ },

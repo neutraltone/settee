@@ -7,7 +7,6 @@ package app.opentv
 
 import android.content.Context
 import androidx.room.Room
-import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.db.PlaybackPositionDao
@@ -15,6 +14,8 @@ import app.opentv.data.model.Episode
 import app.opentv.data.model.PlaybackPosition
 import app.opentv.data.repo.CatchUpMarks
 import app.opentv.data.repo.ContinueWatchingCard
+import app.opentv.data.repo.VersionIds
+import app.opentv.data.repo.VersionMarks
 import app.opentv.data.repo.ViewerLibrary
 import app.opentv.data.repo.WatchStatus
 import com.google.common.truth.Truth.assertThat
@@ -137,7 +138,9 @@ class CatchUpMarksTest {
         val long = (1..200).map { testEpisode(1, it) }
         db.episodes().upsertAll(long)
         val counting = CountingPositions(db.positions())
-        val marks = CatchUpMarks(counting, db.episodes(), activeProfile, clock = { now }) { db.withTransaction(it) }
+        val marks = CatchUpMarks(
+            VersionMarks(db, activeProfile, { now }, VersionIds.BY_TMDB, qualities = { null }, counting),
+        )
 
         marks.markWatchedUpTo(testEpisode(1, 200))
 

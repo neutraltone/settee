@@ -31,7 +31,7 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
 import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.SetteeType
@@ -80,7 +80,7 @@ internal fun PlayerErrorPanel(
                 help = { HelpButton(error.reason) },
             ) {
                 Spacer(Modifier.height(14.dp))
-                ButtonRow(gap = 16.dp) {
+                ButtonFlow(gap = 16.dp) {
                     val another = error.anotherStreamOf
                     if (another != null) {
                         PanelButton(

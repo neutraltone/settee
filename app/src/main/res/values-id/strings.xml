@@ -221,6 +221,10 @@
     <string name="vod_recommended">Direkomendasikan untuk Anda</string>
     <string name="vod_recently_added">Baru ditambahkan</string>
     <string name="vod_resume">Lanjutkan</string>
+    <string name="options_mark_watched">Tandai sudah ditonton</string>
+    <string name="options_mark_unwatched">Tandai belum ditonton</string>
+    <string name="options_play_from_start">Putar dari awal</string>
+    <string name="vod_play_from_start_title">Putar dari awal?</string>
     <string name="vod_addon_sources">Sumber add-on</string>
     <string name="vod_addon_pick_title">Pilih stream</string>
     <string name="vod_addon_loading">Mencari stream dari add-on Anda…</string>

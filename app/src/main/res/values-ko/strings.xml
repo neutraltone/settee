@@ -221,6 +221,10 @@
     <string name="vod_recommended">회원님을 위한 추천</string>
     <string name="vod_recently_added">최근 추가됨</string>
     <string name="vod_resume">이어서 재생</string>
+    <string name="options_mark_watched">시청함으로 표시</string>
+    <string name="options_mark_unwatched">시청 안 함으로 표시</string>
+    <string name="options_play_from_start">처음부터 재생</string>
+    <string name="vod_play_from_start_title">처음부터 재생할까요?</string>
     <string name="vod_addon_sources">애드온 소스</string>
     <string name="vod_addon_pick_title">스트림 선택</string>
     <string name="vod_addon_loading">애드온에서 스트림을 찾는 중…</string>

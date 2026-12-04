@@ -54,7 +54,7 @@ import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.SourcesViewModel
 import app.opentv.ui.TitleWithHelp
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
@@ -280,7 +280,7 @@ private fun FormButtons(
     // Working ignores presses rather than disabling the buttons: one that isn't enabled can't
     // hold the Highlight, so the button just pressed would drop it and leave nothing highlighted.
     val working = ui.testing || ui.adding
-    ButtonRow(alignment = Alignment.Start) {
+    ButtonFlow(alignment = Alignment.Start) {
         PillButton(
             label = stringResource(
                 if (ui.testing) R.string.onboarding_working else R.string.recset_test_connection,

@@ -109,7 +109,7 @@ fun EntryScreen(
                     Text(it, SetteeType.Body, color = SetteeColors.QuietText)
                 }
                 Spacer(Modifier.height(SetteeSpace.RowGap))
-                ButtonRow(alignment = Alignment.Start) {
+                ButtonFlow(alignment = Alignment.Start) {
                     ActionButton(saveLabel, onClick = save)
                 }
             }

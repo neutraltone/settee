@@ -222,6 +222,10 @@
     <string name="vod_recommended">Aanbevolen voor jou</string>
     <string name="vod_recently_added">Onlangs toegevoegd</string>
     <string name="vod_resume">Hervatten</string>
+    <string name="options_mark_watched">Markeren als bekeken</string>
+    <string name="options_mark_unwatched">Markeren als niet bekeken</string>
+    <string name="options_play_from_start">Vanaf het begin afspelen</string>
+    <string name="vod_play_from_start_title">Vanaf het begin afspelen?</string>
     <string name="vod_addon_sources">Add-onbronnen</string>
     <string name="vod_addon_pick_title">Kies een stream</string>
     <string name="vod_addon_loading">Streams zoeken via je add-ons…</string>

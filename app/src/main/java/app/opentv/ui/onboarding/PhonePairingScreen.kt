@@ -40,7 +40,7 @@ import app.opentv.pairing.PairingServer
 import app.opentv.pairing.QrCodes
 import app.opentv.ui.HelpButton
 import app.opentv.ui.design.AerialTv
-import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.ScreenFrame
@@ -128,7 +128,7 @@ internal fun PairingFailed(reason: ViewerError, onTryAgain: () -> Unit, onTypeHe
         Spacer(Modifier.height(10.dp))
         ErrorMessage(reason.sentence, reason.detailLine, help = { HelpButton(reason) })
         Spacer(Modifier.height(24.dp))
-        ButtonRow {
+        ButtonFlow {
             PillButton(
                 stringResource(R.string.common_try_again),
                 onClick = onTryAgain,

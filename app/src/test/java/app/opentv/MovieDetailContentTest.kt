@@ -146,8 +146,10 @@ class MovieDetailContentTest {
                 onOpenMovie = { opened = it },
                 onOpenPerson = { openedPerson = it },
                 onPlay = { plays++ },
+                onPlayFromStart = {},
                 onPlayAddonStream = { playedStream = it },
                 onSetFavourite = { favouriteRequests += it },
+                onSetWatched = {},
                 versions = versions,
                 onChooseVersion = { chosen += it },
             )
@@ -206,8 +208,10 @@ class MovieDetailContentTest {
                 onOpenMovie = {},
                 onOpenPerson = {},
                 onPlay = {},
+                onPlayFromStart = {},
                 onPlayAddonStream = {},
                 onSetFavourite = {},
+                onSetWatched = {},
             )
         }
         settle()
@@ -346,6 +350,7 @@ class MovieDetailContentTest {
         show(status = CoverStatus.Watched)
 
         compose.onNodeWithText("Drama · 2021 · 1h 52m · Watched").assertIsDisplayed()
+        captureScreen("movie_detail_watched")
     }
 
     @Test
@@ -381,6 +386,8 @@ class MovieDetailContentTest {
 
         press(Key.DirectionRight)
         compose.onNodeWithText("Favourite").assertIsFocused()
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Mark watched").assertIsFocused()
         press(Key.DirectionRight)
         compose.onNodeWithText("Add-on sources").assertIsFocused()
         press(Key.DirectionCenter)
@@ -733,6 +740,7 @@ class MovieDetailContentTest {
             MovieDetailScreen(
                 movieId = 404,
                 onPlay = {},
+                onPlayFromStart = {},
                 onPlayAddonStream = {},
                 onOpenMovie = {},
                 onOpenPerson = {},
