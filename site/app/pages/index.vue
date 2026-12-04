@@ -110,7 +110,7 @@ const guides = computed(() => flattenNavigation(navigation?.value).filter(page =
         </div>
 
         <div class="mt-20 grid gap-x-12 gap-y-8 md:grid-cols-2">
-          <div class="flex flex-col">
+          <div>
             <h3 class="text-2xl text-highlighted">
               Recording
             </h3>
@@ -119,39 +119,28 @@ const guides = computed(() => flattenNavigation(navigation?.value).filter(page =
               series, and play recordings back with full seeking. Reminders tell you when a programme is about to
               start, and can switch to it for you.
             </p>
-            <div class="mt-auto pt-8">
-              <img
-                src="/images/front/recordings.webp"
-                alt="Recordings: coming up, recorded and series links"
-                width="1920"
-                height="1080"
-                loading="lazy"
-                class="shot"
-              >
-            </div>
           </div>
-          <div class="flex flex-col max-md:mt-8">
-            <h3 class="text-2xl text-highlighted">
-              On every screen in the house
-            </h3>
-            <p class="mt-4 max-w-[60ch] text-lg leading-relaxed">
-              What you've watched and starred stays the same on every TV and phone. Your devices share it over your
-              own wifi or Tailscale, or through your network drive. Everyone can have a profile, with their own
-              favourites and Continue Watching.
-            </p>
-            <div class="mt-auto pt-8">
-              <img
-                src="/images/front/your-devices.webp"
-                alt="Settings: Your devices, where you share from this device or get from another"
-                width="1920"
-                height="1080"
-                loading="lazy"
-                class="shot"
-              >
-            </div>
-          </div>
+          <img
+            src="/images/front/recordings.webp"
+            alt="Recordings: coming up, recorded and series links"
+            width="1920"
+            height="1080"
+            loading="lazy"
+            class="shot"
+          >
         </div>
-        <p class="mt-6 text-muted">
+
+        <div class="mt-20 grid gap-x-12 gap-y-4 md:grid-cols-2">
+          <h3 class="text-2xl text-highlighted">
+            On every screen in the house
+          </h3>
+          <p class="max-w-[60ch] text-lg leading-relaxed">
+            What you've watched and starred stays the same on every TV and phone. Your devices share it over your
+            own wifi or Tailscale, or through your network drive. Everyone can have a profile, with their own
+            favourites and Continue Watching.
+          </p>
+        </div>
+        <p class="mt-12 text-muted">
           The films are the Blender Foundation's open films (CC BY) and classics whose posters are in the public
           domain.
           <a
