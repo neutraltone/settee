@@ -7,13 +7,7 @@ package app.opentv
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -27,7 +21,6 @@ import app.opentv.ui.player.SubtitlePicks
 import app.opentv.ui.vod.VodPlayerContent
 import app.opentv.ui.vod.VodPlayerViewModel
 import com.google.common.truth.Truth.assertThat
-import com.google.common.truth.Truth.assertWithMessage
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
@@ -68,27 +61,26 @@ class VodPlayerPillsTest {
 
     @Test
     @Config(qualifiers = "+ru")
-    fun `in Russian at a larger font size the highlighted pill keeps its label, the longest others go to icons`() {
+    fun `in Russian at a larger font size the highlighted pill keeps its label, all others go to icons`() {
         showPills(fontScale = 2f)
 
-        assertOneRow()
-        assertNoLabelCut()
+        assertFit()
         captureScreen("vod_player_pills_ru_font_2")
 
         // Down to Quality, then along past Sleep timer to Mark watched, the longest.
         press(Key.DirectionDown)
         repeat(2) { press(Key.DirectionRight) }
 
-        compose.onNode(hasText(MARK_WATCHED) and isFocused()).assertExists()
-        compose.onNodeWithText(MARK_WATCHED, useUnmergedTree = true).assertShownWhole()
-        assertOneRow()
-        assertNoLabelCut()
-        val iconsAlone = PILLS.filter { compose.onAllNodesWithText(it).fetchSemanticsNodes().isEmpty() }
-        assertThat(iconsAlone).isNotEmpty()
-        assertThat(iconsAlone).doesNotContain(MARK_WATCHED)
-        // A pill shown as its icon alone is as tall as the labelled ones.
-        assertThat(PILLS.map { pill(it).fetchSemanticsNode().boundsInRoot.height }.distinct()).hasSize(1)
+        compose.assertHighlightKeepsLabel(MARK_WATCHED, PILLS)
+        assertFit()
+        assertThat(compose.showsLabel(SLEEP_TIMER)).isFalse()
         captureScreen("vod_player_pills_ru_font_2_mark_watched")
+
+        // Back to Sleep timer, which gets its label back.
+        press(Key.DirectionLeft)
+
+        compose.assertHighlightKeepsLabel(SLEEP_TIMER, PILLS)
+        assertFit()
     }
 
     /** A movie with two Versions, so it has every film pill: Quality, Sleep timer, Mark watched and Options. */
@@ -140,33 +132,17 @@ class VodPlayerPillsTest {
         compose.waitForIdle()
     }
 
-    /** The pill [label] names, by its label or, shown as its icon alone, by the icon's description. */
-    private fun pill(label: String) =
-        compose.onNode((hasText(label) or hasContentDescription(label)) and hasClickAction())
-
-    /** Every pill in one row, left to right, on the screen. */
-    private fun assertOneRow() {
-        val bounds = PILLS.map { pill(it).fetchSemanticsNode().boundsInRoot }
-        assertThat(bounds.map { it.top }.distinct()).hasSize(1)
-        assertWithMessage("$bounds").that(bounds.zipWithNext().all { (left, right) -> left.right <= right.left })
-            .isTrue()
-        assertThat(bounds.last().right).isAtMost(compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
-    }
-
-    /** No pill's label is cut: each is drawn whole, or not at all. */
-    private fun assertNoLabelCut() {
-        for (label in PILLS) {
-            if (compose.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) {
-                compose.onNodeWithText(label, useUnmergedTree = true).assertShownWhole()
-            }
-        }
+    private fun assertFit() {
+        compose.assertInOneRow(PILLS, screenRight = compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
+        compose.assertNoLabelCut(PILLS)
     }
 
     private companion object {
         const val SETTLE_MILLIS = 600L
         const val MARK_WATCHED = "Отметить как просмотренное"
+        const val SLEEP_TIMER = "Таймер сна"
 
         // Quality and Options aren't translated yet, so they're English in every language.
-        val PILLS = listOf("Quality", "Таймер сна", MARK_WATCHED, "Options")
+        val PILLS = listOf("Quality", SLEEP_TIMER, MARK_WATCHED, "Options")
     }
 }

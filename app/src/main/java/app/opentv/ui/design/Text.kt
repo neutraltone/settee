@@ -59,6 +59,8 @@ fun rememberTextHeight(style: TextStyle, lines: Int, atUsualSize: Boolean = fals
     val density = LocalDensity.current.let { if (atUsualSize) Density(it.density) else it }
     return remember(style, lines, locale, density, measurer) {
         val text = List(lines) { " " }.joinToString("\n")
+        // Given the density outright: left out, the measurer uses the one it was made with, the system's
+        // font size, and atUsualSize measured nothing different, so the player's pills never got taller.
         with(density) { measurer.measure(text, style.forLocale(locale), density = density).size.height.toDp() }
     }
 }

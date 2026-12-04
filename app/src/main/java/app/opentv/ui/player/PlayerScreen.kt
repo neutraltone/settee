@@ -1142,7 +1142,7 @@ private fun livePills(
         val recording = record == ItemOption.StopRecording
         add(
             PlayerPill(
-                "record",
+                PlayerPill.Kind.Record,
                 stringResource(if (recording) R.string.common_stop else R.string.player_record),
                 if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
                 onRecord,
@@ -1151,25 +1151,43 @@ private fun livePills(
     }
     if (ItemOption.Quality in options) {
         add(
-            PlayerPill("quality", stringResource(R.string.player_quality), Icons.Filled.HighQuality) {
+            PlayerPill(PlayerPill.Kind.Quality, stringResource(R.string.player_quality), Icons.Filled.HighQuality) {
                 onPanel(PlayerPanel.QUALITY)
             },
         )
     }
     if (ItemOption.AspectRatio in options) {
         add(
-            PlayerPill("aspect", stringResource(R.string.player_aspect_ratio_title), Icons.Filled.AspectRatio) {
+            PlayerPill(
+                PlayerPill.Kind.AspectRatio,
+                stringResource(R.string.player_aspect_ratio_title),
+                Icons.Filled.AspectRatio,
+            ) {
                 onPanel(PlayerPanel.ASPECT)
             },
         )
     }
     if (ItemOption.SleepTimer in options) {
-        add(PlayerPill("sleep", stringResource(R.string.settings_sleep_timer), Icons.Filled.Bedtime, onSleepTimer))
+        add(
+            PlayerPill(
+                PlayerPill.Kind.SleepTimer,
+                stringResource(R.string.settings_sleep_timer),
+                Icons.Filled.Bedtime,
+                onSleepTimer,
+            ),
+        )
     }
     onPopOut?.let {
-        add(PlayerPill("popOut", stringResource(R.string.player_pop_out), Icons.Filled.PictureInPictureAlt, it))
+        add(
+            PlayerPill(
+                PlayerPill.Kind.PopOut,
+                stringResource(R.string.player_pop_out),
+                Icons.Filled.PictureInPictureAlt,
+                it,
+            ),
+        )
     }
-    add(PlayerPill("options", stringResource(R.string.player_options), Icons.Filled.MoreHoriz, onOptions))
+    add(PlayerPill(PlayerPill.Kind.Options, stringResource(R.string.player_options), Icons.Filled.MoreHoriz, onOptions))
 }
 
 private const val LIVE_POLL_MILLIS = 500L
