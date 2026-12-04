@@ -31,6 +31,7 @@ import app.opentv.R
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.RankedStream
 import app.opentv.player.torrent.TorrentSpace
+import app.opentv.ui.HelpButton
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.SetteeColors
@@ -192,18 +193,26 @@ private fun FocusOnceShown(requester: FocusRequester, shown: Any) {
     }
 }
 
-/** Why the add-ons gave nothing, and Try again when there's [onRetry], which has the Highlight. */
+/**
+ * Why the add-ons gave nothing, with its Help on the code line and Try again under it when there's
+ * [onRetry]. Try again has the Highlight; with nothing to try, Help is all there is, so it has it.
+ */
 @Composable
 private fun AddonsFailed(error: ViewerError, onRetry: (() -> Unit)?) {
-    ErrorMessage(error.sentence, error.detail, textAlign = TextAlign.Start)
-    if (onRetry != null) {
-        val retry = remember { FocusRequester() }
-        FocusOnceShown(retry, error)
+    val first = remember { FocusRequester() }
+    FocusOnceShown(first, error)
+    ErrorMessage(
+        error.sentence,
+        error.detailLine,
+        textAlign = TextAlign.Start,
+        help = { HelpButton(error, if (onRetry == null) Modifier.focusRequester(first) else Modifier) },
+    )
+    onRetry?.let {
         Spacer(Modifier.height(18.dp))
         PillButton(
             label = stringResource(R.string.common_try_again),
-            onClick = onRetry,
-            modifier = Modifier.focusRequester(retry),
+            onClick = it,
+            modifier = Modifier.focusRequester(first),
         )
     }
 }

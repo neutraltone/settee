@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -67,13 +68,13 @@ internal fun ProvidersPane(
         key(source.id) {
             val row = screenRow(providerRow(source.id)) { onEditProvider(source.id) }
             val failure = failures[source.id]?.error
-            var againHighlighted by remember { mutableStateOf(false) }
-            // Read as the failure goes, before Refresh again leaves: with the Highlight on it, Compose
+            var failureHighlighted by remember { mutableStateOf(false) }
+            // Read as the failure goes, before its row and buttons leave: with the Highlight on one, Compose
             // would hand it to the top of the list, so it goes back to this provider's row instead.
-            val giveBack = failure == null && againHighlighted
+            val giveBack = failure == null && failureHighlighted
             LaunchedEffect(failure) {
                 if (!giveBack) return@LaunchedEffect
-                againHighlighted = false
+                failureHighlighted = false
                 withFrameNanos {}
                 runCatching { row.requester.requestFocus() }
             }
@@ -91,24 +92,33 @@ internal fun ProvidersPane(
                 // Lined up with the row's label, and kept under it, so it reads as that provider's.
                 ErrorMessage(
                     failure.sentence,
-                    report?.detail ?: failure.detail,
+                    report?.detail ?: failure.detailLine,
                     Modifier.padding(horizontal = ListRowInset, vertical = 6.dp),
                     textAlign = TextAlign.Start,
                 )
-                // Every provider, as the refresh row does: refreshing one alone isn't worth its own path.
-                ListRow(
-                    stringResource(R.string.providers_refresh_again),
-                    onClick = viewModel::refreshAll,
-                    modifier = Modifier
-                        .focusRequester(again)
-                        // Said outright: left to itself, Down picks the next row, being in line with it,
-                        // over Report, which sits to the left under its label.
-                        .focusProperties { if (report?.offered == true) down = reportFocus }
-                        .onFocusChanged { againHighlighted = it.isFocused },
-                )
-                // The error's own action here is a row, so Report is the next thing Down from it.
-                Column(Modifier.padding(horizontal = ListRowInset)) {
-                    ReportButton(report, returnTo = again, Modifier.focusRequester(reportFocus))
+                Column(
+                    Modifier.onFocusChanged { failureHighlighted = it.hasFocus },
+                    verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+                ) {
+                    // Every provider, as the refresh row does: refreshing one alone isn't worth its own
+                    // path. The error's own action is this row, so its Help is beside it, Right from it.
+                    HelpBesideRow(failure) { beside ->
+                        ListRow(
+                            stringResource(R.string.providers_refresh_again),
+                            onClick = viewModel::refreshAll,
+                            modifier = beside
+                                .focusRequester(again)
+                                // Said outright: left to itself, Down picks the next row, being in line
+                                // with it, over Report, which sits to the left under its label.
+                                .focusProperties { if (report?.offered == true) down = reportFocus },
+                        )
+                    }
+                    // Report is the next thing Down from the row.
+                    ReportButton(
+                        report,
+                        returnTo = again,
+                        Modifier.padding(horizontal = ListRowInset).focusRequester(reportFocus),
+                    )
                 }
             }
         }
@@ -153,6 +163,8 @@ internal fun ProvidersPane(
         })
     }
 }
+
+private val BUTTON_GAP = 8.dp
 
 /** A provider's row, as [SettingsMemory.openedRow] names it. */
 internal fun providerRow(sourceId: Long) = "provider:$sourceId"

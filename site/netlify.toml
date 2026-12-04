@@ -1,0 +1,25 @@
+# Netlify's base directory is set to `site` in its UI, so it reads this file and runs everything here.
+[build]
+  command = "npm run build"
+  publish = ".output/public"
+  # Exit 0 skips the build, anything else builds (scripts/netlify-ignore.sh).
+  ignore = "sh scripts/netlify-ignore.sh"
+
+[build.environment]
+  # Keep in step with .node-version.
+  NODE_VERSION = "24.23.0"
+  NUXT_TELEMETRY_DISABLED = "1"
+
+# So a browser shows the licence note rather than downloading it.
+[[headers]]
+  for = "/fonts/FONTS.md"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+# A released page's address must always work, because installed versions of the app link to it.
+# If a page moves, add a redirect here:
+#
+# [[redirects]]
+#   from = "/docs/old"
+#   to = "/docs/new"
+#   status = 301

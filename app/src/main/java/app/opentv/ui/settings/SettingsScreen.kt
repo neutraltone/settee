@@ -265,6 +265,7 @@ fun SettingsScreen(
         // One scroll per section (#441): a single one carried a long section's offset into the
         // next, which opened scrolled past its title with nothing above its first row to bring it back.
         val paneScroll = key(memory.section) { rememberScrollState() }
+        val paneLeft = remember { mutableStateOf<FocusRequester?>(null) }
         Column(
             Modifier
                 .weight(1f)
@@ -275,11 +276,16 @@ fun SettingsScreen(
                     inPane = it.hasFocus
                     if (it.hasFocus) lastIn.pane = true
                 }
-                // Left always goes back to the sections: nothing in a pane sits beside anything
-                // else, and the nearest section by position is rarely the one being shown.
+                // Left goes back to the sections: the nearest section by position is rarely the one
+                // being shown. Only a Help beside its row (HelpBesideRow) has something to its left.
                 .onPreviewKeyEvent { event ->
                     if (event.key != Key.DirectionLeft) return@onPreviewKeyEvent false
-                    if (event.type == KeyEventType.KeyDown) runCatching { current.requestFocus() }
+                    if (event.type == KeyEventType.KeyDown) {
+                        val beside = paneLeft.value
+                        if (beside == null || runCatching { beside.requestFocus() }.isFailure) {
+                            runCatching { current.requestFocus() }
+                        }
+                    }
                     true
                 },
         ) {
@@ -291,7 +297,7 @@ fun SettingsScreen(
                 Modifier.focusRequester(pane).focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(ROW_GAP),
             ) {
-                CompositionLocalProvider(LocalSettingsMemory provides memory) {
+                CompositionLocalProvider(LocalSettingsMemory provides memory, LocalPaneLeft provides paneLeft) {
                     Pane(
                         section,
                         onAddProvider,

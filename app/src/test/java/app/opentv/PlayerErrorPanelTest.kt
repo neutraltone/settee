@@ -107,6 +107,7 @@ class PlayerErrorPanelTest {
         compose.onNodeWithText("Try again").assertDoesNotExist()
         compose.onNodeWithText("Pause").assertDoesNotExist()
         compose.onNodeWithTag(ERROR_DETAIL_TAG).assertExists()
+        compose.helpButton().assertExists()
         captureScreen("vod_player_cant_play")
 
         compose.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
@@ -179,6 +180,10 @@ class PlayerErrorPanelTest {
 
         compose.onNode(hasText(app.getString(R.string.report_button)) and hasClickAction()).assertIsFocused()
         captureScreen("vod_player_retry_report")
+
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        compose.waitForIdle()
+        compose.assertHelpOpens("/docs/troubleshooting#")
     }
 
     @Test

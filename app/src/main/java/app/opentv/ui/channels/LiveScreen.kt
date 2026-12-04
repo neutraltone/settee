@@ -8,7 +8,6 @@ package app.opentv.ui.channels
 import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.core.ReportedSource
 import app.opentv.core.ServiceLocator
+import app.opentv.core.ViewerError
 import app.opentv.core.findActivity
 import app.opentv.data.model.Channel
 import app.opentv.data.model.GuideProgramme
@@ -61,12 +61,14 @@ import app.opentv.data.repo.CategoryGroup
 import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
 import app.opentv.ui.ChannelsViewModel
+import app.opentv.ui.HelpButton
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.LocalShellCovered
 import app.opentv.ui.ProviderFailure
 import app.opentv.ui.ReportButton
 import app.opentv.ui.dayLabel
 import app.opentv.ui.design.ActionButton
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.CategoriesSidebarWidth
 import app.opentv.ui.design.Message
@@ -517,15 +519,17 @@ private fun NothingToShow(openSidebar: () -> Unit, takeFocus: Boolean) {
 @Composable
 private fun LoadFailed(failure: ProviderFailure?, onRetry: () -> Unit, onEditProvider: () -> Unit) {
     val report = rememberErrorReport(failure?.error, ReportedSource.of(failure?.kind))
-    // With no saved failure to say why, the generic sentence; it has no detail to show.
+    // With no saved failure to say why, the generic sentence, with only its code under it.
+    val error = failure?.error ?: ViewerError.of(LocalContext.current, R.string.guide_load_failed_desc)
     Message(
-        failure?.error?.sentence ?: stringResource(R.string.guide_load_failed_desc),
+        error.sentence,
         title = failure?.let { stringResource(R.string.guide_load_failed_title_named, it.name) }
             ?: stringResource(R.string.guide_load_failed_title),
-        detail = report?.detail ?: failure?.error?.detail.orEmpty(),
+        detail = report?.detail ?: error.detailLine,
+        help = { HelpButton(error) },
     ) {
         val tryAgain = remember { FocusRequester() }
-        Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
+        ButtonFlow {
             ActionButton(stringResource(R.string.common_try_again), onRetry, Modifier.focusRequester(tryAgain))
             ActionButton(stringResource(R.string.guide_edit_provider), onEditProvider)
             ReportButton(report, returnTo = tryAgain)
@@ -546,4 +550,3 @@ private const val FAVOURITES = "pinned:favourites"
 private const val ALL_CHANNELS = "pinned:all"
 private const val FIND_MAX_LENGTH = 40
 private val GUIDE_GAP = 14.dp
-private val BUTTON_GAP = 12.dp

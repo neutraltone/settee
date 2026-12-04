@@ -18,6 +18,12 @@ concurrency:
 
 # Each check is its own job so it shows as its own required status, and they run in parallel.
 # setup-gradle shares one cache between them.
+#
+# When only site/ changed, the five Android jobs pass without doing their work (#296): their second
+# step, "Is it only the website?", says so and every later step is skipped. If that step fails it
+# says nothing, so the work is done. Each job asks for itself, not one job for all of them: a job
+# that needs a failed or cancelled job is skipped, and GitHub counts a skipped required check as
+# passed. tools/ci/test_workflows.py holds the jobs to this. Site and gitleaks always run.
 jobs:
   build:
     name: Test and assemble
@@ -28,17 +34,31 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # This commit and the one before it, to see what changed between them.
+          fetch-depth: 2
+
+      - name: Is it only the website?
+        id: changes
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: tools/ci/site-only.sh
 
       - name: Set up JDK 17
+        if: steps.changes.outputs.site-only != 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
+        if: steps.changes.outputs.site-only != 'true'
         uses: gradle/actions/setup-gradle@v6
 
+      # The Release workflow looks for this step by name, to tell that the tests ran.
       - name: Unit tests
+        if: steps.changes.outputs.site-only != 'true'
         # Usually 6-8 minutes, 14 at the slowest seen. check.py runs `./gradlew test` and, when no
         # test finishes for five minutes or the run reaches 22, takes a thread dump of the test JVM
         # before killing it, so a hang names the test it is stuck in. The step's own limit is a
@@ -47,6 +67,7 @@ jobs:
         run: tools/check/check.py ci
 
       - name: Assemble debug APK
+        if: steps.changes.outputs.site-only != 'true'
         run: ./gradlew assembleDebug --stacktrace
 
       # The release workflow runs this against the real key. Running it here against the debug
@@ -54,6 +75,7 @@ jobs:
       # PR rather than the next release. AGP's keystore location depends on its version and on
       # ANDROID_USER_HOME/XDG settings, so it is found rather than assumed.
       - name: Signing check
+        if: steps.changes.outputs.site-only != 'true'
         env:
           KEYSTORE_PASSWORD: android
         run: |
@@ -69,6 +91,7 @@ jobs:
       # its schema being committed, or without a version bump (the current version's JSON was
       # overwritten) — RoomMigrationTest can't see either, so catch it here.
       - name: Room schemas are committed
+        if: steps.changes.outputs.site-only != 'true'
         run: |
           if [ -n "$(git status --porcelain -- app/schemas)" ]; then
             git status --short -- app/schemas
@@ -77,6 +100,7 @@ jobs:
           fi
 
       - name: Upload debug APK
+        if: steps.changes.outputs.site-only != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: settee-debug-apk
@@ -86,7 +110,7 @@ jobs:
       # Gradle writes the HTML reports only once the test task ends, so a hung run has none; the
       # per-class XML results, check.py's log and its thread dumps are there either way.
       - name: Upload test reports
-        if: always()
+        if: always() && steps.changes.outputs.site-only != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: test-reports
@@ -104,17 +128,30 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # This commit and the one before it, to see what changed between them.
+          fetch-depth: 2
+
+      - name: Is it only the website?
+        id: changes
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: tools/ci/site-only.sh
 
       - name: Set up JDK 17
+        if: steps.changes.outputs.site-only != 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
+        if: steps.changes.outputs.site-only != 'true'
         uses: gradle/actions/setup-gradle@v6
 
       - name: Android Lint
+        if: steps.changes.outputs.site-only != 'true'
         run: ./gradlew lintDebug --stacktrace
 
       - name: Upload Lint report
@@ -132,17 +169,30 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # This commit and the one before it, to see what changed between them.
+          fetch-depth: 2
+
+      - name: Is it only the website?
+        id: changes
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: tools/ci/site-only.sh
 
       - name: Set up JDK 17
+        if: steps.changes.outputs.site-only != 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
+        if: steps.changes.outputs.site-only != 'true'
         uses: gradle/actions/setup-gradle@v6
 
       - name: ktlint
+        if: steps.changes.outputs.site-only != 'true'
         run: ./gradlew ktlintCheck --stacktrace
 
   detekt:
@@ -152,19 +202,32 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # This commit and the one before it, to see what changed between them.
+          fetch-depth: 2
+
+      - name: Is it only the website?
+        id: changes
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: tools/ci/site-only.sh
 
       - name: Set up JDK 17
+        if: steps.changes.outputs.site-only != 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
+        if: steps.changes.outputs.site-only != 'true'
         uses: gradle/actions/setup-gradle@v6
 
       # detektTestWaits bans the old ways of waiting in tests (ADR 0008). It needs type resolution,
       # which plain `detekt` hasn't got, so it's a task of its own (app/build.gradle.kts).
       - name: detekt
+        if: steps.changes.outputs.site-only != 'true'
         run: ./gradlew detekt detektTestWaits --stacktrace
 
       - name: Upload detekt report
@@ -182,41 +245,103 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # This commit and the one before it, to see what changed between them.
+          fetch-depth: 2
+
+      - name: Is it only the website?
+        id: changes
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: tools/ci/site-only.sh
 
       - name: Set up Python
+        if: steps.changes.outputs.site-only != 'true'
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
       # The Screenshots workflow never fails a PR (#44), so its comparison logic is tested here.
       - name: Comparison tests
+        if: steps.changes.outputs.site-only != 'true'
         run: |
           pip install -r tools/screenshots/requirements.txt
           python3 -m unittest discover -s tools/screenshots
 
       # Only ever run by hand against a Stick, so nothing else would notice it breaking.
       - name: Stick measuring script tests
+        if: steps.changes.outputs.site-only != 'true'
         run: python3 -m unittest discover -s tools/perf
 
       # Trusted to say whether a run passed, so what it reports is tested.
       - name: Check script tests
+        if: steps.changes.outputs.site-only != 'true'
         run: python3 -m unittest discover -s tools/check
 
       # The release workflow trusts it to refuse an APK signed with any other key.
       - name: Signer check tests
+        if: steps.changes.outputs.site-only != 'true'
         run: python3 -m unittest discover -s tools/signing
 
       # The release workflow trusts it to stop a release only when a service turns a key down.
       - name: Built-in key check tests
+        if: steps.changes.outputs.site-only != 'true'
         run: python3 -m unittest discover -s tools/keys
+
+      # They decide whether a required check passes without doing its work.
+      - name: Workflow tests
+        if: steps.changes.outputs.site-only != 'true'
+        run: python3 -m unittest discover -s tools/ci
 
       # The mark's drawables and SVGs are generated, and a hand edit to one copy would drift.
       - name: Launcher artwork tests
+        if: steps.changes.outputs.site-only != 'true'
         run: python3 -m unittest discover -s tools/launcher-art
 
       # Without it, changed Go code would merge while the app kept using the old library.
       - name: Torrent library is the one built from this code
+        if: steps.changes.outputs.site-only != 'true'
         run: tools/torrentlib/check-pin.sh
+
+  # Always runs: a change to the app or to docs/PRIVACY.md can break the website too.
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Script tests
+        run: npm test
+
+      - name: Build
+        env:
+          NUXT_TELEMETRY_DISABLED: '1'
+        run: npm run build
+
+      - name: Links, images and anchors
+        run: npm run check
+
+      - name: Every error code has a troubleshooting entry
+        run: npm run check:codes
+
+      - name: Every page the app's Help links to
+        run: npm run check:help
 
   gitleaks:
     name: gitleaks

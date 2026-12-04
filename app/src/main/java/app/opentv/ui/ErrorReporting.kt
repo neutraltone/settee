@@ -52,8 +52,8 @@ class ErrorReporting internal constructor(
     /** Whether Report is offered: reports are off and the viewer hasn't sent it yet. */
     val offered: Boolean get() = !sent
 
-    /** The error's detail line, with "Sent to Settee" after the code, status and format once it's gone. */
-    val detail: String get() = if (sent) "${error.detail}$SEPARATOR$sentWords" else error.detail
+    /** The error's detail line, with "Sent to Settee" after the code, kind, status and format once it's gone. */
+    val detail: String get() = if (sent) "${error.detailLine}$SEPARATOR$sentWords" else error.detailLine
 
     internal var asking by mutableStateOf(false)
 
@@ -84,7 +84,7 @@ class ErrorReporting internal constructor(
  * [error]'s detail line as it's drawn: saying it went, once this reports it and it has. For a screen
  * with more than one error, or an error that may not be reported at all.
  */
-fun ErrorReporting?.detailOf(error: ViewerError): String = this?.takeIf { it.isOf(error) }?.detail ?: error.detail
+fun ErrorReporting?.detailOf(error: ViewerError): String = this?.takeIf { it.isOf(error) }?.detail ?: error.detailLine
 
 /**
  * [error]'s reporting, or null where it's never reported: in a build without Settee's DSN, and on a
@@ -108,7 +108,7 @@ fun rememberErrorReport(error: ViewerError?, source: ReportedSource?): ErrorRepo
 }
 
 /**
- * Report, the last button in [reporting]'s error's row while it's [offered][ErrorReporting.offered]:
+ * Report, the last button but Help in [reporting]'s error's row while it's [offered][ErrorReporting.offered]:
  * OK asks in a Side Panel whether to send it. Once it's sent, Report goes, and the Highlight goes to
  * [returnTo], the error's main action (Try again, or its first button), rather than nowhere.
  */

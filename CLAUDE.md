@@ -43,6 +43,7 @@ python3 -m unittest discover -s tools/screenshots  # screenshot comparison tests
 tools/perf/stick_baseline.py --help         # measure performance on a Fire TV Stick (docs/PERFORMANCE.md)
 python3 -m unittest discover -s tools/perf  # tests for that script
 python3 -m unittest discover -s tools/check # tests for check.py
+python3 -m unittest discover -s tools/ci    # tests for the site-only check and the workflows that use it
 python3 -m unittest discover -s tools/signing  # tests for check-apk-signer.sh
 python3 -m unittest discover -s tools/keys     # tests for the release's built-in key check
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:generateBaselineProfile  # regenerate the baseline profile on an Android 13+ TV emulator; commit it (docs/PERFORMANCE.md)
@@ -50,6 +51,7 @@ torrentlib/build.sh --test                  # the torrent library's Go tests (ne
 tools/torrentlib/check-pin.sh               # torrentlib.properties names the build of this Go code (docs/RELEASING.md)
 tools/render-launcher-art.sh                # regenerate the mark's drawables, SVGs and launcher PNGs
 python3 -m unittest discover -s tools/launcher-art  # every copy of the mark matches its generator
+cd site && npm ci && npm run dev            # the website (site/README.md); `npm run build` is what Netlify runs
 ```
 
 Tests live in `app/src/test` (JUnit4, Truth, Robolectric, Room testing, coroutines-test, Roborazzi for screenshots); there are no
@@ -88,12 +90,22 @@ timeout.
 
 `.github/workflows/build.yml` runs one job per required check: **Test and assemble** (unit tests, debug
 APK, and a fail if the build changed `app/schemas/`), **Android Lint**, **ktlint**, **detekt** (with `detektTestWaits`),
-**Screenshot tools** (the Python tests in `tools/screenshots/`, `tools/perf/`, `tools/check/`, `tools/signing/`, `tools/keys/` and `tools/launcher-art/`) and **gitleaks** (every commit
+**Screenshot tools** (the Python tests in `tools/screenshots/`, `tools/perf/`, `tools/check/`, `tools/signing/`, `tools/keys/`, `tools/ci/` and `tools/launcher-art/`), **Site** (in `site/`: `npm ci`, `npm test`, `npm run build`, and `npm run check` for
+broken links, images and anchors, `npm run check:codes` for error codes, and `npm run check:help` for the app's Help links) and **gitleaks** (every commit
 a PR adds, reverted ones included, not other branches; pushes to `main` scan its whole history). **Screenshot tools** also fails if `torrentlib.properties` doesn't name the build of `torrentlib/`'s code. `torrent-library.yml` tests, builds and publishes that library on any branch that changes it (docs/RELEASING.md). `pr-hygiene.yml` runs `tools/check-message-test.sh` and checks the PR title with
 `tools/check-message.sh`. Lint and detekt fail only on findings missing from `app/lint-baseline.xml` /
 `app/detekt-baseline.xml`: fix a new finding, don't regenerate a baseline to hide it. detekt's
 `ForbiddenImport` bans `RoundedCornerShape` outside `ui/design`, where `SetteeShapes` lives. `.gitleaks.toml`
 adds rules for Xtream credentials in URLs and MAG MACs; use placeholders such as `u`/`p`, `example.com` or `00:1A:79:00:00:01` in tests.
+
+When a PR or a push to `main` changes only `site/`, the five Android jobs (the ones before Site) pass
+without doing their work; Site, gitleaks and PR title always run. `tools/ci/site-only.sh` decides, as
+the second step of each of those jobs, and any doubt or failure means the work is done. Every step
+added to one of them needs the same `if:`, which `tools/ci/test_workflows.py` checks. Never make them
+depend on another job: GitHub counts a skipped required check as passed. `docs/PRIVACY.md` is
+outside `site/`, so changing it runs everything. `release.yml` trusts Test and assemble only if its
+**Unit tests** step ran, so don't rename that step.
+
 `RoomMigrationTest` walks every exported schema to the latest with `OpenTvDatabase.MIGRATIONS`.
 
 Branch protection requires a PR to be up to date with `main` before it merges. Two PRs that were each
@@ -110,7 +122,7 @@ it's real: fix it in the PR. Don't add a test-retry plugin; a test that passes o
 `screenshots.yml` renders the screenshots of a PR's merge base and head in one job, and writes a before |
 after table of the changed screens into the description between `<!-- screenshots:start -->` markers,
 uploading the images with `gh --attach` as `RELEASE_PLEASE_TOKEN`, since Actions' own token can't (later pushes also get a comment of what changed since the
-previous one). It only reports, never fails, and skips Dependabot and release-please. Nothing is
+previous one). It only reports, never fails, and skips Dependabot, release-please and PRs that only touch `site/`. Nothing is
 committed: there are no reference images.
 
 The debug build has `applicationIdSuffix = ".debug"` (`uk.neutraltone.settee.debug`), so it installs
@@ -201,9 +213,12 @@ list. `OpenTvDatabaseTest` pins which are wiped and which migrate.
 `player/PlayerController` keeps one `ExoPlayer` per screen and swaps media items (debounced 350 ms;
 never release/rebuild on channel change). Retries 403/429/5xx with backoff; not 401/404/410.
 `PlaybackErrors` turns failures into actionable sentences — don't hide them. Every error, in playback
-or not, is a sentence plus a detail line (code · status · format) drawn by `ui/design`'s
+or not, is a sentence plus a detail line (code · kind · status · format) drawn by `ui/design`'s
 `ErrorMessage`; `ErrorWording` words failures outside playback. `docs/ERRORS.md` lists them all:
-keep it up to date whenever a mapping changes or a new failure can reach the screen.
+keep it up to date whenever a mapping changes or a new failure can reach the screen. Each problem has a
+stable code (`core/ErrorCode.kt`, such as `P12`), listed there and never changed or reused once released,
+and an entry in the website's troubleshooting page (`site/content/docs/09.troubleshooting.md`). A new or
+changed error updates its entry too. `ErrorCodesTest` and the Site check fail when they differ.
 
 ## Conventions
 
@@ -211,6 +226,13 @@ keep it up to date whenever a mapping changes or a new failure can reach the scr
 - Every `.kt` file starts with the GPL header block used throughout the repo.
 - Comments explain *why* an obvious approach was rejected (see `EpgRepository`, `PlayerController`); don't
   restate code.
+- **Docs:** a PR that changes how something is used updates its page under `site/content/docs/` in the
+  same PR, like `docs/ERRORS.md`. Pages link to each other by address (`/docs/install`), and a released
+  address never disappears: a page that moves gets a redirect in `site/netlify.toml`.
+- **Help links:** `core/HelpTopic.kt` holds every website page the app links to, and the site's address.
+  Write neither anywhere else in the app, and never have the app contact the site. A released slug or
+  anchor never disappears, because installed versions link to it: moving a page means adding a redirect
+  and changing its slug there. `npm run check:help` reads the table as text, so keep its shape.
 - **Screenshots:** a ticket that changes a screen adds or updates screenshot coverage in that screen's UI
   tests: the screen with its initial highlight showing, plus each state the tests already cover.
   A screenshot is one extra `captureScreen("<screen>_<state>")` line in an existing test, not a
@@ -229,7 +251,8 @@ keep it up to date whenever a mapping changes or a new failure can reach the scr
 - **`feat`, `fix` and `perf` titles describe what a viewer notices** ("episodes show how far through
   them you are", not "add ViewerLibrary"), because release-please turns them into `CHANGELOG.md` and
   the app shows that, filtered by `update/ReleaseNotes`, as its What's new and update-available notes.
-  Other types never reach a viewer.
+  Other types never reach a viewer. A PR that only changes the website (`site/`) is titled `docs`,
+  `chore`, `ci` or `build`, never `feat`, `fix` or `perf`, which would put it in the app's What's new.
 - **Releases:** one branch and PR per ticket, squash-merged so the PR title becomes the commit on
   `main`. release-please (`.github/workflows/release-please.yml`) keeps a `chore(main): release x.y.z`
   PR open that bumps `appVersionName` in `app/build.gradle.kts` (`versionCode` is derived from it) and

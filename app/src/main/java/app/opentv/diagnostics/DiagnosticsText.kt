@@ -78,7 +78,7 @@ private fun StringBuilder.appendErrors(errors: List<LoggedError>) {
     errors.forEach { error ->
         val times = if (error.count > 1) " ×${error.count}" else ""
         val at = LIST_TIME.format(Instant.ofEpochMilli(error.atUtcMillis))
-        appendLine("$at ${failure(ViewerError(error.sentence, error.detail))}$times")
+        appendLine("$at ${failure(error.shown)}$times")
     }
 }
 
@@ -94,8 +94,8 @@ private fun <T> StringBuilder.gathered(part: Gathered<T>, body: StringBuilder.(T
 
 private fun failure(error: ViewerError?): String = when {
     error == null -> "unknown"
-    error.detail.isBlank() -> error.sentence
-    else -> "${error.sentence} (${error.detail})"
+    error.detailLine.isBlank() -> error.sentence
+    else -> "${error.sentence} (${error.detailLine})"
 }
 
 private fun seconds(millis: Long): String = String.format(Locale.ROOT, "%.1f s", millis / MILLIS_PER_SECOND)

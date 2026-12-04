@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.data.repo.Playable
 import app.opentv.player.PlaybackErrors
+import app.opentv.ui.HelpButton
 import app.opentv.ui.design.ActionButton
 import app.opentv.ui.design.Message
 import app.opentv.ui.design.ScreenFrame
@@ -33,8 +34,11 @@ internal fun GoneDetail(onBack: () -> Unit) {
     ScreenFrame {
         Message(
             body = gone.sentence,
-            detail = gone.detail,
-            below = { ActionButton(stringResource(R.string.common_back), onBack, Modifier.focusRequester(back)) },
+            detail = gone.detailLine,
+            help = { HelpButton(gone) },
+            below = {
+                ActionButton(stringResource(R.string.common_back), onBack, Modifier.focusRequester(back))
+            },
         )
     }
     LaunchedEffect(Unit) { back.requestFocus() }

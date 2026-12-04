@@ -8,6 +8,7 @@ package app.opentv
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.opentv.core.AppSettings
+import app.opentv.core.ErrorCode
 import app.opentv.data.model.Channel
 import app.opentv.data.remote.StalkerApi
 import app.opentv.data.remote.XtreamApi
@@ -274,6 +275,14 @@ class ManagerServerTest {
         assertThat(page).doesNotContain("Is it still on the same wifi?")
         assertThat(page).doesNotContain("Couldn't save the name.")
         assertThat(page).doesNotContain("Server and share are required.")
+    }
+
+    @Test
+    fun `the page has a code for every failure it can show`() {
+        val codes = ManagerPage.SENTENCES.map { ErrorCode.of(it) }
+
+        assertThat(codes).doesNotContain(null)
+        assertThat(ManagerPage.page("token") { "words" }).contains(""""unreachable":"D9"""")
     }
 
     @Test

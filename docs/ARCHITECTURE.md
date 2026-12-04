@@ -504,13 +504,14 @@ starts them afresh.
 does the same for everything else. `ERROR_CODE_IO_BAD_HTTP_STATUS` tells a viewer nothing; "your
 account may be in use on another device, so stop it there and try again" tells them what to try.
 
-This matters more than it sounds. The alternative habit — hiding the error code because users
+This matters more than it sounds. The alternative habit — hiding the error's kind because users
 complained about seeing it — treats the symptom while the stream still fails, and removes the
-only diagnostic the user had. So the code isn't hidden, it moves: `ErrorMessage` draws it, with
-the HTTP status and the stream's format, in a quiet line under the sentence. Both are built from
+only diagnostic the user had. So it isn't hidden, it moves: `ErrorMessage` draws the problem's code
+(`ErrorCode`, such as `P12`), then the failure's kind, the HTTP status and the stream's format, in a
+quiet line under the sentence. Sentence and line are built from
 the failure's type, never an exception's message, which can carry a provider URL, login or MAC.
 
-[`docs/ERRORS.md`](ERRORS.md) lists every failure, its string and its detail line.
+[`docs/ERRORS.md`](ERRORS.md) lists every failure, its stable code, its string and its detail line.
 
 ### Downloaded Subtitles are drawn by Settee, not side-loaded into ExoPlayer
 

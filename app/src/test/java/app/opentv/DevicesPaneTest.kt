@@ -67,7 +67,7 @@ class DevicesPaneTest {
         val failed = hasText("Sync through your network drive now") and
             hasText("Couldn't reach your NAS", substring = true)
         compose.onAllNodes(failed).onFirst().assertExists()
-        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("Connect"), useUnmergedTree = true).assertExists()
+        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("N1 · Connect"), useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Every device you set up", substring = true).assertDoesNotExist()
         captureScreen("devices_nas_auto_failed")
     }

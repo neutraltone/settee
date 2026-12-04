@@ -21,7 +21,8 @@ import androidx.compose.ui.unit.dp
 /**
  * What a screen says in its middle when it has nothing else to show: an optional [title], the
  * [body] in quiet text, and [below] for what can be done about it, usually an [ActionButton].
- * An error passes its [detail] too, and the body is then drawn as an [ErrorMessage].
+ * An error passes its [detail] too, and the body is then drawn as an [ErrorMessage], with its [help]
+ * at the end of the detail line.
  */
 @Composable
 fun Message(
@@ -29,22 +30,29 @@ fun Message(
     modifier: Modifier = Modifier,
     title: String? = null,
     detail: String = "",
+    help: (@Composable () -> Unit)? = null,
     below: @Composable () -> Unit = {},
 ) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = MESSAGE_WIDTH)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             title?.let {
-                Text(it, SetteeType.Section, textAlign = TextAlign.Center)
+                Text(it, SetteeType.Section, textAlign = TextAlign.Center, modifier = WORDS)
                 Spacer(Modifier.height(MESSAGE_GAP))
             }
             when {
                 detail.isBlank() -> {
-                    Text(body, SetteeType.Body, color = SetteeColors.QuietText, textAlign = TextAlign.Center)
+                    Text(
+                        body,
+                        SetteeType.Body,
+                        color = SetteeColors.QuietText,
+                        textAlign = TextAlign.Center,
+                        modifier = WORDS,
+                    )
                     Spacer(Modifier.height(MESSAGE_GAP * 2))
                     below()
                 }
                 else -> {
-                    ErrorMessage(body, detail)
+                    ErrorMessage(body, detail, WORDS, help = help)
                     Spacer(Modifier.height(MESSAGE_GAP * 2))
                     below()
                 }
@@ -67,6 +75,9 @@ fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
 }
 
 private val MESSAGE_WIDTH = 460.dp
+
+/** On the words alone: an error's row of buttons can be wider than is good to read. */
+private val WORDS = Modifier.widthIn(max = MESSAGE_WIDTH)
 private val MESSAGE_GAP = 8.dp
 private val BUTTON_PADDING_SIDE = 24.dp
 private val BUTTON_PADDING_TOP = 10.dp

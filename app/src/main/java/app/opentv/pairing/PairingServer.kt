@@ -8,6 +8,7 @@ package app.opentv.pairing
 import android.content.res.Resources
 import android.util.Log
 import app.opentv.R
+import app.opentv.core.ErrorCode
 import app.opentv.core.ServerProblem
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Source
@@ -298,7 +299,11 @@ class PairingServer(
 
         if (!PairingHttp.isPrivateAddress(client.inetAddress?.hostAddress)) {
             client.getOutputStream().write(
-                PairingHttp.httpResponse("403 Forbidden", "text/plain", text(R.string.pairing_phone_local_only)),
+                PairingHttp.httpResponse(
+                    "403 Forbidden",
+                    "text/plain",
+                    "${text(R.string.pairing_phone_local_only)}\n\n${ErrorCode.of(R.string.pairing_phone_local_only)}",
+                ),
             )
             return
         }
@@ -374,7 +379,8 @@ class PairingServer(
         if (!codeMatches(output, form, token)) return
         val draft = draftFrom(form, text)
         if (draft == null) {
-            output.write(formPage(token, text, ViewerError(text(R.string.pairing_phone_missing_address))))
+            val missing = R.string.pairing_phone_missing_address
+            output.write(formPage(token, text, ViewerError(text(missing), code = ErrorCode.of(missing))))
             return
         }
         val reply = CompletableDeferred<Reply>()
@@ -422,6 +428,7 @@ class PairingServer(
                     PairingPage.message(
                         text(R.string.pairing_phone_too_many_title),
                         text(R.string.pairing_phone_too_many_body),
+                        detail = ErrorCode.of(R.string.pairing_phone_too_many_body)?.name,
                     ),
                 ),
             )
@@ -429,7 +436,9 @@ class PairingServer(
         } else {
             val left = MAX_CODE_ATTEMPTS - wrongCodeAttempts
             val wrong = resources().getQuantityString(R.plurals.pairing_phone_wrong_code, left, left)
-            output.write(formPage(token, text, ViewerError(wrong)))
+            output.write(
+                formPage(token, text, ViewerError(wrong, code = ErrorCode.of(R.plurals.pairing_phone_wrong_code))),
+            )
         }
         return false
     }
@@ -508,7 +517,7 @@ class PairingServer(
             is Reply.AddonRefused -> PairingPage.addon(
                 token,
                 text,
-                PairingPage.Error(answer.problem.sentence, answer.problem.detail),
+                PairingPage.Error(answer.problem.sentence, answer.problem.detailLine),
                 addonsAdded.toList(),
                 typed = typed,
             )
@@ -551,7 +560,7 @@ private fun html(page: String): ByteArray = PairingHttp.httpResponse("200 OK", "
 
 /** The provider form again, saying [why] it came back, with the detail line the TV's `ErrorMessage` draws. */
 private fun formPage(token: String, text: (Int) -> String, why: ViewerError): ByteArray =
-    html(PairingPage.form(token, text, PairingPage.Error(why.sentence, why.detail)))
+    html(PairingPage.form(token, text, PairingPage.Error(why.sentence, why.detailLine)))
 
 /** The provider the phone's form describes; null without a server address. */
 private fun draftFrom(form: Map<String, String>, text: (Int) -> String): Source? {
@@ -600,7 +609,7 @@ private fun phonePage(
     is PairingServer.Mode.OpenSubtitles -> PairingPage.openSubtitles(
         token,
         text,
-        problem?.let { PairingPage.Error(it.sentence, it.detail) },
+        problem?.let { PairingPage.Error(it.sentence, it.detailLine) },
         asked.onboarding,
     )
     PairingServer.Mode.Addon -> PairingPage.addon(token, text, null, addonsAdded)

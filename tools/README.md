@@ -61,6 +61,15 @@ tools/check-message.sh "feat(#12): add series rules"   # exit 0, or the rule on 
 tools/check-message-test.sh                            # run the examples
 ```
 
+## ci/site-only.sh
+
+Says whether a pull request or push changed only `site/`, so `build.yml`'s Android jobs can pass
+without doing their work. Any doubt means they do it.
+
+```sh
+python3 -m unittest discover -s tools/ci          # its tests, and tests of the workflows that use it
+```
+
 ## keys/check_keys.py
 
 Asks TMDB and OpenSubtitles whether the built-in keys in `TMDB_API_KEY` and

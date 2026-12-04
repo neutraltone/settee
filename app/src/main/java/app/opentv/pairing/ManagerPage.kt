@@ -6,6 +6,7 @@
 package app.opentv.pairing
 
 import app.opentv.R
+import app.opentv.core.ErrorCode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -56,6 +57,11 @@ object ManagerPage {
     private fun words(text: (Int) -> String): String =
         Json.encodeToString(buildJsonObject { WORDS.forEach { (name, id) -> put(name, JsonPrimitive(text(id))) } })
             .replace("</", "<\\/")
+
+    /** Each failure's [ErrorCode], by its name in [WORDS]. */
+    private fun codes(): String = Json.encodeToString(
+        buildJsonObject { WORDS.forEach { (name, id) -> put(name, JsonPrimitive(ErrorCode.of(id)?.name)) } },
+    )
 
     fun page(token: String, text: (Int) -> String): String = """
         <!DOCTYPE html>
@@ -122,7 +128,7 @@ object ManagerPage {
                     background:var(--surface2); border:1px solid var(--line); color:var(--text);
                     transition:transform .25s ease; z-index:20; box-shadow:0 8px 24px rgba(0,0,0,.4); }
           #status.show { transform:translateX(-50%) translateY(0); }
-          #status .detail { display:block; margin-top:4px; font-size:.85em; opacity:.75; }
+          #status .detail, .empty .detail { display:block; margin-top:4px; font-size:.85em; opacity:.75; }
           #status.ok { border-color:var(--ok); color:var(--ok); }
           #status.err { border-color:var(--err); color:#ffc9c9; }
           .privacy { color:var(--muted); font-size:.8rem; margin-top:28px; line-height:1.5; }
@@ -227,6 +233,7 @@ object ManagerPage {
         <script>
           var EMBEDDED_TOKEN = "$token";
           var S = ${words(text)};
+          var C = ${codes()};
           var token = new URLSearchParams(location.search).get('t') || EMBEDDED_TOKEN;
 
           var meta = { sources: [], categories: [] };
@@ -236,7 +243,7 @@ object ManagerPage {
 
           var el = function(id){ return document.getElementById(id); };
           var statusTimer = null;
-          // An error's detail line (code · status) goes quietly under its sentence, as in the app.
+          // An error's detail line (code · kind · status) goes quietly under its sentence, as in the app.
           function setStatus(msg, kind, detail){
             var s = el('status');
             s.textContent = msg;
@@ -267,19 +274,32 @@ object ManagerPage {
               body: JSON.stringify(bodyObj)
             });
           }
-          // The sentence for a failed request: answered is what to say once the TV has answered with
-          // anything but a refused token (S.notSaved, S.notLoaded or S.notTested).
-          function failedSentence(e, answered){
+          // Which of S's failures a failed request is: answered is what to say once the TV has answered with
+          // anything but a refused token ('notSaved', 'notLoaded' or 'notTested').
+          function failureOf(e, answered){
             var status = e && e.status;
-            if (!status) return S.unreachable;
-            if (status === 403) return S.closed;
+            if (!status) return 'unreachable';
+            if (status === 403) return 'closed';
             return answered;
           }
-          function showFailure(e, answered){
-            setStatus(failedSentence(e, answered), 'err', e && e.status ? 'HTTP ' + e.status : null);
+          // One of S's failures, by name, with its code first on the detail line.
+          function say(name, rest){ setStatus(S[name], 'err', C[name] + (rest ? ' · ' + rest : '')); }
+          function showFailure(e, answered){ say(failureOf(e, answered), e && e.status ? 'HTTP ' + e.status : null); }
+          function showSaveFailure(e){ showFailure(e, 'notSaved'); }
+          function showTestFailure(e){ showFailure(e, 'notTested'); }
+          // In place of a list that didn't load.
+          function showNotLoaded(box, e){
+            var name = failureOf(e, 'notLoaded');
+            box.hidden = false; box.textContent = S[name];
+            var d = document.createElement('span');
+            d.className = 'detail';
+            d.textContent = C[name] + (e && e.status ? ' · HTTP ' + e.status : '');
+            box.appendChild(d);
           }
-          function showSaveFailure(e){ showFailure(e, S.notSaved); }
-          function showTestFailure(e){ showFailure(e, S.notTested); }
+          // What the TV said about a failed test or add, or S's own words when it said nothing.
+          function showAnswer(r, name){
+            if (r && r.error) setStatus(r.error, 'err', r.detail); else say(name);
+          }
 
           // ---- Categories --------------------------------------------------------------------
           async function loadMeta(){
@@ -289,7 +309,7 @@ object ManagerPage {
               renderCategories();
             } catch (e) {
               el('catList').innerHTML = '';
-              var d = el('catEmpty'); d.hidden = false; d.textContent = failedSentence(e, S.notLoaded);
+              showNotLoaded(el('catEmpty'), e);
             }
           }
 
@@ -351,7 +371,7 @@ object ManagerPage {
               channels = await getJson('/channels?cat=' + encodeURIComponent(cat.id) + '&source=' + cat.sourceId);
               renderChannels();
             } catch (e) {
-              empty.hidden = false; empty.textContent = failedSentence(e, S.notLoaded);
+              showNotLoaded(empty, e);
             }
           }
 
@@ -537,11 +557,11 @@ object ManagerPage {
           }
           function showTest(r){
             if (r && r.ok) setStatus('Connected to the NAS. Recordings will save there. ✓', 'ok');
-            else setStatus((r && r.error) || S.nasFailed, 'err', r && r.detail);
+            else showAnswer(r, 'nasFailed');
           }
           el('recSave').onclick = function(){
             var body = smbBody();
-            if (!body.host || !body.share) { setStatus(S.nasRequired, 'err'); return; }
+            if (!body.host || !body.share) { say('nasRequired'); return; }
             setStatus('Saving & testing…');
             post('/recording', body)
               .then(function(){
@@ -578,20 +598,20 @@ object ManagerPage {
                      username: el('provUser').value.trim(), password: el('provPass').value, mac: el('provMac').value.trim() };
           }
           function provInvalid(b){
-            if (!b.url) return S.urlRequired;
-            if (b.kind === 'xtream' && (!b.username || !b.password)) return S.loginRequired;
-            if (b.kind === 'stalker' && !b.mac) return S.macRequired;
+            if (!b.url) return 'urlRequired';
+            if (b.kind === 'xtream' && (!b.username || !b.password)) return 'loginRequired';
+            if (b.kind === 'stalker' && !b.mac) return 'macRequired';
             return null;
           }
           el('provTest').onclick = function(){
-            var b = provBody(); var bad = provInvalid(b); if (bad){ setStatus(bad, 'err'); return; }
+            var b = provBody(); var bad = provInvalid(b); if (bad){ say(bad); return; }
             setStatus('Testing…');
             post('/source/test', b)
-              .then(function(r){ if (r && r.ok) setStatus(r.message || 'Looks good.', 'ok'); else setStatus((r && r.error) || S.testFailed, 'err', r && r.detail); })
+              .then(function(r){ if (r && r.ok) setStatus(r.message || 'Looks good.', 'ok'); else showAnswer(r, 'testFailed'); })
               .catch(showTestFailure);
           };
           el('provSave').onclick = function(){
-            var b = provBody(); var bad = provInvalid(b); if (bad){ setStatus(bad, 'err'); return; }
+            var b = provBody(); var bad = provInvalid(b); if (bad){ say(bad); return; }
             // One request at a time: a second tap queues behind the first, and stores a second copy if it worked.
             var save = el('provSave'); save.disabled = true;
             setStatus('Adding & loading channels…');
@@ -603,7 +623,7 @@ object ManagerPage {
                   el('provUrl').value = ''; el('provUser').value = ''; el('provPass').value = '';
                   el('provMac').value = ''; el('provName').value = '';
                   loadMeta();
-                } else setStatus((r && r.error) || S.notSaved, 'err', r && r.detail);
+                } else showAnswer(r, 'notSaved');
               })
               .catch(function(e){ save.disabled = false; showSaveFailure(e); });
           };

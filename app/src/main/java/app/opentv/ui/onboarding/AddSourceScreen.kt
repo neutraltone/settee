@@ -44,13 +44,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.opentv.R
+import app.opentv.core.HelpTopic
 import app.opentv.core.ReportedSource
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.isRunningOnTelevision
 import app.opentv.ui.ErrorReporting
+import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.SourcesViewModel
+import app.opentv.ui.TitleWithHelp
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
@@ -129,6 +133,15 @@ private enum class AddOption(
 
 private val SourceKind.option: AddOption
     get() = AddOption.entries.first { it.kind == this }
+
+/** The guide to adding this kind of provider; add-ons aren't added by this form. */
+private val SourceKind.help: HelpTopic?
+    get() = when (this) {
+        SourceKind.XTREAM -> HelpTopic.XTREAM
+        SourceKind.M3U -> HelpTopic.M3U
+        SourceKind.STALKER -> HelpTopic.STALKER
+        SourceKind.ADDONS -> null
+    }
 
 /** The welcome and the choice of provider together (docs/LOOK.md, Onboarding). */
 @Composable
@@ -216,17 +229,28 @@ private fun ProviderForm(
     val defaultName = stringResource(formKind.option.defaultName)
 
     Centred {
-        Text(
-            stringResource(if (existing != null) R.string.settings_edit_provider_title else formKind.option.title),
-            SetteeType.ScreenTitle,
-        )
+        // The guide's Help follows the title; an error's own is on its code line, under the fields.
+        val title = if (existing != null) R.string.settings_edit_provider_title else formKind.option.title
+        TitleWithHelp(stringResource(title), formKind.help)
         KindFields(details, Modifier.startsFocused())
 
         // The latest failure is the one Report sends, and the one whose detail line says it went.
-        val report = rememberErrorReport(ui.addFailure ?: ui.testError, ReportedSource.of(formKind))
+        val latest = ui.addFailure ?: ui.testError
+        val report = rememberErrorReport(latest, ReportedSource.of(formKind))
         ui.testResult?.let { Text(it, SetteeType.Body) }
-        ui.testError?.let { ErrorMessage(it.sentence, report.detailOf(it), textAlign = TextAlign.Start) }
-        ui.addFailure?.let { ErrorMessage(it.sentence, report.detailOf(it), textAlign = TextAlign.Start) }
+        // Help only for the latest, the one Report sends: two would be one too many on a form.
+        listOfNotNull(ui.testError, ui.addFailure).forEach {
+            ErrorMessage(
+                it.sentence,
+                report.detailOf(it),
+                textAlign = TextAlign.Start,
+                help = if (it === latest) {
+                    { HelpButton(it) }
+                } else {
+                    null
+                },
+            )
+        }
         ui.syncMessage?.let { Text(it, SetteeType.Body) }
 
         FormButtons(viewModel, details, defaultName, adds = editingSourceId == null, onSetup, report)
@@ -240,7 +264,7 @@ private fun ProviderForm(
 
 /**
  * Test connection and Save and load, which work on [details] once it has what its kind needs, and
- * Report after them when the last failure could be Settee's ([report]).
+ * after them, when the last try failed, Report if it could be Settee's ([report]).
  */
 @Composable
 private fun FormButtons(
@@ -256,7 +280,7 @@ private fun FormButtons(
     // Working ignores presses rather than disabling the buttons: one that isn't enabled can't
     // hold the Highlight, so the button just pressed would drop it and leave nothing highlighted.
     val working = ui.testing || ui.adding
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    ButtonFlow(alignment = Alignment.Start) {
         PillButton(
             label = stringResource(
                 if (ui.testing) R.string.onboarding_working else R.string.recset_test_connection,

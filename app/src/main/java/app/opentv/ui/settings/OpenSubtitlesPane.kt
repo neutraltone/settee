@@ -41,6 +41,8 @@ import app.opentv.data.remote.OpenSubtitlesSession
 import app.opentv.data.repo.OpenSubtitles
 import app.opentv.data.repo.OpenSubtitlesAccount
 import app.opentv.pairing.PairingServer
+import app.opentv.ui.HelpButton
+import app.opentv.ui.PhoneQrCode
 import app.opentv.ui.ReportButton
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.ListRow
@@ -78,16 +80,22 @@ internal fun OpenSubtitlesPane(openSubtitles: OpenSubtitles) {
                     ?: "".takeIf { entry.accountProblem == null },
             )
             entry.accountProblem?.let {
-                ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start)
+                ErrorMessage(it.sentence, it.detailLine, textAlign = TextAlign.Start)
             }
             if (entry.offersSignInAgain) {
                 val signInAgain = remember { FocusRequester() }
-                ListRow(
-                    stringResource(R.string.opensubtitles_sign_in_again),
-                    onClick = { signingInAgainAs = name },
-                    opens = true,
-                    modifier = Modifier.focusRequester(signInAgain),
-                )
+                val row = @Composable { modifier: Modifier ->
+                    ListRow(
+                        stringResource(R.string.opensubtitles_sign_in_again),
+                        onClick = { signingInAgainAs = name },
+                        opens = true,
+                        modifier = modifier.focusRequester(signInAgain),
+                    )
+                }
+                // The account's problem has its Help beside the row that fixes it; a sign-in that failed
+                // has a Help of its own, on its code line.
+                val problem = entry.accountProblem.takeIf { entry.problem == null }
+                if (problem != null) HelpBesideRow(problem, row) else row(Modifier)
                 SignInStatus(entry.signingIn, entry.problem, returnTo = signInAgain)
             }
             ListRow(stringResource(R.string.opensubtitles_sign_out), onClick = account::signOut)
@@ -294,8 +302,8 @@ private fun SignInWindows(
 
 /**
  * Signing in, or why the last try failed, in space that's always there so nothing below moves. A
- * failure that could be Settee's has Report under it, the only button of its own, and once it's been
- * sent the Highlight goes back to the sign-in row above, [returnTo].
+ * failure has Help under it, after Report where it could be Settee's. Once it's been sent the Highlight
+ * goes back to the sign-in row above, [returnTo].
  */
 @Composable
 private fun SignInStatus(signingIn: Boolean, problem: ViewerError?, returnTo: FocusRequester) =
@@ -313,10 +321,11 @@ private fun SignInStatus(signingIn: Boolean, problem: ViewerError?, returnTo: Fo
                 val report = rememberErrorReport(it, source = null)
                 ErrorMessage(
                     it.sentence,
-                    report?.detail ?: it.detail,
+                    report?.detail ?: it.detailLine,
                     Modifier.padding(top = 12.dp),
                     textAlign = TextAlign.Start,
-                    // Kept once Report goes, so it can hand the Highlight back.
+                    // The error's action is the row above, so Help on the code line, then Report, follow it Down.
+                    help = { HelpButton(it) },
                     actions = report?.let { { ReportButton(it, returnTo) } },
                 )
             }

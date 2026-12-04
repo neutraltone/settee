@@ -584,6 +584,12 @@ class MovieDetailContentTest {
         compose.onNodeWithText("No streams found", substring = true).assertDoesNotExist()
         compose.onNode(hasText("Try again") and isFocused()).assertExists()
         captureScreen("movie_detail_addon_picker_failed")
+        val inPicker = isFocused() and hasAnyAncestor(isDialog())
+        compose.onNode(inPicker).performKeyInput { pressKey(Key.DirectionUp) }
+        settle()
+        compose.assertHelpOpens("/docs/troubleshooting")
+        compose.onNode(inPicker).performKeyInput { pressKey(Key.DirectionLeft) }
+        settle()
 
         // The page's own button keeps focus in its window under the dialog, so OK goes to the dialog's.
         compose.onNode(hasText("Try again") and isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
@@ -611,7 +617,10 @@ class MovieDetailContentTest {
         compose.onNodeWithText("Your add-ons can't look this film up, as it has no match on IMDb.").assertIsDisplayed()
         compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("NoImdbMatch"), useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Try again").assertDoesNotExist()
+        // The only button, so it has the Highlight.
+        compose.helpButton().assertIsFocused()
         captureScreen("movie_detail_addon_picker_no_match")
+        compose.assertHelpOpens("/docs/troubleshooting")
     }
 
     private fun showWith(shown: PageVersions) {

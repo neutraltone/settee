@@ -38,7 +38,9 @@ import app.opentv.core.ServiceLocator
 import app.opentv.core.ViewerError
 import app.opentv.pairing.PairingServer
 import app.opentv.pairing.QrCodes
+import app.opentv.ui.HelpButton
 import app.opentv.ui.design.AerialTv
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.ScreenFrame
@@ -97,23 +99,10 @@ fun PhonePairingScreen(
             when (val current = state) {
                 is PairingServer.State.Listening -> Listening(current.session, onCancel)
 
-                is PairingServer.State.Failed -> Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(stringResource(R.string.pairing_stopped), SetteeType.Section)
-                    Spacer(Modifier.height(10.dp))
+                is PairingServer.State.Failed -> {
                     val wording = ServiceLocator.get(LocalContext.current).errorWording
                     val reason = remember(current) { describePairingFailure(wording, current) }
-                    ErrorMessage(reason.sentence, reason.detail)
-                    Spacer(Modifier.height(24.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        PillButton(
-                            stringResource(R.string.common_try_again),
-                            onClick = { server.start() },
-                            modifier = Modifier.startsFocused(),
-                        )
-                        PillButton(stringResource(R.string.pairing_type_here), onClick = onCancel)
-                    }
+                    PairingFailed(reason, onTryAgain = { server.start() }, onTypeHere = onCancel)
                 }
 
                 // An OpenSubtitles sign-in only arrives once a later step has taken over, and add-ons only
@@ -127,6 +116,25 @@ fun PhonePairingScreen(
 
                 PairingServer.State.Idle -> PairingStarting()
             }
+        }
+    }
+}
+
+/** Why the phone can't set it up, with the Highlight on Try again. */
+@Composable
+internal fun PairingFailed(reason: ViewerError, onTryAgain: () -> Unit, onTypeHere: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.pairing_stopped), SetteeType.Section)
+        Spacer(Modifier.height(10.dp))
+        ErrorMessage(reason.sentence, reason.detailLine, help = { HelpButton(reason) })
+        Spacer(Modifier.height(24.dp))
+        ButtonFlow {
+            PillButton(
+                stringResource(R.string.common_try_again),
+                onClick = onTryAgain,
+                modifier = Modifier.startsFocused(),
+            )
+            PillButton(stringResource(R.string.pairing_type_here), onClick = onTypeHere)
         }
     }
 }

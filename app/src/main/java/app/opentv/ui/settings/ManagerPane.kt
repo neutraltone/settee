@@ -21,6 +21,7 @@ import app.opentv.core.ServerProblem
 import app.opentv.core.ServiceLocator
 import app.opentv.core.ViewerError
 import app.opentv.pairing.ManagerServer
+import app.opentv.ui.PhoneQrCode
 import app.opentv.ui.WebManagerViewModel
 import app.opentv.ui.design.ListRow
 import kotlinx.coroutines.delay
@@ -41,6 +42,18 @@ internal fun ManagerPane(viewModel: WebManagerViewModel = viewModel()) {
     // Never leave a socket listening on someone's home network once they've left the section.
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
+    ManagerContent(
+        state,
+        onStart = viewModel::start,
+        onNewAddress = {
+            viewModel.stop()
+            viewModel.start()
+        },
+    )
+}
+
+@Composable
+internal fun ManagerContent(state: ManagerServer.State, onStart: () -> Unit, onNewAddress: () -> Unit) {
     when (val current = state) {
         is ManagerServer.State.Listening -> {
             val session = current.session
@@ -52,22 +65,14 @@ internal fun ManagerPane(viewModel: WebManagerViewModel = viewModel()) {
             )
             ListRow(
                 stringResource(R.string.settings_manager_new_address),
-                onClick = {
-                    viewModel.stop()
-                    viewModel.start()
-                },
+                onClick = onNewAddress,
                 note = stringResource(R.string.settings_manager_new_address_note),
             )
         }
         is ManagerServer.State.Failed -> {
             val wording = ServiceLocator.get(LocalContext.current).errorWording
             val reason = remember(current) { describe(wording, current) }
-            ListRow(
-                stringResource(R.string.common_try_again),
-                onClick = viewModel::start,
-                note = reason.sentence,
-                detail = reason.detail,
-            )
+            TryAgainWithHelp(reason, onStart)
         }
         ManagerServer.State.Idle -> Unit
     }

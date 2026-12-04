@@ -29,7 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.opentv.BuildConfig
 import app.opentv.R
+import app.opentv.core.HelpTopic
 import app.opentv.core.ServiceLocator
+import app.opentv.core.ViewerError
+import app.opentv.ui.HelpListRow
 import app.opentv.ui.design.ListRow
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
@@ -89,7 +92,9 @@ internal fun AboutPane(onOpenLicences: () -> Unit, checkForUpdate: UpdateCheck) 
                     UpdateChecker.Outcome.UpToDate -> resources.getString(R.string.about_up_to_date)
                     is UpdateChecker.Outcome.CouldNotCheck -> resources.getString(R.string.about_check_failed)
                 }
-                checkDetail = (outcome as? UpdateChecker.Outcome.CouldNotCheck)?.detail
+                checkDetail = (outcome as? UpdateChecker.Outcome.CouldNotCheck)?.let {
+                    ViewerError.of(context, R.string.about_check_failed, it.detail).detailLine
+                }
                 // UpdateGate draws over every screen, so the install prompt appears over Settings.
                 if (outcome is UpdateChecker.Outcome.Available) {
                     UpdateHub.state.value = UpdateUiState.Available(outcome.update, asked = true)
@@ -115,6 +120,7 @@ internal fun AboutPane(onOpenLicences: () -> Unit, checkForUpdate: UpdateCheck) 
         },
         opens = true,
     )
+    HelpListRow(HelpTopic.SETTINGS)
     ListRow(
         stringResource(R.string.about_licence_label),
         onClick = { context.openLink("https://www.gnu.org/licenses/gpl-3.0.html") },

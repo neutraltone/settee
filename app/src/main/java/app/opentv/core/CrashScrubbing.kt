@@ -40,10 +40,10 @@ internal object CrashScrubbing {
     const val OWN_TIME_TAG = "own-ms"
     const val NETWORK_WAIT_TAG = "network-ms"
 
-    /** An Error Report's kind (ADR 0010): the detail line's first code. */
+    /** An Error Report's kind (ADR 0010): the detail's first part. */
     const val ERROR_KIND_TAG = "error-kind"
 
-    /** An Error Report's detail line (code · status · format), scrubbed. */
+    /** An Error Report's detail (kind · status · format), scrubbed. */
     const val ERROR_DETAIL_TAG = "error-detail"
 
     /** Who sent an Error Report: `settee`, on its own with Crash Reports on, or `viewer`. */

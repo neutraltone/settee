@@ -6,6 +6,7 @@
 package app.opentv
 
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.model.refreshFailure
 import app.opentv.data.repo.CatalogueRefresh
@@ -52,6 +53,7 @@ class CatalogueRefreshFailureTest {
             ViewerError(
                 "Can't reach your provider. Check this device is online and the address is right.",
                 "UnknownHost",
+                ErrorCode.C2,
             ),
         )
         listOf(reason.sentence, reason.detail).forEach { text ->
@@ -72,6 +74,7 @@ class CatalogueRefreshFailureTest {
             ViewerError(
                 "Your provider didn't accept your login. Check your provider's details in Settings.",
                 "LoginRejected",
+                ErrorCode.C1,
             ),
         )
     }
@@ -84,7 +87,11 @@ class CatalogueRefreshFailureTest {
         val outcome = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(PANEL_SOURCE))
 
         assertThat((outcome as CatalogueRefresh.Outcome.AddFailed).reason).isEqualTo(
-            ViewerError("Your provider is having problems. That's at their end, so try again later.", "HTTP 503"),
+            ViewerError(
+                "Your provider is having problems. That's at their end, so try again later.",
+                "HTTP 503",
+                ErrorCode.C5,
+            ),
         )
     }
 
@@ -96,7 +103,7 @@ class CatalogueRefreshFailureTest {
         val outcome = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(PANEL_SOURCE))
 
         assertThat((outcome as CatalogueRefresh.Outcome.AddFailed).reason).isEqualTo(
-            ViewerError(notAPanel, "NotAPanel"),
+            ViewerError(notAPanel, "NotAPanel", ErrorCode.C8),
         )
     }
 
@@ -108,7 +115,7 @@ class CatalogueRefreshFailureTest {
         val outcome = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(PANEL_SOURCE))
 
         assertThat((outcome as CatalogueRefresh.Outcome.AddFailed).reason).isEqualTo(
-            ViewerError("Couldn't load your provider's channels. Try again in a moment.", "BadReply"),
+            ViewerError("Couldn't load your provider's channels. Try again in a moment.", "BadReply", ErrorCode.C13),
         )
     }
 
@@ -120,7 +127,7 @@ class CatalogueRefreshFailureTest {
         val outcome = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(PANEL_SOURCE))
 
         assertThat((outcome as CatalogueRefresh.Outcome.AddFailed).reason).isEqualTo(
-            ViewerError("Couldn't load your provider's channels. Try again in a moment.", "BadReply"),
+            ViewerError("Couldn't load your provider's channels. Try again in a moment.", "BadReply", ErrorCode.C13),
         )
     }
 
@@ -132,7 +139,7 @@ class CatalogueRefreshFailureTest {
         val outcome = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(PANEL_SOURCE))
 
         assertThat((outcome as CatalogueRefresh.Outcome.AddFailed).reason).isEqualTo(
-            ViewerError(notAPanel, "NotAPanel · HTTP 404"),
+            ViewerError(notAPanel, "NotAPanel · HTTP 404", ErrorCode.C8),
         )
     }
 
@@ -152,6 +159,7 @@ class CatalogueRefreshFailureTest {
             ViewerError(
                 "Can't reach your provider. Check this device is online and the address is right.",
                 "UnknownHost",
+                ErrorCode.C2,
             ),
         )
         assertThat(outcome.providerProblems).isEqualTo(1)
@@ -191,6 +199,7 @@ class CatalogueRefreshFailureTest {
             ViewerError(
                 "Your provider didn't accept your login. Check your provider's details in Settings.",
                 "LoginRejected",
+                ErrorCode.C1,
             ),
         )
         assertThat(db.sources().byId(1)?.refreshFailure).isNull()
@@ -219,6 +228,7 @@ class CatalogueRefreshFailureTest {
     private val unreachable = ViewerError(
         "Can't reach your provider. Check this device is online and the address is right.",
         "UnknownHost",
+        ErrorCode.C2,
     )
 
     @Test

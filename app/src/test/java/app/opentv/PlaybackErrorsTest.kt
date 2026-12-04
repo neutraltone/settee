@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.upstream.Loader
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.RecordedOn
 import app.opentv.player.DecoderLog
@@ -390,9 +391,13 @@ class PlaybackErrorsTest {
         val nas = PlaybackErrors.describe(context, PlaybackErrors.Stopped.START_UP_LIMIT, RecordedOn.NAS)
         val provider = PlaybackErrors.describe(context, PlaybackErrors.Stopped.START_UP_LIMIT)
 
-        assertThat(nas).isEqualTo(ViewerError(NAS_UNREACHABLE, "StartUpLimit"))
+        assertThat(nas).isEqualTo(ViewerError(NAS_UNREACHABLE, "StartUpLimit", ErrorCode.N1))
         assertThat(provider).isEqualTo(
-            ViewerError("Your provider stopped responding. It may be busy, so try again in a moment.", "StartUpLimit"),
+            ViewerError(
+                "Your provider stopped responding. It may be busy, so try again in a moment.",
+                "StartUpLimit",
+                ErrorCode.C3,
+            ),
         )
     }
 

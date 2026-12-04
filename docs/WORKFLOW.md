@@ -41,7 +41,8 @@ Where a skill and this repo disagree, the repo wins. In particular:
 1. **Ideas become issues.** Larger work starts as a spec (`/wayfinder`, `/to-spec`, then
    `/to-tickets`), with `/grilling` to stress-test it first. Every bug and feature is an issue on
    `neutraltone/settee`. New issues stay `needs-triage` until the owner triages them
-   (`docs/agents/triage-labels.md`). Crashes reach the tracker the same way: a daily routine files
+   (`docs/agents/triage-labels.md`). A ticket that changes how something is used names the docs page
+   under `site/content/docs/` to update. Crashes reach the tracker the same way: a daily routine files
    them from Sentry labelled `sentry` and `needs-triage` ([`docs/agents/sentry-triage.md`](agents/sentry-triage.md)).
 2. **The board sets the order.** [Settee's project board](https://github.com/users/neutraltone/projects/2)
    ranks the work: P0 is the main sequence, P1 the rest, P2 undecided ideas; within a priority, the
@@ -58,7 +59,9 @@ Where a skill and this repo disagree, the repo wins. In particular:
 6. **Review as soon as the fix is green, without waiting to be asked.** Run
    `/mattpocock-skills:code-review` against `origin/main`. Not the built-in `/code-review`, a bug hunt
    that shares the name, and not local `main`, which lags behind in a worktree. It reports Standards
-   and Spec separately; the owner picks which findings to fix, and only those get fixed. Stopping at
+   and Spec separately; the owner picks which findings to fix, and only those get fixed. Before the
+   review, work out which docs pages under `site/content/docs/` the change affects and tell the review;
+   in it, a missing update is a problem to fix. Stopping at
    the commit is the step most often missed.
 7. **Then open the PR with Auto-fix on.** Commit, rebase on `origin/main`, push, write the description
    with `/pr`, open the PR and turn on Auto-fix, so CI failures, merge conflicts and review comments

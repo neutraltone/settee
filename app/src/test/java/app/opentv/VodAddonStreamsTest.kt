@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
@@ -124,6 +125,7 @@ class VodAddonStreamsTest {
                     failure = ViewerError(
                         "The add-on is having problems. That's at its end, so try again later.",
                         "HTTP 503",
+                        ErrorCode.A3,
                     ),
                 ),
             )
@@ -150,7 +152,11 @@ class VodAddonStreamsTest {
 
         assertThat(found).isEqualTo(
             AddonSearch.CantAsk(
-                ViewerError("Your add-ons can't look this film up, as it has no match on IMDb.", "NoImdbMatch"),
+                ViewerError(
+                    "Your add-ons can't look this film up, as it has no match on IMDb.",
+                    "NoImdbMatch",
+                    ErrorCode.A6,
+                ),
                 canRetry = false,
             ),
         )
@@ -169,6 +175,7 @@ class VodAddonStreamsTest {
                 ViewerError(
                     "Couldn't look this film up to ask your add-ons. Check this device is online, then try again.",
                     "IO",
+                    ErrorCode.A7,
                 ),
                 canRetry = true,
             ),
@@ -233,7 +240,11 @@ class VodAddonStreamsTest {
 
         assertThat(search(show.copy(tmdbId = "1"))).isEqualTo(
             AddonSearch.CantAsk(
-                ViewerError("Your add-ons can't look this show up, as it has no match on IMDb.", "NoImdbMatch"),
+                ViewerError(
+                    "Your add-ons can't look this show up, as it has no match on IMDb.",
+                    "NoImdbMatch",
+                    ErrorCode.A6,
+                ),
                 canRetry = false,
             ),
         )
@@ -249,6 +260,7 @@ class VodAddonStreamsTest {
                 ViewerError(
                     "Couldn't look this show up to ask your add-ons. Check this device is online, then try again.",
                     "IO",
+                    ErrorCode.A7,
                 ),
                 canRetry = true,
             ),

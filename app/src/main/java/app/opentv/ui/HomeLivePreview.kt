@@ -195,7 +195,7 @@ internal fun ScreenFrameScope.LivePreviewTile(tile: LiveTile, focus: CardFocus?,
                 tile.error?.let { error ->
                     ErrorMessage(
                         error.sentence,
-                        error.detail,
+                        error.detailLine,
                         textAlign = TextAlign.Start,
                         maxLines = 3,
                         modifier = Modifier

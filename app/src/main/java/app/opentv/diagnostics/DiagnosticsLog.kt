@@ -6,6 +6,7 @@
 package app.opentv.diagnostics
 
 import android.util.Log
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import java.io.File
 import java.io.IOException
@@ -26,7 +27,16 @@ import kotlinx.serialization.json.Json
  * it came up in a row, with [atUtcMillis] the last of them.
  */
 @Serializable
-data class LoggedError(val atUtcMillis: Long, val sentence: String, val detail: String, val count: Int = 1)
+data class LoggedError(
+    val atUtcMillis: Long,
+    val sentence: String,
+    val detail: String,
+    val count: Int = 1,
+    /** [ErrorCode]'s name: null on one kept before codes existed. */
+    val code: String? = null,
+) {
+    val shown: ViewerError get() = ViewerError(sentence, detail, ErrorCode.named(code))
+}
 
 /**
  * What an open was. Not inferred from the key's type alone: a Stremio add-on stream can be an
@@ -60,7 +70,7 @@ class DiagnosticsLog(
         val at = clock()
         scope.launch(io) {
             lock.withLock {
-                val logged = LoggedError(at, redact(error.sentence), redact(error.detail))
+                val logged = LoggedError(at, redact(error.sentence), redact(error.detail), code = error.code?.name)
                 write(ERRORS, errorList, collapse(readOrEmpty(ERRORS, errorList), logged).takeLast(KEPT))
             }
         }

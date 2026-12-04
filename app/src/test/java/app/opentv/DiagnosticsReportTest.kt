@@ -10,6 +10,7 @@ import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.os.Build
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.ErrorCode
 import app.opentv.core.ErrorWording
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Favourite
@@ -154,7 +155,9 @@ class DiagnosticsReportTest {
             millis = 9_250,
             failure = ViewerError("Failed.", "Source error · http://tv.example.com/film.mkv"),
         )
-        repeat(3) { log.errorShown(ViewerError("The connection dropped.", "IO network connection failed")) }
+        repeat(3) {
+            log.errorShown(ViewerError("The connection dropped.", "IO network connection failed", ErrorCode.P15))
+        }
 
         val text = reporter().gather().asText(madeAtUtcMillis = 1_763_644_500_000L)
 
@@ -163,7 +166,7 @@ class DiagnosticsReportTest {
         assertThat(text).contains("Positions marked by hand: 1")
         assertThat(text).contains("Episode · played after 1.8 s")
         assertThat(text).contains("Film · failed after 9.3 s · Source error · [address]")
-        assertThat(text).contains("The connection dropped. (IO network connection failed) ×3")
+        assertThat(text).contains("The connection dropped. (P15 · IO network connection failed) ×3")
         assertThat(text).contains("Model: ${Build.MODEL}")
         assertThat(text).doesNotContain("example.com")
     }
@@ -174,7 +177,7 @@ class DiagnosticsReportTest {
 
         assertThat(
             text,
-        ).contains("Settee couldn't read its database, so these numbers are missing. (SQLiteDatabaseCorrupt)")
+        ).contains("Settee couldn't read its database, so these numbers are missing. (X1 · SQLiteDatabaseCorrupt)")
     }
 
     @Test

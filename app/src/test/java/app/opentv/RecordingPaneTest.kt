@@ -116,7 +116,7 @@ class RecordingPaneTest {
             hasText("This TV can't choose a folder on a USB drive", substring = true)
         // The note is on the row the Highlight comes back to, so the remote stays where it was.
         compose.onAllNodes(noted and isFocused()).onFirst().assertExists()
-        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("ActivityNotFound"), useUnmergedTree = true)
+        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("R12 · ActivityNotFound"), useUnmergedTree = true)
             .assertExists()
         assertThat(graph.settings.recordingTarget.value).isEqualTo(RecordingTarget.INTERNAL)
         captureScreen("recording_usb_no_picker")

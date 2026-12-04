@@ -9,6 +9,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.opentv.R
+import app.opentv.core.ErrorCode
 import app.opentv.core.ErrorWording
 import app.opentv.core.ServerProblem
 import app.opentv.core.ServiceLocator
@@ -334,7 +335,7 @@ class SourcesViewModel @JvmOverloads constructor(
             if (saved == null) {
                 val failed = messages.of(RefreshMessages.Step.SaveFailed)
                 _ui.update { it.copy(adding = false, syncMessage = failed) }
-                onChannels(ViewerError(failed))
+                onChannels(ViewerError(failed, code = ErrorCode.of(RefreshMessages.Step.SaveFailed.text)))
                 return@launch
             }
             if (first) {

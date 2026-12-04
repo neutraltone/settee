@@ -83,7 +83,7 @@ internal fun RecordingsRow.reason(): ViewerError? {
     val stopped = (this as? RecordingsRow.Recorded)?.recording ?: return null
     return when (stopped.status) {
         RecordingStatus.FAILED -> stopped.error?.let(::readStored)
-            ?: ViewerError(stringResource(R.string.rec_error_channel_stopped))
+            ?: ViewerError.of(LocalContext.current, R.string.rec_error_channel_stopped)
         RecordingStatus.COMPLETED -> stopped.error?.let(::readStored)
         else -> null
     }

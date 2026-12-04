@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
@@ -150,13 +151,17 @@ class AddonsPaneTest {
 
         val inWindow = hasAnyAncestor(isDialog())
         compose.onAllNodes(hasText("Can't reach the add-on.", substring = true) and inWindow).onFirst().assertExists()
-        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("Connect") and inWindow, useUnmergedTree = true)
+        compose.onNode(hasTestTag(ERROR_DETAIL_TAG) and hasText("A1 · Connect") and inWindow, useUnmergedTree = true)
             .assertExists()
         compose.onNodeWithText("That address didn't give an add-on", substring = true).assertDoesNotExist()
         assertThat(keyboard.textShownBy()).isEqualTo("http://127.0.0.1:9/manifest.json")
         assertThat(keyboard.highlighted()).isTrue()
         assertThat(graph.settings.stremioAddons.value).isEmpty()
         captureScreen("settings_addons_failed")
+        compose.onNode(hasText("Save") and hasClickAction()).requestFocus()
+        compose.onNode(isFocused() and inWindow).performKeyInput { pressKey(Key.DirectionUp) }
+        compose.waitForIdle()
+        compose.assertHelpOpens("/docs/troubleshooting#A1")
     }
 
     @Test

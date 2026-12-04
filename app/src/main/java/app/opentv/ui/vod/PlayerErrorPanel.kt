@@ -6,10 +6,8 @@
 package app.opentv.ui.vod
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -31,7 +29,9 @@ import app.opentv.R
 import app.opentv.core.ReportedSource
 import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
+import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.SetteeType
@@ -42,7 +42,8 @@ import app.opentv.ui.rememberErrorReport
 /**
  * Why a film or episode can't go on, with somewhere to go. Takes focus itself: a remote has no other way
  * to reach these buttons, and with the bar hidden behind them the viewer would be left with nothing lit.
- * Where the failure could be Settee's, Report ends the row (ADR 0010), from a Source of [reportedSource]'s kind.
+ * Where the failure could be Settee's, Report follows them (ADR 0010), from a Source of [reportedSource]'s kind.
+ * Help ends the row.
  * An add-on's stream that another of its streams could stand in for starts the row with Pick another stream,
  * which [onPickAnother] opens the picker for.
  */
@@ -73,9 +74,13 @@ internal fun PlayerErrorPanel(
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(48.dp)) {
             Text(error.title, SetteeType.ScreenTitle)
             Spacer(Modifier.height(12.dp))
-            ErrorMessage(error.reason.sentence, report?.detail ?: error.reason.detail) {
+            ErrorMessage(
+                error.reason.sentence,
+                report?.detail ?: error.reason.detailLine,
+                help = { HelpButton(error.reason) },
+            ) {
                 Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                ButtonFlow(gap = 16.dp) {
                     val another = error.anotherStreamOf
                     if (another != null) {
                         PanelButton(

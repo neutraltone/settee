@@ -7,6 +7,7 @@ package app.opentv.player
 
 import android.content.Context
 import androidx.annotation.OptIn
+import androidx.annotation.StringRes
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -27,7 +28,7 @@ import java.util.Locale
 
 /**
  * Turns a [PlaybackException] into something a person can act on: a sentence from strings.xml, and
- * the code, status and format for the detail line under it. Every mapping is listed in
+ * the kind, status and format for the detail line under it. Every mapping is listed in
  * [docs/ERRORS.md](../../../../../../../docs/ERRORS.md); change both together.
  *
  * "ERROR_CODE_IO_BAD_HTTP_STATUS" tells a user nothing. Worse, the habit of showing a raw
@@ -55,91 +56,76 @@ object PlaybackErrors {
     ): ViewerError {
         torrentFailureOf(error)?.let { return torrentError(context, it, onTelevision) }
         val status = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
-        return ViewerError(
-            sentence = recordingSentenceOf(error, recordedOn)?.let(context::getString)
-                ?: sentenceOf(context, error, onTelevision, stream),
-            detail = ViewerError.detailOf(
+        val sentence = recordingSentenceOf(error, recordedOn) ?: sentenceOf(error, onTelevision, stream)
+        val worded = ViewerError.of(
+            context,
+            sentence,
+            ViewerError.detailOf(
                 readableCodeName(error.errorCodeName),
                 status?.let { "HTTP $it" },
                 ((error as? ExoPlaybackException)?.rendererFormat ?: format)?.displayNameAndSize,
             ),
         )
+        return if (otherQualityMayPlay(error, sentence)) {
+            worded.copy(sentence = "${worded.sentence} ${context.getString(R.string.playback_try_other_quality)}")
+        } else {
+            worded
+        }
     }
 
-    private fun sentenceOf(
-        context: Context,
-        error: PlaybackException,
-        onTelevision: Boolean,
-        stream: FailedStream,
-    ): String = when (
+    private fun sentenceOf(error: PlaybackException, onTelevision: Boolean, stream: FailedStream): Int = when (
         val cause = error.cause
     ) {
-        is HttpDataSource.InvalidResponseCodeException -> describeHttpStatus(context, cause.responseCode)
+        is HttpDataSource.InvalidResponseCodeException -> httpSentence(cause.responseCode)
         else if ErrorWording.isNetworkFailure(cause) ->
-            context.getString(ErrorWording.networkSentenceOf(cause, onTelevision)!!)
+            ErrorWording.networkSentenceOf(cause, onTelevision)!!
         // Checked before the error code: Media3 reports it as a source error with an IO code,
         // which would read as a network fault when the stream is simply too big for this device.
         else if isOutOfMemory(error) ->
-            context.getString(
-                hardware(onTelevision, R.string.error_out_of_memory_tv, R.string.error_out_of_memory_device),
-            ) + " " +
-                context.getString(R.string.playback_try_other_quality)
+            hardware(onTelevision, R.string.error_out_of_memory_tv, R.string.error_out_of_memory_device)
 
-        else -> describeErrorCode(context, error, onTelevision, stream)
+        else -> describeErrorCode(error, onTelevision, stream)
     }
 
-    private fun describeErrorCode(
-        context: Context,
-        error: PlaybackException,
-        onTelevision: Boolean,
-        stream: FailedStream,
-    ): String = when (error.errorCode) {
-        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
-            context.getString(
-                hardware(onTelevision, R.string.error_cant_reach_tv, R.string.error_cant_reach_device),
-            )
+    private fun describeErrorCode(error: PlaybackException, onTelevision: Boolean, stream: FailedStream): Int =
+        when (error.errorCode) {
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
+                hardware(onTelevision, R.string.error_cant_reach_tv, R.string.error_cant_reach_device)
 
-        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> context.getString(R.string.error_timed_out)
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> R.string.error_timed_out
 
-        // The player's data source checks no content type, so an expired or blocked account's
-        // HTML page (sent with a 200) only fails when it's parsed, as a file in a container the
-        // player can't read does. StreamPeek's look at the bytes tells them apart; one that
-        // couldn't be looked at is taken for the web page it most often is (#462).
-        PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
-        PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
-        PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
-        ->
-            context.getString(stream.unreadableSentence)
+            // The player's data source checks no content type, so an expired or blocked account's
+            // HTML page (sent with a 200) only fails when it's parsed, as a file in a container the
+            // player can't read does. StreamPeek's look at the bytes tells them apart; one that
+            // couldn't be looked at is taken for the web page it most often is (#462).
+            PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
+            ->
+                stream.unreadableSentence
 
-        PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
-        PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED,
-        ->
-            context.getString(R.string.error_damaged)
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+            PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED,
+            ->
+                R.string.error_damaged
 
-        PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
-        PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
-        PlaybackException.ERROR_CODE_DECODING_FAILED,
-        ->
-            describeUnplayable(context, (error as? ExoPlaybackException)?.rendererFormat, onTelevision)
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+            PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+            ->
+                unplayableSentence((error as? ExoPlaybackException)?.rendererFormat, onTelevision)
 
-        PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
-        PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
-        ->
-            describeUnplayable(
-                context,
-                (error as? ExoPlaybackException)?.rendererFormat,
-                onTelevision,
-                suggestQuality = true,
-            )
+            PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> R.string.error_behind_live
 
-        PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> context.getString(R.string.error_behind_live)
-
-        else -> context.getString(R.string.error_anything_else)
-    }
+            else -> R.string.error_anything_else
+        }
 
     /** Why a video that [DecoderList.refuses] won't play: no other quality or Retry is on offer here. */
-    fun tooBig(context: Context, format: Format, onTelevision: Boolean): ViewerError = ViewerError(
-        context.getString(hardware(onTelevision, R.string.error_too_big_tv, R.string.error_too_big_device)),
+    fun tooBig(context: Context, format: Format, onTelevision: Boolean): ViewerError = ViewerError.of(
+        context,
+        hardware(onTelevision, R.string.error_too_big_tv, R.string.error_too_big_device),
         format.displayNameAndSize,
     )
 
@@ -156,28 +142,26 @@ object PlaybackErrors {
     }
 
     /**
-     * Why [stopped]. Nothing failed, so there's no code, status or format to show; the detail line names
+     * Why [stopped]. Nothing failed, so there's no kind, status or format to show; the detail line names
      * what happened instead, as [Playable.Failure]'s do. [recordedOn] is where a finished recording is kept,
      * null for anything else.
      */
-    fun describe(context: Context, stopped: Stopped, recordedOn: RecordedOn? = null): ViewerError = ViewerError(
-        context.getString(
-            when (stopped) {
-                // A NAS that's off can take longer than the limit to refuse, once the retries add up.
-                Stopped.START_UP_LIMIT ->
-                    if (recordedOn == RecordedOn.NAS) R.string.sync_nas_failed else R.string.error_timed_out
-                Stopped.TORRENT_STALLED -> R.string.error_torrent_timed_out
-                Stopped.STREAM_ENDED -> R.string.error_live_ended
-            },
-        ),
+    fun describe(context: Context, stopped: Stopped, recordedOn: RecordedOn? = null): ViewerError = ViewerError.of(
+        context,
+        when (stopped) {
+            // A NAS that's off can take longer than the limit to refuse, once the retries add up.
+            Stopped.START_UP_LIMIT ->
+                if (recordedOn == RecordedOn.NAS) R.string.sync_nas_failed else R.string.error_timed_out
+            Stopped.TORRENT_STALLED -> R.string.error_torrent_timed_out
+            Stopped.STREAM_ENDED -> R.string.error_live_ended
+        },
         ErrorWording.codeName(stopped.name),
     )
 
     /** Why a video whose decoder started and showed nothing has stopped; [format] is null if it never said. */
-    fun noFirstFrame(context: Context, format: Format?, onTelevision: Boolean): ViewerError = ViewerError(
-        context.getString(
-            hardware(onTelevision, R.string.error_no_first_frame_tv, R.string.error_no_first_frame_device),
-        ),
+    fun noFirstFrame(context: Context, format: Format?, onTelevision: Boolean): ViewerError = ViewerError.of(
+        context,
+        hardware(onTelevision, R.string.error_no_first_frame_tv, R.string.error_no_first_frame_device),
         format?.displayNameAndSize.orEmpty(),
     )
 
@@ -185,28 +169,14 @@ object PlaybackErrors {
     fun isOutOfMemory(error: PlaybackException): Boolean =
         generateSequence<Throwable>(error) { it.cause }.take(MAX_CAUSE_DEPTH).any { it is OutOfMemoryError }
 
-    private fun describeUnplayable(
-        context: Context,
-        format: Format?,
-        onTelevision: Boolean,
-        suggestQuality: Boolean = false,
-    ): String {
+    private fun unplayableSentence(format: Format?, onTelevision: Boolean): Int {
         val mimeType = format?.sampleMimeType
-        val sentence = context.getString(
-            when {
-                mimeType == null -> hardware(onTelevision, R.string.error_format_tv, R.string.error_format_device)
-                MimeTypes.isAudio(mimeType) ->
-                    hardware(onTelevision, R.string.error_audio_format_tv, R.string.error_audio_format_device)
-                MimeTypes.isVideo(mimeType) ->
-                    hardware(onTelevision, R.string.error_video_format_tv, R.string.error_video_format_device)
-                else -> hardware(onTelevision, R.string.error_format_tv, R.string.error_format_device)
-            },
-        )
-        // Another quality is usually another video encoding; audio tends to be the same across them.
-        return if (suggestQuality && mimeType != null && MimeTypes.isVideo(mimeType)) {
-            "$sentence ${context.getString(R.string.playback_try_other_quality)}"
-        } else {
-            sentence
+        return when {
+            MimeTypes.isAudio(mimeType) ->
+                hardware(onTelevision, R.string.error_audio_format_tv, R.string.error_audio_format_device)
+            MimeTypes.isVideo(mimeType) ->
+                hardware(onTelevision, R.string.error_video_format_tv, R.string.error_video_format_device)
+            else -> hardware(onTelevision, R.string.error_format_tv, R.string.error_format_device)
         }
     }
 
@@ -220,33 +190,34 @@ object PlaybackErrors {
         failure: Playable.Failure,
         cause: Throwable? = null,
         onTelevision: Boolean = isRunningOnTelevision(context),
-    ): ViewerError = ViewerError(
-        context.getString(
-            when (failure) {
-                Playable.Failure.LINK_REFUSED -> R.string.playback_link_refused
-                Playable.Failure.UNREACHABLE -> ErrorWording.networkSentenceOf(cause, onTelevision)
-                    ?: hardware(onTelevision, R.string.error_cant_reach_tv, R.string.error_cant_reach_device)
-                Playable.Failure.NO_CATCHUP -> R.string.playback_no_catchup
-                Playable.Failure.GONE -> R.string.error_gone
-                Playable.Failure.BAD_ADDRESS -> R.string.error_bad_address
-                Playable.Failure.TORRENTS_OFF -> R.string.error_torrents_off
-            },
-        ),
+    ): ViewerError = ViewerError.of(
+        context,
+        when (failure) {
+            Playable.Failure.LINK_REFUSED -> R.string.playback_link_refused
+            Playable.Failure.UNREACHABLE -> ErrorWording.networkSentenceOf(cause, onTelevision)
+                ?: hardware(onTelevision, R.string.error_cant_reach_tv, R.string.error_cant_reach_device)
+            Playable.Failure.NO_CATCHUP -> R.string.playback_no_catchup
+            Playable.Failure.GONE -> R.string.error_gone
+            Playable.Failure.BAD_ADDRESS -> R.string.error_bad_address
+            Playable.Failure.TORRENTS_OFF -> R.string.error_torrents_off
+        },
         cause?.let(ErrorWording::codeOf) ?: ErrorWording.codeName(failure.name),
     )
 
-    fun describeHttpStatus(context: Context, code: Int): String = when (code) {
-        401 -> context.getString(R.string.error_http_401)
-        403 -> context.getString(R.string.error_http_403)
+    /** The sentence for a stream answered with HTTP [code]. */
+    @StringRes
+    fun httpSentence(code: Int): Int = when (code) {
+        401 -> R.string.error_http_401
+        403 -> R.string.error_http_403
         // Not error_gone: a title only reaches a request while it's still listed, and the 404s seen were
         // a provider's file server failing for half an hour on episodes it still listed (#687).
-        404 -> context.getString(R.string.error_http_404)
+        404 -> R.string.error_http_404
         // 405 usually means Xtream versus playlist is set wrong, but that's setup advice, so it stays in
         // provider setup rather than in a sentence the viewer reads mid-film.
-        429 -> context.getString(R.string.error_http_429)
-        451 -> context.getString(R.string.error_http_451)
-        in 500..599 -> context.getString(R.string.error_http_5xx)
-        else -> context.getString(R.string.error_anything_else)
+        429 -> R.string.error_http_429
+        451 -> R.string.error_http_451
+        in 500..599 -> R.string.error_http_5xx
+        else -> R.string.error_anything_else
     }
 
     /** Far deeper than Media3 wraps anything, and stops a cause that loops back on itself. */
@@ -292,19 +263,27 @@ fun anotherStreamOf(error: PlaybackException, key: MediaKey?): MediaKey.Title? =
  * every one of these would be the same unspecified input error.
  */
 private fun torrentError(context: Context, failure: TorrentFailedException, onTelevision: Boolean): ViewerError =
-    ViewerError(
-        context.getString(
-            when (failure.reason) {
-                TorrentFailure.NOBODY_SHARING -> R.string.error_torrent_nobody_sharing
-                TorrentFailure.NOT_ENOUGH_SPACE ->
-                    hardware(onTelevision, R.string.error_torrent_no_space_tv, R.string.error_torrent_no_space_device)
-                TorrentFailure.START_TIMED_OUT -> R.string.error_torrent_timed_out
-                TorrentFailure.UNSUPPORTED_DEVICE -> R.string.error_torrent_unsupported
-                TorrentFailure.ENGINE_ERROR -> R.string.error_torrent_failed
-            },
-        ),
+    ViewerError.of(
+        context,
+        when (failure.reason) {
+            TorrentFailure.NOBODY_SHARING -> R.string.error_torrent_nobody_sharing
+            TorrentFailure.NOT_ENOUGH_SPACE ->
+                hardware(onTelevision, R.string.error_torrent_no_space_tv, R.string.error_torrent_no_space_device)
+            TorrentFailure.START_TIMED_OUT -> R.string.error_torrent_timed_out
+            TorrentFailure.UNSUPPORTED_DEVICE -> R.string.error_torrent_unsupported
+            TorrentFailure.ENGINE_ERROR -> R.string.error_torrent_failed
+        },
         ViewerError.detailOf(ErrorWording.codeName(failure.reason.name), failure.detail),
     )
+
+/** Another quality is usually another video encoding; audio tends to be the same across them. */
+private fun otherQualityMayPlay(error: PlaybackException, sentence: Int): Boolean = when (sentence) {
+    R.string.error_out_of_memory_tv, R.string.error_out_of_memory_device -> true
+    R.string.error_video_format_tv, R.string.error_video_format_device ->
+        error.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||
+            error.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
+    else -> false
+}
 
 /** Why a torrent couldn't play, however deep the loader and player wrapped it; null for anything else. */
 fun torrentFailureOf(error: Throwable): TorrentFailedException? =

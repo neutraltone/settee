@@ -107,6 +107,8 @@ internal fun PlayerChoicePanel(
     modifier: Modifier = Modifier,
     /** Shown under the rows, such as OpenSubtitles' attribution, or in place of them, such as an error. */
     footer: (@Composable () -> Unit)? = null,
+    /** A button under the footer, such as an error's Help; with no rows the footer itself holds the Highlight. */
+    footerAction: (@Composable () -> Unit)? = null,
     /** What's said when there are no rows; null for the usual "None available". */
     empty: String? = null,
 ) {
@@ -116,9 +118,10 @@ internal fun PlayerChoicePanel(
     // Whether the empty panel had the Highlight, so rows arriving (audio tracks found after the panel
     // opened) can take it over: their arrival removes what held it, and nothing else asks again.
     var heldWhileEmpty by remember { mutableStateOf(false) }
-    LaunchedEffect(noRows) {
-        if (!noRows && heldWhileEmpty) {
-            heldWhileEmpty = false
+    // So can a footer that replaces the message, such as an error in place of "Searching".
+    LaunchedEffect(noRows, empty?.isEmpty()) {
+        if (heldWhileEmpty) {
+            if (!noRows) heldWhileEmpty = false
             withFrameNanos {}
             runCatching { startFocus.requestFocus() }
         }
@@ -172,6 +175,10 @@ internal fun PlayerChoicePanel(
                     it()
                 }
             }
+            footerAction?.let {
+                Spacer(Modifier.height(12.dp))
+                it()
+            }
         }
     }
 }
@@ -200,7 +207,10 @@ private fun NoRows(message: String, footer: (@Composable () -> Unit)?, holder: M
         Spacer(Modifier.height(12.dp))
         // The surface lays its content on top of itself, so the footer's pieces (an error, then the
         // attribution) would print over each other (#627) without a column of their own.
-        HighlightSurface(onClick = {}, style = FooterHighlight, modifier = holder) { Column { footer?.invoke() } }
+        HighlightSurface(onClick = {}, style = FooterHighlight, modifier = holder) {
+            // Room for the ring, which is drawn inside the edge.
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) { footer?.invoke() }
+        }
     }
 }
 

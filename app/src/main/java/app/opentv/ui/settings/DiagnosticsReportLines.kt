@@ -46,7 +46,7 @@ internal fun Part(@StringRes title: Int, body: @Composable () -> Unit) {
 
 @Composable
 internal fun <T> Gathered(part: Gathered<T>, body: @Composable (T) -> Unit) {
-    part.fold(got = { body(it) }, failed = { ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start) })
+    part.fold(got = { body(it) }, failed = { ErrorMessage(it.sentence, it.detailLine, textAlign = TextAlign.Start) })
 }
 
 @Composable
@@ -60,7 +60,7 @@ internal fun Plain(label: String, value: String) {
 @Composable
 internal fun Failure(label: String, failure: ViewerError?) {
     Text(label, SetteeType.Body)
-    failure?.let { ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start) }
+    failure?.let { ErrorMessage(it.sentence, it.detailLine, textAlign = TextAlign.Start) }
 }
 
 @Composable

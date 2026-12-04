@@ -53,7 +53,7 @@ internal fun DevicesPane(viewModel: SyncViewModel = viewModel()) {
             is SyncServer.State.Failed -> shareFailure?.sentence
             SyncServer.State.Idle -> stringResource(R.string.settings_devices_share_note)
         },
-        detail = shareFailure?.detail,
+        detail = shareFailure?.detailLine,
     )
     ListRow(
         stringResource(R.string.settings_devices_get),
@@ -63,7 +63,7 @@ internal fun DevicesPane(viewModel: SyncViewModel = viewModel()) {
         },
         opens = true,
         note = receiveNote(receiving),
-        detail = (receiving as? SyncViewModel.ReceiveState.Failed)?.reason?.detail,
+        detail = (receiving as? SyncViewModel.ReceiveState.Failed)?.reason?.detailLine,
     )
     val nasReady = smbHost.isNotBlank()
     ListRow(
@@ -74,7 +74,7 @@ internal fun DevicesPane(viewModel: SyncViewModel = viewModel()) {
         } else {
             nasNote(nas)
         },
-        detail = (nas as? SyncViewModel.NasState.Failed)?.reason?.detail.takeIf { nasReady },
+        detail = (nas as? SyncViewModel.NasState.Failed)?.reason?.detailLine.takeIf { nasReady },
     )
     ListRow(
         stringResource(R.string.settings_devices_nas_auto),

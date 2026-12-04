@@ -1,0 +1,26 @@
+{
+  "name": "settee-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "scripts": {
+    "assets": "node scripts/copy-assets.mjs",
+    "dev": "npm run assets && nuxt dev",
+    "build": "npm run assets && nuxt generate",
+    "preview": "node scripts/serve.mjs",
+    "check": "node scripts/check-links.mjs",
+    "check:codes": "node scripts/check-error-codes.mjs",
+    "check:help": "node scripts/check-help.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "screenshots": "node scripts/copy-screenshots.mjs"
+  },
+  "dependencies": {
+    "docus": "5.15.1",
+    "nuxt": "4.7.1"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
+  }
+}

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -38,9 +39,8 @@ import androidx.compose.ui.unit.dp
  * is a quiet line under that, such as where else the setting can be typed. Text longer than
  * [maxLength] is cut to fit, however it arrives.
  *
- * [error] is why a save that had to be checked elsewhere was turned down, as a sentence and its
- * detail line: the screen stays, with what was typed, so the viewer can fix it rather than type it
- * all again.
+ * [error] is why a save that had to be checked elsewhere was turned down: the screen stays, with what
+ * was typed, so the viewer can fix it rather than type it all again.
  *
  * [beside] is another way to give the same thing, drawn to the right of the box, such as a QR code
  * for a phone.
@@ -58,7 +58,7 @@ fun EntryScreen(
     maxLength: Int? = null,
     allowBlank: Boolean = false,
     refusal: (String) -> String? = { null },
-    error: Pair<String, String>? = null,
+    error: EntryError? = null,
     beside: (@Composable () -> Unit)? = null,
 ) {
     val text = rememberTextFieldState(initial)
@@ -100,21 +100,26 @@ fun EntryScreen(
                     Spacer(Modifier.height(LINE_GAP))
                     Text(it, SetteeType.Body, color = SetteeColors.Accent)
                 }
-                error?.let { (sentence, detail) ->
+                error?.let {
                     Spacer(Modifier.height(LINE_GAP))
-                    ErrorMessage(sentence, detail, textAlign = TextAlign.Start)
+                    ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start, help = it.help)
                 }
                 hint?.let {
                     Spacer(Modifier.height(LINE_GAP))
                     Text(it, SetteeType.Body, color = SetteeColors.QuietText)
                 }
                 Spacer(Modifier.height(SetteeSpace.RowGap))
-                ActionButton(saveLabel, onClick = save)
+                ButtonFlow(alignment = Alignment.Start) {
+                    ActionButton(saveLabel, onClick = save)
+                }
             }
         }
         beside?.invoke()
     }
 }
+
+/** An [EntryScreen]'s error: its sentence, and its detail line ending with its [help]. */
+class EntryError(val sentence: String, val detail: String, val help: @Composable () -> Unit)
 
 private val BOX_WIDTH = 760.dp
 private val LINE_GAP = 8.dp

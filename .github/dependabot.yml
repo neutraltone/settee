@@ -45,6 +45,17 @@ updates:
     commit-message:
       prefix: build
 
+  # The website. Docus brings Nuxt Content and Nuxt UI, so it and Nuxt move together.
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      site:
+        patterns: ['*']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

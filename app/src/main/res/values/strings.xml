@@ -194,24 +194,32 @@
     <string name="settings_pane_privacy">Privacy</string>
     <string name="settings_pane_privacy_hint">What this device may send when Settee goes wrong, and only if you say so</string>
     <string name="settings_privacy_crash_reports">Send crash and error reports</string>
-    <string name="settings_privacy_crash_reports_note">When Settee crashes, freezes, runs too slowly or shows an error that might be its fault, a report says which version, device and screen, and the error\'s code. Never your provider, its login, your profiles or what you watch.</string>
+    <string name="settings_privacy_crash_reports_note">When Settee crashes, freezes, runs too slowly or shows an error that might be its fault, a report says which version, device and screen, and what kind of error it was. Never your provider, its login, your profiles or what you watch.</string>
     <string name="crash_question_title">Send a crash report?</string>
     <!-- Shown above settings_privacy_crash_reports_note, which says what a report holds. -->
     <string name="crash_question_body">Settee crashed or froze last time.</string>
     <string name="crash_question_send">Send</string>
     <string name="crash_question_dont_send">Don\'t send</string>
     <string name="crash_question_always_send">Always send</string>
-    <!-- An error that could be Settee's (ADR 0010): with crash and error reports off, Report is the last
-         button in the error's row and opens the question below. report_sent_to_settee joins the error's
-         detail line (code · status · format) once it's been sent. -->
+    <!-- An error that could be Settee's (ADR 0010): with crash and error reports off, Report is in
+         the error's row, with only Help after it, and opens the question below. report_sent_to_settee joins
+         the error's detail line (code · kind · status · format) once it's been sent. -->
     <string name="report_button">Report</string>
     <string name="report_sent_to_settee">Sent to Settee</string>
     <string name="report_question_title">Send a report?</string>
-    <string name="report_question_body">Sends Settee this error\'s code, the screen it\'s on, and which version and device. Never your provider, its login, your profiles or what you watch.</string>
+    <string name="report_question_body">Sends Settee what kind of error this is, the screen it\'s on, and which version and device. Never your provider, its login, your profiles or what you watch.</string>
     <string name="report_question_always_note">Always send also turns on crash and error reports. You can turn them off in Settings, under Privacy.</string>
     <string name="report_question_send">Send</string>
     <string name="report_question_dont_send">Don\'t send</string>
     <string name="report_question_always_send">Always send</string>
+    <string name="help_button">Help</string>
+    <string name="help_error">What this error means and what to try.</string>
+    <string name="help_xtream">How to add an Xtream login, step by step.</string>
+    <string name="help_m3u">How to add an M3U playlist, step by step.</string>
+    <string name="help_stalker">How to add a Stalker portal, step by step.</string>
+    <string name="help_settings">What each setting does.</string>
+    <string name="help_scan">Scan the code with your phone, or type this address in its browser.</string>
+    <string name="help_qr_desc">QR code for this help page</string>
     <string name="settings_pane_about">About</string>
     <string name="settings_pane_about_hint">Settee\'s version, updates and licences</string>
     <string name="settings_row_on">On</string>

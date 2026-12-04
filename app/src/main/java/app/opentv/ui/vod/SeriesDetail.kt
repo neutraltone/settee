@@ -67,7 +67,9 @@ import app.opentv.data.repo.EpisodeStatuses
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.SeriesMainAction
 import app.opentv.data.repo.TitleCover
+import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
+import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.Pill
@@ -425,8 +427,7 @@ private fun NoEpisodes(nav: ShowPageNav, fetch: EpisodeFetch) {
     val report = rememberErrorReport(failure, fetch.source)
     val tryAgainFocus = remember { FocusRequester() }
     val buttons = @Composable {
-        // Centred: Try again's icon makes it a little taller than Report.
-        Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP), verticalAlignment = Alignment.CenterVertically) {
+        ButtonFlow(gap = BUTTON_GAP, alignment = Alignment.Start) {
             PillButton(
                 label = stringResource(R.string.common_try_again),
                 icon = Icons.Filled.Refresh,
@@ -443,9 +444,10 @@ private fun NoEpisodes(nav: ShowPageNav, fetch: EpisodeFetch) {
     }
     ErrorMessage(
         failure.sentence,
-        report?.detail ?: failure.detail,
+        report?.detail ?: failure.detailLine,
         textAlign = TextAlign.Start,
         modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH),
+        help = { HelpButton(failure) },
         actions = buttons,
     )
 }

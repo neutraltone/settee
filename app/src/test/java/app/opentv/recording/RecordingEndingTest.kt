@@ -8,6 +8,7 @@ package app.opentv.recording
 import android.app.Application
 import app.opentv.R
 import app.opentv.TestGraph
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Recording
 import app.opentv.data.model.RecordingStatus
@@ -81,7 +82,9 @@ class RecordingEndingTest {
 
         assertThat(row.status).isEqualTo(RecordingStatus.COMPLETED)
         assertThat(row.sizeBytes).isEqualTo(6)
-        assertThat(row.reason).isEqualTo(ViewerError(app.getString(R.string.rec_error_full_device), "StorageFull"))
+        assertThat(
+            row.reason,
+        ).isEqualTo(ViewerError(app.getString(R.string.rec_error_full_device), "StorageFull", ErrorCode.R8))
     }
 
     @Test
@@ -91,7 +94,9 @@ class RecordingEndingTest {
         val row = record()
 
         assertThat(row.status).isEqualTo(RecordingStatus.FAILED)
-        assertThat(row.reason).isEqualTo(ViewerError(app.getString(R.string.rec_error_full_device), "StorageFull"))
+        assertThat(
+            row.reason,
+        ).isEqualTo(ViewerError(app.getString(R.string.rec_error_full_device), "StorageFull", ErrorCode.R8))
     }
 
     @Test
@@ -101,7 +106,7 @@ class RecordingEndingTest {
         val row = record()
 
         assertThat(row.status).isEqualTo(RecordingStatus.FAILED)
-        assertThat(row.reason).isEqualTo(ViewerError(app.getString(R.string.error_http_403), "HTTP 403"))
+        assertThat(row.reason).isEqualTo(ViewerError(app.getString(R.string.error_http_403), "HTTP 403", ErrorCode.P1))
     }
 
     @Test
@@ -111,7 +116,7 @@ class RecordingEndingTest {
         val row = record()
 
         assertThat(row.status).isEqualTo(RecordingStatus.COMPLETED)
-        assertThat(row.reason).isEqualTo(ViewerError(app.getString(R.string.error_http_403), "HTTP 403"))
+        assertThat(row.reason).isEqualTo(ViewerError(app.getString(R.string.error_http_403), "HTTP 403", ErrorCode.P1))
     }
 
     @Test
@@ -122,7 +127,7 @@ class RecordingEndingTest {
 
         assertThat(row.status).isEqualTo(RecordingStatus.COMPLETED)
         assertThat(row.reason).isEqualTo(
-            ViewerError(app.getString(R.string.rec_error_channel_stopped), "ChannelStopped"),
+            ViewerError(app.getString(R.string.rec_error_channel_stopped), "ChannelStopped", ErrorCode.R9),
         )
     }
 
@@ -160,7 +165,9 @@ class RecordingEndingTest {
         val row = finished(id)
 
         assertThat(row.status).isEqualTo(RecordingStatus.FAILED)
-        assertThat(row.reason).isEqualTo(ViewerError(app.getString(R.string.rec_error_stopped_early), "Stopped"))
+        assertThat(
+            row.reason,
+        ).isEqualTo(ViewerError(app.getString(R.string.rec_error_stopped_early), "Stopped", ErrorCode.R10))
     }
 
     /** Records a programme that's on now until its capture stops by itself, and gives its row then. */

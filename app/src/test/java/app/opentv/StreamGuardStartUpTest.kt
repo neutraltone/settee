@@ -10,6 +10,7 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
@@ -205,6 +206,7 @@ class StreamGuardStartUpTest {
         val TIMED_OUT = ViewerError(
             "Your provider stopped responding. It may be busy, so try again in a moment.",
             "StartUpLimit",
+            ErrorCode.C3,
         )
     }
 }

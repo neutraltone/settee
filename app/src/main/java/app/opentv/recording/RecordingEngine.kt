@@ -304,7 +304,7 @@ class RecordingEngine(
         const val DETAIL = "Interrupted"
 
         /** The failure as a row stores it, worded in [context]'s language. */
-        fun stored(context: Context): String = ViewerError(context.getString(sentence), DETAIL).stored()
+        fun stored(context: Context): String = ViewerError.of(context, sentence, DETAIL).stored()
     }
 
     /**
@@ -317,7 +317,7 @@ class RecordingEngine(
             id = recording.id,
             atMillis = clock(),
             bytes = 0,
-            error = ViewerError(appContext.getString(why.sentence), why.detail).stored(),
+            error = ViewerError.of(appContext, why.sentence, why.detail).stored(),
         )
         return true
     }

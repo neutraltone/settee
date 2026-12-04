@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
@@ -213,7 +214,7 @@ class SetupRefreshTest {
 
         val movies = refresh.state.value.setup!!.done.single { it.step == SetupStep.MOVIES }
         assertThat(movies.failure).isEqualTo(
-            ViewerError(testGraph.app.getString(R.string.error_timed_out), "SocketTimeout"),
+            ViewerError(testGraph.app.getString(R.string.error_timed_out), "SocketTimeout", ErrorCode.C3),
         )
     }
 
@@ -224,7 +225,9 @@ class SetupRefreshTest {
         setUp()
 
         val shows = refresh.state.value.setup!!.done.single { it.step == SetupStep.SHOWS }
-        assertThat(shows.failure).isEqualTo(ViewerError(testGraph.app.getString(R.string.setup_failed_shows), "IO"))
+        assertThat(
+            shows.failure,
+        ).isEqualTo(ViewerError(testGraph.app.getString(R.string.setup_failed_shows), "IO", ErrorCode.C16))
     }
 
     @Test
@@ -235,7 +238,11 @@ class SetupRefreshTest {
 
         val movies = refresh.state.value.setup!!.done.single { it.step == SetupStep.MOVIES }
         assertThat(movies.failure).isEqualTo(
-            ViewerError(testGraph.app.getString(R.string.error_channel_list_memory_device), "OutOfMemory"),
+            ViewerError(
+                testGraph.app.getString(R.string.error_channel_list_memory_device),
+                "OutOfMemory",
+                ErrorCode.C12,
+            ),
         )
     }
 
@@ -246,7 +253,9 @@ class SetupRefreshTest {
         setUp()
 
         val guide = refresh.state.value.setup!!.done.single { it.step == SetupStep.GUIDE }
-        assertThat(guide.failure).isEqualTo(ViewerError(testGraph.app.getString(R.string.error_http_5xx), "HTTP 503"))
+        assertThat(
+            guide.failure,
+        ).isEqualTo(ViewerError(testGraph.app.getString(R.string.error_http_5xx), "HTTP 503", ErrorCode.C5))
     }
 
     @Test
@@ -417,7 +426,9 @@ class SetupRefreshTest {
 
         val movies = refresh.state.value.setup!!.done.single { it.step == SetupStep.MOVIES }
         // Settee tries again by itself after Setup, so not the Movies tab's "try again in a moment".
-        assertThat(movies.failure).isEqualTo(ViewerError(testGraph.app.getString(R.string.setup_failed_movies), "IO"))
+        assertThat(
+            movies.failure,
+        ).isEqualTo(ViewerError(testGraph.app.getString(R.string.setup_failed_movies), "IO", ErrorCode.C16))
     }
 
     @Test

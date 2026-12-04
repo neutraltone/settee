@@ -6,10 +6,10 @@
 package app.opentv
 
 import androidx.compose.ui.input.key.Key
+import app.opentv.ui.player.ErrorButton
 import app.opentv.ui.player.LiveKey
 import app.opentv.ui.player.LiveScreen
 import app.opentv.ui.player.OK_KEYS
-import app.opentv.ui.player.ReportPlace
 import app.opentv.ui.player.liveKey
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -39,11 +39,11 @@ class LiveKeysTest {
     }
 
     @Test
-    fun `on an error trying again could fix, up and down still change channel, wherever Report is`() {
+    fun `on an error trying again could fix, up and down still change channel, whichever button is highlighted`() {
         val screens = listOf(
             retryableError,
-            retryableError.copy(report = ReportPlace.BESIDE_TRY_AGAIN),
-            retryableError.copy(report = ReportPlace.HIGHLIGHTED),
+            retryableError.copy(errorButton = ErrorButton.REPORT),
+            retryableError.copy(errorButton = ErrorButton.HELP),
         )
         for (screen in screens) {
             assertThat(liveKey(Key.DirectionUp, screen)).isEqualTo(LiveKey.Zap(-1))
@@ -54,21 +54,28 @@ class LiveKeysTest {
     }
 
     @Test
-    fun `with Report beside Try again, Right reaches it, and OK still tries again`() {
-        val offered = retryableError.copy(report = ReportPlace.BESIDE_TRY_AGAIN)
-
-        assertThat(liveKey(Key.DirectionRight, offered)).isEqualTo(LiveKey.ToFocused)
-        assertThat(liveKey(Key.DirectionLeft, offered)).isEqualTo(LiveKey.OpenChannelList)
-        for (ok in OK_KEYS) assertThat(liveKey(ok, offered)).isEqualTo(LiveKey.Retry)
+    fun `on Try again, Right goes to the next button, and OK still tries again`() {
+        assertThat(liveKey(Key.DirectionRight, retryableError)).isEqualTo(LiveKey.ToFocused)
+        assertThat(liveKey(Key.DirectionLeft, retryableError)).isEqualTo(LiveKey.OpenChannelList)
+        for (ok in OK_KEYS) assertThat(liveKey(ok, retryableError)).isEqualTo(LiveKey.Retry)
     }
 
     @Test
-    fun `on Report, OK presses it, Left goes back to Try again, and Right still opens the qualities`() {
-        val onReport = retryableError.copy(report = ReportPlace.HIGHLIGHTED)
+    fun `on Report, OK presses it, and Left and Right go to the buttons beside it`() {
+        val onReport = retryableError.copy(errorButton = ErrorButton.REPORT)
 
         for (ok in OK_KEYS) assertThat(liveKey(ok, onReport)).isEqualTo(LiveKey.ToFocused)
         assertThat(liveKey(Key.DirectionLeft, onReport)).isEqualTo(LiveKey.ToFocused)
-        assertThat(liveKey(Key.DirectionRight, onReport)).isEqualTo(LiveKey.OpenQualities)
+        assertThat(liveKey(Key.DirectionRight, onReport)).isEqualTo(LiveKey.ToFocused)
+    }
+
+    @Test
+    fun `on Help, OK presses it, Left goes back along the buttons, and Right opens the qualities`() {
+        val onHelp = retryableError.copy(errorButton = ErrorButton.HELP)
+
+        for (ok in OK_KEYS) assertThat(liveKey(ok, onHelp)).isEqualTo(LiveKey.ToFocused)
+        assertThat(liveKey(Key.DirectionLeft, onHelp)).isEqualTo(LiveKey.ToFocused)
+        assertThat(liveKey(Key.DirectionRight, onHelp)).isEqualTo(LiveKey.OpenQualities)
     }
 
     @Test

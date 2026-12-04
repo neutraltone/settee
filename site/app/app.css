@@ -1,0 +1,106 @@
+/* Settee's look, from docs/LOOK.md and app/src/main/java/app/opentv/ui/design. */
+
+/* The app's font files, unmodified (scripts/copy-assets.mjs). Young Serif has one weight. */
+@font-face {
+  font-family: 'Young Serif';
+  src: url('/fonts/young_serif_regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('/fonts/alegreya_sans_medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('/fonts/alegreya_sans_bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme static {
+  --font-sans: 'Alegreya Sans', system-ui, sans-serif;
+  --font-serif: 'Young Serif', Georgia, serif;
+
+  /* Alegreya Sans is small for its size, so everything goes up a step. */
+  --text-xs: 0.9375rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+
+  /* 400 is Accent: Nuxt UI's shade for dark mode. 950 is On accent. */
+  --color-coral-50: #fff3ee;
+  --color-coral-100: #ffe3d9;
+  --color-coral-200: #ffcab8;
+  --color-coral-300: #ffac91;
+  --color-coral-400: #ff8f6b;
+  --color-coral-500: #f2764f;
+  --color-coral-600: #d65f3a;
+  --color-coral-700: #ad4829;
+  --color-coral-800: #7d331d;
+  --color-coral-900: #4d2013;
+  --color-coral-950: #2a130b;
+
+  /* Text, Quiet text, Rule, Raised, Surface and Background, with steps between. */
+  --color-settee-50: #f8efea;
+  --color-settee-100: #efe3de;
+  --color-settee-200: #e0d2ce;
+  --color-settee-300: #cebdb9;
+  --color-settee-400: #bdaba8;
+  --color-settee-500: #bdaba8;
+  --color-settee-600: #6b5a5e;
+  --color-settee-700: #45373b;
+  --color-settee-800: #362a2e;
+  --color-settee-900: #281f22;
+  --color-settee-950: #1a1416;
+}
+
+:root {
+  /* Cards 10px: Nuxt UI's `rounded-lg` is twice this. */
+  --ui-radius: 0.3125rem;
+}
+
+.dark {
+  --ui-bg: var(--color-settee-950);
+  --ui-bg-muted: var(--color-settee-900);
+  --ui-bg-elevated: var(--color-settee-900);
+  --ui-bg-accented: var(--color-settee-800);
+  --ui-bg-inverted: var(--color-settee-50);
+
+  --ui-text: var(--color-settee-50);
+  --ui-text-highlighted: var(--color-settee-50);
+  --ui-text-toned: var(--color-settee-50);
+  --ui-text-muted: var(--color-settee-400);
+  --ui-text-dimmed: var(--color-settee-400);
+  --ui-text-inverted: var(--color-coral-950);
+
+  --ui-border: var(--color-settee-700);
+  --ui-border-muted: var(--color-settee-700);
+  --ui-border-accented: var(--color-settee-700);
+}
+
+html {
+  /* Never fake a weight or a slant the fonts don't have. */
+  font-synthesis: none;
+  font-feature-settings: 'lnum', 'tnum';
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+}
+
+/* The privacy page is made by a script, so Docus's "Edit this page" link would lead nowhere. */
+a[href$='/content/docs/10.privacy.md'],
+a[href$='/content/docs/10.privacy.md'] + span {
+  display: none;
+}
+
+/* A troubleshooting code's anchor (`### [P12]{#P12} ...`) stops clear of the bar, as its heading would. */
+h3 span[id] {
+  scroll-margin-top: calc(var(--ui-header-height) + 5rem);
+}

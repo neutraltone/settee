@@ -252,6 +252,30 @@ class LivePlayerErrorTest {
     }
 
     @Test
+    fun `Help is Right of Report, its Back returns to it, and neither tries again nor changes channel`() {
+        show(deadChannel())
+        val before = tries
+        // Up and Down change channel, so though Help is on the code line, it's Right from the last button.
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.helpButton().assertIsFocused()
+        captureScreen("live_player_error_help")
+
+        press(Key.DirectionCenter)
+        compose.onNode(hasText("/docs/troubleshooting#", substring = true)).assertExists()
+        compose.pressBackOnPanel()
+        compose.helpButton().assertIsFocused()
+        compose.assertHelpOpens("/docs/troubleshooting#")
+        press(Key.DirectionLeft)
+        press(Key.DirectionLeft)
+        compose.onNodeWithText("Try again").assertIsFocused()
+
+        assertThat(tries).isEqualTo(before)
+        assertThat(zapped).isEmpty()
+        assertThat(backs).isEqualTo(0)
+    }
+
+    @Test
     fun `one Back leaves the player`() {
         show(deadChannel())
 
@@ -284,6 +308,7 @@ class LivePlayerErrorTest {
         )
         show(players.controller(LIVE), retryable = false)
         compose.onNodeWithText("Try again").assertDoesNotExist()
+        compose.onNodeWithText("Help").assertDoesNotExist()
 
         press(Key.DirectionCenter)
         compose.mainClock.advanceTimeBy(FOCUS_MILLIS)

@@ -114,7 +114,7 @@ Settee keeps only an allow-list of fields before a report leaves the device:
   - Slow Journeys: `journey` (`cold-start`, `open-movies`, `open-shows`, `catalogue-refresh` or
     `playback-start`), `own-ms` (Settee's own time) and `network-ms` (time waiting on the network),
     each in milliseconds rounded to 100. All nameable; give times as counts, medians and ranges.
-  - Error Reports: `error-kind`, the first code of the detail line the viewer saw (such as an HTTP
+  - Error Reports: `error-kind`, the first part of the detail line the viewer saw, after its code such as `P12`, which is never sent (such as an HTTP
     status, a playback error code or an exception's short class name, built by `ErrorWording` or
     `PlaybackErrors` and listed in docs/ERRORS.md), nameable when you can find that code in Settee's
     code or docs/ERRORS.md, otherwise describe it in your own words; and `error-detail`, the whole

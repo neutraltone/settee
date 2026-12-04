@@ -36,7 +36,9 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.espresso.Espresso
 import app.opentv.core.AppSettings
+import app.opentv.core.ErrorCode
 import app.opentv.core.SleepTimer
+import app.opentv.core.ViewerError
 import app.opentv.data.model.Category
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
@@ -357,6 +359,26 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun `a guide whose download failed has Help under why, in its details`() {
+        val failed = ViewerError("Couldn't load this guide.", "HTTP 503", ErrorCode.G1)
+        runBlocking {
+            graph.epgRepository.addCustomFeed("Broken guide 305", "http://127.0.0.1:9/broken305.xml")
+            val feed = checkNotNull(graph.epgRepository.savedFeed("http://127.0.0.1:9/broken305.xml"))
+            graph.database.epgFeeds().update(feed.copy(lastResult = failed.stored()))
+        }
+        show(SettingsMemory(SettingsSection.Guide))
+        waitFor("Broken guide 305")
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        compose.onNodeWithText("Broken guide 305").performScrollTo().requestFocus()
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+
+        pressInPanel("Use this guide", Key.DirectionDown)
+        pressInPanel("Remove", Key.DirectionDown)
+        captureScreen("settings_guide_details_failed")
+        compose.assertHelpOpens("/docs/troubleshooting#G1")
+    }
+
+    @Test
     fun `OK on a guide opens its details, which turn it off and remove it`() {
         runBlocking { graph.epgRepository.addCustomFeed("Own guide 168", "http://127.0.0.1:9/own168.xml") }
         show(SettingsMemory(SettingsSection.Guide))
@@ -650,12 +672,15 @@ class SettingsScreenTest {
         compose.onNodeWithText(ATTRIBUTION).assertExists()
         compose.onNodeWithContentDescription("TMDB").assertExists()
         captureScreen("settings_about")
+        press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)
+        compose.assertHelpOpens("/docs/settings")
+        press(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP)
 
         press(KeyEvent.KEYCODE_DPAD_CENTER)
         compose.onNode(hasText("Check for updates") and hasText("Couldn't check for updates", substring = true))
             .assertExists()
         // The detail goes on its own quiet line, as every error's does.
-        compose.onNode(hasText("Check for updates") and hasText("HTTP 503")).assertExists()
+        compose.onNode(hasText("Check for updates") and hasText("U1 · HTTP 503")).assertExists()
         compose.onNode(hasText("You're on the latest version.", substring = true)).assertDoesNotExist()
 
         compose.onNode(hasText("Licences")).requestFocus()

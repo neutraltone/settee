@@ -24,6 +24,7 @@ import app.opentv.core.ViewerError
 import app.opentv.data.model.EpgFeed
 import app.opentv.data.repo.EpgRepository
 import app.opentv.ui.EpgViewModel
+import app.opentv.ui.HelpPanelRow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.ListRow
 import app.opentv.ui.design.PanelRow
@@ -63,7 +64,7 @@ internal fun GuidePane(viewModel: EpgViewModel = viewModel()) {
                 onClick = { details = feed.id },
                 value = if (feed.enabled) on else off,
                 note = ViewerError.fromStored(feed.lastResult)?.sentence ?: feed.lastResult.ifBlank { null },
-                detail = ViewerError.fromStored(feed.lastResult)?.detail,
+                detail = ViewerError.fromStored(feed.lastResult)?.detailLine,
                 onOptions = { details = feed.id },
             )
         }
@@ -124,8 +125,10 @@ private fun LastResult(feed: EpgFeed) {
     val failure = ViewerError.fromStored(feed.lastResult)
     val padding = Modifier.padding(top = 12.dp)
     when {
-        failure != null ->
-            ErrorMessage(failure.sentence, failure.detail, modifier = padding, textAlign = TextAlign.Start)
+        failure != null -> {
+            ErrorMessage(failure.sentence, failure.detailLine, modifier = padding, textAlign = TextAlign.Start)
+            HelpPanelRow(failure)
+        }
         feed.lastResult.isNotBlank() ->
             Text(feed.lastResult, SetteeType.Body, color = SetteeColors.QuietText, modifier = padding)
     }

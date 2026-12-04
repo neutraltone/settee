@@ -90,6 +90,10 @@ the same steps work by hand.
   `build` don't. `tools/check-message.sh "<title>"` checks one.
 - For `feat`, `fix` and `perf`, word the title as what a viewer notices ("episodes show how far
   through them you are"), because it becomes the changelog and the app's What's new.
+- A PR that changes how something is used updates its page under `site/content/docs/` in the same
+  PR. A review treats a missing update as a problem to fix. `site/README.md` explains the website.
+- A PR that only changes the website (`site/`) is titled `docs`, `chore`, `ci` or `build`, never
+  `feat`, `fix` or `perf`, which would put it in the app's What's new.
 - Explain the *why* in the description. The code says what it does.
 - User-facing text goes in `res/values/strings.xml`, and every `.kt` file starts with the GPL header
   the others carry.

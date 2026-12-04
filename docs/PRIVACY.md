@@ -1,9 +1,9 @@
 # Privacy
 
-Settee collects nothing about you. There is no analytics SDK, no telemetry, and no network call to
-any domain the project controls, because the project controls none. The only reports Settee can ever
-send are crash and error reports, once you've turned them on, and an error report you choose to send
-from an error's Report button: see [Crash reports](#crash-reports) below.
+Settee collects nothing about you. There is no analytics SDK and no telemetry. Settee has a
+website, but the app never contacts it: scanning a QR code opens it on your phone. The only reports
+Settee can ever send are crash and error reports, once you've turned them on, and an error report you
+choose to send from an error's Report button: see [Crash reports](#crash-reports) below.
 
 ## What is stored, and where
 
@@ -156,9 +156,9 @@ and Back send nothing, and Always send turns crash and error reports on and send
 Report goes and the line of detail says "Sent to Settee". Errors that are certainly not Settee's, such
 as no internet or a wrong password, are never reported either way, and a problem with your provider
 that Settee doesn't show you as an error is never reported at all. A report
-contains only what kind of error it was (the code that starts the line of detail, not the sentence
-on screen), the line of detail under it (such as the error code, the HTTP status and the stream's
-format) with any web addresses and MAC addresses cut out, the screen it was on, what kind of provider it was (Xtream, M3U, Stalker or
+contains only what kind of error it was (the part of the line of detail after its code such as "P12",
+not the sentence on screen), the line of detail under it (such as the kind of error, the HTTP status and the
+stream's format, but not the code) with any web addresses and MAC addresses cut out, the screen it was on, what kind of provider it was (Xtream, M3U, Stalker or
 Stremio), whether Settee sent it or you did, and the version and device details listed above, with the
 random id only if crash reports have been turned on on this device. It never contains your
 provider's address, name, username, password or MAC, the channel or title, or the stream's address.
@@ -176,7 +176,7 @@ panels are HTTP-only; refusing them would make the app useless to most of the pe
 
 Be aware of what that means: **on an HTTP connection, your provider username and password are
 sent unencrypted**, and anyone able to observe the network between you and your provider can
-read them. This is a property of how these services are built, not of OpenTV. If your provider
+read them. This is a property of how these services are built, not of Settee. If your provider
 offers an HTTPS endpoint, use it.
 
 ## Uninstalling

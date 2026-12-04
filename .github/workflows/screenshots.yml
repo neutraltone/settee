@@ -8,6 +8,9 @@ name: Screenshots
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    # A PR that only touches the website changes no screens. This isn't a required check, so it
+    # can simply not run.
+    paths-ignore: ['site/**']
 
 permissions:
   contents: read
