@@ -159,7 +159,7 @@ class AddonsPaneTest {
         assertThat(graph.settings.stremioAddons.value).isEmpty()
         captureScreen("settings_addons_failed")
         compose.onNode(hasText("Save") and hasClickAction()).requestFocus()
-        compose.onNode(isFocused() and inWindow).performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNode(isFocused() and inWindow).performKeyInput { pressKey(Key.DirectionUp) }
         compose.waitForIdle()
         compose.assertHelpOpens("/docs/troubleshooting#A1")
     }

@@ -175,7 +175,7 @@ class LiveScreenRecordTest {
         press(Key.DirectionRight)
         press(Key.DirectionRight)
         report.assertIsFocused()
-        press(Key.DirectionRight)
+        press(Key.DirectionUp)
         compose.assertHelpOpens("/docs/troubleshooting")
     }
 

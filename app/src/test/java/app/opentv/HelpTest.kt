@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
@@ -26,6 +27,7 @@ import app.opentv.core.ErrorCode
 import app.opentv.core.HelpTopic
 import app.opentv.core.ViewerError
 import app.opentv.ui.HelpButton
+import app.opentv.ui.TitleWithHelp
 import app.opentv.ui.design.ActionButton
 import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.SetteeColors
@@ -119,6 +121,17 @@ class HelpTest {
 
         assertThat(helpFill()).isEqualTo(SetteeColors.Accent)
         captureScreen("help_button_highlighted")
+    }
+
+    @Test
+    fun `a title's Help follows its words, not the far end of the line`() {
+        compose.setTvContent { TitleWithHelp("M3U playlist", HelpTopic.M3U) }
+
+        val title = compose.onNodeWithText("M3U playlist").getUnclippedBoundsInRoot()
+        val help = compose.helpButton().getUnclippedBoundsInRoot()
+        assertThat(help.left.value).isAtLeast(title.right.value)
+        // Its icon 24 dp after the title: the pill's own 18 dp of room, then 6.
+        assertThat(help.left.value - title.right.value).isAtMost(8f)
     }
 
     /** What's drawn just inside Help's left end, clear of its icon and words. */

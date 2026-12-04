@@ -18,7 +18,6 @@ import app.opentv.data.repo.Playable
 import app.opentv.player.PlaybackErrors
 import app.opentv.ui.HelpButton
 import app.opentv.ui.design.ActionButton
-import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.Message
 import app.opentv.ui.design.ScreenFrame
 
@@ -36,11 +35,9 @@ internal fun GoneDetail(onBack: () -> Unit) {
         Message(
             body = gone.sentence,
             detail = gone.detailLine,
+            help = { HelpButton(gone) },
             below = {
-                ButtonRow {
-                    ActionButton(stringResource(R.string.common_back), onBack, Modifier.focusRequester(back))
-                    HelpButton(gone)
-                }
+                ActionButton(stringResource(R.string.common_back), onBack, Modifier.focusRequester(back))
             },
         )
     }

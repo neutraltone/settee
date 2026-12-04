@@ -181,7 +181,7 @@ class PlayerErrorPanelTest {
         compose.onNode(hasText(app.getString(R.string.report_button)) and hasClickAction()).assertIsFocused()
         captureScreen("vod_player_retry_report")
 
-        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
         compose.waitForIdle()
         compose.assertHelpOpens("/docs/troubleshooting#")
     }

@@ -216,8 +216,7 @@ class ErrorReportsTest {
         compose.onNode(hasText(tryAgain)).assertIsFocused()
         assertDetail("C5 · HTTP 503 · $sentToSettee")
         captureScreen("movies_load_failed_report_sent")
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        press(Key.DirectionUp)
         compose.assertHelpOpens("/docs/troubleshooting#C5")
 
         val sentReport = sentEnvelopes().single()

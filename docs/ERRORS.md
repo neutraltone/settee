@@ -59,13 +59,14 @@ The tables' Detail column is what follows the code; "none" there means the code 
 
 ## Help
 
-`help_button` (Help) is the last of an error's buttons, after Report, so the Highlight starts where it
-would without it. OK opens a Side Panel with `help_error`, the error's entry on the website's
+`help_button` (Help) ends the error's detail line, after its code, rather than joining its buttons, so
+the Highlight starts where it would without it: coming onto the error lands on the buttons, and Help is
+Up from them (on a live channel, Right from the last button, as Up and Down change channel). OK opens a Side Panel with `help_error`, the error's entry on the website's
 troubleshooting page as a QR code (`help_qr_desc`) and as an address, and `help_scan` saying what to do
 with them. An error saved before codes opens the top of that page. The app only draws the address, and
 never opens it. Back closes the panel, and the Highlight is back on Help. Where the error's own action is
-a list row (a provider's Refresh again, OpenSubtitles' sign-in row, Try again in Manage on phone or laptop
-and under a phone's QR code), Help is the next thing Down, after Report if there is one.
+a list row (a provider's Refresh again, OpenSubtitles' Sign in again, Try again in Manage on phone or
+laptop and under a phone's QR code), Help is beside that row, Right from it, and Report is Down from it.
 
 An error whose buttons have nowhere to go has no Help:
 

@@ -612,7 +612,7 @@ class MovieDetailContentTest {
         compose.onNode(hasText("Try again") and isFocused()).assertExists()
         captureScreen("movie_detail_addon_picker_failed")
         val inPicker = isFocused() and hasAnyAncestor(isDialog())
-        compose.onNode(inPicker).performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNode(inPicker).performKeyInput { pressKey(Key.DirectionUp) }
         settle()
         compose.assertHelpOpens("/docs/troubleshooting")
         compose.onNode(inPicker).performKeyInput { pressKey(Key.DirectionLeft) }

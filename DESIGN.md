@@ -177,7 +177,8 @@ of glossy tiles, no promotional hero, no badges shouting for attention.
 - Every question opens in a Side Panel down the right, never a dialog in the middle.
 - Two Highlight treatments: a ring and lift on artwork, a solid coral fill on everything list-like.
   One exception: the player's previous, play or pause and next are bare icons that turn coral.
-  Help rests with no fill, a quiet icon and word, and takes the coral fill like any button.
+  Help rests with no fill, a quiet icon and word, and takes the coral fill like any button. It sits next
+  to what it explains: after an error's code, after a form's title, beside a row.
 
 ## Colors
 
@@ -386,9 +387,11 @@ code (such as `P12`), then what kind of failure it was, the status and the forma
 MAC. An error that might be Settee's fault (ADR 0010) is sent as it's shown while crash and error
 reports are on, and the Mushroom line ends " · Sent to Settee". While they're off, a Report pill comes
 after Try again, Provider setup or Back, and opens the Send a report? Side Panel; once it's sent, Report
-goes and the Highlight returns to the error's main action. A quiet Help button is always last, after Report, and
-opens a Side Panel with the problem's page as a QR code and an address. Where the error's own action is a
-list row, Report and then Help are Down from it.
+goes and the Highlight returns to the error's main action. A quiet Help button ends the Mushroom line, after
+the code it explains, and opens a Side Panel with the problem's page as a QR code and an address. It's never
+in the row of buttons: coming onto the error lands on them, and Help is Up from them (Right from the last one
+on a live channel, where Up and Down change channel). Where the error's own action is a list row, Help is
+beside that row, Right from it, and Report is Down from it.
 
 ## Do's and Don'ts
 

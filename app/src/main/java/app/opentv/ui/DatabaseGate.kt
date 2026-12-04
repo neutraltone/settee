@@ -111,6 +111,11 @@ private fun CantOpen(
         said.sentence,
         Modifier.padding(horizontal = SetteeSpace.ScreenSide, vertical = SetteeSpace.ScreenTopBottom),
         detail = said.detailLine,
+        help = if (search == UpdateSearch.CHECKING) {
+            null
+        } else {
+            { HelpButton(said) }
+        },
     ) {
         if (search == UpdateSearch.CHECKING) {
             AerialTv(stringResource(R.string.progress_still_working), size = AerialTvSize.Small)
@@ -122,7 +127,6 @@ private fun CantOpen(
                     onClick = { checks++ },
                     modifier = Modifier.focusRequester(button),
                 )
-                HelpButton(said)
             }
         }
     }

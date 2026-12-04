@@ -637,6 +637,7 @@ internal fun EmptyBrowse(empty: VodEmpty) {
             empty.reason.sentence,
             title = empty.title,
             detail = empty.report?.detail ?: empty.reason.detailLine,
+            help = { HelpButton(empty.reason) },
         ) {
             val tryAgain = remember { FocusRequester() }
             ButtonRow {
@@ -647,7 +648,6 @@ internal fun EmptyBrowse(empty: VodEmpty) {
                 )
                 ActionButton(stringResource(R.string.guide_edit_provider), empty.onEditProvider)
                 ReportButton(empty.report, returnTo = tryAgain)
-                HelpButton(empty.reason)
             }
         }
         is VodEmpty.WayForward -> Message(empty.body, title = empty.title) {

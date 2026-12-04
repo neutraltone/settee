@@ -213,8 +213,9 @@ class AddSourceScreenTest {
         device.remote(KeyEvent.KEYCODE_DPAD_RIGHT)
         device.remote(KeyEvent.KEYCODE_DPAD_RIGHT)
         compose.onNode(isFocused()).assertTextContains(app.getString(R.string.report_button))
-        device.remote(KeyEvent.KEYCODE_DPAD_RIGHT)
-        // The form's own Help comes first on the screen, beside its title.
+        // The error's Help is on its code line, Up from its buttons; the form's own is first on the
+        // screen, beside its title.
+        device.remote(KeyEvent.KEYCODE_DPAD_UP)
         compose.assertHelpOpens("/docs/troubleshooting#C5") { compose.helpButton(nth = 1) }
     }
 

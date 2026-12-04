@@ -421,7 +421,6 @@ private fun NoEpisodes(nav: ShowPageNav, fetch: EpisodeFetch) {
                 modifier = Modifier.focusRequester(tryAgainFocus),
             )
             ReportButton(report, returnTo = tryAgainFocus)
-            HelpButton(failure)
         }
     }
     ErrorMessage(
@@ -429,6 +428,7 @@ private fun NoEpisodes(nav: ShowPageNav, fetch: EpisodeFetch) {
         report?.detail ?: failure.detailLine,
         textAlign = TextAlign.Start,
         modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH),
+        help = { HelpButton(failure) },
         actions = buttons,
     )
 }

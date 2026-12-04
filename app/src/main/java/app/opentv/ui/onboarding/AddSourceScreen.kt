@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.core.HelpTopic
 import app.opentv.core.ReportedSource
-import app.opentv.core.ViewerError
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.isRunningOnTelevision
@@ -230,7 +229,7 @@ private fun ProviderForm(
     val defaultName = stringResource(formKind.option.defaultName)
 
     Centred {
-        // The guide's Help stays up here, apart from the buttons, where an error's own Help is.
+        // The guide's Help follows the title; an error's own is on its code line, under the fields.
         val title = if (existing != null) R.string.settings_edit_provider_title else formKind.option.title
         TitleWithHelp(stringResource(title), formKind.help)
         KindFields(details, Modifier.startsFocused())
@@ -239,11 +238,22 @@ private fun ProviderForm(
         val latest = ui.addFailure ?: ui.testError
         val report = rememberErrorReport(latest, ReportedSource.of(formKind))
         ui.testResult?.let { Text(it, SetteeType.Body) }
-        ui.testError?.let { ErrorMessage(it.sentence, report.detailOf(it), textAlign = TextAlign.Start) }
-        ui.addFailure?.let { ErrorMessage(it.sentence, report.detailOf(it), textAlign = TextAlign.Start) }
+        // Help only for the latest, the one Report sends: two would be one too many on a form.
+        listOfNotNull(ui.testError, ui.addFailure).forEach {
+            ErrorMessage(
+                it.sentence,
+                report.detailOf(it),
+                textAlign = TextAlign.Start,
+                help = if (it === latest) {
+                    { HelpButton(it) }
+                } else {
+                    null
+                },
+            )
+        }
         ui.syncMessage?.let { Text(it, SetteeType.Body) }
 
-        FormButtons(viewModel, details, defaultName, adds = editingSourceId == null, onSetup, latest, report)
+        FormButtons(viewModel, details, defaultName, adds = editingSourceId == null, onSetup, report)
 
         AdvancedFields(details)
 
@@ -254,7 +264,7 @@ private fun ProviderForm(
 
 /**
  * Test connection and Save and load, which work on [details] once it has what its kind needs, and
- * after them, when the last try [failed], Report if it could be Settee's ([report]) and Help.
+ * after them, when the last try failed, Report if it could be Settee's ([report]).
  */
 @Composable
 private fun FormButtons(
@@ -263,7 +273,6 @@ private fun FormButtons(
     defaultName: String,
     adds: Boolean,
     onSetup: () -> Unit,
-    failed: ViewerError?,
     report: ErrorReporting?,
 ) {
     val test = remember { FocusRequester() }
@@ -294,7 +303,6 @@ private fun FormButtons(
             enabled = details.canSubmit,
         )
         ReportButton(report, returnTo = test)
-        failed?.let { HelpButton(it) }
     }
 }
 

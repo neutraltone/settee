@@ -255,6 +255,7 @@ class LivePlayerErrorTest {
     fun `Help is Right of Report, its Back returns to it, and neither tries again nor changes channel`() {
         show(deadChannel())
         val before = tries
+        // Up and Down change channel, so though Help is on the code line, it's Right from the last button.
         press(Key.DirectionRight)
         press(Key.DirectionRight)
         compose.helpButton().assertIsFocused()

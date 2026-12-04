@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -447,7 +448,9 @@ fun LivePlayerContent(
     val rootFocus = remember { FocusRequester() }
     val listFocus = remember { FocusRequester() }
     val retryFocus = remember { FocusRequester() }
-    // Where the Highlight is on a retryable error, for Report (ADR 0010) and Help beside Try again: the
+    val reportFocus = remember { FocusRequester() }
+    val helpFocus = remember { FocusRequester() }
+    // Where the Highlight is on a retryable error, for Report (ADR 0010) and Help on its code line: the
     // key handler sees Left, Right and OK first, and only leaves them to the buttons when it knows.
     var errorHighlighted by remember { mutableStateOf(false) }
     var retryHighlighted by remember { mutableStateOf(false) }
@@ -802,6 +805,24 @@ fun LivePlayerContent(
                         ErrorMessage(
                             current.reason.sentence,
                             report?.detail ?: current.reason.detailLine,
+                            // Only with buttons: an error the viewer can't act on gets no Help.
+                            help = if (current.canRetry) {
+                                {
+                                    // Up and Down change channel here (LiveKeys), so Help is Right from the
+                                    // last button, though it's on the line above, and Left goes back.
+                                    HelpButton(
+                                        current.reason,
+                                        Modifier
+                                            .focusRequester(helpFocus)
+                                            .focusProperties {
+                                                left = if (report?.offered == true) reportFocus else retryFocus
+                                            }
+                                            .onFocusChanged { helpHighlighted = it.isFocused },
+                                    )
+                                }
+                            } else {
+                                null
+                            },
                             actions = if (current.canRetry) {
                                 {
                                     Spacer(Modifier.height(14.dp))
@@ -811,12 +832,13 @@ fun LivePlayerContent(
                                             onClick = { controller.retry() },
                                             modifier = Modifier
                                                 .focusRequester(retryFocus)
+                                                .focusProperties { if (report?.offered != true) right = helpFocus }
                                                 .onFocusChanged { retryHighlighted = it.isFocused },
                                         )
-                                        ReportButton(report, returnTo = retryFocus)
-                                        HelpButton(
-                                            current.reason,
-                                            Modifier.onFocusChanged { helpHighlighted = it.isFocused },
+                                        ReportButton(
+                                            report,
+                                            returnTo = retryFocus,
+                                            Modifier.focusRequester(reportFocus).focusProperties { right = helpFocus },
                                         )
                                     }
                                 }

@@ -74,7 +74,11 @@ internal fun PlayerErrorPanel(
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(48.dp)) {
             Text(error.title, SetteeType.ScreenTitle)
             Spacer(Modifier.height(12.dp))
-            ErrorMessage(error.reason.sentence, report?.detail ?: error.reason.detailLine) {
+            ErrorMessage(
+                error.reason.sentence,
+                report?.detail ?: error.reason.detailLine,
+                help = { HelpButton(error.reason) },
+            ) {
                 Spacer(Modifier.height(14.dp))
                 ButtonRow(gap = 16.dp) {
                     val another = error.anotherStreamOf
@@ -93,7 +97,6 @@ internal fun PlayerErrorPanel(
                         PanelButton(R.string.common_back, onBack, Modifier.focusRequester(first))
                     }
                     ReportButton(report, returnTo = first)
-                    HelpButton(error.reason)
                 }
             }
         }

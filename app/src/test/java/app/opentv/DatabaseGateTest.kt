@@ -137,7 +137,7 @@ class DatabaseGateTest {
         ).assertExists()
         compose.onNodeWithText("Check again").assertIsFocused()
         captureScreen("database_unreadable_no_update")
-        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
         compose.waitForIdle()
         compose.assertHelpOpens("/docs/troubleshooting#S1")
     }

@@ -7,8 +7,10 @@ package app.opentv.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.runtime.Composable
@@ -33,7 +35,10 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.SidePanel
 import app.opentv.ui.design.Text
 
-/** Help for [error], always the last of its buttons, so the Highlight starts on the error's own action. */
+/**
+ * Help for [error]: at the end of its detail line (`ErrorMessage`'s `help`), or beside a row that is
+ * the error's own action (`HelpBesideRow` in Settings), never among its buttons, so the Highlight starts on them.
+ */
 @Composable
 fun HelpButton(error: ViewerError, modifier: Modifier = Modifier) =
     QuietHelp(error.helpUrl, R.string.help_error, modifier)
@@ -42,12 +47,18 @@ fun HelpButton(error: ViewerError, modifier: Modifier = Modifier) =
 @Composable
 fun HelpButton(topic: HelpTopic, modifier: Modifier = Modifier) = QuietHelp(topic.url, topic.description, modifier)
 
-/** A screen's [title], with Help for [topic], if there is any, at the other end of its line. */
+/**
+ * A screen's [title], with Help for [topic], if there is any, right after its words: at the far end
+ * of the line it sat a screen away from what it explains.
+ */
 @Composable
 fun TitleWithHelp(title: String, topic: HelpTopic?) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, SetteeType.ScreenTitle, modifier = Modifier.weight(1f))
-        topic?.let { HelpButton(it) }
+        Text(title, SetteeType.ScreenTitle, modifier = Modifier.weight(1f, fill = false))
+        topic?.let {
+            Spacer(Modifier.width(BESIDE_GAP))
+            HelpButton(it)
+        }
     }
 }
 
@@ -112,3 +123,6 @@ private val HelpTopic.description
     }
 
 private val GAP = 12.dp
+
+/** With a quiet button's own room for its pill, its icon is 24 dp after the words before it. */
+private val BESIDE_GAP = 6.dp

@@ -46,7 +46,6 @@ import app.opentv.ui.PhoneQrCode
 import app.opentv.ui.ReportButton
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.ListRow
-import app.opentv.ui.design.ListRowInset
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
@@ -85,15 +84,18 @@ internal fun OpenSubtitlesPane(openSubtitles: OpenSubtitles) {
             }
             if (entry.offersSignInAgain) {
                 val signInAgain = remember { FocusRequester() }
-                ListRow(
-                    stringResource(R.string.opensubtitles_sign_in_again),
-                    onClick = { signingInAgainAs = name },
-                    opens = true,
-                    modifier = Modifier.focusRequester(signInAgain),
-                )
-                // A sign-in that failed has a Help of its own.
+                val row = @Composable { modifier: Modifier ->
+                    ListRow(
+                        stringResource(R.string.opensubtitles_sign_in_again),
+                        onClick = { signingInAgainAs = name },
+                        opens = true,
+                        modifier = modifier.focusRequester(signInAgain),
+                    )
+                }
+                // The account's problem has its Help beside the row that fixes it; a sign-in that failed
+                // has a Help of its own, on its code line.
                 val problem = entry.accountProblem.takeIf { entry.problem == null }
-                problem?.let { HelpButton(it, Modifier.padding(start = ListRowInset)) }
+                if (problem != null) HelpBesideRow(problem, row) else row(Modifier)
                 SignInStatus(entry.signingIn, entry.problem, returnTo = signInAgain)
             }
             ListRow(stringResource(R.string.opensubtitles_sign_out), onClick = account::signOut)
@@ -322,13 +324,9 @@ private fun SignInStatus(signingIn: Boolean, problem: ViewerError?, returnTo: Fo
                     report?.detail ?: it.detailLine,
                     Modifier.padding(top = 12.dp),
                     textAlign = TextAlign.Start,
-                    actions = {
-                        // Under each other: the error's action is the row above, so they follow it Down.
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ReportButton(report, returnTo)
-                            HelpButton(it)
-                        }
-                    },
+                    // The error's action is the row above, so Help on the code line, then Report, follow it Down.
+                    help = { HelpButton(it) },
+                    actions = report?.let { { ReportButton(it, returnTo) } },
                 )
             }
         }

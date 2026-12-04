@@ -33,7 +33,6 @@ import app.opentv.R
 import app.opentv.core.ReportedSource
 import app.opentv.core.findActivity
 import app.opentv.data.model.Source
-import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.SourcesViewModel
 import app.opentv.ui.design.ErrorMessage
@@ -69,15 +68,13 @@ internal fun ProvidersPane(
         key(source.id) {
             val row = screenRow(providerRow(source.id)) { onEditProvider(source.id) }
             val failure = failures[source.id]?.error
-            var againHighlighted by remember { mutableStateOf(false) }
-            var buttonsHighlighted by remember { mutableStateOf(false) }
+            var failureHighlighted by remember { mutableStateOf(false) }
             // Read as the failure goes, before its row and buttons leave: with the Highlight on one, Compose
             // would hand it to the top of the list, so it goes back to this provider's row instead.
-            val giveBack = failure == null && (againHighlighted || buttonsHighlighted)
+            val giveBack = failure == null && failureHighlighted
             LaunchedEffect(failure) {
                 if (!giveBack) return@LaunchedEffect
-                againHighlighted = false
-                buttonsHighlighted = false
+                failureHighlighted = false
                 withFrameNanos {}
                 runCatching { row.requester.requestFocus() }
             }
@@ -92,7 +89,6 @@ internal fun ProvidersPane(
                 val report = rememberErrorReport(failure, ReportedSource.of(source.kind))
                 val again = remember { FocusRequester() }
                 val reportFocus = remember { FocusRequester() }
-                val helpFocus = remember { FocusRequester() }
                 // Lined up with the row's label, and kept under it, so it reads as that provider's.
                 ErrorMessage(
                     failure.sentence,
@@ -100,26 +96,29 @@ internal fun ProvidersPane(
                     Modifier.padding(horizontal = ListRowInset, vertical = 6.dp),
                     textAlign = TextAlign.Start,
                 )
-                // Every provider, as the refresh row does: refreshing one alone isn't worth its own path.
-                ListRow(
-                    stringResource(R.string.providers_refresh_again),
-                    onClick = viewModel::refreshAll,
-                    modifier = Modifier
-                        .focusRequester(again)
-                        // Said outright: left to itself, Down picks the next row, being in line with it,
-                        // over the buttons, which sit to the left under its label.
-                        .focusProperties { down = if (report?.offered == true) reportFocus else helpFocus }
-                        .onFocusChanged { againHighlighted = it.isFocused },
-                )
-                // The error's own action here is a row, so Report is the next thing Down from it, then Help.
                 Column(
-                    Modifier
-                        .padding(horizontal = ListRowInset)
-                        .onFocusChanged { buttonsHighlighted = it.hasFocus },
+                    Modifier.onFocusChanged { failureHighlighted = it.hasFocus },
                     verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
                 ) {
-                    ReportButton(report, returnTo = again, Modifier.focusRequester(reportFocus))
-                    HelpButton(failure, Modifier.focusRequester(helpFocus))
+                    // Every provider, as the refresh row does: refreshing one alone isn't worth its own
+                    // path. The error's own action is this row, so its Help is beside it, Right from it.
+                    HelpBesideRow(failure) { beside ->
+                        ListRow(
+                            stringResource(R.string.providers_refresh_again),
+                            onClick = viewModel::refreshAll,
+                            modifier = beside
+                                .focusRequester(again)
+                                // Said outright: left to itself, Down picks the next row, being in line
+                                // with it, over Report, which sits to the left under its label.
+                                .focusProperties { if (report?.offered == true) down = reportFocus },
+                        )
+                    }
+                    // Report is the next thing Down from the row.
+                    ReportButton(
+                        report,
+                        returnTo = again,
+                        Modifier.padding(horizontal = ListRowInset).focusRequester(reportFocus),
+                    )
                 }
             }
         }

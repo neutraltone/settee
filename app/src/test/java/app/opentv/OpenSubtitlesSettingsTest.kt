@@ -171,7 +171,8 @@ class OpenSubtitlesSettingsTest {
         captureScreen("settings_opensubtitles_sign_in_failed_report")
         press(Key.DirectionDown)
         row(report).assertIsFocused()
-        press(Key.DirectionDown)
+        // Help ends the error's code line, Up from Report.
+        press(Key.DirectionUp)
         compose.assertHelpOpens("/docs/troubleshooting#B")
     }
 
@@ -269,7 +270,7 @@ class OpenSubtitlesSettingsTest {
 
         press(Key.DirectionRight)
         row("Sign in again").assertIsFocused()
-        press(Key.DirectionDown)
+        press(Key.DirectionRight)
         compose.assertHelpOpens("/docs/troubleshooting#B")
         press(Key.DirectionDown)
         row("Sign out").assertIsFocused()

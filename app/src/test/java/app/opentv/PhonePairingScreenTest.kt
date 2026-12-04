@@ -73,10 +73,8 @@ class PhonePairingScreenTest {
 
         compose.onNodeWithText("Try again").assertIsFocused()
         captureScreen("phone_pairing_failed")
-        repeat(2) {
-            compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
-            compose.waitForIdle()
-        }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        compose.waitForIdle()
         compose.assertHelpOpens("/docs/troubleshooting#D1")
     }
 

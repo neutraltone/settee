@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -32,7 +31,6 @@ import app.opentv.R
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.RankedStream
 import app.opentv.ui.HelpButton
-import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.SetteeColors
@@ -191,21 +189,26 @@ private fun FocusOnceShown(requester: FocusRequester, shown: Any) {
     }
 }
 
-/** Why the add-ons gave nothing, with Try again when there's [onRetry], then Help. The first has the Highlight. */
+/**
+ * Why the add-ons gave nothing, with its Help on the code line and Try again under it when there's
+ * [onRetry]. Try again has the Highlight; with nothing to try, Help is all there is, so it has it.
+ */
 @Composable
 private fun AddonsFailed(error: ViewerError, onRetry: (() -> Unit)?) {
-    ErrorMessage(error.sentence, error.detailLine, textAlign = TextAlign.Start)
     val first = remember { FocusRequester() }
     FocusOnceShown(first, error)
-    Spacer(Modifier.height(18.dp))
-    ButtonRow(alignment = Alignment.Start) {
-        onRetry?.let {
-            PillButton(
-                label = stringResource(R.string.common_try_again),
-                onClick = it,
-                modifier = Modifier.focusRequester(first),
-            )
-        }
-        HelpButton(error, if (onRetry == null) Modifier.focusRequester(first) else Modifier)
+    ErrorMessage(
+        error.sentence,
+        error.detailLine,
+        textAlign = TextAlign.Start,
+        help = { HelpButton(error, if (onRetry == null) Modifier.focusRequester(first) else Modifier) },
+    )
+    onRetry?.let {
+        Spacer(Modifier.height(18.dp))
+        PillButton(
+            label = stringResource(R.string.common_try_again),
+            onClick = it,
+            modifier = Modifier.focusRequester(first),
+        )
     }
 }

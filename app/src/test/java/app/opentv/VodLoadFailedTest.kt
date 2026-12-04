@@ -163,8 +163,7 @@ class VodLoadFailedTest {
         captureScreen("movies_load_failed")
         enter("Movies")
         compose.onNode(hasText(app.getString(R.string.common_try_again))).assertIsFocused()
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
+        press(Key.DirectionUp)
         compose.assertHelpOpens("/docs/troubleshooting#C")
     }
 

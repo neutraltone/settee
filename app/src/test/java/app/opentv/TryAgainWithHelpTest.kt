@@ -37,7 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Where Try again is a row of its own, Help is the next thing Down (#283). */
+/** Where Try again is a row of its own, Help is beside it, Right from it (#283). */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = TV_1080P, application = android.app.Application::class)
@@ -57,7 +57,7 @@ class TryAgainWithHelpTest {
     }
 
     @Test
-    fun `Manage on phone or laptop's Try again has Help below it`() {
+    fun `Manage on phone or laptop's Try again has Help beside it`() {
         var started = 0
         compose.setTvContent {
             Column { ManagerContent(ManagerServer.State.Failed(ServerProblem.TIMED_OUT), { started++ }, {}) }
@@ -65,12 +65,12 @@ class TryAgainWithHelpTest {
         tryAgain().requestFocus()
         captureScreen("settings_manager_failed")
 
-        tryAgain().press(Key.DirectionDown)
+        tryAgain().press(Key.DirectionRight)
         compose.helpButton().assertIsFocused()
         captureScreen("settings_manager_failed_help")
         compose.assertHelpOpens("/docs/troubleshooting#D5")
 
-        compose.helpButton().press(Key.DirectionUp)
+        compose.helpButton().press(Key.DirectionLeft)
         tryAgain().assertIsFocused().press(Key.DirectionCenter)
         assertThat(started).isEqualTo(1)
     }
@@ -99,7 +99,7 @@ class TryAgainWithHelpTest {
     }
 
     @Test
-    fun `a phone's QR code that couldn't start has Help between Try again and Done`() {
+    fun `a phone's QR code that couldn't start has Help beside Try again, above Done`() {
         compose.setTvContent {
             Column {
                 PhoneQrPanel(
@@ -114,14 +114,13 @@ class TryAgainWithHelpTest {
         tryAgain().requestFocus()
         captureScreen("phone_qr_failed")
 
-        tryAgain().press(Key.DirectionDown)
+        tryAgain().press(Key.DirectionRight)
         compose.helpButton().assertIsFocused().assertIsDisplayed()
         captureScreen("phone_qr_failed_help")
         compose.assertHelpOpens("/docs/troubleshooting#D3")
 
-        compose.helpButton().press(Key.DirectionDown)
-        compose.onNode(hasText("Done") and hasClickAction()).assertIsFocused().press(Key.DirectionUp)
-        compose.helpButton().assertIsFocused().press(Key.DirectionUp)
-        tryAgain().assertIsFocused()
+        compose.helpButton().press(Key.DirectionLeft)
+        tryAgain().assertIsFocused().press(Key.DirectionDown)
+        compose.onNode(hasText("Done") and hasClickAction()).assertIsFocused()
     }
 }

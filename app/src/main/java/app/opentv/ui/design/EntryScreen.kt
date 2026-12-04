@@ -102,7 +102,7 @@ fun EntryScreen(
                 }
                 error?.let {
                     Spacer(Modifier.height(LINE_GAP))
-                    ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start)
+                    ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start, help = it.help)
                 }
                 hint?.let {
                     Spacer(Modifier.height(LINE_GAP))
@@ -111,7 +111,6 @@ fun EntryScreen(
                 Spacer(Modifier.height(SetteeSpace.RowGap))
                 ButtonRow(alignment = Alignment.Start) {
                     ActionButton(saveLabel, onClick = save)
-                    error?.action?.invoke()
                 }
             }
         }
@@ -119,8 +118,8 @@ fun EntryScreen(
     }
 }
 
-/** An [EntryScreen]'s error: its sentence, its detail line, and its button, drawn beside Save. */
-class EntryError(val sentence: String, val detail: String, val action: @Composable () -> Unit)
+/** An [EntryScreen]'s error: its sentence, and its detail line ending with its [help]. */
+class EntryError(val sentence: String, val detail: String, val help: @Composable () -> Unit)
 
 private val BOX_WIDTH = 760.dp
 private val LINE_GAP = 8.dp

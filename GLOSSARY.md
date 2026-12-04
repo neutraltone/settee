@@ -224,7 +224,7 @@ A problem's short, fixed name, such as P12, drawn first in an error's detail lin
 _Avoid_: Kind (that's the failure's own type, which an Error Report does send), status
 
 **Help**:
-The last of an error's buttons, and a button where Settings or a provider's form may need explaining. It opens a Side Panel with a page of the website as a QR code and an address, to read on a phone.
+A quiet button at the end of an error's detail line, after its Error Code (or beside the row that is the error's action), and after the title of a provider's form; a row where Settings or a Side Panel may need explaining. It opens a Side Panel with a page of the website as a QR code and an address, to read on a phone.
 _Avoid_: Support, info, more
 
 **Privacy**:

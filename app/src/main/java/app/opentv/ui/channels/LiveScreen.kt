@@ -526,13 +526,13 @@ private fun LoadFailed(failure: ProviderFailure?, onRetry: () -> Unit, onEditPro
         title = failure?.let { stringResource(R.string.guide_load_failed_title_named, it.name) }
             ?: stringResource(R.string.guide_load_failed_title),
         detail = report?.detail ?: error.detailLine,
+        help = { HelpButton(error) },
     ) {
         val tryAgain = remember { FocusRequester() }
         ButtonRow {
             ActionButton(stringResource(R.string.common_try_again), onRetry, Modifier.focusRequester(tryAgain))
             ActionButton(stringResource(R.string.guide_edit_provider), onEditProvider)
             ReportButton(report, returnTo = tryAgain)
-            HelpButton(error)
         }
     }
 }

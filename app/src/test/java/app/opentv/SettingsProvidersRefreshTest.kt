@@ -173,25 +173,27 @@ class SettingsProvidersRefreshTest {
         press(KeyEvent.KEYCODE_DPAD_DOWN)
         highlighted().assertTextContains(app().getString(R.string.report_button))
         captureScreen("settings_providers_refresh_failed_report")
-        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        press(KeyEvent.KEYCODE_DPAD_UP)
+        highlighted().assertTextContains("Refresh again")
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
         // Saved with no code, as before there were any.
         compose.assertHelpOpens("/docs/troubleshooting")
-        press(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP)
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
         highlighted().assertTextContains("Refresh again")
     }
 
     @Test
-    fun `without Report, Help is Down from Refresh again, and the next Down leaves the failure`() {
+    fun `Help is Right of Refresh again, and Down from it leaves the failure`() {
         storeChannels(saveProvider("Locked films on 464", loginRejected.copy(code = ErrorCode.C1)))
         show()
         waitFor("Locked films on 464")
         press(KeyEvent.KEYCODE_DPAD_RIGHT)
         compose.onNodeWithText("Refresh again").requestFocus()
 
-        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
         compose.assertHelpOpens("/docs/troubleshooting#C1")
         captureScreen("settings_providers_refresh_failed_help")
-        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        press(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_DOWN)
         highlighted().assertTextContains("Add a provider")
     }
 

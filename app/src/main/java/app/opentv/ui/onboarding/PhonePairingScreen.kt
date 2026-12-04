@@ -126,7 +126,7 @@ internal fun PairingFailed(reason: ViewerError, onTryAgain: () -> Unit, onTypeHe
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.pairing_stopped), SetteeType.Section)
         Spacer(Modifier.height(10.dp))
-        ErrorMessage(reason.sentence, reason.detailLine)
+        ErrorMessage(reason.sentence, reason.detailLine, help = { HelpButton(reason) })
         Spacer(Modifier.height(24.dp))
         ButtonRow {
             PillButton(
@@ -135,7 +135,6 @@ internal fun PairingFailed(reason: ViewerError, onTryAgain: () -> Unit, onTypeHe
                 modifier = Modifier.startsFocused(),
             )
             PillButton(stringResource(R.string.pairing_type_here), onClick = onTypeHere)
-            HelpButton(reason)
         }
     }
 }
