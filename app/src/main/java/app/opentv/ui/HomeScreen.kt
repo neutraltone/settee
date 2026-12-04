@@ -275,7 +275,8 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
     // Until its card has the highlight, the pick being restored follows the rows as they change, so
     // it lands on the card itself rather than on where the card stood.
     var restoring by remember { mutableStateOf(picked?.takeIf { takeFocus }) }
-    val target = restoring?.let { restoreTarget(shelves.map(HomeShelf::row), it) }
+    val restoreTo = restoring?.let { restoreTo(shelves.map(HomeShelf::row), it) }
+    val target = (restoreTo as? RestoreTo.Card)?.pick
     val start = remember { FocusRequester() }
     val focus = rememberRestoreFocus(target, start) { restoring = null }
 
@@ -312,6 +313,8 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
         runCatching { start.requestFocus() }
     }
     LaunchedEffect(target?.rowIndex) { target?.let { column.scrollToItem(it.rowIndex) } }
+    // The picked card's row can still be loading: its place holds the Highlight until the card lands.
+    val waiting = rememberWaitingPlace(restoreTo, restoring, column, start) { restoring = it }
     // Whatever leads Home holds or takes its opening Highlight, as on For you: the rows can come in
     // any order, and Continue Watching, which usually leads, can come back empty.
     val top = shelves.firstOrNull()
@@ -335,7 +338,12 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
                 }
                 val leave: (String) -> LeaveScreen = { item -> { go -> pick(item, go) } }
                 when (shelf) {
-                    is HomeShelf.Place -> HomePlace(shelf, isTop = top === shelf, opening)
+                    is HomeShelf.Place -> HomePlace(
+                        shelf,
+                        isTop = top === shelf,
+                        // Not the opening place's too, which would hand the row's first card the Highlight.
+                        waiting.modifierFor(shelf.row.key, otherwise = opening.modifierIf(top === shelf)),
+                    )
                     is HomeShelf.Live -> LivePreviewTile(shelf.tile, rowFocus) {
                         shelf.tile.open(
                             { channel -> confirmLive { pick(LIVE_PICK) { actions.onWatchLive(channel) } } },
@@ -434,11 +442,11 @@ private sealed class HomeShelf(key: String, items: List<String>) {
 
 /**
  * A row still on its way, in its cards' shape: the Live Preview's blank tile, Continue Watching's
- * cards, or covers. [isTop] when nothing is above it, where its place holds the opening Highlight.
+ * cards, or covers. [isTop] when nothing is above it; [opens] is for its first card when that holds
+ * the Highlight until the row lands.
  */
 @Composable
-private fun ScreenFrameScope.HomePlace(place: HomeShelf.Place, isTop: Boolean, opening: OpeningPlace) {
-    val opens = opening.modifierIf(isTop)
+private fun ScreenFrameScope.HomePlace(place: HomeShelf.Place, isTop: Boolean, opens: Modifier?) {
     when (place) {
         is HomeShelf.LivePlace -> SkeletonTile(LIVE_HEIGHT, opening = opens)
         is HomeShelf.Skeleton -> {
