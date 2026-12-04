@@ -289,7 +289,7 @@ class VodPlayerViewModel(
         val key = _current.value ?: return true
         marked = key
         // Must survive the screen closing: saving progress already leaves this title alone.
-        withContext(NonCancellable) { graph.viewerLibrary.marks.markWatched(key.stored) }
+        withContext(NonCancellable) { graph.viewerLibrary.marks.markWatchedPlaying(key.stored) }
         val following = next
         if (following != null) start(MediaKey.Episode(following.id)) else _canMarkWatched.value = false
         return following == null

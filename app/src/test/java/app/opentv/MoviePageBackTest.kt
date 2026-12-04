@@ -90,8 +90,10 @@ class MoviePageBackTest {
             onOpenMovie = { leave() },
             onOpenPerson = { leave() },
             onPlay = leave,
+            onPlayFromStart = {},
             onPlayAddonStream = {},
             onSetFavourite = {},
+            onSetWatched = {},
         )
     }
 
@@ -168,8 +170,10 @@ class MoviePageBackTest {
                 onOpenMovie = {},
                 onOpenPerson = { leave() },
                 onPlay = {},
+                onPlayFromStart = {},
                 onPlayAddonStream = {},
                 onSetFavourite = {},
+                onSetWatched = {},
             )
         }
         page.press(Key.DirectionDown)

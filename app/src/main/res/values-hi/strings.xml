@@ -222,6 +222,10 @@
     <string name="vod_recommended">आपके लिए अनुशंसित</string>
     <string name="vod_recently_added">हाल ही में जोड़े गए</string>
     <string name="vod_resume">फिर से शुरू करें</string>
+    <string name="options_mark_watched">देखा हुआ चिह्नित करें</string>
+    <string name="options_mark_unwatched">अनदेखा चिह्नित करें</string>
+    <string name="options_play_from_start">शुरुआत से चलाएं</string>
+    <string name="vod_play_from_start_title">शुरुआत से चलाएं?</string>
     <string name="vod_addon_sources">ऐड-ऑन स्रोत</string>
     <string name="vod_addon_pick_title">एक स्ट्रीम चुनें</string>
     <string name="vod_addon_loading">आपके ऐड-ऑन से स्ट्रीम खोजी जा रही हैं…</string>

@@ -13,6 +13,7 @@ import app.opentv.data.model.StreamKind
 import app.opentv.data.model.knownTmdbId
 import app.opentv.player.DecoderList
 import app.opentv.player.playsQualityRanked
+import java.util.IdentityHashMap
 import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withTimeoutOrNull
@@ -125,12 +126,20 @@ class VodQualities(
         versions.chosenAs(version)?.let { (title, id) -> profileSettings.chooseVersion(title, id) }
     }
 
-    private suspend fun plan(title: TitleVersionLookup.Versions): Plan =
-        planOf(title).copy(fromAddons = title.all.filter { it.traits.fromAddons }.map { it.quality.key })
+    private suspend fun plan(title: TitleVersionLookup.Versions): Plan = planOf(
+        title,
+        title.key?.let {
+            profileSettings.chosenVersion(it)
+        },
+    ).copy(fromAddons = title.all.filter { it.traits.fromAddons }.map { it.quality.key })
 
-    private suspend fun planOf(title: TitleVersionLookup.Versions): Plan {
+    private fun planOf(
+        title: TitleVersionLookup.Versions,
+        choice: ProfileSettings.Choice?,
+        preferred: Preferred? = preferredOf(decoders.playableOf(title), choice),
+    ): Plan {
         val opened = title.opened
-        val playable = title.all.filter { decoders.playsQualityRanked(it.traits.qualityRank) }
+        val playable = decoders.playableOf(title)
         val language = deviceLanguage()
         // A copy kept from an add-on comes last: it plays only through the picker, so Play stands for a
         // Provider's copy whenever there is one (ADR 0011).
@@ -142,8 +151,8 @@ class VodQualities(
                 .thenByDescending { it.shelf != null && it.shelf == opened.shelf }
                 .thenByDescending { it === opened },
         )
-        val preferred = preferredOf(playable, title.key)
-        val ordered = listOfNotNull(preferred) + usual.filter { it !== preferred }
+        val first = preferred?.candidate
+        val ordered = listOfNotNull(first) + usual.filter { it !== first }
         return when {
             ordered.isEmpty() && playable.isNotEmpty() -> {
                 val others = playable.sortedByDescending { it.traits.qualityRank }
@@ -166,19 +175,115 @@ class VodQualities(
     }
 
     /**
-     * What this Profile last played or chose of the title, whichever was later, if it plays here. A copy
-     * kept from an add-on counts only when chosen: played last, it's the Provider's copy that carries on.
+     * What Play would start for each of [movies] and [episodes], for a hand mark to mark that Version and
+     * leave it the one that plays (#725). Never waits on a Provider, as opening an episode to play it may.
      */
-    private suspend fun preferredOf(playable: List<Candidate>, title: String?): Candidate? {
-        val lastPlayed = playable.filter { it.playedAt != null && !it.traits.fromAddons }
-            .maxByOrNull { it.playedAt ?: 0 }
-        val choice = title?.let { profileSettings.chosenVersion(it) }
-        val chosen = choice?.let { c -> playable.firstOrNull { it.version == c.version } }
-        return when {
-            chosen == null -> lastPlayed
-            choice.atMillis >= (lastPlayed?.playedAt ?: 0) -> chosen
-            else -> lastPlayed
+    internal suspend fun nextPlays(movies: List<MediaKey.Movie>, episodes: List<Episode> = emptyList()): NextPlays {
+        val titles = buildMap {
+            movies.forEach { key -> versions.of(key)?.let { put(key.stored, it) } }
+            putAll(versions.ofEpisodes(episodes))
         }
+        return NextPlays { positions ->
+            val choices = titles.values.mapNotNull { it.key }.distinct()
+                .associateWith { profileSettings.chosenVersion(it) }
+            val lastPlayed = LastPlayed(positions)
+            titles.mapValues { (_, title) -> nextPlay(title.given(lastPlayed), choices[title.key]) }
+        }
+    }
+
+    private fun nextPlay(title: TitleVersionLookup.Versions, choice: ProfileSettings.Choice?): NextPlay {
+        val preferred = preferredOf(decoders.playableOf(title), choice)
+        val plan = planOf(title, choice, preferred)
+        return NextPlay(
+            start = (plan.otherLanguages.firstOrNull() ?: plan.start).key.stored,
+            preferred = preferred?.let {
+                NextPlay.Preferred(
+                    key = it.candidate.quality.key.stored,
+                    rows = it.candidate.rows,
+                    atMillis = it.atMillis,
+                    choice = title.key?.let { key ->
+                        it.candidate.version?.let { version -> VersionChoice(key, version) }
+                    },
+                    chosen = it.atMillis == choice?.atMillis && it.candidate.version == choice.version,
+                )
+            },
+        )
+    }
+
+    /** [choice]'s Version of its title stays the one that plays, as of [atMillis]. */
+    internal suspend fun keepPlaying(choice: VersionChoice, atMillis: Long) =
+        profileSettings.chooseVersion(choice.title, choice.version, atMillis)
+}
+
+/**
+ * What this Profile last played or chose of the title, whichever was later, if it plays here. A copy
+ * kept from an add-on counts only when chosen: played last, it's the Provider's copy that carries on.
+ */
+private fun preferredOf(playable: List<Candidate>, choice: ProfileSettings.Choice?): Preferred? {
+    val lastPlayed = playable.filter { it.playedAt != null && !it.traits.fromAddons }
+        .maxByOrNull { it.playedAt ?: 0 }
+    val chosen = choice?.let { c -> playable.firstOrNull { it.version == c.version } }
+    return when {
+        chosen != null && choice.atMillis >= (lastPlayed?.playedAt ?: 0) -> Preferred(chosen, choice.atMillis)
+        else -> lastPlayed?.let { Preferred(it, it.playedAt ?: 0) }
+    }
+}
+
+private class Preferred(val candidate: Candidate, val atMillis: Long)
+
+private fun DecoderList.playableOf(title: TitleVersionLookup.Versions) =
+    title.all.filter { playsQualityRanked(it.traits.qualityRank) }
+
+/** A title, by the key its Quality choice is kept under, and one of its Versions. */
+internal data class VersionChoice(val title: String, val version: String)
+
+/** What Play would start for some titles, by the stored key each was asked for with. */
+internal fun interface NextPlays {
+    /** Going by [positions], one Profile's by stored key, rather than those stored. */
+    suspend fun given(positions: Map<String, PlaybackPosition>): Map<String, NextPlay>
+
+    companion object {
+        /** Each title plays as itself, for what has no [VodQualities], such as a test of the library alone. */
+        val AS_OPENED = NextPlays { emptyMap() }
+    }
+}
+
+/**
+ * [start] is the Version Play would start, the one in another language it would ask about included.
+ * [preferred] is the Version last played or chosen, when one of them is why.
+ */
+internal class NextPlay(val start: String, val preferred: Preferred?) {
+    /**
+     * [rows] are the keys whose positions make [key]'s Version the one last played, [atMillis] when it was
+     * played or [chosen], and [choice] how choosing it is stored, for a title that can be chosen for.
+     */
+    class Preferred(
+        val key: String,
+        val rows: Set<String>,
+        val atMillis: Long,
+        val choice: VersionChoice?,
+        val chosen: Boolean,
+    )
+}
+
+/**
+ * When a Version was last played: the newest position among its rows, if any was ever played. One only
+ * marked by hand doesn't make it the Version that plays, or marking a film that plays only in another
+ * language would have Play stop asking.
+ */
+private class LastPlayed(private val positions: Map<String, PlaybackPosition>) {
+    // By the set itself: a show's episodes share each Version's, and a Version can have hundreds.
+    private val known = IdentityHashMap<Set<String>, Long>()
+
+    fun of(rows: Set<String>): Long? = known.getOrPut(rows) {
+        val mine = rows.mapNotNull { positions[it] }
+        if (mine.any { it.wasPlayed }) mine.maxOf { it.updatedAtMillis } else NEVER
+    }.takeIf { it != NEVER }
+
+    private val PlaybackPosition.wasPlayed get() = mark == null || positionMillis > 0 || durationMillis > 0
+
+    private companion object {
+        const val NEVER = Long.MIN_VALUE
     }
 }
 
@@ -191,7 +296,12 @@ private class TitleVersionLookup(
     private val versionIds: VersionIds,
 ) {
     /** [opened] among [all] a title's Versions; [key] names the title for a chosen Version, if it has an id. */
-    class Versions(val opened: Candidate, val all: List<Candidate>, val key: String?)
+    class Versions(val opened: Candidate, val all: List<Candidate>, val key: String?) {
+        fun given(lastPlayed: LastPlayed): Versions {
+            val now = all.map { it.playedAt(lastPlayed.of(it.rows)) }
+            return Versions(now[all.indexOf(opened)], now, key)
+        }
+    }
 
     suspend fun of(opened: MediaKey): Versions? = when (opened) {
         is MediaKey.Movie -> movie(opened)
@@ -219,6 +329,8 @@ private class TitleVersionLookup(
         val addons = db.sources().addonsSourceId()
         val rows = (listOf(movie) + db.versionsOf(movie, versionIds)).distinctBy { it.id }
         val profile = activeProfileId.value
+        val positions = rows.mapNotNull { db.positions().get(profile, MediaKey.Movie(it.id).stored) }
+        val lastPlayed = LastPlayed(positions.associateBy { it.mediaKey })
         val candidates = rows.map { row ->
             val key = MediaKey.Movie(row.id)
             val category = row.categoryId?.let { db.categories().nameOf(row.sourceId, it, StreamKind.MOVIE) }
@@ -227,7 +339,7 @@ private class TitleVersionLookup(
                 name = row.name,
                 traits = versionTraits(row.name, category).copy(fromAddons = addons.keeps(row.sourceId)),
                 version = versionId(row.sourceId, row.streamId),
-                playedAt = db.positions().get(profile, key.stored)?.updatedAtMillis,
+                rows = VersionRows(setOf(key.stored), lastPlayed),
             )
         }
         return Versions(candidates.first(), candidates, tmdbId?.let { "movie:$it" })
@@ -238,9 +350,9 @@ private class TitleVersionLookup(
         val series = episode?.let { db.series().bySeriesId(it.sourceId, it.seriesId) }
         if (episode == null || series == null) return null
         // Read once for every Version, rather than once each.
-        val played = db.positions().ofKind(activeProfileId.value, EPISODE_PREFIX)
+        val played = episodesPlayed()
         val addons = db.sources().addonsSourceId()
-        val self = seriesCandidate(series, opened, played, addons)
+        val self = seriesVersion(series, played, addons).candidate(opened)
         return Versions(
             self,
             listOf(self) + copiesOf(episode, series, played, addons),
@@ -250,10 +362,37 @@ private class TitleVersionLookup(
         )
     }
 
+    private suspend fun episodesPlayed() =
+        LastPlayed(db.positions().ofKind(activeProfileId.value, EPISODE_PREFIX).associateBy { it.mediaKey })
+
+    /**
+     * Many episodes' Versions by stored key, each show's read once rather than once an episode, and only
+     * what's stored: an episode never fetched for another Version isn't among them.
+     */
+    suspend fun ofEpisodes(episodes: List<Episode>): Map<String, Versions> = buildMap {
+        if (episodes.isEmpty()) return@buildMap
+        val played = episodesPlayed()
+        val addons = db.sources().addonsSourceId()
+        val read = HashMap<Long, SeriesVersion>()
+        for ((ref, ofSeries) in episodes.groupBy { it.sourceId to it.seriesId }) {
+            val series = db.series().bySeriesId(ref.first, ref.second) ?: continue
+            val self = read.getOrPut(series.id) { seriesVersion(series, played, addons) }
+            val copies = db.versionsOf(series, versionIds)
+                .filter { it.id != series.id && decoders.playsName(it.name) }
+                .map { read.getOrPut(it.id) { seriesVersion(it, played, addons) } }
+            val title = knownTmdbId(series.tmdbId)?.let { "series:$it" }
+            for (episode in ofSeries) {
+                val opened = self.candidate(MediaKey.Episode(episode.id))
+                val others = copies.mapNotNull { copy -> copy.sameAs(episode)?.let { copy.candidate(it) } }
+                put(MediaKey.Episode(episode.id).stored, Versions(opened, listOf(opened) + others, title))
+            }
+        }
+    }
+
     private suspend fun copiesOf(
         episode: Episode,
         series: Series,
-        played: List<PlaybackPosition>,
+        played: LastPlayed,
         addons: AddonsSourceId,
     ): List<Candidate> {
         // A series' episodes are fetched when its page is opened, so another Version's may never have
@@ -261,27 +400,27 @@ private class TitleVersionLookup(
         val fetch = !decoders.playsName(series.name)
         val copies = db.versionsOf(series, versionIds).filter { it.id != series.id }
         return copies.filter { decoders.playsName(it.name) }.mapNotNull { copy ->
-            sameEpisodeIn(copy, episode, fetch)?.let { seriesCandidate(copy, MediaKey.Episode(it), played, addons) }
+            sameEpisodeIn(copy, episode, fetch)?.let {
+                seriesVersion(copy, played, addons).candidate(MediaKey.Episode(it))
+            }
         }
     }
 
-    private suspend fun seriesCandidate(
-        series: Series,
-        key: MediaKey.Episode,
-        played: List<PlaybackPosition>,
-        addons: AddonsSourceId,
-    ): Candidate {
-        val episodeKeys = db.episodes().forSeries(series.sourceId, series.seriesId)
-            .map { MediaKey.Episode(it.id).stored }.toSet()
-        val playedAt = played.filter { it.mediaKey in episodeKeys }.maxOfOrNull { it.updatedAtMillis }
+    private suspend fun seriesVersion(series: Series, played: LastPlayed, addons: AddonsSourceId): SeriesVersion {
+        val episodes = db.episodes().forSeries(series.sourceId, series.seriesId)
         val category = series.categoryId?.let { db.categories().nameOf(series.sourceId, it, StreamKind.SERIES) }
-        return candidate(
-            key = key,
-            name = series.name,
-            traits = versionTraits(series.name, category).copy(fromAddons = addons.keeps(series.sourceId)),
-            version = versionId(series.sourceId, series.seriesId),
-            playedAt = playedAt,
-        )
+        val traits = versionTraits(series.name, category).copy(fromAddons = addons.keeps(series.sourceId))
+        val rows = VersionRows(episodes.mapTo(HashSet()) { MediaKey.Episode(it.id).stored }, played)
+        val version = versionId(series.sourceId, series.seriesId)
+        return SeriesVersion(episodes) { key -> candidate(key, series.name, traits, version, rows) }
+    }
+
+    /** One Version of a show: its [episodes], and the [candidate] each of them plays as. */
+    private class SeriesVersion(episodes: List<Episode>, val candidate: (MediaKey.Episode) -> Candidate) {
+        private val byNumber = episodes.asReversed().associateBy({ it.season to it.episodeNumber }, { it.id })
+
+        fun sameAs(episode: Episode): MediaKey.Episode? =
+            byNumber[episode.season to episode.episodeNumber]?.let { MediaKey.Episode(it) }
     }
 
     private suspend fun sameEpisodeIn(copy: Series, episode: Episode, fetch: Boolean): Long? {
@@ -303,14 +442,23 @@ private class TitleVersionLookup(
     }
 }
 
-/** One Version as the Plan weighs it: what plays it, what it is, and when this Profile last played it. */
+/**
+ * One Version as the Plan weighs it: what plays it, what it is, and when this Profile last played it,
+ * going by its [rows]' positions.
+ */
 private class Candidate(
     val quality: VodQualities.Quality,
     val traits: VersionTraits,
     val shelf: String?,
     val version: String?,
+    val rows: Set<String>,
     val playedAt: Long?,
-)
+) {
+    fun playedAt(millis: Long?) = Candidate(quality, traits, shelf, version, rows, millis)
+}
+
+/** The position [keys] that say when a Version was last played, going by [lastPlayed]. */
+private class VersionRows(val keys: Set<String>, val lastPlayed: LastPlayed)
 
 /** [traits] are what [versionTraits] reads from [name] and its category, and where the row came from. */
 private fun candidate(
@@ -318,10 +466,11 @@ private fun candidate(
     name: String,
     traits: VersionTraits,
     version: String?,
-    playedAt: Long?,
+    rows: VersionRows,
 ): Candidate {
     val shelf = SHELF.find(name)?.groupValues?.get(1)?.lowercase()
-    return Candidate(VodQualities.Quality(key, traits.qualityLabel), traits, shelf, version, playedAt)
+    val quality = VodQualities.Quality(key, traits.qualityLabel)
+    return Candidate(quality, traits, shelf, version, rows.keys, rows.lastPlayed.of(rows.keys))
 }
 
 /** What's before the title in `4K-EN - Superbad` and `EN - Superbad`: the same shelf, EN. */

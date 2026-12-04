@@ -221,6 +221,10 @@
     <string name="vod_recommended">あなたへのおすすめ</string>
     <string name="vod_recently_added">最近追加</string>
     <string name="vod_resume">再生を再開</string>
+    <string name="options_mark_watched">視聴済みにする</string>
+    <string name="options_mark_unwatched">未視聴にする</string>
+    <string name="options_play_from_start">最初から再生</string>
+    <string name="vod_play_from_start_title">最初から再生しますか？</string>
     <string name="vod_addon_sources">アドオンのソース</string>
     <string name="vod_addon_pick_title">ストリームを選択</string>
     <string name="vod_addon_loading">アドオンからストリームを検索中…</string>

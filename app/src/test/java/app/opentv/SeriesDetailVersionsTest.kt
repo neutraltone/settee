@@ -14,8 +14,13 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import app.opentv.data.repo.EpisodeStatuses
 import app.opentv.data.repo.MediaKey
@@ -57,22 +62,29 @@ class SeriesDetailVersionsTest {
 
     private val chosen = mutableListOf<MediaKey>()
 
+    // Set before [show].
+    private var series = testSeries()
+    private var favourite = false
+    private var fontScale = 1f
+
     private fun show(initial: SeriesMainAction?) {
         mainAction.value = initial
         compose.setTvContent {
-            SeriesDetailContent(
-                series = testSeries(),
-                episodes = episodes,
-                statuses = EpisodeStatuses(),
-                mainAction = mainAction.value,
-                status = null,
-                favourite = false,
-                onPlayEpisode = { played = it },
-                onSetFavourite = {},
-                onOpenPerson = {},
-                versions = versions,
-                onChooseVersion = { chosen += it },
-            )
+            AtFontScale(fontScale) {
+                SeriesDetailContent(
+                    series = series,
+                    episodes = episodes,
+                    statuses = EpisodeStatuses(),
+                    mainAction = mainAction.value,
+                    status = null,
+                    favourite = favourite,
+                    onPlayEpisode = { played = it },
+                    onSetFavourite = {},
+                    onOpenPerson = {},
+                    versions = versions,
+                    onChooseVersion = { chosen += it },
+                )
+            }
         }
         settle()
     }
@@ -113,6 +125,40 @@ class SeriesDetailVersionsTest {
         compose.onNodeWithText("HD").assertIsEnabled()
         compose.onNodeWithText("Other").assertIsSelected()
         captureScreen("series_detail_quality_pill")
+    }
+
+    @Test
+    fun `where a show's buttons don't fit, the highlighted one keeps its label and others show their icon`() {
+        versions = PageVersions(
+            choices = listOf(
+                VodQualities.Choice(MediaKey.Episode(11), VersionTraits(qualityLabel = "HD"), true, true),
+                VodQualities.Choice(MediaKey.Episode(31), VersionTraits(language = "de"), true, false),
+            ),
+        )
+        series = testSeries().copy(cast = "Somebody Famous, Second Billing")
+        favourite = true
+        // Four buttons fit even at twice the size; a longer language or more buttons is what overflows.
+        fontScale = 2.6f
+        show(SeriesMainAction.Resume(testEpisode(1, 3)))
+
+        val labels = listOf("Resume S1 E3", "Remove favourite", "Quality", "Cast")
+        fun assertOneRowWithin() {
+            val bounds = labels.map { label ->
+                val named = hasText(label) or hasContentDescription(label)
+                compose.onNode(named and hasClickAction()).fetchSemanticsNode().boundsInRoot
+            }
+            assertThat(bounds.map { it.top }.distinct()).hasSize(1)
+            assertThat(bounds.last().right).isAtMost(compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
+        }
+        assertOneRowWithin()
+        captureScreen("series_detail_long_labels")
+        compose.onNode(hasText("Resume S1 E3") and isFocused()).assertExists()
+        compose.onNode(hasText("Remove favourite")).assertDoesNotExist()
+
+        press(Key.DirectionRight)
+
+        assertOneRowWithin()
+        compose.onNode(hasText("Remove favourite") and isFocused()).assertExists()
     }
 
     @Test

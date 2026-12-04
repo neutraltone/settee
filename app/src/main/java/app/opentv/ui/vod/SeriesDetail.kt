@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +23,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
@@ -69,6 +68,7 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.SeriesMainAction
 import app.opentv.data.repo.TitleCover
 import app.opentv.ui.ReportButton
+import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.Pill
 import app.opentv.ui.design.PillButton
@@ -77,6 +77,7 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.rememberButtonRow
 import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.openOptionsOn
 import app.opentv.ui.rememberErrorReport
@@ -173,24 +174,16 @@ internal fun SeriesDetailContent(
         Column(Modifier.fillMaxWidth().onFocusChanged { nav.pageHasFocus = it.hasFocus }) {
             Text(series.displayTitle, style = SetteeType.Hero, maxLines = 2)
             if (!nav.heroAway) {
-                ShowHero(series, nav, spot, shown, status, favourite, versions.cantPlay, play, onSetFavourite) {
-                    if (versions.showsPill) {
-                        PillButton(
-                            label = stringResource(R.string.vod_quality),
-                            icon = Icons.Filled.HighQuality,
-                            onClick = { choosingQuality = true },
-                            modifier = Modifier.returnSpot(spot, null),
-                        )
-                    }
-                    if (cast.isNotEmpty()) {
-                        // Back from a person picked in the panel comes back here, with the panel closed.
-                        PillButton(
-                            label = stringResource(R.string.vod_cast),
-                            icon = Icons.Filled.People,
-                            onClick = { castShown = true },
-                            modifier = Modifier.returnSpot(spot, PageSpot.Cast),
-                        )
-                    }
+                val more = moreButtonLabels(versions.showsPill, cast.isNotEmpty())
+                val hero = ShowHeroState(series, shown, status, favourite, versions.cantPlay)
+                ShowHero(hero, nav, spot, play, onSetFavourite, more) { row ->
+                    ShowMoreButtons(
+                        row,
+                        more,
+                        spot,
+                        onQuality = { choosingQuality = true },
+                        onCast = { castShown = true },
+                    )
                 }
             }
             Spacer(Modifier.height(SetteeSpace.RowGap))
@@ -246,20 +239,35 @@ internal fun SeriesDetailContent(
     }
 }
 
-/** The hero beneath the title: the meta line, the synopsis and the buttons, [moreButtons] last. */
+/** What a show's hero shows: the show, its seasons, its status, whether it's a Favourite, and why it can't play. */
+private data class ShowHeroState(
+    val series: Series,
+    val shown: ShowSeasons,
+    val status: CoverStatus?,
+    val favourite: Boolean?,
+    val cantPlay: String?,
+)
+
+/**
+ * The hero beneath the title: the meta line, the synopsis and the buttons, [moreButtons] last, each of
+ * [more] a key and its label. One row, where the highlighted button keeps its whole label and the
+ * others all show their icon alone, if they don't all fit.
+ */
 @Composable
 private fun ShowHero(
-    series: Series,
+    hero: ShowHeroState,
     nav: ShowPageNav,
     spot: ReturnSpot,
-    shown: ShowSeasons,
-    status: CoverStatus?,
-    favourite: Boolean?,
-    cantPlay: String?,
     onPlayEpisode: (MediaKey) -> Unit,
     onSetFavourite: (Boolean) -> Unit,
-    moreButtons: @Composable () -> Unit,
+    more: List<Pair<String, String>>,
+    moreButtons: @Composable (ButtonRow) -> Unit,
 ) {
+    val series = hero.series
+    val shown = hero.shown
+    val status = hero.status
+    val favourite = hero.favourite
+    val cantPlay = hero.cantPlay
     Spacer(Modifier.height(8.dp))
     val seasonCount = shown.all.count { it.number > 0 }
     HeroMetaLine(
@@ -275,28 +283,39 @@ private fun ShowHero(
         Text(it, style = SetteeType.Synopsis, maxLines = 3, modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH))
     }
     Spacer(Modifier.height(18.dp))
-    Row(
-        Modifier.onPreviewKeyEvent { e -> e.isPress(Key.DirectionDown) && nav.goDownFromButtons(shown) },
-        horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap),
-    ) {
-        shown.mainAction?.let { action ->
-            PillButton(
-                label = mainActionLabel(action),
-                icon = Icons.Filled.PlayArrow,
-                onClick = { onPlayEpisode(MediaKey.Episode(action.episode.id)) },
-                modifier = Modifier.focusRequester(nav.focus.main).returnSpot(spot, null),
-                enabled = cantPlay == null,
+    val main = shown.mainAction?.let { mainActionLabel(it) }
+    val star = favouriteLabel(favourite)
+    BoxWithConstraints {
+        val row =
+            rememberButtonRow(listOfNotNull(main?.let { "main" to it }, "star" to star) + more, constraints.maxWidth)
+        Row(
+            Modifier.onPreviewKeyEvent { e -> e.isPress(Key.DirectionDown) && nav.goDownFromButtons(shown) },
+            horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap),
+        ) {
+            shown.mainAction?.let { action ->
+                PillButton(
+                    label = main.orEmpty(),
+                    icon = Icons.Filled.PlayArrow,
+                    onClick = { onPlayEpisode(MediaKey.Episode(action.episode.id)) },
+                    modifier = Modifier.focusRequester(
+                        nav.focus.main,
+                    ).returnSpot(spot, null).then(row.tracking("main")),
+                    enabled = cantPlay == null,
+                    fit = row.fit("main"),
+                )
+            }
+            FavouriteButton(
+                favourite = favourite,
+                onSetFavourite = onSetFavourite,
+                modifier = Modifier
+                    .focusRequester(nav.focus.favourite)
+                    .returnSpot(spot, null)
+                    .onFocusChanged { nav.favouriteFocused = it.isFocused }
+                    .then(row.tracking("star")),
+                fit = row.fit("star"),
             )
+            moreButtons(row)
         }
-        FavouriteButton(
-            favourite = favourite,
-            onSetFavourite = onSetFavourite,
-            modifier = Modifier
-                .focusRequester(nav.focus.favourite)
-                .returnSpot(spot, null)
-                .onFocusChanged { nav.favouriteFocused = it.isFocused },
-        )
-        moreButtons()
     }
     cantPlay?.let {
         Text(

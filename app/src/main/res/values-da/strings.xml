@@ -222,6 +222,10 @@
     <string name="vod_recommended">Anbefalet til dig</string>
     <string name="vod_recently_added">Senest tilføjet</string>
     <string name="vod_resume">Genoptag</string>
+    <string name="options_mark_watched">Markér som set</string>
+    <string name="options_mark_unwatched">Markér som ikke set</string>
+    <string name="options_play_from_start">Afspil fra begyndelsen</string>
+    <string name="vod_play_from_start_title">Afspil fra begyndelsen?</string>
     <string name="vod_addon_sources">Tilføjelseskilder</string>
     <string name="vod_addon_pick_title">Vælg en stream</string>
     <string name="vod_addon_loading">Finder streams fra dine tilføjelser…</string>

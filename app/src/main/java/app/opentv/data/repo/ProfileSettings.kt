@@ -120,10 +120,11 @@ class ProfileSettings(
      * Stored here so it follows the Profile to its other devices, with [version] naming it by source and
      * provider id like a Favourite (ADR 0004).
      */
-    suspend fun chooseVersion(title: String, version: String) = store(VERSION + title, version)
+    suspend fun chooseVersion(title: String, version: String, atMillis: Long = clock()) =
+        store(VERSION + title, version, atMillis)
 
-    private suspend fun store(name: String, value: String) =
-        dao.upsert(ProfileSetting(activeProfileId.value, name, value, clock()))
+    private suspend fun store(name: String, value: String, atMillis: Long = clock()) =
+        dao.upsert(ProfileSetting(activeProfileId.value, name, value, atMillis))
 
     /** The Profile is being deleted: its settings go with it. */
     suspend fun forgetProfile(profileId: Long) = dao.deleteFor(profileId)

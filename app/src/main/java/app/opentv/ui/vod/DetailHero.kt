@@ -9,9 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.data.repo.CoverStatus
 import app.opentv.ui.coverStatusText
-import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
@@ -144,20 +140,6 @@ internal fun runtimeText(seconds: Int): String = seconds.seconds.toComponents { 
 @Composable
 internal fun HeroMetaLine(text: String) {
     Text(text, style = SetteeType.Body, color = SetteeColors.QuietText, maxLines = 1)
-}
-
-/**
- * The hero's Favourite toggle. [favourite] is null until the Profile's Favourites have loaded, and a
- * press does nothing till then, so it never acts on a guess.
- */
-@Composable
-internal fun FavouriteButton(favourite: Boolean?, onSetFavourite: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    PillButton(
-        label = stringResource(if (favourite == true) R.string.common_remove_favourite else R.string.common_favourite),
-        icon = if (favourite == true) Icons.Filled.Star else Icons.Outlined.StarOutline,
-        onClick = { favourite?.let { onSetFavourite(!it) } },
-        modifier = modifier,
-    )
 }
 
 /** A details page while its title loads: one quiet line on the plain background. */

@@ -58,6 +58,7 @@ import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.addonsSourceId
 import app.opentv.data.repo.coverStatuses
+import app.opentv.data.repo.mediaKey
 import app.opentv.data.repo.movies
 import app.opentv.data.repo.nowOn
 import app.opentv.data.repo.sameTmdbTitle
@@ -1536,7 +1537,6 @@ class VodViewModel @JvmOverloads constructor(
      */
     suspend fun openMovie(id: Long): Opened<Movie> = graph.catalogRepository.openMoviePage(id)
 
-    /** Whether playing [movie] would pick up partway: the Quality that plays keeps the resume point. */
     /** A film's More like this. */
     suspend fun moreLikeThis(movie: Movie): List<Movie> = graph.catalogRepository.moreLikeThis(movie)
 
@@ -1582,6 +1582,13 @@ class VodViewModel @JvmOverloads constructor(
     /** The viewer chose [version] in a Quality pill, or agreed to it in another language. */
     suspend fun chooseVersion(version: MediaKey) = graph.vodQualities.choose(version)
 
+    /** Marks [movie] watched or unwatched by hand; outlives the page, so leaving at once still marks it. */
+    fun markMovie(movie: Movie, watched: Boolean): Job = viewModelScope.launch {
+        val marks = graph.viewerLibrary.marks
+        if (watched) marks.markWatched(movie.mediaKey) else marks.markUnwatched(movie.mediaKey)
+    }
+
+    /** Whether playing [movie] would pick up partway: the Quality that plays keeps the resume point. */
     suspend fun resumesPartway(movie: Movie): Boolean {
         val plan = graph.vodQualities.planFor(MediaKey.Movie(movie.id))
         return graph.viewerLibrary.resumeFrom(*plan.resumeKeys.toTypedArray()) > 0

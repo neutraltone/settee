@@ -327,8 +327,10 @@ class ReadmeScreenshotsTest {
                 onOpenMovie = {},
                 onOpenPerson = {},
                 onPlay = {},
+                onPlayFromStart = {},
                 onPlayAddonStream = {},
                 onSetFavourite = {},
+                onSetWatched = {},
             )
         }
         artwork.awaitLoaded(compose)

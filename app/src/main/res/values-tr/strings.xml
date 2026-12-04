@@ -222,6 +222,10 @@
     <string name="vod_recommended">Size özel öneriler</string>
     <string name="vod_recently_added">Son eklenenler</string>
     <string name="vod_resume">Devam et</string>
+    <string name="options_mark_watched">İzlendi olarak işaretle</string>
+    <string name="options_mark_unwatched">İzlenmedi olarak işaretle</string>
+    <string name="options_play_from_start">Baştan oynat</string>
+    <string name="vod_play_from_start_title">Baştan oynatılsın mı?</string>
     <string name="vod_addon_sources">Eklenti kaynakları</string>
     <string name="vod_addon_pick_title">Bir yayın seçin</string>
     <string name="vod_addon_loading">Eklentilerinizden yayınlar bulunuyor…</string>

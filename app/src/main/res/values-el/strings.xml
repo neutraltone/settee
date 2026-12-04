@@ -222,6 +222,10 @@
     <string name="vod_recommended">Προτεινόμενα για εσάς</string>
     <string name="vod_recently_added">Πρόσφατα προστέθηκαν</string>
     <string name="vod_resume">Συνέχιση</string>
+    <string name="options_mark_watched">Σήμανση ως προβλημένο</string>
+    <string name="options_mark_unwatched">Σήμανση ως μη προβλημένο</string>
+    <string name="options_play_from_start">Αναπαραγωγή από την αρχή</string>
+    <string name="vod_play_from_start_title">Αναπαραγωγή από την αρχή;</string>
     <string name="vod_addon_sources">Πηγές πρόσθετων</string>
     <string name="vod_addon_pick_title">Επιλέξτε μια ροή</string>
     <string name="vod_addon_loading">Εύρεση ροών από τα πρόσθετά σας…</string>

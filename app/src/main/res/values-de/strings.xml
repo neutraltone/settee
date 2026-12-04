@@ -222,6 +222,10 @@
     <string name="vod_recommended">Für dich empfohlen</string>
     <string name="vod_recently_added">Kürzlich hinzugefügt</string>
     <string name="vod_resume">Fortsetzen</string>
+    <string name="options_mark_watched">Als gesehen markieren</string>
+    <string name="options_mark_unwatched">Als ungesehen markieren</string>
+    <string name="options_play_from_start">Von Anfang an abspielen</string>
+    <string name="vod_play_from_start_title">Von Anfang an abspielen?</string>
     <string name="vod_addon_sources">Add-on-Quellen</string>
     <string name="vod_addon_pick_title">Wähle einen Stream</string>
     <string name="vod_addon_loading">Streams von deinen Add-ons werden gesucht…</string>

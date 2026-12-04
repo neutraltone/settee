@@ -620,6 +620,8 @@
     <string name="categories_find_count">%1$d of %2$d</string>
     <string name="vod_resume">Resume</string>
     <string name="vod_play">Play</string>
+    <!-- Asked when OK is held on a film's Resume, over "Play from start" and "Resume" -->
+    <string name="vod_play_from_start_title">Play from start?</string>
     <!-- A film or show's Versions (#181): the Quality pill, and what Play says when it can't simply play -->
     <string name="vod_quality">Quality</string>
     <string name="vod_quality_other">Other</string>

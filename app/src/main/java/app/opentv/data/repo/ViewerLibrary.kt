@@ -132,6 +132,8 @@ class ViewerLibrary(
     private val clock: () -> Long = System::currentTimeMillis,
     /** Which rows are Versions of one title, as lists group them (ADR 0007). */
     versionIds: VersionIds = VersionIds.BY_TMDB,
+    /** Which Version of each title Play would start. Asked for late: it's built on the catalogue, and that on this. */
+    qualities: () -> VodQualities? = { null },
 ) {
     // The database rather than a DAO each: the library owns every per-Profile table, and the list
     // only grows as watch state does.
@@ -160,11 +162,13 @@ class ViewerLibrary(
     /** Looks for New Episodes in the series a catalogue refresh says the provider updated. */
     val newEpisodes = NewEpisodes(positions, episodes)
 
+    private val versionMarks = VersionMarks(db, activeProfileId, clock, versionIds, qualities)
+
     /** What the active Profile sets by hand: Watched and Unwatched marks, and Continue Watching removals. */
-    val marks = HandMarks(positions, episodes, dismissals, activeProfileId, clock)
+    val marks = HandMarks(versionMarks, dismissals, activeProfileId, clock)
 
     /** Hand marks over many episodes at once, for catching up on a series started elsewhere. */
-    val catchUp = CatchUpMarks(positions, episodes, activeProfileId, clock) { db.withTransaction(it) }
+    val catchUp = CatchUpMarks(versionMarks)
 
     /** Every Profile's progress, as it travels between devices. */
     val syncedProgress = SyncedProgress(positions, db.movies(), episodes, db.sources(), db.profiles()) { placed ->
@@ -341,11 +345,7 @@ class TitleStatus internal constructor(
         return (ids + movieId).mapTo(HashSet()) { MediaKey.Movie(it).stored }
     }
 
-    private fun statusAcross(versions: List<PlaybackPosition>): CoverStatus? {
-        val statuses = versions.sortedByDescending { it.updatedAtMillis }.map(::statusOf)
-        val status = statuses.firstOrNull { it == WatchStatus.Watched } ?: statuses.firstOrNull() ?: return null
-        return coverStatusOf(status)
-    }
+    private fun statusAcross(versions: List<PlaybackPosition>): CoverStatus? = coverStatusOf(filmStatusAcross(versions))
 
     /** The series of [episodes] (one series', any order). */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -625,142 +625,6 @@ class TitleHistory internal constructor(
         .mapTo(HashSet()) { SeriesRef(it.sourceId, it.seriesId) }
 }
 
-/**
- * The hand-set half of [ViewerLibrary], reached as `viewerLibrary.marks`: a Profile marking a title
- * Watched or Unwatched, or taking a card out of Continue Watching, and where it stands with one
- * title, which is what the options panel offers marks from. Only ViewerLibrary builds one.
- */
-class HandMarks internal constructor(
-    private val positions: PlaybackPositionDao,
-    private val episodes: EpisodeDao,
-    private val dismissals: SeriesDismissalDao,
-    private val activeProfileId: StateFlow<Long>,
-    private val clock: () -> Long,
-) {
-    /** Where the active Profile is with the movie or episode [mediaKey]. */
-    suspend fun statusOf(mediaKey: String): WatchStatus =
-        positions.get(activeProfileId.value, mediaKey)?.let(::statusOf) ?: WatchStatus.Unwatched
-
-    /** Marks [mediaKey] Watched for the active Profile, whether or not it was ever played. */
-    suspend fun markWatched(mediaKey: String) = mark(mediaKey, HandMark.WATCHED)
-
-    /** Marks [mediaKey] Unwatched for the active Profile: no resume point, and Up Next worked out without it. */
-    suspend fun markUnwatched(mediaKey: String) = mark(mediaKey, HandMark.UNWATCHED)
-
-    /** Takes [card] out of the active Profile's Continue Watching. */
-    suspend fun removeFromContinueWatching(card: ContinueWatchingCard) {
-        when (card) {
-            // Removing a movie is giving up on it, so it is not picked back up there either.
-            is ContinueWatchingCard.Movie -> markUnwatched(MediaKey.Movie(card.movieId).stored)
-            is ContinueWatchingCard.Series -> {
-                val ep = card.episode
-                if (card.progress != null) markUnwatched(ep.mediaKey)
-                val last = episodes.lastOfSeries(ep.sourceId, ep.seriesId) ?: ep
-                dismissals.upsert(
-                    SeriesDismissal(
-                        profileId = activeProfileId.value,
-                        sourceId = ep.sourceId,
-                        seriesId = ep.seriesId,
-                        dismissedAtMillis = clock(),
-                        lastSeason = last.season,
-                        lastEpisode = last.episodeNumber,
-                    ),
-                )
-            }
-        }
-    }
-
-    private suspend fun mark(mediaKey: String, mark: HandMark) {
-        val pid = activeProfileId.value
-        positions.upsert(markedPosition(pid, mediaKey, positions.get(pid, mediaKey), mark, clock()))
-    }
-
-    /**
-     * Takes a series' removal from Continue Watching synced from another device if it is newer
-     * than this device's for the same Profile and series. Returns whether it was taken.
-     */
-    internal suspend fun mergeSynced(dismissal: SeriesDismissal): Boolean {
-        val existing = dismissals.get(dismissal.profileId, dismissal.sourceId, dismissal.seriesId)
-        if (!isNewerChange(dismissal.dismissedAtMillis, existing?.dismissedAtMillis)) return false
-        dismissals.upsert(dismissal)
-        return true
-    }
-}
-
-/**
- * Marks by the batch, for catching up on a series started elsewhere: a run of episodes or a whole
- * season, each reaching the database as one write. Reached as `viewerLibrary.catchUp`.
- */
-class CatchUpMarks internal constructor(
-    private val positions: PlaybackPositionDao,
-    private val episodes: EpisodeDao,
-    private val activeProfileId: StateFlow<Long>,
-    private val clock: () -> Long,
-    private val inTransaction: suspend (suspend () -> Unit) -> Unit,
-) {
-    /** Marks [episode] and every earlier episode of its series Watched for the active Profile. */
-    suspend fun markWatchedUpTo(episode: Episode) = markWatched(upTo(episode))
-
-    /** Marks every one of [season]'s episodes Watched, so Up Next is the episode after its last. */
-    suspend fun markSeasonWatched(season: List<Episode>) = markWatched(season)
-
-    /**
-     * Marks [season]'s played episodes Unwatched, so Up Next is worked out from what remains. One
-     * never played here is Unwatched already, and a mark on it would beat another device's progress.
-     */
-    suspend fun markSeasonUnwatched(season: List<Episode>) = inTransaction {
-        val mine = episodePositions()
-        val played = season.filter { ep ->
-            mine[ep.mediaKey]?.let(::statusOf).let { it != null && it != WatchStatus.Unwatched }
-        }
-        write(played.sortedWith(EPISODE_ORDER), HandMark.UNWATCHED, mine)
-    }
-
-    /** Whether [markWatchedUpTo] would mark an episode before [episode], rather than only [episode] itself. */
-    suspend fun hasEarlierToMark(episode: Episode): Boolean {
-        val mine = episodePositions()
-        return upTo(episode).any { ep ->
-            ep.id != episode.id && mine[ep.mediaKey]?.let(::statusOf) != WatchStatus.Watched
-        }
-    }
-
-    private suspend fun upTo(episode: Episode): List<Episode> = episodes.forSeries(episode.sourceId, episode.seriesId)
-        .filter { EPISODE_ORDER.compare(it, episode) <= 0 }
-        // Specials sort first but aren't part of the story being caught up on.
-        .filter { it.season > 0 || episode.season == 0 }
-
-    private suspend fun markWatched(titles: List<Episode>) = inTransaction {
-        val mine = episodePositions()
-        val ordered = titles.sortedWith(EPISODE_ORDER)
-        // Already Watched ones are left as they are, so sync carries only what changed; the last
-        // is written regardless, as Up Next follows the newest stamp.
-        val changed = ordered.filter { ep ->
-            ep == ordered.last() || mine[ep.mediaKey]?.let(::statusOf) != WatchStatus.Watched
-        }
-        write(changed, HandMark.WATCHED, mine)
-    }
-
-    private suspend fun episodePositions(): Map<String, PlaybackPosition> =
-        positions.ofKind(activeProfileId.value, EPISODE_PREFIX).associateBy { it.mediaKey }
-
-    private suspend fun write(ordered: List<Episode>, mark: HandMark, mine: Map<String, PlaybackPosition>) {
-        // Up Next goes by the newest stamp, so a shared one would leave it to chance. Counted back
-        // from now, as one stamped ahead of the clock would also beat later changes in sync.
-        val newest = clock()
-        positions.upsertAll(
-            ordered.mapIndexed { index, ep ->
-                markedPosition(
-                    profileId = activeProfileId.value,
-                    mediaKey = ep.mediaKey,
-                    existing = mine[ep.mediaKey],
-                    mark = mark,
-                    atMillis = newest - (ordered.lastIndex - index),
-                )
-            },
-        )
-    }
-}
-
 /** One Profile's positions (newest first), every episode of each series it has played, and its removals. */
 private class PlayedSnapshot(
     val positions: List<PlaybackPosition>,
@@ -789,6 +653,37 @@ private class PlayedSnapshot(
 private class PlayedSeries(val ref: SeriesRef, val episodes: SeriesEpisodes, val positions: List<PlaybackPosition>) {
     val progress: SeriesProgress? by lazy { episodes.progressOfOwn(positions) }
 }
+
+/**
+ * The cards of [candidates], but for those a newer Version of the same title has nothing to offer
+ * after: a title's card is that of the Version played last (ADR 0007), and when a mark lands on
+ * another Version, as one chosen but never played, that Version may have finished the show.
+ */
+private suspend fun withoutOvertaken(
+    candidates: List<SeriesCandidate>,
+    titleOf: suspend (SeriesRef) -> String?,
+): List<Played> {
+    val cards = candidates.filter { it.card != null }
+    val oldestCard = cards.minOfOrNull { it.playedAtMillis } ?: Long.MAX_VALUE
+    // Only a finished Version played after some card can take one: most finished shows were
+    // finished long ago, and a title lookup for each on every position saved would be felt.
+    val finished = candidates.filter { it.card == null && it.playedAtMillis > oldestCard }
+    val newestFinished = finished.maxOfOrNull { it.playedAtMillis } ?: Long.MIN_VALUE
+    val lookedUp = finished + cards.filter { it.playedAtMillis < newestFinished }
+    val titles = coroutineScope { lookedUp.map { async { titleOf(it.ref) } }.awaitAll() }
+    val titleOfCandidate = lookedUp.zip(titles).toMap()
+    val finishedAt = HashMap<String, Long>()
+    finished.forEach { candidate ->
+        titleOfCandidate[candidate]?.let { finishedAt.merge(it, candidate.playedAtMillis, ::maxOf) }
+    }
+    return cards.filter { card ->
+        val overtakenAt = titleOfCandidate[card]?.let { finishedAt[it] }
+        overtakenAt == null || overtakenAt < card.playedAtMillis
+    }.mapNotNull { it.card }
+}
+
+/** A played series' card, null when it has nothing to offer, and when the Profile last played or marked it watched. */
+private data class SeriesCandidate(val ref: SeriesRef, val playedAtMillis: Long, val card: Played?)
 
 /** A card with when the Profile last played what it stands for, so movies and series can be interleaved. */
 private data class Played(val card: ContinueWatchingCard, val playedAtMillis: Long)
@@ -833,12 +728,17 @@ private class ContinueWatchingCards(
         is ContinueWatchingCard.Movie -> versionIds.of(StreamKind.MOVIE, card.movieId)?.minOrNull()
             ?.let { "movie:#$it" }
             ?: knownTmdbId(movieTitles[card.movieId])?.let { "movie:$it" }
-        is ContinueWatchingCard.Series -> series.bySeriesId(card.episode.sourceId, card.episode.seriesId)
-            ?.let { row ->
-                versionIds.of(StreamKind.SERIES, row.id)?.minOrNull()?.let { "series:#$it" }
-                    ?: knownTmdbId(row.tmdbId)?.let { "series:$it" }
-            }
+        is ContinueWatchingCard.Series -> seriesTitleOf(SeriesRef(card.episode.sourceId, card.episode.seriesId))
     }
+
+    /** A series' title, as [titleOf] gives its card's. */
+    private val seriesTitleOf: suspend (SeriesRef) -> String? = { ref ->
+        series.bySeriesId(ref.sourceId, ref.seriesId)?.let { row ->
+            versionIds.of(StreamKind.SERIES, row.id)?.minOrNull()?.let { "series:#$it" }
+                ?: knownTmdbId(row.tmdbId)?.let { "series:$it" }
+        }
+    }
+
     fun movies(pid: Long): Flow<List<Played>> = positions.observeNewestFirst(pid).map(::moviesFrom)
 
     /** [list] (one Profile's positions, newest first) as Continue Watching's movie cards. */
@@ -875,15 +775,17 @@ private class ContinueWatchingCards(
         val positionOf = played.positionOf
         // Capped on cards, not series: a series with nothing left to watch takes no slot. Every
         // series is built before the cap, since a New Episode can lift one long unplayed to the top.
-        return played.series
-            .mapNotNull { series ->
-                val progress = series.progress ?: return@mapNotNull null
-                val dismissal = dismissalOf[series.ref]
-                // The first is when the series was last played or marked, Unwatched marks included.
-                val touchedAt = series.positions.first().updatedAtMillis
-                if (dismissal != null && stillDismissed(dismissal, touchedAt)) return@mapNotNull null
-                seriesCard(progress, positionOf)?.let { Played(it, placedAt(it, progress.position)) }
-            }
+        val candidates = played.series.mapNotNull { series ->
+            val progress = series.progress ?: return@mapNotNull null
+            val dismissal = dismissalOf[series.ref]
+            // The first is when the series was last played or marked, Unwatched marks included.
+            val touchedAt = series.positions.first().updatedAtMillis
+            if (dismissal != null && stillDismissed(dismissal, touchedAt)) return@mapNotNull null
+            val card = seriesCard(progress, positionOf)
+            val placed = card?.let { Played(it, placedAt(it, progress.position)) }
+            SeriesCandidate(series.ref, progress.position.updatedAtMillis, placed)
+        }
+        return withoutOvertaken(candidates, seriesTitleOf)
             .sortedByDescending { it.playedAtMillis }
             .take(IN_PROGRESS_LIMIT)
     }
@@ -982,11 +884,11 @@ private val PlaybackPosition.movieId: Long? get() = (MediaKey.parse(mediaKey) as
 
 // The id settles episodes a provider numbers the same, which would otherwise fall in whatever order
 // the query returned them, so "the episode after this one" could change between reads.
-private val EPISODE_ORDER = compareBy<Episode>({ it.season }, { it.episodeNumber }, { it.id })
+internal val EPISODE_ORDER = compareBy<Episode>({ it.season }, { it.episodeNumber }, { it.id })
 
 // What an episode's stored key starts with, for matching in SQL and in bulk; MediaKey owns the form.
-private const val EPISODE_PREFIX = "${MediaKey.EPISODE}:"
-private const val MOVIE_PREFIX = "${MediaKey.MOVIE}:"
+internal const val EPISODE_PREFIX = "${MediaKey.EPISODE}:"
+internal const val MOVIE_PREFIX = "${MediaKey.MOVIE}:"
 private const val IN_PROGRESS_LIMIT = 30
 
 /** How many of the titles a Profile played last decide which genre rows lead. */
@@ -999,7 +901,7 @@ private const val WATCHED_FRACTION = 0.93
 private const val MIN_SAVED_MILLIS = 5_000L
 
 /** [mediaKey]'s row once marked: a mark says nothing of how far it was played, so that is kept. */
-private fun markedPosition(
+internal fun markedPosition(
     profileId: Long,
     mediaKey: String,
     existing: PlaybackPosition?,
@@ -1013,6 +915,12 @@ private fun markedPosition(
     updatedAtMillis = atMillis,
     mark = mark,
 )
+
+/** A film's status from its Versions' positions: Watched when any is, else as the one touched most recently has it. */
+internal fun filmStatusAcross(versions: List<PlaybackPosition>): WatchStatus {
+    val statuses = versions.sortedByDescending { it.updatedAtMillis }.map(::statusOf)
+    return statuses.firstOrNull { it == WatchStatus.Watched } ?: statuses.firstOrNull() ?: WatchStatus.Unwatched
+}
 
 internal fun statusOf(pos: PlaybackPosition): WatchStatus = when (pos.mark) {
     HandMark.WATCHED -> WatchStatus.Watched
