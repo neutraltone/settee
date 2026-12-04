@@ -424,7 +424,9 @@
     <string name="help_qr_desc">คิวอาร์โค้ดของหน้าช่วยเหลือนี้</string>
     <string name="error_torrents_off">ทอร์เรนต์ปิดอยู่ เปิดได้ที่ การตั้งค่า ส่วนเสริม เพื่อเล่นรายการเหล่านี้</string>
     <string name="error_torrent_nobody_sharing">ตอนนี้ไม่มีใครแชร์ทอร์เรนต์นี้ จึงเล่นไม่ได้ เลือกสตรีมอื่น</string>
-    <string name="error_torrent_no_space">พื้นที่ว่างไม่พอสำหรับเล่นทอร์เรนต์นี้ เลือกสตรีมที่เล็กกว่า หรือเพิ่มพื้นที่ว่าง</string>
+    <string name="error_torrent_no_space_tv">ทีวีเครื่องนี้เต็มเกินกว่าจะเล่นทอร์เรนต์นี้ได้ ล้างพื้นที่บางส่วน แล้วลองอีกครั้ง</string>
+    <string name="error_torrent_no_space_device">อุปกรณ์นี้เต็มเกินกว่าจะเล่นทอร์เรนต์นี้ได้ ล้างพื้นที่บางส่วน แล้วลองอีกครั้ง</string>
+    <string name="vod_addon_needs_space">อุปกรณ์นี้ต้องมีพื้นที่ว่าง %s เพื่อเล่นทอร์เรนต์ที่เป็นสีเทา</string>
     <string name="error_torrent_timed_out">ทอร์เรนต์นี้พบคนที่แชร์อยู่ แต่เริ่มไม่ทันเวลา ลองอีกครั้ง หรือเลือกสตรีมอื่น</string>
     <string name="error_torrent_unsupported">ทอร์เรนต์ต้องใช้ Android 8.0 ขึ้นไป เลือกสตรีมที่ไม่ใช่ทอร์เรนต์</string>
     <string name="error_torrent_failed">ทอร์เรนต์หยุดเพราะปัญหาของตัวเอง ลองอีกครั้ง หรือเลือกสตรีมอื่น</string>

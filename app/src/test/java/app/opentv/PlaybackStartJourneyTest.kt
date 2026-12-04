@@ -13,7 +13,11 @@ import app.opentv.core.ReportedSource
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.Playable
 import app.opentv.player.PlayerController
+import app.opentv.player.torrent.FakeTorrentEngine
+import app.opentv.player.torrent.TorrentRequest
+import app.opentv.player.torrent.uri
 import com.google.common.truth.Truth.assertThat
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.delay
 import org.junit.After
 import org.junit.Test
@@ -60,5 +64,33 @@ class PlaybackStartJourneyTest {
         channelTakingToStart(500)
 
         assertThat(slow).isEmpty()
+    }
+
+    @Test
+    fun `a torrent's wait counts as waiting, but not finding what to play`() {
+        val clock = AtomicLong(1_000_000)
+        val timer = JourneyTimer(now = clock::get, slow = { slow += it })
+        players.journeys = timer
+        val engine = FakeTorrentEngine(ByteArray(64))
+        val controller = players.realSourceController(torrentEngine = engine, resolve = { key ->
+            clock.addAndGet(5_000)
+            Playable.Ready(key, TORRENT.uri, "", "Film", isLive = false, torrent = TORRENT)
+        })
+        controller.play(PlayerController.Request(MediaKey.Movie(1)), debounce = false)
+        players.until { engine.opening }
+        clock.addAndGet(20_000)
+        engine.becomeReady()
+        engine.awaitBlockedRead()
+        clock.addAndGet(30_000)
+        // Robolectric decodes nothing, so no first frame ends it.
+        timer.end(JourneyTimer.Journey.PLAYBACK_START)
+        controller.release()
+
+        assertThat(slow.single().ownMillis).isEqualTo(5_000)
+        assertThat(slow.single().networkMillis).isEqualTo(50_000)
+    }
+
+    private companion object {
+        val TORRENT = TorrentRequest("0123456789abcdef0123456789abcdef01234567", fileIndex = 0)
     }
 }

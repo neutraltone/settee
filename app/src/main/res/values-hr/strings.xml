@@ -426,7 +426,9 @@
     <string name="help_qr_desc">QR kod ove stranice pomoći</string>
     <string name="error_torrents_off">Torrenti su isključeni. Uključite ih u Postavke, Dodaci, da biste ih reproducirali.</string>
     <string name="error_torrent_nobody_sharing">Trenutačno nitko ne dijeli ovaj torrent pa se ne može reproducirati. Odaberite drugi stream.</string>
-    <string name="error_torrent_no_space">Nema dovoljno slobodnog prostora za ovaj torrent. Odaberite manji stream ili oslobodite prostor.</string>
+    <string name="error_torrent_no_space_tv">Ovaj televizor je prepun za reprodukciju ovog torrenta. Oslobodite malo prostora pa pokušajte ponovno.</string>
+    <string name="error_torrent_no_space_device">Ovaj uređaj je prepun za reprodukciju ovog torrenta. Oslobodite malo prostora pa pokušajte ponovno.</string>
+    <string name="vod_addon_needs_space">Ovom uređaju treba %s slobodnog prostora za reprodukciju zasivljenih torrenta.</string>
     <string name="error_torrent_timed_out">Torrent je pronašao ljude koji ga dijele, ali se nije pokrenuo na vrijeme. Pokušajte ponovno ili odaberite drugi stream.</string>
     <string name="error_torrent_unsupported">Torrenti trebaju Android 8.0 ili noviji. Odaberite stream koji nije torrent.</string>
     <string name="error_torrent_failed">Torrent se zaustavio zbog vlastite greške. Pokušajte ponovno ili odaberite drugi stream.</string>

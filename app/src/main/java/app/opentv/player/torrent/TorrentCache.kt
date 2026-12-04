@@ -25,14 +25,10 @@ class TorrentCache(
         dir.mkdirs()
     }
 
-    /**
-     * Whether a file of [fileSize] bytes can be played. Pieces are never evicted while a torrent
-     * plays (libtorrent has no call to drop a verified piece), so the whole file has to fit, under
-     * the cache cap and without eating into the space kept free for the system.
-     */
-    fun roomFor(fileSize: Long): Boolean = fileSize <= room()
+    /** The room a torrent has right now, for deciding what can play. */
+    fun space() = TorrentSpace(room(), config)
 
-    /** The biggest file [roomFor] would take right now, in bytes. */
+    /** How many bytes of pieces may be held right now: what's free, less what's kept free, up to the cap. */
     fun room(): Long {
         dir.mkdirs()
         val usable = freeBytes(dir) - config.keepFreeBytes
@@ -45,5 +41,36 @@ class TorrentCache(
     companion object {
         /** The torrent cache inside the app's [cacheDir]. */
         fun dirIn(cacheDir: File): File = File(cacheDir, "torrents")
+    }
+}
+
+/**
+ * What can play in [room] bytes. A film plays if it fits, or if the room covers the window held around
+ * the viewer, which is all that's kept of a bigger one (ADR 0014).
+ */
+data class TorrentSpace(val room: Long, private val config: TorrentEngineConfig) {
+    /** Whether the whole film can be kept. */
+    fun fits(fileSize: Long): Boolean = fileSize <= room
+
+    fun plays(fileSize: Long, pieceLength: Long = UNKNOWN_PIECE_LENGTH): Boolean =
+        fits(fileSize) || room >= config.window.space(pieceLength)
+
+    /** The free space the box must have before a film plays. */
+    fun freeNeeded(fileSize: Long, pieceLength: Long = UNKNOWN_PIECE_LENGTH): Long =
+        minOf(fileSize, config.window.space(pieceLength)) + config.keepFreeBytes
+
+    /**
+     * The free space a film already playing needs: all of it if it's [keptWhole], even where the window alone
+     * would need less, since which of the two was settled when it started.
+     */
+    fun freeNeededToPlay(fileSize: Long, pieceLength: Long, keptWhole: Boolean): Long =
+        (if (keptWhole) fileSize else config.window.space(pieceLength)) + config.keepFreeBytes
+
+    /** The free space that lets any film play, when its pieces are of a usual size. */
+    val freeNeededForAny: Long get() = freeNeeded(Long.MAX_VALUE)
+
+    private companion object {
+        /** An add-on doesn't say; most are well under the size that would raise the space needed. */
+        const val UNKNOWN_PIECE_LENGTH = 0L
     }
 }

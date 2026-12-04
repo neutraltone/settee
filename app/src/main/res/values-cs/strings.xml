@@ -427,7 +427,9 @@
     <string name="help_qr_desc">QR kód této stránky nápovědy</string>
     <string name="error_torrents_off">Torrenty jsou vypnuté. Zapněte je v Nastavení, Doplňky, abyste je mohli přehrát.</string>
     <string name="error_torrent_nobody_sharing">Tento torrent teď nikdo nesdílí, takže ho nelze přehrát. Vyberte jiný stream.</string>
-    <string name="error_torrent_no_space">Na přehrání tohoto torrentu není dost volného místa. Vyberte menší stream nebo uvolněte místo.</string>
+    <string name="error_torrent_no_space_tv">Tato televize je příliš plná na přehrání tohoto torrentu. Uvolněte místo a zkuste to znovu.</string>
+    <string name="error_torrent_no_space_device">Toto zařízení je příliš plné na přehrání tohoto torrentu. Uvolněte místo a zkuste to znovu.</string>
+    <string name="vod_addon_needs_space">K přehrání zašedlých torrentů potřebuje toto zařízení %s volného místa.</string>
     <string name="error_torrent_timed_out">Tento torrent našel lidi, kteří ho sdílejí, ale nespustil se včas. Zkuste to znovu nebo vyberte jiný stream.</string>
     <string name="error_torrent_unsupported">Torrenty potřebují Android 8.0 nebo novější. Vyberte stream, který není torrent.</string>
     <string name="error_torrent_failed">Torrent se zastavil kvůli vlastní chybě. Zkuste to znovu nebo vyberte jiný stream.</string>

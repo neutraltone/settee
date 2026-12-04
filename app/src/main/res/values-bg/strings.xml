@@ -425,7 +425,9 @@
     <string name="help_qr_desc">QR код за тази помощна страница</string>
     <string name="error_torrents_off">Торентите са изключени. Включете ги от Настройки, Добавки, за да пуснете тези.</string>
     <string name="error_torrent_nobody_sharing">В момента никой не споделя този торент, така че не може да се пусне. Изберете друг поток.</string>
-    <string name="error_torrent_no_space">Няма достатъчно свободно място за този торент. Изберете по-малък поток или освободете място.</string>
+    <string name="error_torrent_no_space_tv">Този телевизор е твърде пълен, за да възпроизведе този торент. Освободете място и опитайте отново.</string>
+    <string name="error_torrent_no_space_device">Това устройство е твърде пълно, за да възпроизведе този торент. Освободете място и опитайте отново.</string>
+    <string name="vod_addon_needs_space">На това устройство му трябват %s свободно място, за да възпроизведе торентите в сиво.</string>
     <string name="error_torrent_timed_out">Торентът откри хора, които го споделят, но не тръгна навреме. Опитайте отново или изберете друг поток.</string>
     <string name="error_torrent_unsupported">Торентите изискват Android 8.0 или по-нов. Изберете поток, който не е торент.</string>
     <string name="error_torrent_failed">Торентът спря заради собствен проблем. Опитайте отново или изберете друг поток.</string>

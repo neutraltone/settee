@@ -433,7 +433,7 @@ ever stops publishing, building `decoder_ffmpeg` in CI is the fallback.
 
 ### Torrents play through the engine, not a local server
 
-An add-on's torrent (#670, ADR 0012) reaches the player as an ordinary `MediaKey.AddonStream` whose
+An add-on's torrent (#670, ADR 0014) reaches the player as an ordinary `MediaKey.AddonStream` whose
 link is a magnet link, the file to play as its `so`, so it travels through routes, carry-on and the
 error panel exactly as a web link does. `PlaybackSources` hands it on as a `Playable.Ready` carrying its
 `TorrentRequest`, and refuses it while the Torrents switch is off. The film and episode player's
@@ -448,6 +448,12 @@ Turning Torrents off stops it too (`ServiceLocator.torrentEngine`), and leftover
 next start (`OpenTvApp`). A torrent has no restarts by itself. The engine has its own limit on finding
 people and its file list, and the player one of 3 minutes on it playing (`StartUpWatch`), which stops it; its failures (`TorrentFailedException`) have their
 own sentences, Pick another stream and, but on a device that can't run it, Try again.
+
+A film that fits in the free space is kept whole, and the rest of it is fetched after the window. Of a bigger one, only a window around the viewer is, and
+the parts farthest from it are deleted once more is held than the window needs (ADR 0014); skipping back to one
+fetches it again, and the player says so. The engine is `AnacrolixEngine`, over the Go code in `torrentlib/`,
+whose rules on what to keep, delete and fetch first (`torrentlib/window`) are tested without a network.
+Until #713, a `.pr` build can run `LibtorrentEngine` instead (`TorrentEngineChoice.kt`).
 
 ### Retries are tuned for IPTV, not for CDNs
 

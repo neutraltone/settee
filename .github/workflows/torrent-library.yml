@@ -1,0 +1,137 @@
+name: Torrent library
+
+# Builds the torrent library (torrentlib/, ADR 0014) once per change to its code and attaches it to a
+# pre-release, which the app's build downloads (docs/RELEASING.md). On any branch, so that a PR's Go
+# code is built before it merges.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'torrentlib/**'
+      - '.github/workflows/torrent-library.yml'
+  # A fork's push doesn't run here, so its PR is tested and built, but never published.
+  pull_request:
+    paths:
+      - 'torrentlib/**'
+      - '.github/workflows/torrent-library.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build
+    # A PR from this repo is covered by its push.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      published: ${{ steps.version.outputs.published }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: torrentlib/go.mod
+          cache-dependency-path: torrentlib/go.sum
+
+      - name: Go tests
+        run: torrentlib/build.sh --test
+
+      # A version is never built twice: a second build could differ in its bytes, and the app checks
+      # those. Anything but a clear yes or no from GitHub stops the run.
+      - name: Is this code already published?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(tools/torrentlib/version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          url="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/torrentlib-$version"
+          code="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "$url")"
+          case "$code" in
+            200) published=true ;;
+            404) published=false ;;
+            *) echo "::error::GitHub answered $code for $url"; exit 1 ;;
+          esac
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+          echo "torrentlib-$version, already published: $published" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 17
+        if: steps.version.outputs.published == 'false'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the AAR
+        if: steps.version.outputs.published == 'false'
+        run: |
+          ndk="$(torrentlib/build.sh --ndk)"
+          if [ ! -d "$ANDROID_HOME/ndk/$ndk" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+          fi
+          mkdir -p dist
+          torrentlib/build.sh dist/torrentlib.aar
+          ls -l dist/torrentlib.aar
+          unzip -lv dist/torrentlib.aar
+
+      - uses: actions/upload-artifact@v7
+        if: steps.version.outputs.published == 'false'
+        with:
+          name: torrentlib
+          path: dist/torrentlib.aar
+          if-no-files-found: error
+
+  # A job of its own, so the library's code and its build tools never run with a token that can write.
+  publish:
+    name: Publish pre-release
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.published == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Two branches with the same code publish one after the other, so the second finds it done.
+    concurrency:
+      group: torrentlib-${{ needs.build.outputs.version }}
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: torrentlib
+
+      # The tag has no 1.2.3 in it, so release-please can't take it for one of its own. The release
+      # stays a draft until its file is uploaded, so nobody sees it half made. It never replaces one.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: torrentlib-${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already published."
+            exit 0
+          fi
+          sha256="$(sha256sum torrentlib.aar | cut -d' ' -f1)"
+          {
+            echo "The torrent library Settee's build downloads. Not a release of the app."
+            echo "Built from torrentlib/ at ${GITHUB_SHA}."
+            echo
+            echo "For torrentlib.properties:"
+            echo
+            echo '```'
+            echo "version=$VERSION"
+            echo "sha256=$sha256"
+            echo '```'
+          } > notes.md
+          gh release create "$TAG" torrentlib.aar --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Torrent library $VERSION" --notes-file notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"

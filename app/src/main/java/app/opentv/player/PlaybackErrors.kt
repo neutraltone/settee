@@ -54,7 +54,7 @@ object PlaybackErrors {
         recordedOn: RecordedOn? = null,
         stream: FailedStream = FailedStream(),
     ): ViewerError {
-        torrentFailureOf(error)?.let { return torrentError(context, it) }
+        torrentFailureOf(error)?.let { return torrentError(context, it, onTelevision) }
         val status = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
         val sentence = recordingSentenceOf(error, recordedOn) ?: sentenceOf(error, onTelevision, stream)
         val worded = ViewerError.of(
@@ -262,17 +262,19 @@ fun anotherStreamOf(error: PlaybackException, key: MediaKey?): MediaKey.Title? =
  * the failure and what the engine said, such as how many people it found, never Media3's code, which for
  * every one of these would be the same unspecified input error.
  */
-private fun torrentError(context: Context, failure: TorrentFailedException): ViewerError = ViewerError.of(
-    context,
-    when (failure.reason) {
-        TorrentFailure.NOBODY_SHARING -> R.string.error_torrent_nobody_sharing
-        TorrentFailure.NOT_ENOUGH_SPACE -> R.string.error_torrent_no_space
-        TorrentFailure.START_TIMED_OUT -> R.string.error_torrent_timed_out
-        TorrentFailure.UNSUPPORTED_DEVICE -> R.string.error_torrent_unsupported
-        TorrentFailure.ENGINE_ERROR -> R.string.error_torrent_failed
-    },
-    ViewerError.detailOf(ErrorWording.codeName(failure.reason.name), failure.detail),
-)
+private fun torrentError(context: Context, failure: TorrentFailedException, onTelevision: Boolean): ViewerError =
+    ViewerError.of(
+        context,
+        when (failure.reason) {
+            TorrentFailure.NOBODY_SHARING -> R.string.error_torrent_nobody_sharing
+            TorrentFailure.NOT_ENOUGH_SPACE ->
+                hardware(onTelevision, R.string.error_torrent_no_space_tv, R.string.error_torrent_no_space_device)
+            TorrentFailure.START_TIMED_OUT -> R.string.error_torrent_timed_out
+            TorrentFailure.UNSUPPORTED_DEVICE -> R.string.error_torrent_unsupported
+            TorrentFailure.ENGINE_ERROR -> R.string.error_torrent_failed
+        },
+        ViewerError.detailOf(ErrorWording.codeName(failure.reason.name), failure.detail),
+    )
 
 /** Another quality is usually another video encoding; audio tends to be the same across them. */
 private fun otherQualityMayPlay(error: PlaybackException, sentence: Int): Boolean = when (sentence) {

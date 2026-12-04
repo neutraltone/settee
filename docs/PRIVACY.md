@@ -50,8 +50,8 @@ device's IP address. Settee also reads each add-on's manifest when you add it, a
 see what it serves. A stream you play comes from wherever the add-on's link points, not from Settee.
 
 **People sharing a torrent**, only with Settings → Add-ons → Torrents on, and only once Settee can play
-torrents. Playing one fetches it from other people sharing the same file, and while it plays, passes
-pieces of it on to them. Every one of them can see your device's IP address and which file it's
+torrents. Playing one fetches it from other people sharing the same file. Settee passes none of it
+on to them. Every one of them can see your device's IP address and which file it's
 fetching. Settee turns Torrents off until you turn them on and asks you first.
 
 [TheIntroDB](https://theintrodb.org) and [IntroDB](https://introdb.app), for when an episode's

@@ -299,6 +299,11 @@ jobs:
         if: steps.changes.outputs.site-only != 'true'
         run: python3 -m unittest discover -s tools/launcher-art
 
+      # Without it, changed Go code would merge while the app kept using the old library.
+      - name: Torrent library is the one built from this code
+        if: steps.changes.outputs.site-only != 'true'
+        run: tools/torrentlib/check-pin.sh
+
   # Always runs: a change to the app or to docs/PRIVACY.md can break the website too.
   site:
     name: Site

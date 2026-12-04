@@ -108,6 +108,19 @@ val syncFfmpegAar =
         into(ffmpegAarDir)
     }
 
+// The torrent library GitHub built (torrentlib/, ADR 0014), so nobody needs Go or the NDK. The file
+// dependency below brings it in.
+val torrentLibrary = torrentLibraryPin(
+    providers.fileContents(rootProject.layout.projectDirectory.file("torrentlib.properties")).asText.get(),
+)
+val fetchTorrentLibrary =
+    tasks.register<FetchTorrentLibrary>("fetchTorrentLibrary") {
+        description = "Downloads the torrent library once and stops the build if its SHA-256 is wrong."
+        url.set(torrentLibrary.url)
+        sha256.set(torrentLibrary.sha256)
+        aar.set(layout.buildDirectory.file("torrentlib/torrentlib.aar"))
+    }
+
 android {
     namespace = "app.opentv"
     // Compose 1.13 needs the 37.1 minor release; `compileSdk = 37` means 37.0 and fails the AAR check.
@@ -129,6 +142,8 @@ android {
         buildConfigField("String", "FFMPEG_DECODER_VERSION", "\"${libs.versions.media3.ffmpeg.get()}\"")
         // Blank here, so debug builds never report; the release build type sets the real one.
         buildConfigField("String", "SENTRY_DSN", "\"\"")
+        // Only a .pr build can switch torrent engines, to compare them (#712); #713 takes this out.
+        buildConfigField("boolean", "TORRENT_ENGINE_SWITCH", "false")
     }
 
     signingConfigs {
@@ -152,6 +167,7 @@ android {
             // could never replace the release install anyway, and on a device it needs telling
             // apart from both that and the debug build. The badge is in src/local (sourceSets).
             if (isLocalRelease) applicationIdSuffix = ".pr"
+            buildConfigField("boolean", "TORRENT_ENGINE_SWITCH", "$isLocalRelease")
             // builtInKey has already refused anything but https://<key>@<host>/<project id>.
             buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
             isMinifyEnabled = true
@@ -450,7 +466,10 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.sentry.android.core)
     implementation(libs.zxing.core)
-    // The torrent engine (ADR 0012, player/torrent). Only its ARM native libraries are packaged.
+    // The torrent engine (ADR 0014, player/torrent), ARM only.
+    implementation(files(fetchTorrentLibrary.flatMap { it.aar }))
+    // The one before it, only so a test build can compare them (#712, #713). Only its
+    // ARM native libraries are packaged.
     implementation(libs.jlibtorrent.android)
     // Installs the baseline profile on a sideloaded APK, which no app store does for us: on the
     // first run, or at the next background dexopt (docs/PERFORMANCE.md).

@@ -429,7 +429,9 @@
     <string name="help_qr_desc">رمز QR لصفحة المساعدة هذه</string>
     <string name="error_torrents_off">التورنت متوقف. شغّله من الإعدادات، الإضافات، لتشغيل هذه.</string>
     <string name="error_torrent_nobody_sharing">لا أحد يشارك هذا التورنت الآن، لذا لا يمكن تشغيله. اختر بثًا آخر.</string>
-    <string name="error_torrent_no_space">لا توجد مساحة فارغة كافية لتشغيل هذا التورنت. اختر بثًا أصغر، أو أفرغ بعض المساحة.</string>
+    <string name="error_torrent_no_space_tv">هذا التلفاز ممتلئ جدًا ولا يمكنه تشغيل هذا التورنت. أفرغ بعض المساحة، ثم حاول مرة أخرى.</string>
+    <string name="error_torrent_no_space_device">هذا الجهاز ممتلئ جدًا ولا يمكنه تشغيل هذا التورنت. أفرغ بعض المساحة، ثم حاول مرة أخرى.</string>
+    <string name="vod_addon_needs_space">يحتاج هذا الجهاز إلى %s من المساحة الفارغة لتشغيل التورنت المظلّل بالرمادي.</string>
     <string name="error_torrent_timed_out">عثر هذا التورنت على أشخاص يشاركونه، لكنه لم يبدأ في الوقت المناسب. حاول مرة أخرى، أو اختر بثًا آخر.</string>
     <string name="error_torrent_unsupported">تحتاج ملفات التورنت إلى Android 8.0 أو أحدث لتشغيلها. اختر بثًا ليس تورنت.</string>
     <string name="error_torrent_failed">توقف التورنت بسبب خلل فيه. حاول مرة أخرى، أو اختر بثًا آخر.</string>

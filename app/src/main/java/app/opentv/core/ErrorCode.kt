@@ -80,7 +80,7 @@ enum class ErrorCode(@AnyRes vararg val sentences: Int) {
 
     // Torrents.
     T1(R.string.error_torrent_nobody_sharing),
-    T2(R.string.error_torrent_no_space),
+    T2(R.string.error_torrent_no_space_tv, R.string.error_torrent_no_space_device),
     T3(R.string.error_torrent_timed_out),
     T4(R.string.error_torrent_unsupported),
     T5(R.string.error_torrent_failed),
