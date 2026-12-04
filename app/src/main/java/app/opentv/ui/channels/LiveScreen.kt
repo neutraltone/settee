@@ -61,7 +61,7 @@ import app.opentv.data.repo.CategoryGroup
 import app.opentv.data.repo.MediaKey
 import app.opentv.player.PlayerController
 import app.opentv.ui.ChannelsViewModel
-import app.opentv.ui.HelpActionButton
+import app.opentv.ui.HelpButton
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.LocalShellCovered
 import app.opentv.ui.ProviderFailure
@@ -532,7 +532,7 @@ private fun LoadFailed(failure: ProviderFailure?, onRetry: () -> Unit, onEditPro
             ActionButton(stringResource(R.string.common_try_again), onRetry, Modifier.focusRequester(tryAgain))
             ActionButton(stringResource(R.string.guide_edit_provider), onEditProvider)
             ReportButton(report, returnTo = tryAgain)
-            HelpActionButton(error)
+            HelpButton(error)
         }
     }
 }

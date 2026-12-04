@@ -48,3 +48,25 @@ fun PillButton(
         }
     }
 }
+
+/**
+ * A button for an aside, such as Help: [icon] and [label] in Quiet text with no fill behind them, so
+ * it doesn't compete with the buttons that act. With the Highlight it's an ordinary coral button.
+ * Every button needs a resting fill to read as one, except this: its icon says it can be pressed.
+ */
+@Composable
+fun QuietButton(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    HighlightSurface(onClick = onClick, style = HighlightStyle.QuietButton, modifier = modifier) { highlighted ->
+        val colour = if (highlighted) SetteeColors.OnAccent else SetteeColors.QuietText
+        Row(
+            // 8 dp, not a button's 10: the icon is taller than a line of text, and with the Highlight this
+            // has to be the same height as the buttons beside it.
+            Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, tint = colour, modifier = Modifier.size(20.dp))
+            Text(label, style = SetteeType.Body, color = colour, maxLines = 1)
+        }
+    }
+}

@@ -9,6 +9,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,12 +23,11 @@ import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.core.HelpTopic
 import app.opentv.core.ViewerError
-import app.opentv.ui.design.ActionButton
 import app.opentv.ui.design.ListRow
 import app.opentv.ui.design.PanelBody
 import app.opentv.ui.design.PanelRow
 import app.opentv.ui.design.PanelTitle
-import app.opentv.ui.design.PillButton
+import app.opentv.ui.design.QuietButton
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.SidePanel
@@ -35,11 +36,11 @@ import app.opentv.ui.design.Text
 /** Help for [error], always the last of its buttons, so the Highlight starts on the error's own action. */
 @Composable
 fun HelpButton(error: ViewerError, modifier: Modifier = Modifier) =
-    HelpPill(error.helpUrl, R.string.help_error, modifier)
+    QuietHelp(error.helpUrl, R.string.help_error, modifier)
 
 /** Help for what the screen is about. */
 @Composable
-fun HelpButton(topic: HelpTopic, modifier: Modifier = Modifier) = HelpPill(topic.url, topic.description, modifier)
+fun HelpButton(topic: HelpTopic, modifier: Modifier = Modifier) = QuietHelp(topic.url, topic.description, modifier)
 
 /** A screen's [title], with Help for [topic], if there is any, at the other end of its line. */
 @Composable
@@ -49,13 +50,6 @@ fun TitleWithHelp(title: String, topic: HelpTopic?) {
         topic?.let { HelpButton(it) }
     }
 }
-
-/** [HelpButton] in a row of [ActionButton]s, as a `Message` has. */
-@Composable
-fun HelpActionButton(error: ViewerError, modifier: Modifier = Modifier) =
-    WithHelp(error.helpUrl, R.string.help_error) { open ->
-        ActionButton(stringResource(R.string.help_button), open, modifier)
-    }
 
 /** [HelpButton] as the last row of an error's own Side Panel. */
 @Composable
@@ -70,9 +64,10 @@ fun HelpListRow(topic: HelpTopic) = WithHelp(topic.url, topic.description) { ope
 }
 
 @Composable
-private fun HelpPill(url: String, @StringRes description: Int, modifier: Modifier) =
+private fun QuietHelp(url: String, @StringRes description: Int, modifier: Modifier) =
     WithHelp(url, description) { open ->
-        PillButton(stringResource(R.string.help_button), onClick = open, modifier = modifier)
+        // Quiet, not a filled button: Help is an aside to what the screen is for, never its main action.
+        QuietButton(stringResource(R.string.help_button), Icons.AutoMirrored.Outlined.HelpOutline, open, modifier)
     }
 
 /** [button], and over it the panel that its press opens. */

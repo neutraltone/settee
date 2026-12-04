@@ -116,6 +116,13 @@ class HighlightStyle(val resting: HighlightLook, val highlighted: HighlightLook)
         val Button = fill(SetteeShapes.Pill, resting = SetteeColors.Raised)
 
         /**
+         * [QuietButton]: an aside such as Help, beside the buttons that do something. It rests on
+         * nothing, so it doesn't weigh as much as they do, and takes the same coral fill as they do
+         * with the Highlight, so the remote finds it just as easily.
+         */
+        val QuietButton = fill(SetteeShapes.Pill)
+
+        /**
          * The player's seek bar. A coral fill would hide the coral progress, so it takes a Raised
          * fill and the bar grows its thumb.
          */

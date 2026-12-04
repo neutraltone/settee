@@ -7,8 +7,11 @@ package app.opentv
 
 import android.view.KeyEvent
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
@@ -16,12 +19,17 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.requestFocus
 import app.opentv.core.ErrorCode
 import app.opentv.core.HelpTopic
 import app.opentv.core.ViewerError
 import app.opentv.ui.HelpButton
+import app.opentv.ui.design.ActionButton
+import app.opentv.ui.design.ButtonRow
+import app.opentv.ui.design.SetteeColors
+import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,5 +100,33 @@ class HelpTest {
         compose.pressKeyOnPanel(KeyEvent.KEYCODE_DPAD_CENTER)
         compose.waitForIdle()
         compose.helpButton().assertIsFocused()
+    }
+
+    @Test
+    fun `Help rests as quiet words with no fill, and takes the coral Highlight like any button`() {
+        compose.setTvContent {
+            ButtonRow {
+                ActionButton("Try again", onClick = {})
+                HelpButton(ViewerError("The stream stopped.", "HTTP 403", ErrorCode.P12))
+            }
+        }
+        compose.onNodeWithText("Try again").requestFocus()
+
+        assertThat(helpFill()).isEqualTo(SetteeColors.Background)
+        captureScreen("help_button_resting")
+
+        compose.helpButton().requestFocus()
+
+        assertThat(helpFill()).isEqualTo(SetteeColors.Accent)
+        captureScreen("help_button_highlighted")
+    }
+
+    /** What's drawn just inside Help's left end, clear of its icon and words. */
+    private fun helpFill(): Color {
+        compose.waitForIdle()
+        val bounds = compose.helpButton().fetchSemanticsNode().boundsInRoot
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        // A fifth of its height in from the left: inside the pill, before the icon starts.
+        return pixels[(bounds.left + bounds.height / 5).toInt(), bounds.center.y.toInt()]
     }
 }

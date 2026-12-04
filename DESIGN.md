@@ -177,6 +177,7 @@ of glossy tiles, no promotional hero, no badges shouting for attention.
 - Every question opens in a Side Panel down the right, never a dialog in the middle.
 - Two Highlight treatments: a ring and lift on artwork, a solid coral fill on everything list-like.
   One exception: the player's previous, play or pause and next are bare icons that turn coral.
+  Help rests with no fill, a quiet icon and word, and takes the coral fill like any button.
 
 ## Colors
 
@@ -385,14 +386,14 @@ code (such as `P12`), then what kind of failure it was, the status and the forma
 MAC. An error that might be Settee's fault (ADR 0010) is sent as it's shown while crash and error
 reports are on, and the Mushroom line ends " · Sent to Settee". While they're off, a Report pill comes
 after Try again, Provider setup or Back, and opens the Send a report? Side Panel; once it's sent, Report
-goes and the Highlight returns to the error's main action. A Help pill is always last, after Report, and
+goes and the Highlight returns to the error's main action. A quiet Help button is always last, after Report, and
 opens a Side Panel with the problem's page as a QR code and an address. Where the error's own action is a
 list row, Report and then Help are Down from it.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** build from `ui/design` and Compose foundation: `HighlightSurface`, `PillButton`, `Pill`,
+- **Do** build from `ui/design` and Compose foundation: `HighlightSurface`, `PillButton`, `QuietButton`, `Pill`,
   `ListRow`, `ArtCard`, `SidePanel`, `ScreenFrame`, `AerialTv`, `SkeletonShelf`, `SkeletonGrid`,
   `SkeletonGuide`, `ErrorMessage`.
 - **Do** make every new element reachable and obvious with a D-pad. If it can take the Highlight, it

@@ -62,7 +62,7 @@ import app.opentv.data.repo.TitleCover
 import app.opentv.ui.Backdrop
 import app.opentv.ui.ErrorReporting
 import app.opentv.ui.ExpectedRows
-import app.opentv.ui.HelpActionButton
+import app.opentv.ui.HelpButton
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.ReportButton
 import app.opentv.ui.ResumeItem
@@ -647,7 +647,7 @@ internal fun EmptyBrowse(empty: VodEmpty) {
                 )
                 ActionButton(stringResource(R.string.guide_edit_provider), empty.onEditProvider)
                 ReportButton(empty.report, returnTo = tryAgain)
-                HelpActionButton(empty.reason)
+                HelpButton(empty.reason)
             }
         }
         is VodEmpty.WayForward -> Message(empty.body, title = empty.title) {

@@ -122,7 +122,7 @@ private fun CantOpen(
                     onClick = { checks++ },
                     modifier = Modifier.focusRequester(button),
                 )
-                HelpActionButton(said)
+                HelpButton(said)
             }
         }
     }
