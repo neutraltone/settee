@@ -1,6 +1,6 @@
 # Torrents play through libtorrent, via FrostWire's jlibtorrent
 
-_The choice of library is superseded by ADR 0014. The app still ships libtorrent until #698 lands, and the other decisions below stay._
+_The choice of library is superseded by ADR 0014. Torrents play through anacrolix since #698. libtorrent was removed from the app in #713. The other decisions below stay._
 
 Torrent streams from add-ons are to play inside Settee (#665), so Settee needs a BitTorrent library (#669). It has to be maintained, let a player fetch the pieces under its read position first (piece priorities or deadlines, and sequential download), run on the Android versions Settee supports, carry a licence a GPL-3.0 app can ship, and come with native libraries for the ARM ABIs Fire TV and phones use. We chose **libtorrent (rasterbar) through FrostWire's Java bindings, `com.frostwire:jlibtorrent-android` 2.1.2.1** (released 2026-11-13, on libtorrent 2.1.2). Playback depends only on the `TorrentEngine` interface (`player/torrent`); `LibtorrentEngine` is the one class that imports the library.
 
@@ -42,5 +42,5 @@ Stored uncompressed instead, the APK was 39,410,075 B (31.7 MB added).
 
 - #670's `DataSource` and its tests use `TorrentEngine` and the test fake (`FakeTorrentEngine`), never the library.
 - `UNSUPPORTED_DEVICE` needs a sentence of its own in #670, beside nobody sharing, not enough space and didn't start in time.
-- Pieces aren't evicted while a torrent plays (libtorrent has no call to drop a verified piece), so the whole file must fit under the piece cache cap and the free space less what's kept back. The stream picker leaves out a torrent whose add-on says it's bigger, counting them on a line with the room there is (`TorrentCache.room`); one whose size nobody said can still be picked, and fails with `NOT_ENOUGH_SPACE` before it starts. ADR 0013 plays bigger files through two copies that take turns (#686).
+- libtorrent can't drop a verified piece, so in `LibtorrentEngine` the whole file must fit under the piece cache cap and the free space less what's kept back; otherwise it fails with `NOT_ENOUGH_SPACE` before it starts. anacrolix can drop one, so a bigger film plays too (ADR 0014). The stream picker goes by anacrolix: it greys a torrent only when neither the film nor the window fits. One whose size nobody said can still be picked.
 - Moving to another library means a new `TorrentEngine` implementation and a new ADR; nothing outside `LibtorrentEngine` changes.

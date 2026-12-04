@@ -57,6 +57,10 @@
 -dontwarn org.ietf.jgss.**
 -dontwarn javax.security.**
 
+# The torrent library (ADR 0014): its native code finds these classes, methods and fields by name.
+-keep class go.** { *; }
+-keep class app.opentv.torrentlib.** { *; }
+
 # The detail line under an error names the exception's type (ErrorWording.codeOf, docs/ERRORS.md),
 # so throwables keep their class names; renamed, "UnknownHost" would read as "c".
 -keepnames class * extends java.lang.Throwable

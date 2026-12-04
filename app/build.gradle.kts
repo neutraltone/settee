@@ -108,6 +108,19 @@ val syncFfmpegAar =
         into(ffmpegAarDir)
     }
 
+// The torrent library GitHub built (torrentlib/, ADR 0014), so nobody needs Go or the NDK. The file
+// dependency below brings it in.
+val torrentLibrary = torrentLibraryPin(
+    providers.fileContents(rootProject.layout.projectDirectory.file("torrentlib.properties")).asText.get(),
+)
+val fetchTorrentLibrary =
+    tasks.register<FetchTorrentLibrary>("fetchTorrentLibrary") {
+        description = "Downloads the torrent library once and stops the build if its SHA-256 is wrong."
+        url.set(torrentLibrary.url)
+        sha256.set(torrentLibrary.sha256)
+        aar.set(layout.buildDirectory.file("torrentlib/torrentlib.aar"))
+    }
+
 android {
     namespace = "app.opentv"
     // Compose 1.13 needs the 37.1 minor release; `compileSdk = 37` means 37.0 and fails the AAR check.
@@ -129,6 +142,8 @@ android {
         buildConfigField("String", "FFMPEG_DECODER_VERSION", "\"${libs.versions.media3.ffmpeg.get()}\"")
         // Blank here, so debug builds never report; the release build type sets the real one.
         buildConfigField("String", "SENTRY_DSN", "\"\"")
+        // Only a .pr build logs the torrent engine's readings (docs/PERFORMANCE.md, "Torrent engine").
+        buildConfigField("boolean", "TORRENT_READINGS", "false")
     }
 
     signingConfigs {
@@ -152,6 +167,7 @@ android {
             // could never replace the release install anyway, and on a device it needs telling
             // apart from both that and the debug build. The badge is in src/local (sourceSets).
             if (isLocalRelease) applicationIdSuffix = ".pr"
+            buildConfigField("boolean", "TORRENT_READINGS", "$isLocalRelease")
             // builtInKey has already refused anything but https://<key>@<host>/<project id>.
             buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
             isMinifyEnabled = true
@@ -201,21 +217,18 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
         jniLibs {
-            // The torrent engine's native library is 14-17 MB a copy. Only the ARM ABIs that Fire TV and
-            // phones use are kept (ADR 0012): an x86_64 copy for the emulator isn't worth its size, as
-            // this Mac's emulators are arm64 and Robolectric never loads it. An x86 device or emulator
-            // gets TorrentFailure.UNSUPPORTED_DEVICE. Not abiFilters, which would drop the x86 builds of
-            // AndroidX's own small libraries with it.
-            // FFmpeg's audio decoder (#685) the same way: ARM only, so an x86 device simply has no fallback.
+            // FFmpeg's audio decoder (#685): only the ARM ABIs that Fire TV and phones use are kept, so an
+            // x86 device simply has no fallback. Not abiFilters, which would drop the x86 builds of
+            // AndroidX's own small libraries with it. The torrent library is built for ARM only
+            // (torrentlib/build.sh), so an x86 device gets TorrentFailure.UNSUPPORTED_DEVICE.
             excludes += setOf(
-                "lib/x86/libjlibtorrent.so",
-                "lib/x86_64/libjlibtorrent.so",
                 "lib/x86/libffmpegJNI.so",
                 "lib/x86_64/libffmpegJNI.so",
             )
-            // Compressed, and extracted at install. Stored uncompressed (AGP's default) the APK carried
-            // both ABIs' 31.6 MB as they are, and the box keeps the whole APK; compressed, the download
-            // is far smaller and only the box's own ABI is extracted, so it takes less space too.
+            // Compressed, and extracted at install. Stored uncompressed (AGP's default) the APK would carry
+            // the torrent library's two ABIs, 27 MB, as they are, and the box keeps the whole APK;
+            // compressed, the download is far smaller and only the box's own ABI is extracted, so it takes
+            // less space too.
             useLegacyPackaging = true
         }
     }
@@ -450,8 +463,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.sentry.android.core)
     implementation(libs.zxing.core)
-    // The torrent engine (ADR 0012, player/torrent). Only its ARM native libraries are packaged.
-    implementation(libs.jlibtorrent.android)
+    // The torrent engine (ADR 0014, player/torrent), ARM only.
+    implementation(files(fetchTorrentLibrary.flatMap { it.aar }))
     // Installs the baseline profile on a sideloaded APK, which no app store does for us: on the
     // first run, or at the next background dexopt (docs/PERFORMANCE.md).
     implementation(libs.androidx.profileinstaller)

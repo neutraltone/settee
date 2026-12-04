@@ -425,7 +425,9 @@
     <string name="help_qr_desc">Bu yardım sayfasının QR kodu</string>
     <string name="error_torrents_off">Torrentler kapalı. Bunları oynatmak için Ayarlar, Eklentiler bölümünden açın.</string>
     <string name="error_torrent_nobody_sharing">Şu anda bu torrenti kimse paylaşmıyor, bu yüzden oynatılamıyor. Başka bir yayın seçin.</string>
-    <string name="error_torrent_no_space">Bu torrenti oynatmak için yeterli boş alan yok. Daha küçük bir yayın seçin veya yer açın.</string>
+    <string name="error_torrent_no_space_tv">Bu televizyon bu torrenti oynatamayacak kadar dolu. Biraz yer açıp tekrar deneyin.</string>
+    <string name="error_torrent_no_space_device">Bu cihaz bu torrenti oynatamayacak kadar dolu. Biraz yer açıp tekrar deneyin.</string>
+    <string name="vod_addon_needs_space">Gri görünen torrentleri oynatmak için bu cihazda %s boş alan gerekiyor.</string>
     <string name="error_torrent_timed_out">Bu torrent paylaşan kişiler buldu ama zamanında başlamadı. Yeniden deneyin veya başka bir yayın seçin.</string>
     <string name="error_torrent_unsupported">Torrentler için Android 8.0 veya üstü gerekir. Torrent olmayan bir yayın seçin.</string>
     <string name="error_torrent_failed">Torrent kendi sorunu yüzünden durdu. Yeniden deneyin veya başka bir yayın seçin.</string>

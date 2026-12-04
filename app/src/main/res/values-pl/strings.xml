@@ -427,7 +427,9 @@
     <string name="help_qr_desc">Kod QR tej strony pomocy</string>
     <string name="error_torrents_off">Torrenty są wyłączone. Włącz je w Ustawienia, Dodatki, aby je odtworzyć.</string>
     <string name="error_torrent_nobody_sharing">Nikt teraz nie udostępnia tego torrenta, więc nie można go odtworzyć. Wybierz inny strumień.</string>
-    <string name="error_torrent_no_space">Brakuje wolnego miejsca, by odtworzyć ten torrent. Wybierz mniejszy strumień lub zwolnij trochę miejsca.</string>
+    <string name="error_torrent_no_space_tv">Ten telewizor jest zbyt pełny, aby odtworzyć ten torrent. Zwolnij trochę miejsca i spróbuj ponownie.</string>
+    <string name="error_torrent_no_space_device">To urządzenie jest zbyt pełne, aby odtworzyć ten torrent. Zwolnij trochę miejsca i spróbuj ponownie.</string>
+    <string name="vod_addon_needs_space">To urządzenie potrzebuje %s wolnego miejsca, aby odtworzyć wyszarzone torrenty.</string>
     <string name="error_torrent_timed_out">Torrent znalazł osoby, które go udostępniają, ale nie ruszył na czas. Spróbuj ponownie lub wybierz inny strumień.</string>
     <string name="error_torrent_unsupported">Torrenty wymagają Androida 8.0 lub nowszego. Wybierz strumień, który nie jest torrentem.</string>
     <string name="error_torrent_failed">Torrent zatrzymał się z powodu własnego błędu. Spróbuj ponownie lub wybierz inny strumień.</string>

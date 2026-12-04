@@ -425,7 +425,9 @@
     <string name="help_qr_desc">QR-kod för den här hjälpsidan</string>
     <string name="error_torrents_off">Torrenter är avstängda. Slå på dem under Inställningar, Tillägg, för att spela upp dem.</string>
     <string name="error_torrent_nobody_sharing">Ingen delar den här torrenten just nu, så den kan inte spelas upp. Välj en annan ström.</string>
-    <string name="error_torrent_no_space">Det finns inte tillräckligt med ledigt utrymme för den här torrenten. Välj en mindre ström eller frigör utrymme.</string>
+    <string name="error_torrent_no_space_tv">Den här tv:n är för full för att spela upp den här torrenten. Frigör lite utrymme och försök igen.</string>
+    <string name="error_torrent_no_space_device">Den här enheten är för full för att spela upp den här torrenten. Frigör lite utrymme och försök igen.</string>
+    <string name="vod_addon_needs_space">Den här enheten behöver %s ledigt utrymme för att spela upp de grå torrenterna.</string>
     <string name="error_torrent_timed_out">Torrenten hittade personer som delar den, men startade inte i tid. Försök igen eller välj en annan ström.</string>
     <string name="error_torrent_unsupported">Torrenter kräver Android 8.0 eller senare. Välj en ström som inte är en torrent.</string>
     <string name="error_torrent_failed">Torrenten stannade på grund av ett eget fel. Försök igen eller välj en annan ström.</string>

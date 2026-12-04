@@ -425,7 +425,9 @@
     <string name="help_qr_desc">QR-code voor deze helppagina</string>
     <string name="error_torrents_off">Torrents staan uit. Zet ze aan bij Instellingen, Add-ons, om deze af te spelen.</string>
     <string name="error_torrent_nobody_sharing">Niemand deelt deze torrent op dit moment, dus hij kan niet worden afgespeeld. Kies een andere stream.</string>
-    <string name="error_torrent_no_space">Er is niet genoeg vrije ruimte om deze torrent af te spelen. Kies een kleinere stream of maak ruimte vrij.</string>
+    <string name="error_torrent_no_space_tv">Deze tv is te vol om deze torrent af te spelen. Maak wat ruimte vrij en probeer het opnieuw.</string>
+    <string name="error_torrent_no_space_device">Dit apparaat is te vol om deze torrent af te spelen. Maak wat ruimte vrij en probeer het opnieuw.</string>
+    <string name="vod_addon_needs_space">Dit apparaat heeft %s vrije ruimte nodig om de grijze torrents af te spelen.</string>
     <string name="error_torrent_timed_out">Deze torrent vond mensen die hem delen, maar startte niet op tijd. Probeer het opnieuw of kies een andere stream.</string>
     <string name="error_torrent_unsupported">Torrents hebben Android 8.0 of nieuwer nodig. Kies een stream die geen torrent is.</string>
     <string name="error_torrent_failed">De torrent stopte door een eigen fout. Probeer het opnieuw of kies een andere stream.</string>

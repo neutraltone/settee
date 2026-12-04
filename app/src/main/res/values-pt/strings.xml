@@ -426,7 +426,9 @@
     <string name="help_qr_desc">Código QR desta página de ajuda</string>
     <string name="error_torrents_off">Os torrents estão desligados. Ligue-os em Definições, Extras, para os reproduzir.</string>
     <string name="error_torrent_nobody_sharing">Ninguém está partilhando este torrent agora, por isso ele não pode tocar. Escolha outro stream.</string>
-    <string name="error_torrent_no_space">Não há espaço livre suficiente para reproduzir este torrent. Escolha um stream menor ou libere espaço.</string>
+    <string name="error_torrent_no_space_tv">Esta TV está demasiado cheia para reproduzir este torrent. Libere espaço e tente novamente.</string>
+    <string name="error_torrent_no_space_device">Este dispositivo está demasiado cheio para reproduzir este torrent. Libere espaço e tente novamente.</string>
+    <string name="vod_addon_needs_space">Este dispositivo precisa de %s livres para reproduzir os torrents a cinzento.</string>
     <string name="error_torrent_timed_out">Este torrent encontrou pessoas compartilhando, mas não começou a tempo. Tente de novo ou escolha outro stream.</string>
     <string name="error_torrent_unsupported">Torrents precisam do Android 8.0 ou mais recente. Escolha um stream que não seja torrent.</string>
     <string name="error_torrent_failed">O torrent parou por uma falha própria. Tente de novo ou escolha outro stream.</string>

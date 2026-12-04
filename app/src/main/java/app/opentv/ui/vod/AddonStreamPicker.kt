@@ -30,6 +30,7 @@ import androidx.compose.ui.window.Dialog
 import app.opentv.R
 import app.opentv.core.ViewerError
 import app.opentv.data.repo.RankedStream
+import app.opentv.player.torrent.TorrentSpace
 import app.opentv.ui.HelpButton
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
@@ -55,15 +56,15 @@ sealed interface AddonSearch {
      * What the add-ons have offered so far, best first, and whether every one has answered. [failure]
      * says why the first add-on that couldn't be reached couldn't, or is null when every one answered.
      * [torrentsOn] is the Torrents switch, which decides what the line under torrent rows says.
-     * [torrentRoom] is the biggest torrent this device has room for, in bytes, or null when none was
-     * offered; bigger ones are left out of the list and counted on a line instead.
+     * [torrentSpace] is the room this device has for torrents, or null when none was offered; those it
+     * can't play in it are greyed, and a line says how much free space they need.
      */
     data class Results(
         val streams: List<RankedStream>,
         val finished: Boolean,
         val failure: ViewerError? = null,
         val torrentsOn: Boolean = false,
-        val torrentRoom: Long? = null,
+        val torrentSpace: TorrentSpace? = null,
     ) : AddonSearch
 }
 
@@ -149,20 +150,23 @@ fun AddonStreamPicker(
 }
 
 /**
- * What the add-ons have offered: the streams that can be listed, the lines under them, or, with none,
+ * What the add-ons have offered: the streams, the lines under them, or, with none,
  * whether they're still being asked, one couldn't be reached (with [askAgain]) or nothing was found.
  */
 @Composable
 private fun Results(search: AddonSearch.Results, askAgain: () -> Unit, onPick: (RankedStream) -> Unit) {
-    // Left out rather than greyed: no setting makes one fit, so a row would only be something to pass
-    // over, and the line says what there's room for.
-    val (shown, tooBig) = search.streams.partition { it.fits(search.torrentRoom) }
     when {
         search.streams.isNotEmpty() -> {
-            if (shown.isNotEmpty()) StreamList(shown, search.torrentsOn, onPick)
-            val gap = Modifier.padding(top = if (shown.isEmpty()) 0.dp else 12.dp)
-            if (shown.any { !it.pickable(search.torrentsOn) }) QuietLine(R.string.error_torrents_off, gap)
-            if (tooBig.isNotEmpty() && search.torrentRoom != null) TooBigLine(tooBig.size, search.torrentRoom, gap)
+            StreamList(search, onPick)
+            val gap = Modifier.padding(top = 12.dp)
+            val space = search.torrentSpace
+            when {
+                // Alone while the switch is off: that's the first thing to change, whatever else is.
+                !search.torrentsOn && search.streams.any { !search.pickable(it) } ->
+                    QuietLine(R.string.error_torrents_off, gap)
+                space != null && search.streams.any { search.lacksSpace(it) } ->
+                    NeedsSpaceLine(space.freeNeededForAny, gap)
+            }
             if (!search.finished) QuietLine(R.string.vod_addon_still_asking, Modifier.padding(top = 12.dp))
         }
         !search.finished -> QuietLine(R.string.vod_addon_loading)

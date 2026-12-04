@@ -411,13 +411,16 @@
     <string name="about_licence_label">Licence</string>
     <string name="about_source_code">Source code</string>
     <string name="about_licences_label">Licences</string>
-    <string name="about_licences_value">Fonts, FFmpeg and TMDB</string>
+    <string name="about_licences_value">Fonts, FFmpeg, anacrolix/torrent and TMDB</string>
     <string name="licences_title">Licences</string>
     <string name="licences_fonts">Fonts</string>
     <string name="licences_fonts_note">Young Serif and Alegreya Sans, under the SIL Open Font License</string>
     <string name="licences_ffmpeg">FFmpeg</string>
     <string name="licences_ffmpeg_note">Plays sound this device can\'t decode itself. It ships unmodified, under the GNU Lesser General Public License, version 2.1 or later.</string>
     <string name="licences_ffmpeg_source">Source: %1$s, tag v%2$s</string>
+    <string name="licences_torrent">anacrolix/torrent</string>
+    <string name="licences_torrent_note">Fetches torrents. It ships unmodified, under the Mozilla Public License 2.0. The libraries it uses are listed below, each under its own licence.</string>
+    <string name="licences_torrent_source">Source: %1$s, and each library below at the address and version beside its name</string>
     <string name="licences_tmdb">TMDB</string>
     <string name="licences_tmdb_note">TMDB\'s logo in About belongs to TMDB, and is there only to credit it.</string>
 
@@ -870,14 +873,12 @@
         <item quantity="one">%1$d person sharing</item>
         <item quantity="other">%1$d people sharing</item>
     </plurals>
-    <!-- Under the add-on stream list: torrents left out because the whole file wouldn't fit. %2$s is a size such as 2.5 GB. -->
-    <plurals name="vod_addon_too_big">
-        <item quantity="one">%1$d more won\'t fit. This device has room for %2$s.</item>
-        <item quantity="other">%1$d more won\'t fit. This device has room for %2$s.</item>
-    </plurals>
+    <!-- Under the add-on stream list, when torrents are greyed for want of space. %s is a size such as 1.0 GB. -->
+    <string name="vod_addon_needs_space">This device needs %s free to play the greyed torrents.</string>
     <string name="error_torrents_off">Torrents are off. Turn them on in Settings, Add-ons, to play these.</string>
     <string name="error_torrent_nobody_sharing">Nobody is sharing this torrent right now, so it can\'t play. Pick another stream.</string>
-    <string name="error_torrent_no_space">There isn\'t enough free space to play this torrent. Pick a smaller stream, or free up some space.</string>
+    <string name="error_torrent_no_space_tv">This TV is too full to play this torrent. Free up some space, then try again.</string>
+    <string name="error_torrent_no_space_device">This device is too full to play this torrent. Free up some space, then try again.</string>
     <string name="error_torrent_timed_out">This torrent found people sharing it, but didn\'t start in time. Try again, or pick another stream.</string>
     <string name="error_torrent_unsupported">Torrents need Android 8.0 or later to play. Pick a stream that isn\'t a torrent.</string>
     <string name="error_torrent_failed">The torrent stopped with a fault of its own. Try again, or pick another stream.</string>
@@ -891,6 +892,7 @@
         <item quantity="one">Fetching it from %1$d person</item>
         <item quantity="other">Fetching it from %1$d people</item>
     </plurals>
+    <string name="player_torrent_fetching_again">This part was cleared to make room, so it\'s being fetched again.</string>
     <string name="player_torrent_too_slow">It\'s arriving slower than it plays, so it will keep stopping. A smaller copy may play smoothly.</string>
     <string name="error_not_an_addon_tv">That address didn\'t give an add-on. Check it\'s the manifest.json link, and that this TV\'s internet doesn\'t need you to sign in first.</string>
     <string name="error_not_an_addon_device">That address didn\'t give an add-on. Check it\'s the manifest.json link, and that this device\'s internet doesn\'t need you to sign in first.</string>

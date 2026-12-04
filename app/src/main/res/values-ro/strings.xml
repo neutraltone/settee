@@ -426,7 +426,9 @@
     <string name="help_qr_desc">Codul QR al acestei pagini de ajutor</string>
     <string name="error_torrents_off">Torrentele sunt oprite. Pornește-le din Setări, Suplimente, ca să le redai.</string>
     <string name="error_torrent_nobody_sharing">Nimeni nu partajează acest torrent acum, așa că nu poate fi redat. Alege alt stream.</string>
-    <string name="error_torrent_no_space">Nu este destul spațiu liber pentru a reda acest torrent. Alege un stream mai mic sau eliberează spațiu.</string>
+    <string name="error_torrent_no_space_tv">Acest televizor este prea plin pentru a reda acest torrent. Eliberează spațiu, apoi încearcă din nou.</string>
+    <string name="error_torrent_no_space_device">Acest dispozitiv este prea plin pentru a reda acest torrent. Eliberează spațiu, apoi încearcă din nou.</string>
+    <string name="vod_addon_needs_space">Acest dispozitiv are nevoie de %s de spațiu liber pentru a reda torrentele în gri.</string>
     <string name="error_torrent_timed_out">Torrentul a găsit oameni care îl partajează, dar nu a pornit la timp. Încearcă din nou sau alege alt stream.</string>
     <string name="error_torrent_unsupported">Torrentele au nevoie de Android 8.0 sau mai nou. Alege un stream care nu este torrent.</string>
     <string name="error_torrent_failed">Torrentul s-a oprit din cauza unei probleme proprii. Încearcă din nou sau alege alt stream.</string>
