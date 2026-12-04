@@ -63,8 +63,8 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
-import app.opentv.ui.design.rememberPillLabels
 import app.opentv.ui.design.rememberTextHeight
+import app.opentv.ui.design.rememberWholeLabels
 import app.opentv.ui.formatPlaybackTime
 
 /**
@@ -295,7 +295,7 @@ internal fun PlayerControlBar(
             Box(Modifier.height(pillRowHeight)) {
                 if (pillsUp) {
                     PillRow(pills, firstPill = firstPill, up = subtitles) { pill ->
-                        lower.remembered(BarSpot.Pill(pill.label))
+                        lower.remembered(BarSpot.Pill(pill.key))
                     }
                 }
             }
@@ -365,8 +365,8 @@ private fun PlaybackTimes(positionMs: Long, durationMs: Long) {
 }
 
 /**
- * A place on the controls the Highlight can be. Pills go by label, which stays put
- * as others come and go.
+ * A place on the controls the Highlight can be. Pills go by key, which stays put
+ * as others come and go and as a pill's label changes.
  */
 private sealed interface BarSpot {
     data object Start : BarSpot
@@ -383,7 +383,7 @@ private sealed interface BarSpot {
 
     data object Audio : BarSpot
 
-    data class Pill(val label: String) : BarSpot
+    data class Pill(val key: String) : BarSpot
 }
 
 /** Where the Highlight was last on the controls. */
@@ -404,7 +404,7 @@ private class LastHighlight {
         return when {
             lostWith(hasPrevious, hasNext) -> BarSpot.Start
             pill == null -> last
-            pillsUp && pills.any { it.label == pill.label } -> pill
+            pillsUp && pills.any { it.key == pill.key } -> pill
             else -> BarSpot.Start
         }
     }
@@ -422,8 +422,10 @@ private class LastHighlight {
  * The pills, with Up back to the row above ([up]) and the remote kept inside the row's ends. [each]
  * is a pill's own modifier.
  *
- * One row, never scrolled or wrapped (#507): where the labels don't all fit, as in German or Russian
- * at a larger font size, the pills share the width ([rememberPillLabels]).
+ * One row, never scrolled or wrapped (#507), and no label ever cut: where they don't all fit, as in
+ * German or Russian at a larger font size, the pill with the Highlight keeps its whole label and the
+ * longest of the others show their icon alone ([rememberWholeLabels]). It follows the Highlight by
+ * the pill's key, as Record's label changes to Stop under it.
  */
 @Composable
 private fun PillRow(
@@ -432,9 +434,11 @@ private fun PillRow(
     up: FocusRequester,
     each: (PlayerPill) -> Modifier,
 ) {
+    var highlighted by remember { mutableStateOf<String?>(null) }
     BoxWithConstraints {
-        val labels = rememberPillLabels(
+        val labels = rememberWholeLabels(
             pills.map { it.label },
+            highlighted = pills.indexOfFirst { it.key == highlighted }.takeIf { it >= 0 },
             rowWidth = constraints.maxWidth,
             gap = PillGap,
             padding = PillPadding,
@@ -447,6 +451,13 @@ private fun PillRow(
                     pill,
                     label = labels[index],
                     modifier = each(pill)
+                        .onFocusChanged {
+                            if (it.isFocused) {
+                                highlighted = pill.key
+                            } else if (highlighted == pill.key) {
+                                highlighted = null
+                            }
+                        }
                         .then(if (index == 0) Modifier.focusRequester(firstPill) else Modifier)
                         .focusProperties {
                             this.up = up
@@ -500,12 +511,17 @@ private fun Pill(pill: PlayerPill, label: PillLabel, modifier: Modifier = Modifi
             Modifier.padding(horizontal = PillPadding, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                pill.icon,
-                contentDescription = pill.label.takeIf { label == PillLabel.IconOnly },
-                tint = colour,
-                modifier = Modifier.size(PillIcon),
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    pill.icon,
+                    contentDescription = pill.label.takeIf { label == PillLabel.IconOnly },
+                    tint = colour,
+                    modifier = Modifier.size(PillIcon),
+                )
+                // An empty line of the label's text, so a pill shown as its icon alone is as tall as the
+                // labelled ones beside it, whatever the font size (as PillButton does).
+                if (label == PillLabel.IconOnly) Text("", SetteeType.Body, Modifier.width(0.dp))
+            }
             if (label != PillLabel.IconOnly) {
                 Spacer(Modifier.width(PillIconGap))
                 Text(

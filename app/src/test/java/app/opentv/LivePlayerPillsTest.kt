@@ -8,6 +8,10 @@ package app.opentv
 import android.content.pm.PackageManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -33,9 +37,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The live player's pills in longer languages (#507): one row, every label readable on one line or
- * else its icon alone. Its own class, beside LivePlayerContentTest, which is already as long as a
- * class may be.
+ * The live player's pills in longer languages (#507): one row, every label whole on one line or else
+ * its icon alone, the highlighted pill always keeping its label. Its own class, beside
+ * LivePlayerContentTest, which is already as long as a class may be.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = TV_1080P, application = android.app.Application::class)
@@ -76,11 +80,28 @@ class LivePlayerPillsTest {
 
     @Test
     @Config(qualifiers = "+de")
-    fun `in German at a larger font size the pills share the row, cutting labels short rather than wrapping`() {
+    fun `in German at a larger font size the highlighted pill keeps its label, the longest others go to icons`() {
         showPills(fontScale = 1.3f)
 
         assertPillsFit(GERMAN)
+        assertNoLabelCut(GERMAN)
         captureScreen("live_player_pills_de_font_1_3")
+
+        // Down to Aufnehmen, then along to Seitenverhältnis, the longest.
+        press(Key.DirectionDown)
+        repeat(2) { press(Key.DirectionRight) }
+
+        compose.onNode(hasText("Seitenverhältnis") and isFocused()).assertExists()
+        compose.onNodeWithText("Seitenverhältnis", useUnmergedTree = true).assertShownWhole()
+        assertPillsFit(GERMAN)
+        assertNoLabelCut(GERMAN)
+        val iconsAlone = GERMAN.filter { compose.onAllNodesWithText(it).fetchSemanticsNodes().isEmpty() }
+        assertThat(iconsAlone).isNotEmpty()
+        assertThat(iconsAlone).doesNotContain("Seitenverhältnis")
+        // A pill shown as its icon alone is as tall as the labelled ones.
+        val heights = GERMAN.map { pill(it).fetchSemanticsNode().boundsInRoot.height }
+        assertThat(heights.distinct()).hasSize(1)
+        captureScreen("live_player_pills_de_font_1_3_aspect_ratio")
     }
 
     /**
@@ -127,6 +148,19 @@ class LivePlayerPillsTest {
     private fun press(key: Key) {
         compose.onRoot().performKeyInput { pressKey(key) }
         compose.mainClock.advanceTimeBy(FOCUS_MILLIS)
+    }
+
+    /** The pill [label] names, by its label or, shown as its icon alone, by the icon's description. */
+    private fun pill(label: String) =
+        compose.onNode((hasText(label) or hasContentDescription(label)) and hasClickAction())
+
+    /** No label of [labels] is cut: each is drawn whole, or not at all. */
+    private fun assertNoLabelCut(labels: List<String>) {
+        for (label in labels) {
+            if (compose.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) {
+                compose.onNodeWithText(label, useUnmergedTree = true).assertShownWhole()
+            }
+        }
     }
 
     /** Each pill shows its label on one line, or else its icon alone, and all of them are on the screen. */

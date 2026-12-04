@@ -777,15 +777,15 @@ private fun vodPills(
     onOptions: () -> Unit,
     onQuality: (() -> Unit)?,
 ): List<PlayerPill> = buildList {
-    onQuality?.let { add(PlayerPill(stringResource(R.string.vod_quality), Icons.Filled.HighQuality, it)) }
+    onQuality?.let { add(PlayerPill("quality", stringResource(R.string.vod_quality), Icons.Filled.HighQuality, it)) }
     options.forEach { option ->
         when (option) {
-            ItemOption.MarkWatched -> add(PlayerPill(option.label(), Icons.Filled.Check, onMarkWatched))
-            ItemOption.SleepTimer -> add(PlayerPill(option.label(), Icons.Filled.Bedtime, onSleepTimer))
+            ItemOption.MarkWatched -> add(PlayerPill("watched", option.label(), Icons.Filled.Check, onMarkWatched))
+            ItemOption.SleepTimer -> add(PlayerPill("sleep", option.label(), Icons.Filled.Bedtime, onSleepTimer))
             else -> Unit
         }
     }
-    add(PlayerPill(stringResource(R.string.player_options), Icons.Filled.MoreHoriz, onOptions))
+    add(PlayerPill("options", stringResource(R.string.player_options), Icons.Filled.MoreHoriz, onOptions))
 }
 
 /** Shown over the title while the recording being watched is still being written. */
