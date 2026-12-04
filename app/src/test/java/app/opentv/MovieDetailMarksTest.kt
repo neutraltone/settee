@@ -236,15 +236,18 @@ class MovieDetailMarksTest {
         compose.onNode(hasText("Resume") and isFocused()).assertExists()
         compose.onNode(hasText("Remove favourite")).assertDoesNotExist()
         compose.onNode(hasContentDescription("Remove favourite") and hasClickAction()).assertExists()
-        compose.onNode(hasText("Mark unwatched")).assertExists()
+        // Every other button is its icon alone, not just the longest.
+        assertThat(labels.drop(1).count { compose.onAllNodes(hasText(it)).fetchSemanticsNodes().isEmpty() })
+            .isEqualTo(labels.size - 1)
 
         repeat(2) { press(Key.DirectionRight) }
 
         assertOneRow()
         captureScreen("movie_detail_long_labels_favourite")
         compose.onNode(hasText("Remove favourite") and isFocused()).assertExists()
-        // The longest of the others makes room: no label is ever cut.
-        assertThat(labels.count { compose.onAllNodes(hasText(it)).fetchSemanticsNodes().isEmpty() }).isAtLeast(1)
+        // The others all make room: no label is ever cut.
+        assertThat(labels.count { compose.onAllNodes(hasText(it)).fetchSemanticsNodes().isEmpty() })
+            .isEqualTo(labels.size - 1)
     }
 
     @Test

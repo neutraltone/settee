@@ -364,8 +364,8 @@ private fun PlayFromStartPanel(onResume: () -> Unit, onPlayFromStart: () -> Unit
 /**
  * The hero's buttons: Play (Resume when [resumes]), the Quality pill when [showsPill], the star, Mark
  * watched (Mark unwatched when [watched]), and Add-on sources when [onAddonSources] is given. One row,
- * where the labels don't all fit, the highlighted button keeps its whole label and the others show
- * their icon alone, longest first. Menu or a held OK on Resume calls
+ * where the labels don't all fit, the highlighted button keeps its whole label and all the others show
+ * their icon alone. Menu or a held OK on Resume calls
  * [onResumeOptions], where there is one. With Play off, [playFocus] goes on the star
  * instead, so the page opens there.
  */

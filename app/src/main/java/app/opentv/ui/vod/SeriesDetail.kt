@@ -251,7 +251,7 @@ private data class ShowHeroState(
 /**
  * The hero beneath the title: the meta line, the synopsis and the buttons, [moreButtons] last, each of
  * [more] a key and its label. One row, where the highlighted button keeps its whole label and the
- * others show their icon alone, longest first, if they don't all fit.
+ * others all show their icon alone, if they don't all fit.
  */
 @Composable
 private fun ShowHero(

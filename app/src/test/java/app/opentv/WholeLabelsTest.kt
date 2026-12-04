@@ -22,15 +22,15 @@ class WholeLabelsTest {
     }
 
     @Test
-    fun `the longest others show their icon alone, and the highlighted one keeps its label however long`() {
-        assertThat(fit(listOf(50, 80, 60, 100), highlighted = 3, room = 250))
-            .containsExactly(50, null, null, 100).inOrder()
+    fun `where they don't fit, every other pill shows its icon alone, whatever its length`() {
+        assertThat(fit(listOf(50, 80, 60, 100), highlighted = 1, room = 250))
+            .containsExactly(null, 80, null, null).inOrder()
     }
 
     @Test
-    fun `with the Highlight elsewhere, the longest go first`() {
+    fun `with the Highlight elsewhere, every pill shows its icon alone`() {
         assertThat(fit(listOf(50, 80, 60, 100), highlighted = null, room = 250))
-            .containsExactly(50, 80, 60, null).inOrder()
+            .containsExactly(null, null, null, null).inOrder()
     }
 
     @Test

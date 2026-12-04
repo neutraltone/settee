@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,15 +53,7 @@ fun PillButton(
             horizontalArrangement = Arrangement.spacedBy(ButtonIconGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) {
-                val named = label.takeIf { fit == PillLabel.IconOnly }
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = named, tint = colour, modifier = Modifier.size(ButtonIcon))
-                    // An empty line of the label's text, so a pill shown as its icon alone is as tall as the
-                    // labelled ones beside it, whatever the font size.
-                    if (fit == PillLabel.IconOnly) Text("", style = SetteeType.Body, modifier = Modifier.width(0.dp))
-                }
-            }
+            if (icon != null) PillIcon(icon, label, fit, colour, ButtonIcon)
             if (fit != PillLabel.IconOnly) {
                 Text(
                     label,
@@ -71,6 +64,20 @@ fun PillButton(
                 )
             }
         }
+    }
+}
+
+/**
+ * A pill's [icon], [size] across and tinted [tint], named [label] where [fit] shows it alone. Then it
+ * stands on an empty line of the label's text, so the pill is as tall as the labelled ones beside it,
+ * whatever the font size: sized from the icon alone, it shrank under them as the font grew.
+ */
+@Composable
+fun PillIcon(icon: ImageVector, label: String, fit: PillLabel, tint: Color, size: Dp) {
+    val alone = fit == PillLabel.IconOnly
+    Box(contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = label.takeIf { alone }, tint = tint, modifier = Modifier.size(size))
+        if (alone) Text("", style = SetteeType.Body, modifier = Modifier.width(0.dp))
     }
 }
 
