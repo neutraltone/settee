@@ -285,8 +285,7 @@ class ItemOptionsViewModel @JvmOverloads constructor(
             addonSources = subject.onAddonSources != null,
         )
         is OptionsSubject.OfSeason -> {
-            val statuses = library.episodeStatuses().first()
-            OptionsFor.Season(subject.episodes.map { statuses[it.id] })
+            OptionsFor.Season(library.catchUp.statusesOf(subject.episodes))
         }
         is OptionsSubject.OfChannel -> {
             val ids = library.favourites.channelIds().first()
@@ -299,7 +298,8 @@ class ItemOptionsViewModel @JvmOverloads constructor(
                 null -> null
             }
             OptionsFor.ContinueWatching(
-                library.marks.statusOf(subject.item.key.stored),
+                // The card's own, unlike a cover's: a rewatch of a title Watched in another Version still resumes.
+                library.marks.ownStatusOf(subject.item.key.stored),
                 inCatalogue = favourite != null,
                 favourite = favourite == true,
             )

@@ -531,7 +531,7 @@ object ServiceLocator {
         }
 
         val viewerLibrary: ViewerLibrary by lazy {
-            ViewerLibrary(database, settings.activeProfileId, clock, titleIndex.versionIds)
+            ViewerLibrary(database, settings.activeProfileId, clock, titleIndex.versionIds) { vodQualities }
         }
 
         /** Outlives every screen, so progress still arrives after the sync screen has closed. */
