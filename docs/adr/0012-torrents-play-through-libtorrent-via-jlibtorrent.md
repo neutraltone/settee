@@ -1,6 +1,6 @@
 # Torrents play through libtorrent, via FrostWire's jlibtorrent
 
-_The choice of library is superseded by ADR 0014. Torrents play through anacrolix since #698. libtorrent is still shipped until #713, but only a test build can switch to it. The other decisions below stay._
+_The choice of library is superseded by ADR 0014. Torrents play through anacrolix since #698. libtorrent was removed from the app in #713. The other decisions below stay._
 
 Torrent streams from add-ons are to play inside Settee (#665), so Settee needs a BitTorrent library (#669). It has to be maintained, let a player fetch the pieces under its read position first (piece priorities or deadlines, and sequential download), run on the Android versions Settee supports, carry a licence a GPL-3.0 app can ship, and come with native libraries for the ARM ABIs Fire TV and phones use. We chose **libtorrent (rasterbar) through FrostWire's Java bindings, `com.frostwire:jlibtorrent-android` 2.1.2.1** (released 2026-11-13, on libtorrent 2.1.2). Playback depends only on the `TorrentEngine` interface (`player/torrent`); `LibtorrentEngine` is the one class that imports the library.
 
