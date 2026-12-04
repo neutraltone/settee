@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.requestFocus
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -204,20 +207,24 @@ class SettingsRoutesTest {
 
         assertThat(route()).isEqualTo(Routes.LICENCES)
         compose.onNode(hasText("Young Serif 3.003")).assertExists()
-        compose.onNode(hasText("Alegreya Sans 2.004")).assertExists()
-        assertThat(
-            compose.onAllNodes(hasText("SIL OPEN FONT LICENSE", substring = true)).fetchSemanticsNodes(),
-        ).hasSize(2)
-        compose.onNode(hasText("FFmpeg")).assertExists()
-        compose.onNode(
-            hasText("GNU Lesser General Public License, version 2.1 or later", substring = true),
-        ).assertExists()
-        compose.onNode(hasText("github.com/jellyfin/jellyfin-androidx-media", substring = true)).assertExists()
-        compose.onNode(hasText("GNU LESSER GENERAL PUBLIC LICENSE", substring = true)).assertExists()
-        compose.onNode(hasText("anacrolix/torrent")).assertExists()
-        compose.onNode(hasText("Mozilla Public License Version 2.0", substring = true)).assertExists()
-        compose.onNode(hasText("TMDB")).assertExists()
-        compose.onNode(hasText("not endorsed or certified by TMDB", substring = true)).assertExists()
+        // Only what's in view is laid out: all 124,000 characters at once froze the Stick for 5 seconds.
+        compose.onNode(hasText("Mozilla Public License Version 2.0", substring = true)).assertDoesNotExist()
+        listOf(
+            "Alegreya Sans 2.004",
+            "FFmpeg",
+            "GNU Lesser General Public License, version 2.1 or later",
+            "github.com/jellyfin/jellyfin-androidx-media",
+            "GNU LESSER GENERAL PUBLIC LICENSE",
+            "anacrolix/torrent",
+            "Mozilla Public License Version 2.0",
+            "TMDB",
+            "not endorsed or certified by TMDB",
+        ).forEach { text ->
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text, substring = true))
+            compose.onAllNodes(hasText(text, substring = true)).onFirst().assertExists()
+        }
+        compose.onNode(hasScrollToNodeAction()).performScrollToIndex(0)
+        compose.onAllNodes(hasText("SIL OPEN FONT LICENSE", substring = true)).onFirst().assertExists()
         captureScreen("licences")
         backReturnsTo("Licences")
         compose.onNode(isFocused()).assertTextContains("Licences", substring = true)

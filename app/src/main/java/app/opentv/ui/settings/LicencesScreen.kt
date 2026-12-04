@@ -7,6 +7,8 @@ package app.opentv.ui.settings
 
 import android.content.Context
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -45,42 +47,50 @@ private const val FFMPEG_SOURCE = "github.com/jellyfin/jellyfin-androidx-media"
 @Composable
 fun LicencesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    // Small assets, read as the screen opens, so it never shows up empty and fills in a moment later.
-    val fontLicences = remember { BundledFonts.map { context.readAsset(it.licence) } }
-    val ffmpegLicence = remember { context.readAsset(FFMPEG_LICENCE) }
-    // A Text for each licence, rather than one of 88,000 characters.
-    val torrentLicences = remember { context.readAsset(TORRENT_LICENCES).split("\n\n\n").map { it.trim() } }
-    TextScreen(stringResource(R.string.licences_title), onBack, modifier) {
-        Heading(stringResource(R.string.licences_fonts), first = true)
-        Text(stringResource(R.string.licences_fonts_note), style = SetteeType.Body, color = SetteeColors.QuietText)
+    // Read as the screen opens, so it never shows up empty and fills in a moment later: reading is quick,
+    // laying it all out isn't, so each paragraph is an item of its own and only those in view are laid out.
+    val fontLicences = remember { BundledFonts.map { context.readParagraphs(it.licence) } }
+    val ffmpegLicence = remember { context.readParagraphs(FFMPEG_LICENCE) }
+    val torrentLicences = remember { context.readParagraphs(TORRENT_LICENCES) }
+    val fontsTitle = stringResource(R.string.licences_fonts)
+    val fontsNote = stringResource(R.string.licences_fonts_note)
+    val ffmpegTitle = stringResource(R.string.licences_ffmpeg)
+    val ffmpegNote = stringResource(R.string.licences_ffmpeg_note)
+    val ffmpegSource =
+        stringResource(R.string.licences_ffmpeg_source, FFMPEG_SOURCE, BuildConfig.FFMPEG_DECODER_VERSION)
+    val torrentTitle = stringResource(R.string.licences_torrent)
+    val torrentNote = stringResource(R.string.licences_torrent_note)
+    val torrentSource = stringResource(R.string.licences_torrent_source, TORRENT_SOURCE)
+    val tmdbTitle = stringResource(R.string.licences_tmdb)
+    val tmdbAttribution = stringResource(R.string.tmdb_attribution)
+    val tmdbNote = stringResource(R.string.licences_tmdb_note)
+    LazyTextScreen(stringResource(R.string.licences_title), onBack, modifier) {
+        item { Heading(fontsTitle, first = true) }
+        item { Text(fontsNote, style = SetteeType.Body, color = SetteeColors.QuietText) }
         BundledFonts.forEachIndexed { index, font ->
-            Text(font.name, style = SetteeType.RowTitle, modifier = Modifier.padding(top = 8.dp))
-            Text(font.source, style = SetteeType.Body, color = SetteeColors.QuietText)
-            Text(fontLicences[index], style = SetteeType.Body)
+            item { Text(font.name, style = SetteeType.RowTitle, modifier = Modifier.padding(top = 8.dp)) }
+            item { Text(font.source, style = SetteeType.Body, color = SetteeColors.QuietText) }
+            paragraphs(fontLicences[index])
         }
 
-        Heading(stringResource(R.string.licences_ffmpeg))
-        Text(stringResource(R.string.licences_ffmpeg_note), style = SetteeType.Body)
-        Text(
-            stringResource(R.string.licences_ffmpeg_source, FFMPEG_SOURCE, BuildConfig.FFMPEG_DECODER_VERSION),
-            style = SetteeType.Body,
-            color = SetteeColors.QuietText,
-        )
-        Text(ffmpegLicence, style = SetteeType.Body)
+        item { Heading(ffmpegTitle) }
+        item { Text(ffmpegNote, style = SetteeType.Body) }
+        item { Text(ffmpegSource, style = SetteeType.Body, color = SetteeColors.QuietText) }
+        paragraphs(ffmpegLicence)
 
-        Heading(stringResource(R.string.licences_torrent))
-        Text(stringResource(R.string.licences_torrent_note), style = SetteeType.Body)
-        Text(
-            stringResource(R.string.licences_torrent_source, TORRENT_SOURCE),
-            style = SetteeType.Body,
-            color = SetteeColors.QuietText,
-        )
-        torrentLicences.forEach { Text(it, style = SetteeType.Body) }
+        item { Heading(torrentTitle) }
+        item { Text(torrentNote, style = SetteeType.Body) }
+        item { Text(torrentSource, style = SetteeType.Body, color = SetteeColors.QuietText) }
+        paragraphs(torrentLicences)
 
-        Heading(stringResource(R.string.licences_tmdb))
-        Text(stringResource(R.string.tmdb_attribution), style = SetteeType.Body)
-        Text(stringResource(R.string.licences_tmdb_note), style = SetteeType.Body, color = SetteeColors.QuietText)
+        item { Heading(tmdbTitle) }
+        item { Text(tmdbAttribution, style = SetteeType.Body) }
+        item { Text(tmdbNote, style = SetteeType.Body, color = SetteeColors.QuietText) }
     }
+}
+
+private fun LazyListScope.paragraphs(text: List<String>) {
+    items(text) { Text(it, style = SetteeType.Body) }
 }
 
 @Composable
@@ -88,5 +98,10 @@ private fun Heading(text: String, first: Boolean = false) {
     Text(text, style = SetteeType.Section, modifier = Modifier.padding(top = if (first) 0.dp else 24.dp))
 }
 
-private fun Context.readAsset(path: String): String =
-    runCatching { assets.open(path).bufferedReader().use { it.readText() } }.getOrDefault("")
+/** An asset's paragraphs, keeping each one's indents: licences indent their clauses. */
+private fun Context.readParagraphs(path: String): List<String> =
+    runCatching { assets.open(path).bufferedReader().use { it.readText() } }
+        .getOrDefault("")
+        .split(Regex("""\n[ \t]*\n"""))
+        .map { it.trim('\n').trimEnd() }
+        .filter { it.isNotBlank() }
