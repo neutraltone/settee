@@ -419,7 +419,9 @@
     <string name="report_question_always_send">始终发送</string>
     <string name="error_torrents_off">种子已关闭。在设置的附加组件中开启后即可播放这些。</string>
     <string name="error_torrent_nobody_sharing">现在没有人分享这个种子，所以无法播放。请选择其他流。</string>
-    <string name="error_torrent_no_space">可用空间不足，无法播放这个种子。请选择更小的流，或腾出一些空间。</string>
+    <string name="error_torrent_no_space_tv">这台电视空间不足，无法播放这个种子。请释放一些空间，然后重试。</string>
+    <string name="error_torrent_no_space_device">此设备空间不足，无法播放这个种子。请释放一些空间，然后重试。</string>
+    <string name="vod_addon_needs_space">此设备需要 %s 可用空间才能播放灰色的种子。</string>
     <string name="error_torrent_timed_out">这个种子找到了分享者，但没能及时开始。请重试，或选择其他流。</string>
     <string name="error_torrent_unsupported">种子需要 Android 8.0 或更高版本才能播放。请选择不是种子的流。</string>
     <string name="error_torrent_failed">种子因自身故障而停止。请重试，或选择其他流。</string>

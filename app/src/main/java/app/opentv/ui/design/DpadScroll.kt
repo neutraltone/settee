@@ -5,7 +5,7 @@
  */
 package app.opentv.ui.design
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  * stays put and OK is still one press away. At either end they move the Highlight as usual.
  */
 @Composable
-fun Modifier.dpadScrolls(scroll: ScrollState): Modifier {
+fun Modifier.dpadScrolls(scroll: ScrollableState): Modifier {
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { DpadScrollStep.toPx() }
     return onPreviewKeyEvent { event ->

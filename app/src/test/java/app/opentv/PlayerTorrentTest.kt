@@ -23,6 +23,7 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -117,6 +118,31 @@ class PlayerTorrentTest {
         controller.retry()
         players.until { players.played.size == 2 }
         assertThat(engine.started).containsExactly(TORRENT, TORRENT)
+        controller.release()
+    }
+
+    @Test
+    fun `a torrent there's no room for says this TV is too full, and the free space it needs`() {
+        shadowOf(context.packageManager).setSystemFeature("android.software.leanback", true)
+        tooFull("This TV is too full to play this torrent. Free up some space, then try again.")
+    }
+
+    @Test
+    fun `on anything but a TV, it says this device is too full`() =
+        tooFull("This device is too full to play this torrent. Free up some space, then try again.")
+
+    private fun tooFull(sentence: String) {
+        val detail = "needs 1.0 GB free"
+        players.failure = { TorrentFailedException(TorrentFailure.NOT_ENOUGH_SPACE, detail) }
+        val controller = players.controller(failing = 1, resolve = ::resolve, torrentEngine = engine)
+        controller.play(PlayerController.Request(film), debounce = false)
+
+        players.until { controller.state.value is PlayerController.State.Error }
+        engine.fail(TorrentFailure.NOT_ENOUGH_SPACE, detail)
+
+        val error = controller.state.value as PlayerController.State.Error
+        assertThat(error.reason.sentence).isEqualTo(sentence)
+        assertThat(error.reason.detail).isEqualTo("NotEnoughSpace · needs 1.0 GB free")
         controller.release()
     }
 

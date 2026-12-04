@@ -422,7 +422,9 @@
     <string name="report_question_always_send">Всегда отправлять</string>
     <string name="error_torrents_off">Торренты выключены. Включите их в Настройки, Дополнения, чтобы воспроизвести.</string>
     <string name="error_torrent_nobody_sharing">Сейчас этот торрент никто не раздаёт, поэтому его нельзя воспроизвести. Выберите другой поток.</string>
-    <string name="error_torrent_no_space">Недостаточно свободного места для этого торрента. Выберите поток поменьше или освободите место.</string>
+    <string name="error_torrent_no_space_tv">Этот телевизор слишком заполнен, чтобы воспроизвести этот торрент. Освободите место и попробуйте снова.</string>
+    <string name="error_torrent_no_space_device">Это устройство слишком заполнено, чтобы воспроизвести этот торрент. Освободите место и попробуйте снова.</string>
+    <string name="vod_addon_needs_space">Чтобы воспроизвести торренты серого цвета, этому устройству нужно %s свободного места.</string>
     <string name="error_torrent_timed_out">Торрент нашёл раздающих, но не запустился вовремя. Попробуйте ещё раз или выберите другой поток.</string>
     <string name="error_torrent_unsupported">Для торрентов нужен Android 8.0 или новее. Выберите поток, который не является торрентом.</string>
     <string name="error_torrent_failed">Торрент остановился из-за собственного сбоя. Попробуйте ещё раз или выберите другой поток.</string>

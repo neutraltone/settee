@@ -419,7 +419,9 @@
     <string name="report_question_always_send">항상 보내기</string>
     <string name="error_torrents_off">토렌트가 꺼져 있습니다. 재생하려면 설정, 애드온에서 켜세요.</string>
     <string name="error_torrent_nobody_sharing">지금 이 토렌트를 공유하는 사람이 없어 재생할 수 없습니다. 다른 스트림을 선택하세요.</string>
-    <string name="error_torrent_no_space">이 토렌트를 재생할 여유 공간이 부족합니다. 더 작은 스트림을 선택하거나 공간을 확보하세요.</string>
+    <string name="error_torrent_no_space_tv">이 TV의 공간이 부족해 이 토렌트를 재생할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
+    <string name="error_torrent_no_space_device">이 기기의 공간이 부족해 이 토렌트를 재생할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
+    <string name="vod_addon_needs_space">회색으로 표시된 토렌트를 재생하려면 이 기기에 %s의 여유 공간이 필요합니다.</string>
     <string name="error_torrent_timed_out">이 토렌트를 공유하는 사람을 찾았지만 제때 시작되지 않았습니다. 다시 시도하거나 다른 스트림을 선택하세요.</string>
     <string name="error_torrent_unsupported">토렌트를 재생하려면 Android 8.0 이상이 필요합니다. 토렌트가 아닌 스트림을 선택하세요.</string>
     <string name="error_torrent_failed">토렌트 자체 문제로 멈췄습니다. 다시 시도하거나 다른 스트림을 선택하세요.</string>

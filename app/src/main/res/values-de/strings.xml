@@ -420,7 +420,9 @@
     <string name="report_question_always_send">Immer senden</string>
     <string name="error_torrents_off">Torrents sind aus. Schalte sie unter Einstellungen, Add-ons ein, um sie abzuspielen.</string>
     <string name="error_torrent_nobody_sharing">Gerade teilt niemand diesen Torrent, daher kann er nicht abgespielt werden. Wähle einen anderen Stream.</string>
-    <string name="error_torrent_no_space">Es ist nicht genug Speicher frei, um diesen Torrent abzuspielen. Wähle einen kleineren Stream oder schaffe Platz.</string>
+    <string name="error_torrent_no_space_tv">Dieser Fernseher ist zu voll, um diesen Torrent abzuspielen. Gib Speicher frei und versuche es erneut.</string>
+    <string name="error_torrent_no_space_device">Dieses Gerät ist zu voll, um diesen Torrent abzuspielen. Gib Speicher frei und versuche es erneut.</string>
+    <string name="vod_addon_needs_space">Dieses Gerät braucht %s freien Speicher, um die ausgegrauten Torrents abzuspielen.</string>
     <string name="error_torrent_timed_out">Der Torrent hat Leute gefunden, die ihn teilen, ist aber nicht rechtzeitig gestartet. Versuche es erneut oder wähle einen anderen Stream.</string>
     <string name="error_torrent_unsupported">Torrents brauchen Android 8.0 oder neuer. Wähle einen Stream, der kein Torrent ist.</string>
     <string name="error_torrent_failed">Der Torrent ist mit einem eigenen Fehler stehen geblieben. Versuche es erneut oder wähle einen anderen Stream.</string>
