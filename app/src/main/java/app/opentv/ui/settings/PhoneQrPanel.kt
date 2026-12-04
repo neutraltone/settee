@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.core.ErrorWording
 import app.opentv.pairing.PairingServer
-import app.opentv.ui.design.ListRow
+import app.opentv.ui.PhoneQrCode
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
@@ -55,12 +55,7 @@ internal fun PhoneQrPanel(
             }
             is PairingServer.State.Failed -> {
                 val reason = remember(phone) { describePairingFailure(wording, phone) }
-                ListRow(
-                    stringResource(R.string.common_try_again),
-                    onClick = onRetry,
-                    note = reason.sentence,
-                    detail = reason.detailLine,
-                )
+                TryAgainWithHelp(reason, onRetry)
             }
             else -> Unit
         }

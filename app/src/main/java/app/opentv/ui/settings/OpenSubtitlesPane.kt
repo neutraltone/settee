@@ -42,6 +42,7 @@ import app.opentv.data.repo.OpenSubtitles
 import app.opentv.data.repo.OpenSubtitlesAccount
 import app.opentv.pairing.PairingServer
 import app.opentv.ui.HelpButton
+import app.opentv.ui.PhoneQrCode
 import app.opentv.ui.ReportButton
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.ListRow

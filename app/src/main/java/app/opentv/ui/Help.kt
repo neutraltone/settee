@@ -31,7 +31,6 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.SidePanel
 import app.opentv.ui.design.Text
-import app.opentv.ui.settings.PhoneQrCode
 
 /** Help for [error], always the last of its buttons, so the Highlight starts on the error's own action. */
 @Composable

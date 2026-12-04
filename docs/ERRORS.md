@@ -64,13 +64,14 @@ would without it. OK opens a Side Panel with `help_error`, the error's entry on 
 troubleshooting page as a QR code (`help_qr_desc`) and as an address, and `help_scan` saying what to do
 with them. An error saved before codes opens the top of that page. The app only draws the address, and
 never opens it. Back closes the panel, and the Highlight is back on Help. Where the error's own action is
-a list row, Help is the next thing Down after Report.
+a list row (a provider's Refresh again, OpenSubtitles' sign-in row, Try again in Manage on phone or laptop
+and under a phone's QR code), Help is the next thing Down, after Report if there is one.
 
 An error whose buttons have nowhere to go has no Help:
 
 - the Live Preview tile, and a live channel's error without Try again;
 - the note over a film about its subtitles, and the external player's toast;
-- a list row's note and detail, and a recording's row;
+- a list row's note and detail where the row isn't the error's own Try again, and a recording's row;
 - a recording that couldn't be deleted, since any press clears the message;
 - Setup's summary, and the Diagnostics report's own text;
 - OpenSubtitles' allowance check under the account's name, unless it offers Sign in again.
