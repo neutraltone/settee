@@ -14,7 +14,7 @@ import app.opentv.data.model.PlaybackPosition
  * [versions] restamped, oldest first.
  */
 internal class KeptPlaying private constructor(
-    val choices: List<Pair<String, String>>,
+    val choices: List<VersionChoice>,
     private val versions: List<NextPlay.Preferred>,
 ) {
     /** The row of each Version that says when it was last played, going by [rows]. */
@@ -33,13 +33,13 @@ internal class KeptPlaying private constructor(
                 ?: return KeptPlaying(emptyList(), emptyList())
             val affected = before.mapNotNull { it.preferred }
                 .filter { it.atMillis >= lowest.atMillis }
-                .distinctBy { it.rows to it.choice?.first }
+                .distinctBy { it.rows to it.choice?.title }
                 .sortedBy { it.atMillis }
-            val choices = affected.groupBy { it.choice?.first }.filterKeys { it != null }.values
+            val choices = affected.groupBy { it.choice?.title }.filterKeys { it != null }.values
                 .map { it.last() }
                 .filter { it.chosen || it.isEpisode }
             // Restamped as well when another row of the title, with no TMDB id, can't see the choice.
-            val unchosen = affected.filter { it.choice?.first == null }.map { it.rows }
+            val unchosen = affected.filter { it.choice?.title == null }.map { it.rows }
             val versions = affected.filter { it !in choices || it.rows in unchosen }.distinctBy { it.rows }
             return KeptPlaying(choices.mapNotNull { it.choice }, versions)
         }

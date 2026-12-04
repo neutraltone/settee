@@ -372,6 +372,37 @@ class VersionMarksTest {
         assertThat(library.catchUp.statusesOf(hdEpisodes).toSet()).containsExactly(WatchStatus.Unwatched)
         assertThat(own(fourKEpisodes[2].mediaKey)).isEqualTo(WatchStatus.Unwatched)
         assertThat(plays(fourKEpisodes[1])).isEqualTo(hdEpisodes[1].mediaKey)
+        assertThat(upNext()).isEqualTo(1)
+    }
+
+    @Test
+    fun `marking up to here finishes another Version's In Progress episode and leaves Play where it was`() = testing {
+        start(fourKEpisodes[0].mediaKey)
+        watch(hdEpisodes[0].mediaKey)
+        later()
+
+        library.catchUp.markWatchedUpTo(hdEpisodes[1])
+
+        assertThat(own(fourKEpisodes[0].mediaKey)).isEqualTo(WatchStatus.Watched)
+        assertThat(own(hdEpisodes[1].mediaKey)).isEqualTo(WatchStatus.Watched)
+        assertThat(plays(hdEpisodes[2])).isEqualTo(hdEpisodes[2].mediaKey)
+        assertThat(upNext()).isEqualTo(3)
+    }
+
+    @Test
+    fun `marking a show's card watched finishes every Version In Progress, and the card moves to Up Next`() = testing {
+        start(hdEpisodes[0].mediaKey)
+        start(fourKEpisodes[0].mediaKey)
+        later()
+        val card = library.continueWatching().first().single() as ContinueWatchingCard.Series
+
+        library.marks.markWatched(card.episode.mediaKey)
+
+        assertThat(own(hdEpisodes[0].mediaKey)).isEqualTo(WatchStatus.Watched)
+        assertThat(own(fourKEpisodes[0].mediaKey)).isEqualTo(WatchStatus.Watched)
+        val next = library.continueWatching().first().single() as ContinueWatchingCard.Series
+        assertThat(next.episode.episodeNumber).isEqualTo(2)
+        assertThat(next.progress).isNull()
     }
 
     @Test
@@ -398,6 +429,28 @@ class VersionMarksTest {
         library.catchUp.markWatchedUpTo(hdEpisodes[0])
 
         assertThat(own(first.mediaKey)).isEqualTo(WatchStatus.Watched)
+    }
+
+    @Test
+    fun `marking the last episode watched in another Version takes the show off Continue Watching`() = testing {
+        watch(hdEpisodes[0].mediaKey)
+        choose(MediaKey.Episode(fourKEpisodes[1].id))
+        assertThat(library.continueWatching().first()).hasSize(1)
+
+        library.marks.markWatched(hdEpisodes[2].mediaKey)
+
+        assertThat(own(fourKEpisodes[2].mediaKey)).isEqualTo(WatchStatus.Watched)
+        assertThat(library.continueWatching().first()).isEmpty()
+    }
+
+    @Test
+    fun `marking the season watched in another Version takes the show off Continue Watching`() = testing {
+        watch(hdEpisodes[0].mediaKey)
+        choose(MediaKey.Episode(fourKEpisodes[1].id))
+
+        library.catchUp.markSeasonWatched(hdEpisodes)
+
+        assertThat(library.continueWatching().first()).isEmpty()
     }
 
     @Test

@@ -9,6 +9,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelProvider
+import app.opentv.data.model.HandMark
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.Source
@@ -415,6 +416,24 @@ class VodPlayerViewModelTest {
             assertThat(leaves).isTrue()
             assertThat(graph.viewerLibrary.marks.statusOf("movie:7")).isEqualTo(WatchStatus.Watched)
         }
+
+    @Test
+    fun `Mark watched in the player marks the Version playing and finishes another In Progress one`() = testing {
+        graph.database.movies().upsertAll(listOf(film(1, "HD - Superbad (2007)"), film(2, "SD - Superbad (2007)")))
+        val vm = testGraph.track(VodPlayerViewModel(app, graph))
+        vm.attach(MediaKey.Movie(1), playback)
+        // Part way through the other Version on another device, while this one plays.
+        graph.viewerLibrary.recordProgress("movie:2", positionMillis = 600_000, durationMillis = EPISODE_MILLIS)
+        playback.positionMillis = 900_000
+
+        vm.markWatched()
+        vm.saveProgress()
+
+        val positions = graph.database.positions()
+        assertThat(positions.get(1, "movie:1")?.mark).isEqualTo(HandMark.WATCHED)
+        assertThat(positions.get(1, "movie:2")?.mark).isEqualTo(HandMark.WATCHED)
+        assertThat(graph.viewerLibrary.continueWatchingMovies().first()).isEmpty()
+    }
 
     @Test
     fun `Mark watched on an episode starts the Next Episode, and the one marked stays Watched`() = testing {

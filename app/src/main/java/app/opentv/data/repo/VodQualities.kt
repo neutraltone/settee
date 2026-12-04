@@ -133,9 +133,13 @@ class VodQualities(
         },
     ).copy(fromAddons = title.all.filter { it.traits.fromAddons }.map { it.quality.key })
 
-    private fun planOf(title: TitleVersionLookup.Versions, choice: ProfileSettings.Choice?): Plan {
+    private fun planOf(
+        title: TitleVersionLookup.Versions,
+        choice: ProfileSettings.Choice?,
+        preferred: Preferred? = preferredOf(decoders.playableOf(title), choice),
+    ): Plan {
         val opened = title.opened
-        val playable = title.all.filter { decoders.playsQualityRanked(it.traits.qualityRank) }
+        val playable = decoders.playableOf(title)
         val language = deviceLanguage()
         // A copy kept from an add-on comes last: it plays only through the picker, so Play stands for a
         // Provider's copy whenever there is one (ADR 0011).
@@ -147,8 +151,8 @@ class VodQualities(
                 .thenByDescending { it.shelf != null && it.shelf == opened.shelf }
                 .thenByDescending { it === opened },
         )
-        val preferred = preferredOf(playable, choice)?.candidate
-        val ordered = listOfNotNull(preferred) + usual.filter { it !== preferred }
+        val first = preferred?.candidate
+        val ordered = listOfNotNull(first) + usual.filter { it !== first }
         return when {
             ordered.isEmpty() && playable.isNotEmpty() -> {
                 val others = playable.sortedByDescending { it.traits.qualityRank }
@@ -188,9 +192,8 @@ class VodQualities(
     }
 
     private fun nextPlay(title: TitleVersionLookup.Versions, choice: ProfileSettings.Choice?): NextPlay {
-        val plan = planOf(title, choice)
-        val playable = title.all.filter { decoders.playsQualityRanked(it.traits.qualityRank) }
-        val preferred = preferredOf(playable, choice)
+        val preferred = preferredOf(decoders.playableOf(title), choice)
+        val plan = planOf(title, choice, preferred)
         return NextPlay(
             start = (plan.otherLanguages.firstOrNull() ?: plan.start).key.stored,
             preferred = preferred?.let {
@@ -198,7 +201,9 @@ class VodQualities(
                     key = it.candidate.quality.key.stored,
                     rows = it.candidate.rows,
                     atMillis = it.atMillis,
-                    choice = title.key?.let { key -> it.candidate.version?.let { version -> key to version } },
+                    choice = title.key?.let { key ->
+                        it.candidate.version?.let { version -> VersionChoice(key, version) }
+                    },
                     chosen = it.atMillis == choice?.atMillis && it.candidate.version == choice.version,
                 )
             },
@@ -206,8 +211,8 @@ class VodQualities(
     }
 
     /** [choice]'s Version of its title stays the one that plays, as of [atMillis]. */
-    internal suspend fun keepPlaying(choice: Pair<String, String>, atMillis: Long) =
-        profileSettings.chooseVersion(choice.first, choice.second, atMillis)
+    internal suspend fun keepPlaying(choice: VersionChoice, atMillis: Long) =
+        profileSettings.chooseVersion(choice.title, choice.version, atMillis)
 }
 
 /**
@@ -225,6 +230,12 @@ private fun preferredOf(playable: List<Candidate>, choice: ProfileSettings.Choic
 }
 
 private class Preferred(val candidate: Candidate, val atMillis: Long)
+
+private fun DecoderList.playableOf(title: TitleVersionLookup.Versions) =
+    title.all.filter { playsQualityRanked(it.traits.qualityRank) }
+
+/** A title, by the key its Quality choice is kept under, and one of its Versions. */
+internal data class VersionChoice(val title: String, val version: String)
 
 /** What Play would start for some titles, by the stored key each was asked for with. */
 internal fun interface NextPlays {
@@ -250,7 +261,7 @@ internal class NextPlay(val start: String, val preferred: Preferred?) {
         val key: String,
         val rows: Set<String>,
         val atMillis: Long,
-        val choice: Pair<String, String>?,
+        val choice: VersionChoice?,
         val chosen: Boolean,
     )
 }

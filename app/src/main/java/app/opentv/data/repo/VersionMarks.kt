@@ -92,14 +92,14 @@ class HandMarks internal constructor(
 class CatchUpMarks internal constructor(private val versions: VersionMarks) {
     /** Marks [episode] and every earlier episode of its show Watched for the active Profile. */
     suspend fun markWatchedUpTo(episode: Episode) {
-        val show = versions.copies.showOf(episode)
+        val show = versions.lookup.seriesOf(episode)
         versions.markEpisodesWatched(show, upTo(show, episode))
     }
 
     /** Marks every one of [season]'s episodes Watched, so Up Next is the episode after its last. */
     suspend fun markSeasonWatched(season: List<Episode>) {
         val first = season.firstOrNull() ?: return
-        versions.markEpisodesWatched(versions.copies.showOf(first), season)
+        versions.markEpisodesWatched(versions.lookup.seriesOf(first), season)
     }
 
     /**
@@ -108,12 +108,12 @@ class CatchUpMarks internal constructor(private val versions: VersionMarks) {
      */
     suspend fun markSeasonUnwatched(season: List<Episode>) {
         val first = season.firstOrNull() ?: return
-        versions.markEpisodesUnwatched(versions.copies.showOf(first), season)
+        versions.markEpisodesUnwatched(versions.lookup.seriesOf(first), season)
     }
 
     /** Whether [markWatchedUpTo] would mark an episode before [episode], rather than only [episode] itself. */
     suspend fun hasEarlierToMark(episode: Episode): Boolean {
-        val show = versions.copies.showOf(episode)
+        val show = versions.lookup.seriesOf(episode)
         val earlier = upTo(show, episode).filter { it.id != episode.id }
         return versions.statusesOf(show, earlier).any { it != WatchStatus.Watched }
     }
@@ -121,21 +121,21 @@ class CatchUpMarks internal constructor(private val versions: VersionMarks) {
     /** Where the active Profile is with each of [season]'s episodes across its Versions, as its page says. */
     suspend fun statusesOf(season: List<Episode>): List<WatchStatus> {
         val first = season.firstOrNull() ?: return emptyList()
-        return versions.statusesOf(versions.copies.showOf(first), season)
+        return versions.statusesOf(versions.lookup.seriesOf(first), season)
     }
 
-    private fun upTo(show: Show, episode: Episode): List<Episode> = show.listed
+    private fun upTo(show: SeriesAcrossVersions, episode: Episode): List<Episode> = show.listed
         .filter { EPISODE_ORDER.compare(it, episode) <= 0 }
         // Specials sort first but aren't part of the story being caught up on.
         .filter { it.season > 0 || episode.season == 0 }
 }
 
-/** A show's episodes across its Versions: [listed] as its page lists them, opened on one of them, and [all]. */
-internal class Show(val listed: List<Episode>, val all: List<Episode>) {
+/** A series' episodes across its Versions: [listed] as its page lists them, opened on one of them, and [all]. */
+internal class SeriesAcrossVersions(val listed: List<Episode>, val all: List<Episode>) {
     private val byNumber = all.groupBy { it.season to it.episodeNumber }
 
     /** [episode] and the same episode of every other Version; a repeat in its own Version is another episode. */
-    fun copiesOf(episode: Episode): List<Episode> = listOf(episode) +
+    fun inEveryVersion(episode: Episode): List<Episode> = listOf(episode) +
         byNumber[episode.season to episode.episodeNumber].orEmpty()
             .filter { it.sourceId != episode.sourceId || it.seriesId != episode.seriesId }
 }
@@ -152,7 +152,7 @@ internal class VersionMarks(
     private val qualities: () -> VodQualities?,
     private val positions: PlaybackPositionDao = db.positions(),
 ) {
-    val copies = TitleCopies(db, versionIds)
+    val lookup = VersionLookup(db, versionIds)
 
     suspend fun ownStatusOf(mediaKey: String): WatchStatus =
         positions.get(activeProfileId.value, mediaKey)?.let(::statusOf) ?: WatchStatus.Unwatched
@@ -160,21 +160,21 @@ internal class VersionMarks(
     suspend fun statusOf(mediaKey: String): WatchStatus = when (val key = MediaKey.parse(mediaKey)) {
         is MediaKey.Movie -> {
             val mine = playedBy(MOVIE_PREFIX)
-            filmStatusAcross(copies.filmVersions(key).mapNotNull { mine[it] })
+            filmStatusAcross(lookup.filmVersions(key).mapNotNull { mine[it] })
         }
         is MediaKey.Episode -> db.episodes().byId(key.episodeId)
-            ?.let { statusesOf(copies.showOf(it), listOf(it)).single() }
+            ?.let { statusesOf(lookup.seriesOf(it), listOf(it)).single() }
             ?: ownStatusOf(mediaKey)
         else -> ownStatusOf(mediaKey)
     }
 
-    suspend fun statusesOf(show: Show, episodes: List<Episode>): List<WatchStatus> {
+    suspend fun statusesOf(show: SeriesAcrossVersions, episodes: List<Episode>): List<WatchStatus> {
         val mine = playedBy(EPISODE_PREFIX)
         return episodes.map { acrossVersions(show, it, mine) }
     }
 
     suspend fun markWatched(mediaKey: String, playing: Boolean) {
-        val title = copies.titleOf(mediaKey)
+        val title = lookup.titleOf(mediaKey)
         write(title.opened, HandMark.WATCHED) { mine, plays ->
             val acted = if (playing) mediaKey else plays[mediaKey]?.start ?: mediaKey
             othersInProgress(title.versions, acted, mine) + acted
@@ -182,28 +182,28 @@ internal class VersionMarks(
     }
 
     suspend fun markUnwatched(mediaKey: String) {
-        val title = copies.titleOf(mediaKey)
+        val title = lookup.titleOf(mediaKey)
         write(title.opened, HandMark.UNWATCHED) { mine, _ -> toUnmark(title.versions, mine) }
     }
 
-    suspend fun markEpisodesWatched(show: Show, titles: List<Episode>) {
+    suspend fun markEpisodesWatched(show: SeriesAcrossVersions, titles: List<Episode>) {
         val ordered = titles.sortedWith(EPISODE_ORDER)
-        write(copies.openedIn(show, titles), HandMark.WATCHED) { mine, plays ->
+        write(lookup.openedIn(show, titles), HandMark.WATCHED) { mine, plays ->
             ordered.flatMap { episode ->
                 // Already Watched ones are left as they are, so sync carries only what changed; the last
                 // is written regardless, as Up Next follows the newest stamp.
                 val acted = (plays[episode.mediaKey]?.start ?: episode.mediaKey).takeIf {
                     episode == ordered.last() || acrossVersions(show, episode, mine) != WatchStatus.Watched
                 }
-                othersInProgress(show.copiesOf(episode).map { it.mediaKey }, acted, mine) + listOfNotNull(acted)
+                othersInProgress(show.inEveryVersion(episode).map { it.mediaKey }, acted, mine) + listOfNotNull(acted)
             }
         }
     }
 
-    suspend fun markEpisodesUnwatched(show: Show, titles: List<Episode>) {
+    suspend fun markEpisodesUnwatched(show: SeriesAcrossVersions, titles: List<Episode>) {
         val ordered = titles.sortedWith(EPISODE_ORDER)
-        write(copies.openedIn(show, titles), HandMark.UNWATCHED) { mine, _ ->
-            ordered.flatMap { episode -> toUnmark(show.copiesOf(episode).map { it.mediaKey }, mine) }
+        write(lookup.openedIn(show, titles), HandMark.UNWATCHED) { mine, _ ->
+            ordered.flatMap { episode -> toUnmark(show.inEveryVersion(episode).map { it.mediaKey }, mine) }
         }
     }
 
@@ -211,7 +211,7 @@ internal class VersionMarks(
     suspend fun playedVersionsOf(episode: Episode): List<Episode> {
         val mine = playedBy(EPISODE_PREFIX)
         val own = SeriesRef(episode.sourceId, episode.seriesId)
-        return (copies.showOf(episode).all + episode).groupBy { SeriesRef(it.sourceId, it.seriesId) }
+        return (lookup.seriesOf(episode).all + episode).groupBy { SeriesRef(it.sourceId, it.seriesId) }
             .filter { (ref, ofVersion) -> ref == own || ofVersion.any { it.mediaKey in mine } }
             .map { (_, ofVersion) -> ofVersion.maxWith(EPISODE_ORDER) }
     }
@@ -227,7 +227,7 @@ internal class VersionMarks(
      * reads the database from elsewhere.
      */
     private suspend fun write(
-        opened: TitleCopies.Opened,
+        opened: VersionLookup.Opened,
         mark: HandMark,
         choose: (mine: Map<String, PlaybackPosition>, plays: Map<String, NextPlay>) -> List<String>,
     ) {
@@ -253,10 +253,14 @@ internal class VersionMarks(
     }
 }
 
-private fun acrossVersions(show: Show, episode: Episode, mine: Map<String, PlaybackPosition>): WatchStatus {
-    val copies = show.copiesOf(episode)
-    val known = copies.mapNotNull { copy -> mine[copy.mediaKey]?.let { copy.id to statusOf(it) } }
-    return EpisodeStatuses(known.toMap()).anyOf(copies.map { it.id })
+private fun acrossVersions(
+    show: SeriesAcrossVersions,
+    episode: Episode,
+    mine: Map<String, PlaybackPosition>,
+): WatchStatus {
+    val everyVersion = show.inEveryVersion(episode)
+    val known = everyVersion.mapNotNull { one -> mine[one.mediaKey]?.let { one.id to statusOf(it) } }
+    return EpisodeStatuses(known.toMap()).anyOf(everyVersion.map { it.id })
 }
 
 /** [versions] part way through, but for [acted], oldest first; those never played are left alone. */
@@ -272,22 +276,22 @@ private fun toUnmark(versions: List<String>, mine: Map<String, PlaybackPosition>
     .sortedBy { it.updatedAtMillis }
     .map { it.mediaKey }
 
-/** Finds the rows that are copies of one title across its Versions, for marking them together. */
-internal class TitleCopies(private val db: OpenTvDatabase, private val versionIds: VersionIds) {
+/** Finds a title's rows across its Versions, for marking them together. */
+internal class VersionLookup(private val db: OpenTvDatabase, private val versionIds: VersionIds) {
     /** A title's [versions] by key, and what [opened] asks about what plays. */
     class Title(val versions: List<String>, val opened: Opened)
 
     /** What a mark could change the next Version of: a film's Versions, or every episode of a show's. */
     class Opened(val films: List<MediaKey.Movie> = emptyList(), val episodes: List<Episode> = emptyList())
 
-    suspend fun showOf(episode: Episode): Show {
+    suspend fun seriesOf(episode: Episode): SeriesAcrossVersions {
         val series = db.series().bySeriesId(episode.sourceId, episode.seriesId)
         val others = series?.let { db.versionsOf(it, versionIds) }.orEmpty().filter { it.id != series?.id }
         val page = ShowEpisodes.of(
             opened = db.episodes().forSeries(episode.sourceId, episode.seriesId),
             others = others.map { db.episodes().forSeries(it.sourceId, it.seriesId) },
         )
-        return Show(page.shown, page.all)
+        return SeriesAcrossVersions(page.shown, page.all)
     }
 
     suspend fun titleOf(mediaKey: String): Title = when (val key = MediaKey.parse(mediaKey)) {
@@ -296,13 +300,14 @@ internal class TitleCopies(private val db: OpenTvDatabase, private val versionId
             Title(versions, Opened(films = versions.mapNotNull { MediaKey.parse(it) as? MediaKey.Movie }))
         }
         is MediaKey.Episode -> db.episodes().byId(key.episodeId)?.let { episode ->
-            val show = showOf(episode)
-            Title(show.copiesOf(episode).map { it.mediaKey }, openedIn(show, listOf(episode)))
+            val show = seriesOf(episode)
+            Title(show.inEveryVersion(episode).map { it.mediaKey }, openedIn(show, listOf(episode)))
         } ?: Title(listOf(mediaKey), Opened())
         else -> Title(listOf(mediaKey), Opened())
     }
 
-    fun openedIn(show: Show, titles: List<Episode>) = Opened(episodes = (titles + show.all).distinctBy { it.id })
+    fun openedIn(show: SeriesAcrossVersions, titles: List<Episode>) =
+        Opened(episodes = (titles + show.all).distinctBy { it.id })
 
     suspend fun filmVersions(key: MediaKey.Movie): List<String> {
         val versions = db.movies().byId(key.movieId)?.let { db.versionsOf(it, versionIds) }.orEmpty()

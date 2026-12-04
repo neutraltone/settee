@@ -654,6 +654,37 @@ private class PlayedSeries(val ref: SeriesRef, val episodes: SeriesEpisodes, val
     val progress: SeriesProgress? by lazy { episodes.progressOfOwn(positions) }
 }
 
+/**
+ * The cards of [candidates], but for those a newer Version of the same title has nothing to offer
+ * after: a title's card is that of the Version played last (ADR 0007), and when a mark lands on
+ * another Version, as one chosen but never played, that Version may have finished the show.
+ */
+private suspend fun withoutOvertaken(
+    candidates: List<SeriesCandidate>,
+    titleOf: suspend (SeriesRef) -> String?,
+): List<Played> {
+    val cards = candidates.filter { it.card != null }
+    val oldestCard = cards.minOfOrNull { it.playedAtMillis } ?: Long.MAX_VALUE
+    // Only a finished Version played after some card can take one: most finished shows were
+    // finished long ago, and a title lookup for each on every position saved would be felt.
+    val finished = candidates.filter { it.card == null && it.playedAtMillis > oldestCard }
+    val newestFinished = finished.maxOfOrNull { it.playedAtMillis } ?: Long.MIN_VALUE
+    val lookedUp = finished + cards.filter { it.playedAtMillis < newestFinished }
+    val titles = coroutineScope { lookedUp.map { async { titleOf(it.ref) } }.awaitAll() }
+    val titleOfCandidate = lookedUp.zip(titles).toMap()
+    val finishedAt = HashMap<String, Long>()
+    finished.forEach { candidate ->
+        titleOfCandidate[candidate]?.let { finishedAt.merge(it, candidate.playedAtMillis, ::maxOf) }
+    }
+    return cards.filter { card ->
+        val overtakenAt = titleOfCandidate[card]?.let { finishedAt[it] }
+        overtakenAt == null || overtakenAt < card.playedAtMillis
+    }.mapNotNull { it.card }
+}
+
+/** A played series' card, null when it has nothing to offer, and when the Profile last played or marked it watched. */
+private data class SeriesCandidate(val ref: SeriesRef, val playedAtMillis: Long, val card: Played?)
+
 /** A card with when the Profile last played what it stands for, so movies and series can be interleaved. */
 private data class Played(val card: ContinueWatchingCard, val playedAtMillis: Long)
 
@@ -697,12 +728,17 @@ private class ContinueWatchingCards(
         is ContinueWatchingCard.Movie -> versionIds.of(StreamKind.MOVIE, card.movieId)?.minOrNull()
             ?.let { "movie:#$it" }
             ?: knownTmdbId(movieTitles[card.movieId])?.let { "movie:$it" }
-        is ContinueWatchingCard.Series -> series.bySeriesId(card.episode.sourceId, card.episode.seriesId)
-            ?.let { row ->
-                versionIds.of(StreamKind.SERIES, row.id)?.minOrNull()?.let { "series:#$it" }
-                    ?: knownTmdbId(row.tmdbId)?.let { "series:$it" }
-            }
+        is ContinueWatchingCard.Series -> seriesTitleOf(SeriesRef(card.episode.sourceId, card.episode.seriesId))
     }
+
+    /** A series' title, as [titleOf] gives its card's. */
+    private val seriesTitleOf: suspend (SeriesRef) -> String? = { ref ->
+        series.bySeriesId(ref.sourceId, ref.seriesId)?.let { row ->
+            versionIds.of(StreamKind.SERIES, row.id)?.minOrNull()?.let { "series:#$it" }
+                ?: knownTmdbId(row.tmdbId)?.let { "series:$it" }
+        }
+    }
+
     fun movies(pid: Long): Flow<List<Played>> = positions.observeNewestFirst(pid).map(::moviesFrom)
 
     /** [list] (one Profile's positions, newest first) as Continue Watching's movie cards. */
@@ -739,15 +775,17 @@ private class ContinueWatchingCards(
         val positionOf = played.positionOf
         // Capped on cards, not series: a series with nothing left to watch takes no slot. Every
         // series is built before the cap, since a New Episode can lift one long unplayed to the top.
-        return played.series
-            .mapNotNull { series ->
-                val progress = series.progress ?: return@mapNotNull null
-                val dismissal = dismissalOf[series.ref]
-                // The first is when the series was last played or marked, Unwatched marks included.
-                val touchedAt = series.positions.first().updatedAtMillis
-                if (dismissal != null && stillDismissed(dismissal, touchedAt)) return@mapNotNull null
-                seriesCard(progress, positionOf)?.let { Played(it, placedAt(it, progress.position)) }
-            }
+        val candidates = played.series.mapNotNull { series ->
+            val progress = series.progress ?: return@mapNotNull null
+            val dismissal = dismissalOf[series.ref]
+            // The first is when the series was last played or marked, Unwatched marks included.
+            val touchedAt = series.positions.first().updatedAtMillis
+            if (dismissal != null && stillDismissed(dismissal, touchedAt)) return@mapNotNull null
+            val card = seriesCard(progress, positionOf)
+            val placed = card?.let { Played(it, placedAt(it, progress.position)) }
+            SeriesCandidate(series.ref, progress.position.updatedAtMillis, placed)
+        }
+        return withoutOvertaken(candidates, seriesTitleOf)
             .sortedByDescending { it.playedAtMillis }
             .take(IN_PROGRESS_LIMIT)
     }

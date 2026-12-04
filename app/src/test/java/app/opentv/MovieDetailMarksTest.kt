@@ -171,8 +171,8 @@ class MovieDetailMarksTest {
         compose.setTvContent {
             MovieDetailScreen(
                 movieId = movieId,
-                onPlay = {},
-                onPlayFromStart = {},
+                onPlay = { plays++ },
+                onPlayFromStart = { playsFromStart++ },
                 onPlayAddonStream = {},
                 onOpenMovie = {},
                 onOpenPerson = {},
@@ -310,21 +310,62 @@ class MovieDetailMarksTest {
     }
 
     @Test
-    fun `there's nothing to ask on Play`() {
+    fun `the panel leaves the saved position as it was, however it closes`() {
+        val graph = testGraph.graph
+        runBlocking {
+            graph.database.sources().insert(PANEL_SOURCE)
+            graph.database.movies().upsertAll(listOf(film))
+            graph.viewerLibrary.recordProgress("movie:7", positionMillis = 3_000_000, durationMillis = 6_000_000)
+        }
+        val saved = { runBlocking { graph.database.positions().get(1, "movie:7") } }
+        val before = saved()
+        showScreen(film.id)
+
+        holdOk()
+        Espresso.pressBack()
+        settle()
+        assertThat(saved()).isEqualTo(before)
+
+        holdOk()
+        pressInPanel(Key.DirectionCenter)
+        assertThat(saved()).isEqualTo(before)
+
+        press(Key.Menu)
+        pressInPanel(Key.DirectionUp)
+        pressInPanel(Key.DirectionCenter)
+        // The player starts from 0, and saves over the old point only once it has played a few seconds.
+        assertThat(saved()).isEqualTo(before)
+        assertThat(plays to playsFromStart).isEqualTo(1 to 1)
+    }
+
+    @Test
+    fun `there's nothing to ask on Play, however it's pressed`() {
         show()
 
         press(Key.Menu)
+        compose.onNodeWithText("Play from start?").assertDoesNotExist()
 
+        holdOk()
+        compose.onNodeWithText("Play from start?").assertDoesNotExist()
+
+        compose.onNodeWithText("Play").performTouchInput { longClick() }
+        settle()
         compose.onNodeWithText("Play from start?").assertDoesNotExist()
     }
 
     @Test
-    fun `there's nothing to ask where Resume opens the add-on picker`() {
+    fun `there's nothing to ask where Resume opens the add-on picker, however it's pressed`() {
         versions = PageVersions(playOpensPicker = true)
         show(movie = film.copy(streamUrl = ""), resumes = true, status = partway, addons = true)
 
         press(Key.Menu)
+        compose.onNodeWithText("Play from start?").assertDoesNotExist()
 
+        holdOk()
+        compose.onNodeWithText("Play from start?").assertDoesNotExist()
+
+        compose.onNodeWithText("Resume").performTouchInput { longClick() }
+        settle()
         compose.onNodeWithText("Play from start?").assertDoesNotExist()
     }
 

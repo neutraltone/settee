@@ -199,7 +199,7 @@ Every question, choice and notice opens in a Side Panel: down the right of the s
 - **On the Stick** it drops no frames: a Settings panel and Subtitles over live TV each drew about 12 frames in the 200 ms slide after the two that build the panel, one per refresh, and it looks smooth. Over live TV each frame often took about 22 ms to draw, which doesn't drop one (see [Motion and cost](#motion-and-cost)). If a later change makes it drop frames, the slide goes (the panel slide set to 0 ms), rather than getting slower. With the system's animations removed the panel just appears.
 - **Choices** are the panel's rows. A list of options starts on its first row, or on the ticked one when it picks a setting.
 - **Prompts** that need explaining have a title, then a short body paragraph, then their choices as rows.
-- **Confirmations start on the safe choice,** such as Stay or Keep recording, and Back takes it too, so a stray OK changes nothing.
+- **Confirmations start on the safe choice,** such as Stay or Keep recording, and Back takes it too, so a stray OK changes nothing. Play from start (under Details) is the exception: it starts on Resume, but Back only closes it, since playing isn't what Back asked for.
 - **Offers** start on what they offer, such as Turn on and pause or Allow.
 - **Warnings** of something about to happen on its own, such as the screen switching to a recording, start on the way out, such as Keep watching. Back only closes them, and what was going to happen still does.
 - **Long notes,** such as release notes, scroll inside the panel and never take the Highlight. It starts on the main choice, such as Got it or Update, where Up and Down scroll the notes. Once they reach their end, Down carries on to the other choices.
