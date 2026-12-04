@@ -26,6 +26,7 @@ import app.opentv.R
 import app.opentv.data.repo.CoverStatus
 import app.opentv.ui.coverStatusText
 import app.opentv.ui.design.PillButton
+import app.opentv.ui.design.PillLabel
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
@@ -151,14 +152,24 @@ internal fun HeroMetaLine(text: String) {
  * press does nothing till then, so it never acts on a guess.
  */
 @Composable
-internal fun FavouriteButton(favourite: Boolean?, onSetFavourite: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+internal fun FavouriteButton(
+    favourite: Boolean?,
+    onSetFavourite: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    fit: PillLabel = PillLabel.Whole,
+) {
     PillButton(
-        label = stringResource(if (favourite == true) R.string.common_remove_favourite else R.string.common_favourite),
+        label = favouriteLabel(favourite),
         icon = if (favourite == true) Icons.Filled.Star else Icons.Outlined.StarOutline,
         onClick = { favourite?.let { onSetFavourite(!it) } },
         modifier = modifier,
+        fit = fit,
     )
 }
+
+@Composable
+internal fun favouriteLabel(favourite: Boolean?): String =
+    stringResource(if (favourite == true) R.string.common_remove_favourite else R.string.common_favourite)
 
 /** A details page while its title loads: one quiet line on the plain background. */
 @Composable

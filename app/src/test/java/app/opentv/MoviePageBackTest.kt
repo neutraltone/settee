@@ -92,6 +92,7 @@ class MoviePageBackTest {
             onPlay = leave,
             onPlayAddonStream = {},
             onSetFavourite = {},
+            onSetWatched = {},
         )
     }
 
@@ -170,6 +171,7 @@ class MoviePageBackTest {
                 onPlay = {},
                 onPlayAddonStream = {},
                 onSetFavourite = {},
+                onSetWatched = {},
             )
         }
         page.press(Key.DirectionDown)

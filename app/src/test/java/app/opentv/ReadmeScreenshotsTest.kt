@@ -329,6 +329,7 @@ class ReadmeScreenshotsTest {
                 onPlay = {},
                 onPlayAddonStream = {},
                 onSetFavourite = {},
+                onSetWatched = {},
             )
         }
         artwork.awaitLoaded(compose)

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -41,6 +42,7 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.RankedStream
 import app.opentv.data.repo.VersionTraits
 import app.opentv.data.repo.VodQualities
+import app.opentv.data.repo.WatchStatus
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.ERROR_DETAIL_TAG
 import app.opentv.ui.vod.AddonSearch
@@ -52,6 +54,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -107,12 +110,16 @@ class MovieDetailContentTest {
 
     private var plays = 0
 
+    // Set before [show].
+    private var fontScale = 1f
+
     // What the page shows of the film's Versions; set before [show].
     private var versions = PageVersions()
     private val chosen = mutableListOf<MediaKey>()
     private var playedStream: StremioStream? = null
     private val favouriteRequests = mutableListOf<Boolean>()
     private val favourite = mutableStateOf<Boolean?>(false)
+    private val watchedRequests = mutableListOf<Boolean>()
 
     private var opened: Movie? = null
     private var openedPerson: String? = null
@@ -136,7 +143,8 @@ class MovieDetailContentTest {
     ) {
         similarFilms.value = similar
         compose.setTvContent {
-            MovieDetailContent(
+            AtFontScale(fontScale) {
+              MovieDetailContent(
                 movie = movie,
                 resumes = resumes,
                 status = status,
@@ -148,9 +156,11 @@ class MovieDetailContentTest {
                 onPlay = { plays++ },
                 onPlayAddonStream = { playedStream = it },
                 onSetFavourite = { favouriteRequests += it },
+                onSetWatched = { watchedRequests += it },
                 versions = versions,
                 onChooseVersion = { chosen += it },
-            )
+              )
+            }
         }
         settle()
     }
@@ -208,6 +218,7 @@ class MovieDetailContentTest {
                 onPlay = {},
                 onPlayAddonStream = {},
                 onSetFavourite = {},
+                onSetWatched = {},
             )
         }
         settle()
@@ -346,6 +357,54 @@ class MovieDetailContentTest {
         show(status = CoverStatus.Watched)
 
         compose.onNodeWithText("Drama · 2021 · 1h 52m · Watched").assertIsDisplayed()
+        captureScreen("movie_detail_watched")
+    }
+
+    @Test
+    fun `Mark watched comes after Favourite, and marks at once`() {
+        show()
+
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Mark watched").assertIsFocused()
+        press(Key.DirectionCenter)
+
+        assertThat(watchedRequests).containsExactly(true)
+    }
+
+    @Test
+    fun `a film part way through can be marked watched`() {
+        show(resumes = true, status = CoverStatus.InProgress(progress = 0.7f, remainingMillis = null))
+
+        compose.onNodeWithText("Mark watched").performClick()
+
+        assertThat(watchedRequests).containsExactly(true)
+    }
+
+    @Test
+    fun `a Watched film's button marks it unwatched`() {
+        show(status = CoverStatus.Watched)
+
+        compose.onNodeWithText("Mark unwatched").performClick()
+
+        assertThat(watchedRequests).containsExactly(false)
+    }
+
+    @Test
+    fun `long labels share the one row, each still named`() {
+        favourite.value = true
+        versions = fourVersions
+        fontScale = 1.5f
+        show(resumes = true, status = CoverStatus.Watched, addons = true)
+
+        val row = listOf("Resume", "Quality", "Remove favourite", "Mark unwatched", "Add-on sources").map { label ->
+            val named = hasText(label) or hasContentDescription(label)
+            compose.onNode(named and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        }
+        assertThat(row.map { it.top }.distinct()).hasSize(1)
+        assertThat(row.last().right).isAtMost(compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
+        assertThat(row.zipWithNext().all { (left, right) -> left.right <= right.left }).isTrue()
+        captureScreen("movie_detail_long_labels")
     }
 
     @Test
@@ -381,6 +440,8 @@ class MovieDetailContentTest {
 
         press(Key.DirectionRight)
         compose.onNodeWithText("Favourite").assertIsFocused()
+        press(Key.DirectionRight)
+        compose.onNodeWithText("Mark watched").assertIsFocused()
         press(Key.DirectionRight)
         compose.onNodeWithText("Add-on sources").assertIsFocused()
         press(Key.DirectionCenter)
@@ -744,6 +805,49 @@ class MovieDetailContentTest {
 
         assertThat(chosen).containsExactly(MediaKey.Movie(2))
         assertThat(plays).isEqualTo(1)
+    }
+
+    private fun showScreen(movieId: Long) {
+        val viewModel = testGraph.viewModel { VodViewModel(testGraph.app, testGraph.graph) }
+        compose.setTvContent {
+            MovieDetailScreen(
+                movieId = movieId,
+                onPlay = {},
+                onPlayAddonStream = {},
+                onOpenMovie = {},
+                onOpenPerson = {},
+                onBack = {},
+                viewModel = viewModel,
+            )
+        }
+        settle()
+    }
+
+    @Test
+    fun `marking a film on its page keeps the Highlight on the button, and Resume, the status and Continue Watching follow`() {
+        val graph = testGraph.graph
+        runBlocking {
+            graph.database.sources().insert(PANEL_SOURCE)
+            graph.database.movies().upsertAll(listOf(film))
+            graph.viewerLibrary.recordProgress("movie:7", positionMillis = 3_000_000, durationMillis = 6_000_000)
+        }
+        showScreen(film.id)
+        compose.onNodeWithText("Resume").assertIsFocused()
+
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+
+        compose.onNodeWithText("Mark unwatched").assertIsFocused()
+        compose.onNodeWithText("Play").assertExists()
+        compose.onNode(hasText("Watched", substring = true) and hasText("Drama", substring = true)).assertExists()
+        assertThat(runBlocking { graph.viewerLibrary.continueWatchingMovies().first() }).isEmpty()
+
+        press(Key.DirectionCenter)
+
+        compose.onNodeWithText("Mark watched").assertIsFocused()
+        compose.onNodeWithText("Play").assertExists()
+        assertThat(runBlocking { graph.viewerLibrary.marks.statusOf("movie:7") }).isEqualTo(WatchStatus.Unwatched)
     }
 
     @Test

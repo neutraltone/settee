@@ -9,15 +9,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
  * A button: a pill on a Raised fill, solid coral with dark text while it has the Highlight (docs/LOOK.md).
- * One that isn't [enabled] has quiet text and the Highlight passes over it.
+ * One that isn't [enabled] has quiet text and the Highlight passes over it. In a row of them that may not
+ * all fit, [fit] is how it shows its label ([rememberButtonLabels]); one shown as its icon alone needs an
+ * [icon].
  */
 @Composable
 fun PillButton(
@@ -26,6 +30,7 @@ fun PillButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    fit: PillLabel = PillLabel.Whole,
 ) {
     HighlightSurface(
         onClick = onClick,
@@ -39,12 +44,32 @@ fun PillButton(
             else -> SetteeColors.QuietText
         }
         Row(
-            Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.padding(horizontal = ButtonPadding, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(ButtonIconGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) Icon(icon, contentDescription = null, tint = colour, modifier = Modifier.size(22.dp))
-            Text(label, style = SetteeType.Body, color = colour, maxLines = 1)
+            if (icon != null) {
+                val named = label.takeIf { fit == PillLabel.IconOnly }
+                Icon(icon, contentDescription = named, tint = colour, modifier = Modifier.size(ButtonIcon))
+            }
+            if (fit != PillLabel.IconOnly) {
+                Text(
+                    label,
+                    style = SetteeType.Body,
+                    color = colour,
+                    maxLines = 1,
+                    modifier = if (fit is PillLabel.Cut) Modifier.widthIn(max = fit.width) else Modifier,
+                )
+            }
         }
     }
 }
+
+/** How each [PillButton] with an icon shows its label, in a row of them [rowWidth] pixels wide, [gap] apart. */
+@Composable
+fun rememberButtonLabels(labels: List<String>, rowWidth: Int, gap: Dp): List<PillLabel> =
+    rememberPillLabels(labels, rowWidth, gap, ButtonPadding, ButtonIcon, ButtonIconGap)
+
+private val ButtonPadding = 22.dp
+private val ButtonIcon = 22.dp
+private val ButtonIconGap = 8.dp
