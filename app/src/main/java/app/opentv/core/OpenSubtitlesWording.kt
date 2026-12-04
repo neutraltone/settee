@@ -13,12 +13,9 @@ fun ErrorWording.ofOpenSubtitles(error: Throwable): ViewerError = when (error) {
     is OpenSubtitlesFailure.NoResults -> of(R.string.error_opensubtitles_none, "NoResults")
     is OpenSubtitlesFailure.DownloadLimit -> ofOpenSubtitlesLimit(error)
     is OpenSubtitlesFailure.SignInRejected ->
-        of(R.string.error_opensubtitles_sign_in, ViewerError.detailOf("SignInRejected", "HTTP 401"))
+        of(R.string.error_opensubtitles_sign_in, "SignInRejected", "HTTP 401")
     is OpenSubtitlesFailure.KeyRejected ->
-        of(
-            R.string.error_opensubtitles_key_rejected,
-            ViewerError.detailOf("KeyRejected", "HTTP ${error.status}"),
-        )
+        of(R.string.error_opensubtitles_key_rejected, "KeyRejected", "HTTP ${error.status}")
     is OpenSubtitlesFailure.TokenRejected ->
         ofHardware(
             R.string.error_opensubtitles_token_tv,

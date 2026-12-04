@@ -40,7 +40,7 @@ class DiagnosticsLogTest {
         val errors = log().errors()
 
         assertThat(errors.map { it.detail }).containsExactly("IO bad HTTP status · HTTP 404")
-        assertThat(errors.single().detailLine).isEqualTo("P2 · IO bad HTTP status · HTTP 404")
+        assertThat(errors.single().shown.detailLine).isEqualTo("P2 · IO bad HTTP status · HTTP 404")
         assertThat(errors.single().atUtcMillis).isEqualTo(1_700_000_000_000L)
     }
 

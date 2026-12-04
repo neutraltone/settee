@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
-import app.opentv.core.ErrorCode
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Recording
 import app.opentv.data.model.RecordingStatus
@@ -84,7 +83,7 @@ internal fun RecordingsRow.reason(): ViewerError? {
     val stopped = (this as? RecordingsRow.Recorded)?.recording ?: return null
     return when (stopped.status) {
         RecordingStatus.FAILED -> stopped.error?.let(::readStored)
-            ?: ViewerError(stringResource(R.string.rec_error_channel_stopped), code = ErrorCode.R9)
+            ?: ViewerError.of(LocalContext.current, R.string.rec_error_channel_stopped)
         RecordingStatus.COMPLETED -> stopped.error?.let(::readStored)
         else -> null
     }

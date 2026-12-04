@@ -39,9 +39,8 @@ import androidx.compose.ui.unit.dp
  * is a quiet line under that, such as where else the setting can be typed. Text longer than
  * [maxLength] is cut to fit, however it arrives.
  *
- * [error] is why a save that had to be checked elsewhere was turned down, as a sentence and its
- * detail line: the screen stays, with what was typed, so the viewer can fix it rather than type it
- * all again. [errorAction] is that error's button, beside Save.
+ * [error] is why a save that had to be checked elsewhere was turned down: the screen stays, with what
+ * was typed, so the viewer can fix it rather than type it all again.
  *
  * [beside] is another way to give the same thing, drawn to the right of the box, such as a QR code
  * for a phone.
@@ -59,8 +58,7 @@ fun EntryScreen(
     maxLength: Int? = null,
     allowBlank: Boolean = false,
     refusal: (String) -> String? = { null },
-    error: Pair<String, String>? = null,
-    errorAction: (@Composable () -> Unit)? = null,
+    error: EntryError? = null,
     beside: (@Composable () -> Unit)? = null,
 ) {
     val text = rememberTextFieldState(initial)
@@ -102,9 +100,9 @@ fun EntryScreen(
                     Spacer(Modifier.height(LINE_GAP))
                     Text(it, SetteeType.Body, color = SetteeColors.Accent)
                 }
-                error?.let { (sentence, detail) ->
+                error?.let {
                     Spacer(Modifier.height(LINE_GAP))
-                    ErrorMessage(sentence, detail, textAlign = TextAlign.Start)
+                    ErrorMessage(it.sentence, it.detail, textAlign = TextAlign.Start)
                 }
                 hint?.let {
                     Spacer(Modifier.height(LINE_GAP))
@@ -113,13 +111,16 @@ fun EntryScreen(
                 Spacer(Modifier.height(SetteeSpace.RowGap))
                 ButtonRow(alignment = Alignment.Start) {
                     ActionButton(saveLabel, onClick = save)
-                    errorAction?.invoke()
+                    error?.action?.invoke()
                 }
             }
         }
         beside?.invoke()
     }
 }
+
+/** An [EntryScreen]'s error: its sentence, its detail line, and its button, drawn beside Save. */
+class EntryError(val sentence: String, val detail: String, val action: @Composable () -> Unit)
 
 private val BOX_WIDTH = 760.dp
 private val LINE_GAP = 8.dp

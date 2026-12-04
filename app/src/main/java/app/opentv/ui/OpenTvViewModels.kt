@@ -334,7 +334,7 @@ class SourcesViewModel @JvmOverloads constructor(
             if (saved == null) {
                 val failed = messages.of(RefreshMessages.Step.SaveFailed)
                 _ui.update { it.copy(adding = false, syncMessage = failed) }
-                onChannels(ViewerError(failed, code = ErrorCode.C17))
+                onChannels(ViewerError(failed, code = ErrorCode.of(RefreshMessages.Step.SaveFailed.text)))
                 return@launch
             }
             if (first) {

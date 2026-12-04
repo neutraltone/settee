@@ -35,8 +35,7 @@ data class LoggedError(
     /** [ErrorCode]'s name: null on one kept before codes existed. */
     val code: String? = null,
 ) {
-    /** As [ViewerError.detailLine]. */
-    val detailLine: String get() = ViewerError.detailOf(code, detail)
+    val shown: ViewerError get() = ViewerError(sentence, detail, ErrorCode.named(code))
 }
 
 /**

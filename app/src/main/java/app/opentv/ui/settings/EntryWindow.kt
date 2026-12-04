@@ -14,6 +14,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import app.opentv.R
+import app.opentv.ui.design.EntryError
 import app.opentv.ui.design.EntryScreen
 
 /**
@@ -33,8 +34,7 @@ internal fun EntryWindow(
     maxLength: Int? = null,
     allowBlank: Boolean = false,
     refusal: (String) -> String? = { null },
-    error: Pair<String, String>? = null,
-    errorAction: (@Composable () -> Unit)? = null,
+    error: EntryError? = null,
     beside: (@Composable () -> Unit)? = null,
 ) {
     Dialog(
@@ -57,7 +57,6 @@ internal fun EntryWindow(
             allowBlank = allowBlank,
             refusal = refusal,
             error = error,
-            errorAction = errorAction,
             beside = beside,
         )
     }

@@ -17,10 +17,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -85,6 +83,7 @@ import app.opentv.player.SettledChannel
 import app.opentv.ui.HelpButton
 import app.opentv.ui.ReportButton
 import app.opentv.ui.design.AerialTv
+import app.opentv.ui.design.ButtonRow
 import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.SetteeColors
@@ -806,7 +805,7 @@ fun LivePlayerContent(
                             actions = if (current.canRetry) {
                                 {
                                     Spacer(Modifier.height(14.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    ButtonRow(gap = 16.dp) {
                                         PillButton(
                                             stringResource(R.string.common_try_again),
                                             onClick = { controller.retry() },

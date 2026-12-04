@@ -57,7 +57,7 @@ internal fun DiagnosticsPane(onOpenReport: () -> Unit, gather: GatherReport? = n
         detail = when (val result = (saving as? SaveState.Done)?.result) {
             is DiagnosticsExport.Result.Failed ->
                 graph.errorWording.of(result.cause, R.string.sync_nas_failed).detailLine
-            DiagnosticsExport.Result.NotConfigured -> ErrorCode.N2.name
+            DiagnosticsExport.Result.NotConfigured -> ErrorCode.of(R.string.sync_nas_needs_setup)?.name
             else -> null
         },
     )

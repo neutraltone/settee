@@ -9,6 +9,7 @@ import android.util.Log
 import app.opentv.R
 import app.opentv.core.AppSettings
 import app.opentv.core.ServerProblem
+import app.opentv.core.ViewerError
 import app.opentv.data.model.Channel
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
@@ -403,15 +404,9 @@ class ManagerServer(
             password = req.password?.takeIf { it.isNotEmpty() } ?: settings.smbPassword.value,
         )
         val result = runCatching { SmbClient.test(cfg) }
-        val dto = if (result.isSuccess) {
-            TestDto(ok = true, error = null)
-        } else {
-            val reason = wording.of(result.exceptionOrNull()!!, R.string.recset_status_failed)
-            TestDto(ok = false, error = reason.sentence, detail = reason.detailLine)
-        }
-        output.write(
-            PairingHttp.httpResponse("200 OK", "application/json", json.encodeToString(TestDto.serializer(), dto)),
-        )
+        val dto = result.exceptionOrNull()?.let { failed(wording.of(it, R.string.recset_status_failed)) }
+            ?: ResultDto(ok = true)
+        writeJson(output, ResultDto.serializer(), dto)
     }
 
     // ---- Add a provider ------------------------------------------------------------------------
@@ -427,29 +422,24 @@ class ManagerServer(
         if (draft == null) {
             writeJson(
                 output,
-                AddResultDto.serializer(),
-                wording.of(R.string.manager_page_provider_required).let {
-                    AddResultDto(ok = false, error = it.sentence, detail = it.detailLine)
-                },
+                ResultDto.serializer(),
+                failed(wording.of(R.string.manager_page_provider_required)),
             )
             return
         }
         val result = adding.withLock { runBlocking { addSource(draft) } }
-        writeJson(output, AddResultDto.serializer(), result)
+        writeJson(output, ResultDto.serializer(), result)
     }
 
-    private suspend fun addSource(draft: Source): AddResultDto {
+    private suspend fun addSource(draft: Source): ResultDto {
         val id = sourceRepository.save(draft)
         val saved = sourceRepository.byId(id)
-            ?: return wording.of(R.string.refresh_save_failed).let {
-                AddResultDto(ok = false, error = it.sentence, detail = it.detailLine)
-            }
+            ?: return failed(wording.of(R.string.refresh_save_failed))
         // The page can't edit a provider it sent, so one kept after failing would make the corrected
         // retry a second copy.
         return when (val r = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(saved, keepIfFails = false))) {
-            is CatalogueRefresh.Outcome.ChannelsLoaded -> AddResultDto(ok = true, channels = r.channels)
-            is CatalogueRefresh.Outcome.AddFailed ->
-                AddResultDto(ok = false, error = r.reason.sentence, detail = r.reason.detailLine)
+            is CatalogueRefresh.Outcome.ChannelsLoaded -> ResultDto(ok = true, channels = r.channels)
+            is CatalogueRefresh.Outcome.AddFailed -> failed(r.reason)
         }
     }
 
@@ -459,21 +449,18 @@ class ManagerServer(
         if (draft == null) {
             writeJson(
                 output,
-                TestResultDto.serializer(),
-                wording.of(R.string.manager_page_provider_required).let {
-                    TestResultDto(ok = false, error = it.sentence, detail = it.detailLine)
-                },
+                ResultDto.serializer(),
+                failed(wording.of(R.string.manager_page_provider_required)),
             )
             return
         }
         val result = runBlocking { sourceRepository.test(draft) }
         val dto = if (result.isSuccess) {
-            TestResultDto(ok = true, message = result.getOrNull()?.let(wording.tests::of))
+            ResultDto(ok = true, message = result.getOrNull()?.let(wording.tests::of))
         } else {
-            val reason = wording.ofProvider(result.exceptionOrNull()!!, R.string.error_test_failed)
-            TestResultDto(ok = false, error = reason.sentence, detail = reason.detailLine)
+            failed(wording.ofProvider(result.exceptionOrNull()!!, R.string.error_test_failed))
         }
-        writeJson(output, TestResultDto.serializer(), dto)
+        writeJson(output, ResultDto.serializer(), dto)
     }
 
     /** Turn a web request into a [Source] draft, or null if a field required for its kind is missing. */
@@ -576,8 +563,6 @@ class ManagerServer(
     val password: String? = null,
 )
 
-@Serializable private data class TestDto(val ok: Boolean, val error: String?, val detail: String? = null)
-
 @Serializable private data class SourceReq(
     val kind: String = "xtream",
     val name: String = "",
@@ -587,19 +572,16 @@ class ManagerServer(
     val mac: String? = null,
 )
 
-@Serializable private data class AddResultDto(
+/** How a test or an added provider went. */
+@Serializable private data class ResultDto(
     val ok: Boolean,
     val channels: Int = 0,
-    val error: String? = null,
-    val detail: String? = null,
-)
-
-@Serializable private data class TestResultDto(
-    val ok: Boolean,
     val message: String? = null,
     val error: String? = null,
     val detail: String? = null,
 )
+
+private fun failed(reason: ViewerError) = ResultDto(ok = false, error = reason.sentence, detail = reason.detailLine)
 
 /**
  * Numbered turns, each run once every turn taken before it has run: [take] one, then always pass it

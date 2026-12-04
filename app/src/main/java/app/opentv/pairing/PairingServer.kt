@@ -302,7 +302,7 @@ class PairingServer(
                 PairingHttp.httpResponse(
                     "403 Forbidden",
                     "text/plain",
-                    "${text(R.string.pairing_phone_local_only)}\n\n${ErrorCode.D7}",
+                    "${text(R.string.pairing_phone_local_only)}\n\n${ErrorCode.of(R.string.pairing_phone_local_only)}",
                 ),
             )
             return
@@ -379,9 +379,8 @@ class PairingServer(
         if (!codeMatches(output, form, token)) return
         val draft = draftFrom(form, text)
         if (draft == null) {
-            output.write(
-                formPage(token, text, ViewerError(text(R.string.pairing_phone_missing_address), code = ErrorCode.D8)),
-            )
+            val missing = R.string.pairing_phone_missing_address
+            output.write(formPage(token, text, ViewerError(text(missing), code = ErrorCode.of(missing))))
             return
         }
         val reply = CompletableDeferred<Reply>()
@@ -429,7 +428,7 @@ class PairingServer(
                     PairingPage.message(
                         text(R.string.pairing_phone_too_many_title),
                         text(R.string.pairing_phone_too_many_body),
-                        detail = ErrorCode.D6.name,
+                        detail = ErrorCode.of(R.string.pairing_phone_too_many_body)?.name,
                     ),
                 ),
             )
@@ -437,7 +436,9 @@ class PairingServer(
         } else {
             val left = MAX_CODE_ATTEMPTS - wrongCodeAttempts
             val wrong = resources().getQuantityString(R.plurals.pairing_phone_wrong_code, left, left)
-            output.write(formPage(token, text, ViewerError(wrong, code = ErrorCode.D1)))
+            output.write(
+                formPage(token, text, ViewerError(wrong, code = ErrorCode.of(R.plurals.pairing_phone_wrong_code))),
+            )
         }
         return false
     }
