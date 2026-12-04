@@ -222,6 +222,10 @@
     <string name="vod_recommended">پیشنهادشده برای شما</string>
     <string name="vod_recently_added">به‌تازگی افزوده‌شده</string>
     <string name="vod_resume">ادامه</string>
+    <string name="options_mark_watched">علامت‌گذاری به‌عنوان دیده‌شده</string>
+    <string name="options_mark_unwatched">علامت‌گذاری به‌عنوان دیده‌نشده</string>
+    <string name="options_play_from_start">پخش از ابتدا</string>
+    <string name="vod_play_from_start_title">از ابتدا پخش شود؟</string>
     <string name="vod_addon_sources">منابع افزونه</string>
     <string name="vod_addon_pick_title">یک جریان را انتخاب کنید</string>
     <string name="vod_addon_loading">در حال یافتن جریان‌ها از افزونه‌های شما…</string>

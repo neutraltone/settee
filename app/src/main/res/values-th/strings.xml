@@ -221,6 +221,10 @@
     <string name="vod_recommended">แนะนำสำหรับคุณ</string>
     <string name="vod_recently_added">เพิ่มล่าสุด</string>
     <string name="vod_resume">ดูต่อ</string>
+    <string name="options_mark_watched">ทำเครื่องหมายว่าดูแล้ว</string>
+    <string name="options_mark_unwatched">ทำเครื่องหมายว่ายังไม่ดู</string>
+    <string name="options_play_from_start">เล่นตั้งแต่ต้น</string>
+    <string name="vod_play_from_start_title">เล่นตั้งแต่ต้นไหม</string>
     <string name="vod_addon_sources">แหล่งที่มาจากแอดออน</string>
     <string name="vod_addon_pick_title">เลือกสตรีม</string>
     <string name="vod_addon_loading">กำลังค้นหาสตรีมจากแอดออนของคุณ…</string>

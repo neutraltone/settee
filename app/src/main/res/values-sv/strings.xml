@@ -222,6 +222,10 @@
     <string name="vod_recommended">Rekommenderat för dig</string>
     <string name="vod_recently_added">Nyligen tillagda</string>
     <string name="vod_resume">Återuppta</string>
+    <string name="options_mark_watched">Markera som sedd</string>
+    <string name="options_mark_unwatched">Markera som osedd</string>
+    <string name="options_play_from_start">Spela från början</string>
+    <string name="vod_play_from_start_title">Spela från början?</string>
     <string name="vod_addon_sources">Tilläggskällor</string>
     <string name="vod_addon_pick_title">Välj en ström</string>
     <string name="vod_addon_loading">Hittar strömmar från dina tillägg…</string>

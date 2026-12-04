@@ -224,6 +224,10 @@
     <string name="vod_recommended">Doporučené pro vás</string>
     <string name="vod_recently_added">Nedávno přidané</string>
     <string name="vod_resume">Pokračovat</string>
+    <string name="options_mark_watched">Označit jako zhlédnuté</string>
+    <string name="options_mark_unwatched">Označit jako nezhlédnuté</string>
+    <string name="options_play_from_start">Přehrát od začátku</string>
+    <string name="vod_play_from_start_title">Přehrát od začátku?</string>
     <string name="vod_addon_sources">Zdroje z doplňků</string>
     <string name="vod_addon_pick_title">Vyberte zdroj</string>
     <string name="vod_addon_loading">Hledání zdrojů z vašich doplňků…</string>

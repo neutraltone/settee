@@ -223,6 +223,10 @@
     <string name="vod_recommended">Recomendado para ti</string>
     <string name="vod_recently_added">Agregado recientemente</string>
     <string name="vod_resume">Reanudar</string>
+    <string name="options_mark_watched">Marcar como visto</string>
+    <string name="options_mark_unwatched">Marcar como no visto</string>
+    <string name="options_play_from_start">Reproducir desde el inicio</string>
+    <string name="vod_play_from_start_title">¿Reproducir desde el inicio?</string>
     <string name="vod_addon_sources">Fuentes de complementos</string>
     <string name="vod_addon_pick_title">Elige una transmisión</string>
     <string name="vod_addon_loading">Buscando transmisiones en tus complementos…</string>

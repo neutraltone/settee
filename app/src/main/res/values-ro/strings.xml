@@ -223,6 +223,10 @@
     <string name="vod_recommended">Recomandate pentru tine</string>
     <string name="vod_recently_added">Adăugate recent</string>
     <string name="vod_resume">Reia</string>
+    <string name="options_mark_watched">Marchează ca vizionat</string>
+    <string name="options_mark_unwatched">Marchează ca nevizionat</string>
+    <string name="options_play_from_start">Redă de la început</string>
+    <string name="vod_play_from_start_title">Redai de la început?</string>
     <string name="vod_addon_sources">Surse din suplimente</string>
     <string name="vod_addon_pick_title">Alege un flux</string>
     <string name="vod_addon_loading">Se caută fluxuri din suplimentele tale…</string>

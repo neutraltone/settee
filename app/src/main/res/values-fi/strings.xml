@@ -222,6 +222,10 @@
     <string name="vod_recommended">Suositellut sinulle</string>
     <string name="vod_recently_added">Äskettäin lisätyt</string>
     <string name="vod_resume">Jatka</string>
+    <string name="options_mark_watched">Merkitse katsotuksi</string>
+    <string name="options_mark_unwatched">Merkitse katsomattomaksi</string>
+    <string name="options_play_from_start">Toista alusta</string>
+    <string name="vod_play_from_start_title">Toistetaanko alusta?</string>
     <string name="vod_addon_sources">Lisäosalähteet</string>
     <string name="vod_addon_pick_title">Valitse suoratoisto</string>
     <string name="vod_addon_loading">Etsitään suoratoistoja lisäosistasi…</string>

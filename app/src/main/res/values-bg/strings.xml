@@ -222,6 +222,10 @@
     <string name="vod_recommended">Препоръчано за вас</string>
     <string name="vod_recently_added">Наскоро добавени</string>
     <string name="vod_resume">Продължи</string>
+    <string name="options_mark_watched">Отбележи като гледано</string>
+    <string name="options_mark_unwatched">Отбележи като негледано</string>
+    <string name="options_play_from_start">Пусни отначало</string>
+    <string name="vod_play_from_start_title">Да се пусне ли отначало?</string>
     <string name="vod_addon_sources">Източници от добавки</string>
     <string name="vod_addon_pick_title">Изберете поток</string>
     <string name="vod_addon_loading">Търсене на потоци от вашите добавки…</string>

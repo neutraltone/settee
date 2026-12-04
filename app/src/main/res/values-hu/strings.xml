@@ -222,6 +222,10 @@
     <string name="vod_recommended">Ajánlott Önnek</string>
     <string name="vod_recently_added">Nemrég hozzáadva</string>
     <string name="vod_resume">Folytatás</string>
+    <string name="options_mark_watched">Megjelölés megnézettként</string>
+    <string name="options_mark_unwatched">Megjelölés meg nem nézettként</string>
+    <string name="options_play_from_start">Lejátszás az elejétől</string>
+    <string name="vod_play_from_start_title">Lejátszás az elejétől?</string>
     <string name="vod_addon_sources">Bővítményforrások</string>
     <string name="vod_addon_pick_title">Válasszon adatfolyamot</string>
     <string name="vod_addon_loading">Adatfolyamok keresése a bővítményekből…</string>

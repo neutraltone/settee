@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
  * A button: a pill on a Raised fill, solid coral with dark text while it has the Highlight (docs/LOOK.md).
  * One that isn't [enabled] has quiet text and the Highlight passes over it. In a row of them that may not
  * all fit, [fit] is how it shows its label ([rememberButtonLabels]); one shown as its icon alone needs an
- * [icon].
+ * [icon]. Menu, a held OK or a long press calls [onOptions], where there is one.
  */
 @Composable
 fun PillButton(
@@ -31,11 +31,13 @@ fun PillButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     fit: PillLabel = PillLabel.Whole,
+    onOptions: (() -> Unit)? = null,
 ) {
     HighlightSurface(
         onClick = onClick,
         style = HighlightStyle.Button,
         modifier = modifier,
+        onOptions = onOptions,
         enabled = enabled,
     ) { highlighted ->
         val colour = when {
