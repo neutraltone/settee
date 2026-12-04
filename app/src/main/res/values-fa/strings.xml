@@ -276,6 +276,7 @@
     <string name="error_no_first_frame_tv">این تلویزیون نتوانست این ویدیو را نمایش دهد. دوباره تلاش کنید، یا چیز دیگری انتخاب کنید.</string>
     <string name="error_no_first_frame_device">این دستگاه نتوانست این ویدیو را نمایش دهد. دوباره تلاش کنید، یا چیز دیگری انتخاب کنید.</string>
     <string name="error_login">ارائه‌دهنده شما ورودتان را نپذیرفت. اطلاعات ارائه‌دهنده خود را در تنظیمات بررسی کنید.</string>
+    <string name="refresh_save_failed">ارائه‌دهنده ذخیره نشد.</string>
     <string name="error_catalogue">بارگذاری کانال‌های ارائه‌دهنده شما ممکن نشد. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_movies_list">فهرست فیلم‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_shows_list">فهرست سریال‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
@@ -409,7 +410,7 @@
     <string name="report_button">گزارش</string>
     <string name="report_sent_to_settee">به Settee ارسال شد</string>
     <string name="report_question_title">گزارش ارسال شود؟</string>
-    <string name="report_question_body">کد این خطا، صفحه‌ای که در آن است و نسخه و دستگاه را برای Settee می‌فرستد. هرگز ارائه‌دهنده، اطلاعات ورود، نمایه‌ها یا آنچه تماشا می‌کنید را نمی‌فرستد.</string>
+    <string name="report_question_body">نوع این خطا، صفحه‌ای که در آن است و نسخه و دستگاه را برای Settee می‌فرستد. هرگز ارائه‌دهنده، اطلاعات ورود، نمایه‌ها یا آنچه تماشا می‌کنید را نمی‌فرستد.</string>
     <string name="report_question_always_note">«همیشه ارسال» گزارش‌های خرابی و خطا را هم روشن می‌کند. می‌توانید آن‌ها را در تنظیمات، بخش حریم خصوصی خاموش کنید.</string>
     <string name="report_question_send">ارسال</string>
     <string name="report_question_dont_send">ارسال نشود</string>

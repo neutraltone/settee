@@ -277,6 +277,7 @@
     <string name="error_no_first_frame_tv">Acest televizor nu a putut afișa acest videoclip. Încearcă din nou sau alege altceva.</string>
     <string name="error_no_first_frame_device">Acest dispozitiv nu a putut afișa acest videoclip. Încearcă din nou sau alege altceva.</string>
     <string name="error_login">Furnizorul tău nu ți-a acceptat autentificarea. Verifică detaliile furnizorului în Setări.</string>
+    <string name="refresh_save_failed">Furnizorul nu a putut fi salvat.</string>
     <string name="error_catalogue">Canalele furnizorului tău nu au putut fi încărcate. Încearcă din nou peste puțin timp.</string>
     <string name="error_movies_list">Lista de filme a furnizorului tău nu a sosit. Încearcă din nou peste puțin timp.</string>
     <string name="error_shows_list">Lista de seriale a furnizorului tău nu a sosit. Încearcă din nou peste puțin timp.</string>
@@ -410,7 +411,7 @@
     <string name="report_button">Raportează</string>
     <string name="report_sent_to_settee">Trimis către Settee</string>
     <string name="report_question_title">Trimiți un raport?</string>
-    <string name="report_question_body">Trimite către Settee codul acestei erori, ecranul pe care apare, versiunea și dispozitivul. Niciodată furnizorul tău, datele lui de conectare, profilurile tale sau ce te uiți.</string>
+    <string name="report_question_body">Trimite către Settee tipul acestei erori, ecranul pe care apare, versiunea și dispozitivul. Niciodată furnizorul tău, datele lui de conectare, profilurile tale sau ce te uiți.</string>
     <string name="report_question_always_note">Trimite mereu pornește și rapoartele de blocare și eroare. Le poți opri din Setări, la Confidențialitate.</string>
     <string name="report_question_send">Trimite</string>
     <string name="report_question_dont_send">Nu trimite</string>

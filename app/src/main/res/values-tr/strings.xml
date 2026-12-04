@@ -276,6 +276,7 @@
     <string name="error_no_first_frame_tv">Bu TV bu videoyu gösteremedi. Tekrar deneyin veya başka bir şey seçin.</string>
     <string name="error_no_first_frame_device">Bu cihaz bu videoyu gösteremedi. Tekrar deneyin veya başka bir şey seçin.</string>
     <string name="error_login">Sağlayıcınız girişinizi kabul etmedi. Ayarlar\'dan sağlayıcı bilgilerinizi kontrol edin.</string>
+    <string name="refresh_save_failed">Sağlayıcı kaydedilemedi.</string>
     <string name="error_catalogue">Sağlayıcınızın kanalları yüklenemedi. Birazdan tekrar deneyin.</string>
     <string name="error_movies_list">Sağlayıcınızın film listesi gelmedi. Birazdan tekrar deneyin.</string>
     <string name="error_shows_list">Sağlayıcınızın dizi listesi gelmedi. Birazdan tekrar deneyin.</string>
@@ -409,7 +410,7 @@
     <string name="report_button">Bildir</string>
     <string name="report_sent_to_settee">Settee\'ye gönderildi</string>
     <string name="report_question_title">Rapor gönderilsin mi?</string>
-    <string name="report_question_body">Settee\'ye bu hatanın kodunu, göründüğü ekranı, sürümü ve cihazı gönderir. Sağlayıcınızı, giriş bilgilerini, profillerinizi veya ne izlediğinizi asla göndermez.</string>
+    <string name="report_question_body">Settee\'ye bu hatanın türünü, göründüğü ekranı, sürümü ve cihazı gönderir. Sağlayıcınızı, giriş bilgilerini, profillerinizi veya ne izlediğinizi asla göndermez.</string>
     <string name="report_question_always_note">Her zaman gönder, çökme ve hata raporlarını da açar. Bunları Ayarlar\'da, Gizlilik altında kapatabilirsiniz.</string>
     <string name="report_question_send">Gönder</string>
     <string name="report_question_dont_send">Gönderme</string>

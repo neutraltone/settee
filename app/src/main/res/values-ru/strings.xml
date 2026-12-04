@@ -278,6 +278,7 @@
     <string name="error_no_first_frame_tv">Этот телевизор не смог показать видео. Повторите попытку или выберите что-нибудь другое.</string>
     <string name="error_no_first_frame_device">Это устройство не смогло показать видео. Повторите попытку или выберите что-нибудь другое.</string>
     <string name="error_login">Провайдер не принял ваш логин. Проверьте данные провайдера в настройках.</string>
+    <string name="refresh_save_failed">Не удалось сохранить провайдера.</string>
     <string name="error_catalogue">Не удалось загрузить каналы провайдера. Повторите попытку чуть позже.</string>
     <string name="error_movies_list">Список фильмов от провайдера не пришёл. Повторите попытку чуть позже.</string>
     <string name="error_shows_list">Список сериалов от провайдера не пришёл. Повторите попытку чуть позже.</string>
@@ -411,7 +412,7 @@
     <string name="report_button">Сообщить</string>
     <string name="report_sent_to_settee">Отправлено в Settee</string>
     <string name="report_question_title">Отправить отчёт?</string>
-    <string name="report_question_body">Отправляет в Settee код этой ошибки, экран, на котором она появилась, версию и устройство. Не отправляет вашего провайдера, его логин, ваши профили и то, что вы смотрите.</string>
+    <string name="report_question_body">Отправляет в Settee тип этой ошибки, экран, на котором она появилась, версию и устройство. Не отправляет вашего провайдера, его логин, ваши профили и то, что вы смотрите.</string>
     <string name="report_question_always_note">«Всегда отправлять» также включает отчёты о сбоях и ошибках. Их можно выключить в Настройках, в разделе «Конфиденциальность».</string>
     <string name="report_question_send">Отправить</string>
     <string name="report_question_dont_send">Не отправлять</string>

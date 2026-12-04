@@ -278,6 +278,7 @@
     <string name="error_no_first_frame_tv">Tento televízor nedokázal video zobraziť. Skúste to znova alebo vyberte niečo iné.</string>
     <string name="error_no_first_frame_device">Toto zariadenie nedokázalo video zobraziť. Skúste to znova alebo vyberte niečo iné.</string>
     <string name="error_login">Poskytovateľ neprijal vaše prihlasovacie údaje. Skontrolujte údaje poskytovateľa v Nastaveniach.</string>
+    <string name="refresh_save_failed">Poskytovateľa sa nepodarilo uložiť.</string>
     <string name="error_catalogue">Kanály poskytovateľa sa nepodarilo načítať. Skúste to o chvíľu znova.</string>
     <string name="error_movies_list">Zoznam filmov od poskytovateľa neprišiel. Skúste to o chvíľu znova.</string>
     <string name="error_shows_list">Zoznam seriálov od poskytovateľa neprišiel. Skúste to o chvíľu znova.</string>
@@ -411,7 +412,7 @@
     <string name="report_button">Nahlásiť</string>
     <string name="report_sent_to_settee">Odoslané do Settee</string>
     <string name="report_question_title">Odoslať hlásenie?</string>
-    <string name="report_question_body">Pošle do Settee kód tejto chyby, obrazovku, na ktorej je, verziu a zariadenie. Nikdy vášho poskytovateľa, jeho prihlásenie, vaše profily ani to, čo pozeráte.</string>
+    <string name="report_question_body">Pošle do Settee druh tejto chyby, obrazovku, na ktorej je, verziu a zariadenie. Nikdy vášho poskytovateľa, jeho prihlásenie, vaše profily ani to, čo pozeráte.</string>
     <string name="report_question_always_note">Vždy odoslať zapne aj hlásenia o pádoch a chybách. Vypnúť ich môžete v Nastaveniach, v časti Súkromie.</string>
     <string name="report_question_send">Odoslať</string>
     <string name="report_question_dont_send">Neodosielať</string>

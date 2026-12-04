@@ -277,6 +277,7 @@
     <string name="error_no_first_frame_tv">Esta televisão não conseguiu mostrar este vídeo. Tente novamente, ou escolha outra coisa.</string>
     <string name="error_no_first_frame_device">Este dispositivo não conseguiu mostrar este vídeo. Tente novamente, ou escolha outra coisa.</string>
     <string name="error_login">O seu fornecedor não aceitou o seu início de sessão. Verifique os dados do seu fornecedor nas Definições.</string>
+    <string name="refresh_save_failed">Não foi possível guardar o fornecedor.</string>
     <string name="error_catalogue">Não foi possível carregar os canais do seu fornecedor. Tente novamente daqui a pouco.</string>
     <string name="error_movies_list">A lista de filmes do seu fornecedor não chegou. Tente novamente daqui a pouco.</string>
     <string name="error_shows_list">A lista de séries do seu fornecedor não chegou. Tente novamente daqui a pouco.</string>
@@ -410,7 +411,7 @@
     <string name="report_button">Relatar</string>
     <string name="report_sent_to_settee">Enviado ao Settee</string>
     <string name="report_question_title">Enviar um relatório?</string>
-    <string name="report_question_body">Envia ao Settee o código deste erro, a tela em que ele aparece e qual versão e dispositivo. Nunca seu provedor, o login dele, seus perfis ou o que você assiste.</string>
+    <string name="report_question_body">Envia ao Settee o tipo deste erro, a tela em que ele aparece e qual versão e dispositivo. Nunca seu provedor, o login dele, seus perfis ou o que você assiste.</string>
     <string name="report_question_always_note">Sempre enviar também ativa os relatórios de falhas e erros. Você pode desativá-los em Configurações, em Privacidade.</string>
     <string name="report_question_send">Enviar</string>
     <string name="report_question_dont_send">Não enviar</string>

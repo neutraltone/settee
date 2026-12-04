@@ -280,6 +280,7 @@
     <string name="error_no_first_frame_tv">لم يتمكن هذا التلفاز من عرض هذا الفيديو. أعد المحاولة، أو اختر شيئًا آخر.</string>
     <string name="error_no_first_frame_device">لم يتمكن هذا الجهاز من عرض هذا الفيديو. أعد المحاولة، أو اختر شيئًا آخر.</string>
     <string name="error_login">لم يقبل مزوّدك بيانات تسجيل الدخول. تحقق من بيانات مزوّدك في الإعدادات.</string>
+    <string name="refresh_save_failed">تعذّر حفظ المزوّد.</string>
     <string name="error_catalogue">تعذر تحميل قنوات مزوّدك. أعد المحاولة بعد قليل.</string>
     <string name="error_movies_list">لم تصل قائمة أفلام مزوّدك. أعد المحاولة بعد قليل.</string>
     <string name="error_shows_list">لم تصل قائمة مسلسلات مزوّدك. أعد المحاولة بعد قليل.</string>
@@ -413,7 +414,7 @@
     <string name="report_button">إبلاغ</string>
     <string name="report_sent_to_settee">أُرسل إلى Settee</string>
     <string name="report_question_title">إرسال تقرير؟</string>
-    <string name="report_question_body">يرسل إلى Settee رمز هذا الخطأ والشاشة التي ظهر عليها والإصدار والجهاز. لا يرسل أبدًا مزوّدك أو بيانات الدخول أو ملفاتك الشخصية أو ما تشاهده.</string>
+    <string name="report_question_body">يرسل إلى Settee نوع هذا الخطأ والشاشة التي ظهر عليها والإصدار والجهاز. لا يرسل أبدًا مزوّدك أو بيانات الدخول أو ملفاتك الشخصية أو ما تشاهده.</string>
     <string name="report_question_always_note">«الإرسال دائمًا» يفعّل أيضًا تقارير الأعطال والأخطاء. يمكنك إيقافها من الإعدادات، ضمن الخصوصية.</string>
     <string name="report_question_send">إرسال</string>
     <string name="report_question_dont_send">عدم الإرسال</string>

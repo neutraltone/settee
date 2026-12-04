@@ -276,6 +276,7 @@
     <string name="error_no_first_frame_tv">Dette tv kunne ikke vise videoen. Prøv igen, eller vælg noget andet.</string>
     <string name="error_no_first_frame_device">Denne enhed kunne ikke vise videoen. Prøv igen, eller vælg noget andet.</string>
     <string name="error_login">Din udbyder godkendte ikke dit login. Tjek din udbyders oplysninger i Indstillinger.</string>
+    <string name="refresh_save_failed">Udbyderen kunne ikke gemmes.</string>
     <string name="error_catalogue">Kunne ikke indlæse din udbyders kanaler. Prøv igen om lidt.</string>
     <string name="error_movies_list">Din udbyders liste over film kom ikke igennem. Prøv igen om lidt.</string>
     <string name="error_shows_list">Din udbyders liste over serier kom ikke igennem. Prøv igen om lidt.</string>
@@ -409,7 +410,7 @@
     <string name="report_button">Rapportér</string>
     <string name="report_sent_to_settee">Sendt til Settee</string>
     <string name="report_question_title">Send en rapport?</string>
-    <string name="report_question_body">Sender Settee denne fejls kode, skærmen den er på, og hvilken version og enhed. Aldrig din udbyder, dens login, dine profiler eller hvad du ser.</string>
+    <string name="report_question_body">Sender Settee hvilken slags fejl det er, skærmen den er på, og hvilken version og enhed. Aldrig din udbyder, dens login, dine profiler eller hvad du ser.</string>
     <string name="report_question_always_note">Send altid slår også nedbruds- og fejlrapporter til. Du kan slå dem fra i Indstillinger under Privatliv.</string>
     <string name="report_question_send">Send</string>
     <string name="report_question_dont_send">Send ikke</string>

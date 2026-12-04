@@ -276,6 +276,7 @@
     <string name="error_no_first_frame_tv">Този телевизор не успя да покаже това видео. Опитайте отново или изберете нещо друго.</string>
     <string name="error_no_first_frame_device">Това устройство не успя да покаже това видео. Опитайте отново или изберете нещо друго.</string>
     <string name="error_login">Доставчикът ви не прие данните за вход. Проверете данните на доставчика в Настройки.</string>
+    <string name="refresh_save_failed">Доставчикът не можа да бъде запазен.</string>
     <string name="error_catalogue">Каналите на доставчика ви не можаха да се заредят. Опитайте отново след малко.</string>
     <string name="error_movies_list">Списъкът с филми от доставчика ви не пристигна. Опитайте отново след малко.</string>
     <string name="error_shows_list">Списъкът със сериали от доставчика ви не пристигна. Опитайте отново след малко.</string>
@@ -409,7 +410,7 @@
     <string name="report_button">Докладвай</string>
     <string name="report_sent_to_settee">Изпратено до Settee</string>
     <string name="report_question_title">Да изпратя ли доклад?</string>
-    <string name="report_question_body">Изпраща на Settee кода на тази грешка, екрана, на който е, версията и устройството. Никога доставчика ти, данните за вход, профилите ти или какво гледаш.</string>
+    <string name="report_question_body">Изпраща на Settee вида на тази грешка, екрана, на който е, версията и устройството. Никога доставчика ти, данните за вход, профилите ти или какво гледаш.</string>
     <string name="report_question_always_note">„Винаги изпращай“ включва и докладите за сривове и грешки. Можеш да ги изключиш от Настройки, в Поверителност.</string>
     <string name="report_question_send">Изпрати</string>
     <string name="report_question_dont_send">Не изпращай</string>

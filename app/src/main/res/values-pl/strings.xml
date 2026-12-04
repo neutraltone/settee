@@ -278,6 +278,7 @@
     <string name="error_no_first_frame_tv">Ten telewizor nie mógł wyświetlić tego wideo. Spróbuj ponownie lub wybierz coś innego.</string>
     <string name="error_no_first_frame_device">To urządzenie nie mogło wyświetlić tego wideo. Spróbuj ponownie lub wybierz coś innego.</string>
     <string name="error_login">Dostawca nie zaakceptował Twoich danych logowania. Sprawdź dane dostawcy w Ustawieniach.</string>
+    <string name="refresh_save_failed">Nie udało się zapisać dostawcy.</string>
     <string name="error_catalogue">Nie udało się wczytać kanałów dostawcy. Spróbuj ponownie za chwilę.</string>
     <string name="error_movies_list">Lista filmów od dostawcy nie dotarła. Spróbuj ponownie za chwilę.</string>
     <string name="error_shows_list">Lista seriali od dostawcy nie dotarła. Spróbuj ponownie za chwilę.</string>
@@ -411,7 +412,7 @@
     <string name="report_button">Zgłoś</string>
     <string name="report_sent_to_settee">Wysłano do Settee</string>
     <string name="report_question_title">Wysłać zgłoszenie?</string>
-    <string name="report_question_body">Wysyła do Settee kod tego błędu, ekran, na którym się pojawił, oraz wersję i urządzenie. Nigdy Twojego dostawcy, danych logowania, profili ani tego, co oglądasz.</string>
+    <string name="report_question_body">Wysyła do Settee rodzaj tego błędu, ekran, na którym się pojawił, oraz wersję i urządzenie. Nigdy Twojego dostawcy, danych logowania, profili ani tego, co oglądasz.</string>
     <string name="report_question_always_note">Zawsze wysyłaj włącza też raporty o awariach i błędach. Możesz je wyłączyć w Ustawieniach, w sekcji Prywatność.</string>
     <string name="report_question_send">Wyślij</string>
     <string name="report_question_dont_send">Nie wysyłaj</string>

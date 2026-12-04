@@ -275,6 +275,7 @@
     <string name="error_no_first_frame_tv">このテレビではこの動画を表示できませんでした。もう一度お試しいただくか、別のものを選んでください。</string>
     <string name="error_no_first_frame_device">この端末ではこの動画を表示できませんでした。もう一度お試しいただくか、別のものを選んでください。</string>
     <string name="error_login">プロバイダーがログインを受け付けませんでした。「設定」でプロバイダーの情報を確認してください。</string>
+    <string name="refresh_save_failed">プロバイダーを保存できませんでした。</string>
     <string name="error_catalogue">プロバイダーのチャンネルを読み込めませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_movies_list">プロバイダーの映画リストを受け取れませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_shows_list">プロバイダーのTV番組リストを受け取れませんでした。少し待ってからもう一度お試しください。</string>
@@ -408,7 +409,7 @@
     <string name="report_button">報告</string>
     <string name="report_sent_to_settee">Settee に送信しました</string>
     <string name="report_question_title">レポートを送信しますか？</string>
-    <string name="report_question_body">このエラーのコード、表示された画面、バージョンとデバイスを Settee に送信します。プロバイダー、ログイン情報、プロフィール、視聴内容は送信しません。</string>
+    <string name="report_question_body">このエラーの種類、表示された画面、バージョンとデバイスを Settee に送信します。プロバイダー、ログイン情報、プロフィール、視聴内容は送信しません。</string>
     <string name="report_question_always_note">「常に送信」を選ぶと、クラッシュとエラーのレポートもオンになります。設定の「プライバシー」でオフにできます。</string>
     <string name="report_question_send">送信</string>
     <string name="report_question_dont_send">送信しない</string>

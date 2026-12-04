@@ -276,6 +276,7 @@
     <string name="error_no_first_frame_tv">Deze tv kon deze video niet tonen. Probeer het opnieuw, of kies iets anders.</string>
     <string name="error_no_first_frame_device">Dit apparaat kon deze video niet tonen. Probeer het opnieuw, of kies iets anders.</string>
     <string name="error_login">Je provider heeft je inloggegevens niet geaccepteerd. Controleer je providergegevens in Instellingen.</string>
+    <string name="refresh_save_failed">De provider kon niet worden opgeslagen.</string>
     <string name="error_catalogue">Kan de zenders van je provider niet laden. Probeer het zo opnieuw.</string>
     <string name="error_movies_list">De filmlijst van je provider is niet aangekomen. Probeer het zo opnieuw.</string>
     <string name="error_shows_list">De serielijst van je provider is niet aangekomen. Probeer het zo opnieuw.</string>
@@ -409,7 +410,7 @@
     <string name="report_button">Melden</string>
     <string name="report_sent_to_settee">Naar Settee verstuurd</string>
     <string name="report_question_title">Rapport sturen?</string>
-    <string name="report_question_body">Stuurt Settee de code van deze fout, het scherm waarop hij staat, en welke versie en welk apparaat. Nooit je provider, de inloggegevens, je profielen of wat je kijkt.</string>
+    <string name="report_question_body">Stuurt Settee het soort fout, het scherm waarop hij staat, en welke versie en welk apparaat. Nooit je provider, de inloggegevens, je profielen of wat je kijkt.</string>
     <string name="report_question_always_note">Altijd sturen zet ook crash- en foutrapporten aan. Je kunt ze uitzetten in Instellingen, onder Privacy.</string>
     <string name="report_question_send">Sturen</string>
     <string name="report_question_dont_send">Niet sturen</string>

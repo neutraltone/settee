@@ -277,6 +277,7 @@
     <string name="error_no_first_frame_tv">Ovaj TV nije mogao prikazati ovaj video. Pokušajte ponovno ili odaberite nešto drugo.</string>
     <string name="error_no_first_frame_device">Ovaj uređaj nije mogao prikazati ovaj video. Pokušajte ponovno ili odaberite nešto drugo.</string>
     <string name="error_login">Vaš pružatelj usluge nije prihvatio vašu prijavu. Provjerite podatke pružatelja usluge u Postavkama.</string>
+    <string name="refresh_save_failed">Pružatelja usluge nije bilo moguće spremiti.</string>
     <string name="error_catalogue">Nije moguće učitati kanale vašeg pružatelja usluge. Pokušajte ponovno za trenutak.</string>
     <string name="error_movies_list">Popis filmova vašeg pružatelja usluge nije stigao. Pokušajte ponovno za trenutak.</string>
     <string name="error_shows_list">Popis serija vašeg pružatelja usluge nije stigao. Pokušajte ponovno za trenutak.</string>
@@ -410,7 +411,7 @@
     <string name="report_button">Prijavi</string>
     <string name="report_sent_to_settee">Poslano u Settee</string>
     <string name="report_question_title">Poslati izvješće?</string>
-    <string name="report_question_body">Šalje u Settee kod ove pogreške, zaslon na kojem je te verziju i uređaj. Nikad vašeg pružatelja, njegovu prijavu, vaše profile ni ono što gledate.</string>
+    <string name="report_question_body">Šalje u Settee vrstu ove pogreške, zaslon na kojem je te verziju i uređaj. Nikad vašeg pružatelja, njegovu prijavu, vaše profile ni ono što gledate.</string>
     <string name="report_question_always_note">Uvijek pošalji uključuje i izvješća o rušenjima i pogreškama. Možete ih isključiti u Postavkama, pod Privatnost.</string>
     <string name="report_question_send">Pošalji</string>
     <string name="report_question_dont_send">Nemoj slati</string>
