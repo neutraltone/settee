@@ -126,6 +126,18 @@ The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's tim
 
 6. Check that `dexopt` in each result matches the baseline's, as it affects cold start and early scrolling. The tables take the median of each column across a command's `runs`, which the script doesn't do for you except for jank and p95. The worst frame is the worst of any run.
 
+### A made-up big provider
+
+`tools/perf/big_provider.py` serves a made-up Xtream provider of a chosen size from the developer's machine, so measurements of a big catalogue repeat and no real provider is involved (#717). It answers every `player_api.php` action a Catalogue Refresh and opening a show call, and those for opening a film or show, an XMLTV guide at `xmltv.php`, and stream addresses that redirect to a free test stream. Its defaults are the big provider above: 16,830 channels, 3,034 of them in the guide, 40,000 films, 10,000 shows of 10 episodes each and 7 days of guide. Numbers come as numbers or as strings and optional fields are sometimes missing, as real panels send them, so parsing costs what it does on a real one.
+
+```bash
+python3 tools/perf/big_provider.py                  # the defaults above, on port 8080
+python3 tools/perf/big_provider.py --films 100000 --shows 25000 --port 9000
+python3 tools/perf/big_provider.py --help           # every size, the seed and the guide's start day
+```
+
+It prints the address to add in Settee as an Xtream Codes source, with the username `u` and password `p`: the Stick must reach this machine on the LAN. The same seed, sizes and guide start always give byte-identical replies. The guide starts at midnight UTC on the day the server starts, so it covers now; pass `--guide-start` to repeat an earlier run's guide exactly. At the defaults the film list is about 22 MB and the guide about 170 MB, uncompressed, and generating the guide takes about 10 s on an M-series Mac. Record the sizes and seed with the numbers.
+
 The script doesn't produce the 320 ms row movement, the memory figures or the debug comparison, which were one-off checks: `dumpsys gfxinfo <package> framestats` after a press, `dumpsys meminfo <package>` and `/proc/meminfo`, and Android's `Displayed` log line.
 
 ## Baseline profile
