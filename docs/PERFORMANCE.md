@@ -142,22 +142,39 @@ The script doesn't produce the 320 ms row movement, the memory figures or the de
 
 ### A refresh's phases in logcat (#718)
 
-Each full Catalogue Refresh (the periodic one and Refresh now) logs how long each phase took, at info level under the `CatalogueRefresh` tag. Release builds keep these lines, the `.pr` build included, so `adb logcat -s CatalogueRefresh:I` reads them on the Stick. One line per phase, in this order: `channels` then `movies-and-shows` for each provider in turn, then `guide` (downloading, parsing and writing the guide, including any wait for a guide pass already running), then `matching` (the guide's channel matcher, `EpgRepository.runMatcher`, or counting the matches when nothing changed and it's skipped), then `catalogue-refresh` (the whole journey, written when the catalogue and guide are), then `series-rules` (the series rules' rescan). `matching` runs inside the guide's sync, so it's part of the `catalogue-refresh` journey; `series-rules` runs after the journey ends and isn't. Work the matcher's writes set off afterwards, such as Home re-running its queries, is in no line. A phase that's switched off or doesn't run, such as movies and shows after a provider's channels failed, has no line.
+Each full Catalogue Refresh (the periodic one and Refresh now) logs how long each phase took, at info level under the `CatalogueRefresh` tag. Release builds keep these lines, the `.pr` build included, so `adb logcat -s CatalogueRefresh:I` reads them on the Stick. One line per phase, in this order: `channels` then `movies-and-shows` for each provider in turn, then `guide` (downloading, parsing and writing the guide, including any wait for a guide pass already running), then `matching` (the guide's channel matcher, `EpgRepository.runMatcher`, or counting the matches when nothing changed and it's skipped), then `catalogue-refresh` (the whole journey, written when the catalogue and guide are), then `series-rules` (the series rules' rescan). Work the matcher's writes set off afterwards, such as Home re-running its queries, is in no line. A phase that's switched off or doesn't run, such as movies and shows after a provider's channels failed, has no line; one that ran and failed has a line saying so.
+
+**The guide matcher runs inside the `catalogue-refresh` journey**, before it ends, not after it as #675's spec assumed: the guide's pass writes the guide and then matches it (`EpgRepository.writeGuides`, then `match`), and the journey ends only once both are done. So `matching`'s time is part of the `catalogue-refresh` line and of a Slow Journey report's own time. `series-rules` runs after the journey ends and isn't.
 
 ```
-phase=<name> provider=<n|all> kind=<kind> ms=<total> waited_ms=<waited>
+phase=<name> provider=<n|all> kind=<kind> ms=<total> waited_ms=<waited> outcome=<outcome>
 ```
 
 - `provider` is the provider's place in the refresh, from 1, or `all` for a phase that isn't one provider's.
-- `kind` is `xtream`, `m3u`, `stalker` or `stremio`; for `all`, the refresh's one kind, or `mixed`, or `none`. A line never names a provider or gives its address, login or MAC.
+- `kind` is `xtream`, `m3u`, `stalker` or `stremio`, or `other` for a kind with no name of its own (none today); for `all`, the refresh's one kind, or `mixed`, or `none`. A line never names a provider or gives its address, login or MAC.
 - `ms` is the phase's time on the clock; `waited_ms` how much of that the `catalogue-refresh` journey was waiting, on the network or for another download's turn or guide pass (ADR 0010). Settee's own time is `ms` less `waited_ms`. `series-rules` has no `waited_ms`, since the journey has ended by then.
+- `outcome` is `ok`; `failed` when the phase finished but its result was a failure the refresh carries on past (a provider's channels not loading); `threw` when it threw, and `cancelled` when the refresh was stopped, after either of which the refresh logs no more lines. Builds before it logged only phases that went ok, with no `outcome`.
 - The fields come in this order, separated by single spaces, and a script should ignore any it doesn't know.
 
 For example, logcat's `-v brief` shows:
 
 ```
-I/CatalogueRefresh(12345): phase=channels provider=1 kind=xtream ms=41200 waited_ms=30100
+I/CatalogueRefresh(12345): phase=channels provider=1 kind=xtream ms=41200 waited_ms=30100 outcome=ok
 ```
+
+### What Home, Movies and Shows have drawn, in logcat (#719)
+
+Home, Movies and Shows log when they've drawn what a measurement waits for, at info level under the `Drawn` tag, in release builds too, on the frame after it's composed:
+
+```
+screen=<home|movies|shows> drawn=<first-row|suggestions>
+```
+
+- `first-row`: the screen's first row drawn with its cards (or Home's hint that it has none), the same point its Slow Journey ends (`cold-start` for Home, `open-movies` and `open-shows`). Movies and Shows log it each time their tab is opened.
+- `suggestions`: Movies' or Shows' Recommended or genre rows, which are worked out after the rest, drawn with their cards. These are the rows #506 is about; Home has none of its own, so Home never logs it.
+- A line names only the screen and what it drew, never a title or anything of the provider's. Each comes once each time what it waits for is first drawn; a script takes the first after its start or press.
+
+`logcat -v monotonic` stamps each line with the clock `/proc/timer_list` reads, which is what `home` times them against.
 
 ### Timing a refresh, Home, Movies and Shows (#719)
 
@@ -174,7 +191,9 @@ tools/perf/stick_baseline.py home --catalogue 'big_provider.py defaults, seed 1,
 
 **`refresh`** presses the remote's keys from Home to Settings › Providers' "Fetch your providers' lists again" row (`--keys`, by default `LEFT,DOWN*12,SELECT,RIGHT,DOWN*5`: into the rail, down to Settings at its foot, into the Providers pane and down to its last row), presses it, and goes back to Home (`--after-keys`, `BACK*2`). Then, every `--sample-s` (1 s), it reads the refresh's `CatalogueRefresh` lines above and the app's CPU time, fields 14 and 15 of `/proc/<pid>/stat`. Each run gives every phase's `ms`, `waited_ms` and own time, the refresh's length from the press to its `catalogue-refresh` line (to within a sample), the CPU seconds the app used in it and after it, and the channel count from the matcher's line. **Busy after** runs from the `catalogue-refresh` line to the start of the first stretch of `--quiet-s` (10 s) in which the app used less than `--busy-below` (0.1 of a core) between every two samples; `series-rules` and Home re-running its queries fall in it. A run stops once it has the `series-rules` line and a busy-after time, or after `--timeout-s` (30 minutes) with what it had. A Live Preview playing on Home keeps the app above 0.1 of a core, so it must be off.
 
-**`home`** cold-starts the app, as `cold-start` does, and gives Android's first frame and when the app stopped drawing. With `--movies` or `--shows`, each tab gets a cold start of its own, then the keys move to it in the rail (`--movies-keys` `LEFT,DOWN*2`, `--shows-keys` `LEFT,DOWN*3`, with Live TV's tab showing) and `SELECT` opens it, timed from that press until the app stopped drawing. Settee logs nothing when Home's Recommended and genre rows, or a tab's first row, have their cards (#582 used a log line that was never committed), so stopping drawing stands in for it: right only while nothing else draws, so with no Live Preview, and with artwork that fails rather than arrives late, as the made-up provider's does. `still_drawing` says a wait ran out first; give it a longer `--settle-s` or `--tab-settle-s`.
+A phase that threw or was cancelled ends its run. Each phase's `ms`, `waited_ms` and own time are the median and range of the runs in which it went `ok`, and `outcomes` counts how each run's went.
+
+**`home`** cold-starts the app, as `cold-start` does, and gives Android's first frame and Home's `first-row` from the `Drawn` lines above, timed from just before the start. With `--movies` or `--shows`, each tab gets a cold start of its own, then the keys move to it in the rail (`--movies-keys` `LEFT,DOWN*2`, `--shows-keys` `LEFT,DOWN*3`, with Live TV's tab showing) and `SELECT` opens it, timed from that press to the tab's `first-row` and `suggestions`. When the app stopped drawing is kept beside each, a fallback for a build from before the `Drawn` lines: right only while nothing else draws, so with no Live Preview, and with artwork that fails rather than arrives late, as the made-up provider's does. `still_drawing` says a wait ran out first; give it a longer `--settle-s` or `--tab-settle-s`. A mark the screen never logged within the wait is `null`.
 
 The keys assume the rail's default tabs and one provider with no error showing. Check them by watching the TV, or with `adb exec-out screencap -p`, before a full run, and pass other keys if the screen differs.
 
