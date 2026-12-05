@@ -44,7 +44,7 @@ class CatalogueRefreshJourneyTest {
     private val db = test.db
     private val panel = test.panel
 
-    /** What the series rules' rescan, the refresh's matching, does: nothing, unless a test says. */
+    /** What the series rules' rescan does: nothing, unless a test says. */
     @Volatile private var rescan: () -> Unit = {}
     private val refresh = test.refresh(timer) { rescan() }
 
@@ -148,8 +148,10 @@ class CatalogueRefreshJourneyTest {
             "phase=channels provider=1 kind=xtream ms=1000 waited_ms=0",
             "phase=movies-and-shows provider=1 kind=xtream ms=2000 waited_ms=0",
             "phase=guide provider=all kind=xtream ms=3000 waited_ms=0",
+            // The guide's matcher, which takes no time on this clock: the guide's line ends where it starts.
+            "phase=matching provider=all kind=xtream ms=0 waited_ms=0",
             "phase=catalogue-refresh provider=all kind=xtream ms=6000 waited_ms=0",
-            "phase=matching provider=all kind=xtream ms=4000",
+            "phase=series-rules provider=all kind=xtream ms=4000",
         ).inOrder()
         assertThat(phases().joinToString()).doesNotContain(PANEL_SOURCE.name)
     }

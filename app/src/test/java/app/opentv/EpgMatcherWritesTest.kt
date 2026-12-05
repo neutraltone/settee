@@ -193,6 +193,22 @@ class EpgMatcherWritesTest {
     }
 
     @Test
+    fun `a guide pass says when matching starts, after the guide and before any match is written`() = testing {
+        db.sources().insert(
+            Source(id = 1, name = "Provider", kind = SourceKind.XTREAM, url = "http://example.com"),
+        )
+        db.channels().upsertAll((0..2).map { channel(it) })
+        db.sources().markCatalogSynced(1, NOW)
+        db.epgFeeds().markSynced(guideFor(0..2), NOW, "")
+        var writesWhenMatchingStarted: List<Int>? = null
+
+        guide.syncAll(NOW, matchingStarts = { writesWhenMatchingStarted = channels.writes.toList() })
+
+        assertThat(writesWhenMatchingStarted).isEmpty()
+        assertThat(channels.writes).containsExactly(3)
+    }
+
+    @Test
     fun `a channel the guide no longer lists loses its match, and others keep theirs`() = testing {
         db.channels().upsertAll((0..2).map { channel(it, matchedEpgId = "old.guide") })
         guideFor(listOf(0, 1))

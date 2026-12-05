@@ -259,11 +259,21 @@ class CatalogueRefresh(
                     }
                 }
             }
-            val summary = phase("guide", ALL_PROVIDERS, kindTag) { syncGuide(force = trigger == Trigger.Manual) }
+            // The matcher runs inside the guide's sync, so its phase is told apart by when it starts.
+            val guidePart = journeys?.part(Journey.CATALOGUE_REFRESH)
+            var matchingPart: JourneyTimer.Part? = null
+            val summary = syncGuide(
+                force = trigger == Trigger.Manual,
+                matchingStarts = {
+                    guidePart?.let { logPhase("guide", ALL_PROVIDERS, kindTag, it.done()) }
+                    matchingPart = journeys?.part(Journey.CATALOGUE_REFRESH)
+                },
+            )
+            matchingPart?.let { logPhase("matching", ALL_PROVIDERS, kindTag, it.done()) }
             // Written, guide and all: the rescan after is the recordings', not the catalogue's.
             whole?.let { logPhase(Journey.CATALOGUE_REFRESH.tag, ALL_PROVIDERS, kindTag, it.done()) }
             journeys?.end(Journey.CATALOGUE_REFRESH, ReportedSource.of(kind))
-            phase("matching", ALL_PROVIDERS, kindTag) { rescan() }
+            phase("series-rules", ALL_PROVIDERS, kindTag) { rescan() }
             Outcome.Refreshed(channels, summary, failures).also { outcome = it }
         }
     }
@@ -603,6 +613,7 @@ class CatalogueRefresh(
      */
     private suspend fun syncGuide(
         force: Boolean,
+        matchingStarts: () -> Unit = {},
         progress: (EpgRepository.SyncProgress) -> Unit = {},
     ): EpgRepository.SyncSummary {
         val runningSince = guidePassStarted.get()
@@ -611,7 +622,8 @@ class CatalogueRefresh(
             guidePassStarted.set(now)
             try {
                 marking(guideBuilds, { copy(refreshingGuide = it, guideProgress = if (it) guideProgress else null) }) {
-                    guide.syncAll(now, force, skipFetchedSince = runningSince.takeIf { force && it > 0 }) { done ->
+                    val skip = runningSince.takeIf { force && it > 0 }
+                    guide.syncAll(now, force, skipFetchedSince = skip, matchingStarts = matchingStarts) { done ->
                         _state.update { it.copy(guideProgress = done.share) }
                         progress(done)
                     }

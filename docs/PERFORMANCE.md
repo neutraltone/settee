@@ -142,7 +142,7 @@ The script doesn't produce the 320 ms row movement, the memory figures or the de
 
 ### A refresh's phases in logcat (#718)
 
-Each full Catalogue Refresh (the periodic one and Refresh now) logs how long each phase took, at info level under the `CatalogueRefresh` tag. Release builds keep these lines, the `.pr` build included, so `adb logcat -s CatalogueRefresh:I` reads them on the Stick. One line per phase, in this order: `channels` then `movies-and-shows` for each provider in turn, then `guide`, then `catalogue-refresh` (the whole journey, written when the catalogue and guide are), then `matching` (the series rules' rescan, which runs after the journey ends and isn't part of it). A phase that's switched off or doesn't run, such as movies and shows after a provider's channels failed, has no line.
+Each full Catalogue Refresh (the periodic one and Refresh now) logs how long each phase took, at info level under the `CatalogueRefresh` tag. Release builds keep these lines, the `.pr` build included, so `adb logcat -s CatalogueRefresh:I` reads them on the Stick. One line per phase, in this order: `channels` then `movies-and-shows` for each provider in turn, then `guide` (downloading, parsing and writing the guide, including any wait for a guide pass already running), then `matching` (the guide's channel matcher, `EpgRepository.runMatcher`, or counting the matches when nothing changed and it's skipped), then `catalogue-refresh` (the whole journey, written when the catalogue and guide are), then `series-rules` (the series rules' rescan). `matching` runs inside the guide's sync, so it's part of the `catalogue-refresh` journey; `series-rules` runs after the journey ends and isn't. Work the matcher's writes set off afterwards, such as Home re-running its queries, is in no line. A phase that's switched off or doesn't run, such as movies and shows after a provider's channels failed, has no line.
 
 ```
 phase=<name> provider=<n|all> kind=<kind> ms=<total> waited_ms=<waited>
@@ -150,7 +150,7 @@ phase=<name> provider=<n|all> kind=<kind> ms=<total> waited_ms=<waited>
 
 - `provider` is the provider's place in the refresh, from 1, or `all` for a phase that isn't one provider's.
 - `kind` is `xtream`, `m3u`, `stalker` or `stremio`; for `all`, the refresh's one kind, or `mixed`, or `none`. A line never names a provider or gives its address, login or MAC.
-- `ms` is the phase's time on the clock; `waited_ms` how much of that the `catalogue-refresh` journey was waiting, on the network or for another download's turn or guide pass (ADR 0010). Settee's own time is `ms` less `waited_ms`. `matching` has no `waited_ms`, since the journey has ended by then.
+- `ms` is the phase's time on the clock; `waited_ms` how much of that the `catalogue-refresh` journey was waiting, on the network or for another download's turn or guide pass (ADR 0010). Settee's own time is `ms` less `waited_ms`. `series-rules` has no `waited_ms`, since the journey has ended by then.
 - The fields come in this order, separated by single spaces, and a script should ignore any it doesn't know.
 
 For example, logcat's `-v brief` shows:

@@ -272,12 +272,15 @@ class EpgRepository(
      * Downloads every enabled feed, merges, prunes, and re-runs the matcher when a guide or the channels
      * changed since it last ran (see [SelfEnabledGuide.matchedCatalogueSync]). [skipFetchedSince] leaves
      * out feeds already downloaded at or after that time, even when [force]d. [progress] hears how far
-     * through it is, 0 to 1, never backwards; see [GuideProgress].
+     * through it is, 0 to 1, never backwards; see [GuideProgress]. [matchingStarts] hears when the
+     * guide is written and matching, or counting the matches when it's skipped, begins, so a refresh
+     * can log the two apart (#718).
      */
     suspend fun syncAll(
         nowUtcMillis: Long,
         force: Boolean = false,
         skipFetchedSince: Long? = null,
+        matchingStarts: () -> Unit = {},
         progress: (SyncProgress) -> Unit = {},
     ): SyncSummary = withContext(dispatchers.io) {
         val guideDropped = ensureFeeds()
@@ -336,6 +339,7 @@ class EpgRepository(
 
         // Matching reads and cleans every channel's name, so it's skipped when neither side has changed:
         // the launch's pass, which mostly finds every guide fresh, ran it each time (#582).
+        matchingStarts()
         val channelsSaved = sourceDao.latestCatalogSync() > selfEnabledGuide.matchedCatalogueSync
         val rematch = downloaded > 0 || guideDropped || channelsSaved
         val (matched, total) = if (rematch) runMatcher() else countMatched()
