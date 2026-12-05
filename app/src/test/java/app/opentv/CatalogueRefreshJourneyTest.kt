@@ -101,7 +101,7 @@ class CatalogueRefreshJourneyTest {
         assertThat(journey.journey).isEqualTo(Journey.CATALOGUE_REFRESH)
         assertThat(journey.ownMillis).isEqualTo(280_000)
         assertThat(journey.networkMillis).isEqualTo(300_000)
-        assertThat(phases().first()).isEqualTo("phase=channels provider=1 kind=xtream ms=580000 waited_ms=300000")
+        assertThat(phases().first()).isEqualTo("phase=channels provider=1 kind=xtream ms=580000 waited_ms=300000 outcome=ok")
     }
 
     @Test
@@ -145,14 +145,28 @@ class CatalogueRefreshJourneyTest {
         }
 
         assertThat(phases()).containsExactly(
-            "phase=channels provider=1 kind=xtream ms=1000 waited_ms=0",
-            "phase=movies-and-shows provider=1 kind=xtream ms=2000 waited_ms=0",
-            "phase=guide provider=all kind=xtream ms=3000 waited_ms=0",
+            "phase=channels provider=1 kind=xtream ms=1000 waited_ms=0 outcome=ok",
+            "phase=movies-and-shows provider=1 kind=xtream ms=2000 waited_ms=0 outcome=ok",
+            "phase=guide provider=all kind=xtream ms=3000 waited_ms=0 outcome=ok",
             // The guide's matcher, which takes no time on this clock: the guide's line ends where it starts.
-            "phase=matching provider=all kind=xtream ms=0 waited_ms=0",
-            "phase=catalogue-refresh provider=all kind=xtream ms=6000 waited_ms=0",
-            "phase=series-rules provider=all kind=xtream ms=4000",
+            "phase=matching provider=all kind=xtream ms=0 waited_ms=0 outcome=ok",
+            "phase=catalogue-refresh provider=all kind=xtream ms=6000 waited_ms=0 outcome=ok",
+            "phase=series-rules provider=all kind=xtream ms=4000 outcome=ok",
         ).inOrder()
         assertThat(phases().joinToString()).doesNotContain(PANEL_SOURCE.name)
+    }
+
+    @Test
+    fun `a provider whose channels fail logs that phase as failed, and no movies and shows after it`() = runBlocking {
+        db.sources().insert(PANEL_SOURCE)
+        panel.replies["get_live_streams"] = "!500"
+
+        withContext(catalogueThreads) { refresh.refresh(CatalogueRefresh.Trigger.Periodic) }
+
+        val lines = phases()
+        assertThat(lines.first()).startsWith("phase=channels provider=1 kind=xtream ")
+        assertThat(lines.first()).endsWith(" outcome=failed")
+        assertThat(lines.none { it.startsWith("phase=movies-and-shows") }).isTrue()
+        assertThat(lines.drop(1).all { it.endsWith(" outcome=ok") }).isTrue()
     }
 }

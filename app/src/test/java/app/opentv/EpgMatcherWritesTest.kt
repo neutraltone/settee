@@ -193,19 +193,20 @@ class EpgMatcherWritesTest {
     }
 
     @Test
-    fun `a guide pass says when matching starts, after the guide and before any match is written`() = testing {
+    fun `a guide pass writes the guide first and matches only when asked, so a refresh can time each`() = testing {
         db.sources().insert(
             Source(id = 1, name = "Provider", kind = SourceKind.XTREAM, url = "http://example.com"),
         )
         db.channels().upsertAll((0..2).map { channel(it) })
         db.sources().markCatalogSynced(1, NOW)
         db.epgFeeds().markSynced(guideFor(0..2), NOW, "")
-        var writesWhenMatchingStarted: List<Int>? = null
 
-        guide.syncAll(NOW, matchingStarts = { writesWhenMatchingStarted = channels.writes.toList() })
+        val written = guide.writeGuides(NOW)
 
-        assertThat(writesWhenMatchingStarted).isEmpty()
+        assertThat(channels.writes).isEmpty()
+        val summary = written.match()
         assertThat(channels.writes).containsExactly(3)
+        assertThat(summary.channelsMatched to summary.channelsTotal).isEqualTo(3 to 3)
     }
 
     @Test

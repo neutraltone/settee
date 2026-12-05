@@ -37,10 +37,10 @@ class JourneyWaitsTest {
     @Test
     fun `a wait that began before the journey isn't its wait`() {
         // A guide pass's turn already being waited for when the refresh starts.
-        val earlier = timer.waitBegins()
-        timer.start(Journey.CATALOGUE_REFRESH)
-        clock += 280_000
-        earlier.end()
+        timer.waiting {
+            timer.start(Journey.CATALOGUE_REFRESH)
+            clock += 280_000
+        }
         timer.end(Journey.CATALOGUE_REFRESH)
 
         assertThat(slow.single().ownMillis).isEqualTo(280_000)
@@ -51,14 +51,14 @@ class JourneyWaitsTest {
         timer.start(Journey.CATALOGUE_REFRESH)
         val call = timer.network.create(CALL).apply { callStart(CALL) }
         clock += 10_000
-        val turn = timer.waitBegins()
-        clock += 20_000
-        val guide = timer.waitBegins()
-        clock += 30_000
-        call.callEnd(CALL)
-        clock += 40_000
-        turn.end()
-        guide.end()
+        timer.waiting {
+            clock += 20_000
+            timer.waiting {
+                clock += 30_000
+                call.callEnd(CALL)
+                clock += 40_000
+            }
+        }
         clock += 280_000
         timer.end(Journey.CATALOGUE_REFRESH)
 
@@ -68,16 +68,31 @@ class JourneyWaitsTest {
     }
 
     @Test
-    fun `a wait ended twice counts once`() {
+    fun `a wait that throws is still over`() {
         timer.start(Journey.CATALOGUE_REFRESH)
-        val turn = timer.waitBegins()
-        clock += 10_000
-        turn.end()
+        runCatching {
+            timer.waiting {
+                clock += 10_000
+                error("the turn's holder failed")
+            }
+        }
         clock += 280_000
-        turn.end()
         timer.end(Journey.CATALOGUE_REFRESH)
 
         assertThat(slow.single().networkMillis).isEqualTo(10_000)
+    }
+
+    @Test
+    fun `an end says how long the journey took and how much of that was waiting`() {
+        timer.start(Journey.CATALOGUE_REFRESH)
+        clock += 2_000
+        timer.waiting { clock += 3_000 }
+
+        val took = timer.end(Journey.CATALOGUE_REFRESH)
+
+        assertThat(took?.totalMillis).isEqualTo(5_000)
+        assertThat(took?.waitedMillis).isEqualTo(3_000)
+        assertThat(timer.end(Journey.CATALOGUE_REFRESH)).isNull()
     }
 
     @Test
