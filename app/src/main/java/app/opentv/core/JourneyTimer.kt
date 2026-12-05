@@ -13,7 +13,8 @@ import okhttp3.EventListener
 /**
  * Times the journeys that matter (ADR 0010, Slow Journeys): when each starts and ends, and how long the
  * network kept it waiting meanwhile, which the HTTP clients mark through [network] and [streaming], and
- * the torrent's data source through [streamWait].
+ * the torrent's data source through [streamWait]. Waiting that isn't a call, such as for another
+ * download's turn, is marked through [waiting] and counts the same way (#718).
  * Settee's own time is the total less that wait, so a slow Provider or connection never makes a journey
  * count as slow. When Settee's own time passes the journey's threshold, [slow] hears of it, once per
  * journey per process.
@@ -145,13 +146,15 @@ class JourneyTimer(
     /**
      * [journey] has reached its end, for a Source of [source]'s kind. Does nothing unless it's running.
      * Tells [slow] if Settee's own part of it passed the threshold, the first time this process.
+     * Returns how long it took and waited, for a log to say; null when it wasn't running.
      */
-    fun end(journey: Journey, source: ReportedSource? = null) {
+    fun end(journey: Journey, source: ReportedSource? = null): TimeTaken? {
         var done: FinishedJourney? = null
+        var took: TimeTaken? = null
         val slowOne = synchronized(lock) {
             val i = journey.ordinal
             val started = startedAt[i]
-            if (started == NOT_RUNNING) return
+            if (started == NOT_RUNNING) return null
             startedAt[i] = NOT_RUNNING
             val ended = now()
             if (finished != null) {
@@ -159,6 +162,7 @@ class JourneyTimer(
                 done = FinishedJourney(journey, ended - started, torrent)
             }
             val network = waits.total(i, ended)
+            took = TimeTaken(ended - started, network)
             val own = (ended - started - network).coerceAtLeast(0)
             if (own <= journey.thresholdMillis || reported[i]) {
                 null
@@ -169,6 +173,7 @@ class JourneyTimer(
         }
         done?.let { finished?.invoke(it) }
         slowOne?.let(slow)
+        return took
     }
 
     /** Marks the network waits of every call but a stream's. Given to every HTTP client. */
@@ -179,6 +184,51 @@ class JourneyTimer(
 
     /** Marks a torrent's waits, which aren't an HTTP client's calls: one [StreamWait] for each open of it. */
     fun streamWait(): StreamWait = StreamWait(synchronized(lock) { ++counter })
+
+    /**
+     * Marks waiting that isn't a network call, such as for another download's turn or a guide pass
+     * already running, which every journey running now waits on as it would a call. Only [waiting]
+     * begins one, so each is ended exactly once; published for that inline function alone.
+     */
+    @PublishedApi
+    internal fun waitBegins(): Wait = synchronized(lock) {
+        val number = ++counter
+        began(number, streaming = false)
+        Wait(number)
+    }
+
+    /**
+     * A part of [journey] starting now, such as one phase of a refresh, for a log to say how long each
+     * part took: [Part.done] says. Not reported anywhere: a journey's own time is still the whole's,
+     * which [end] returns.
+     */
+    fun part(journey: Journey): Part = synchronized(lock) {
+        val i = journey.ordinal
+        val at = now()
+        val running = startedAt[i] != NOT_RUNNING
+        Part(i, at, if (running) startedAs[i] else NOT_STARTED, if (running) waits.total(i, at) else 0)
+    }
+
+    /**
+     * How long a journey, or a [part] of one, took, and how much of that the journey was waiting; null
+     * when it wasn't running throughout, as for work after its end.
+     */
+    class TimeTaken(val totalMillis: Long, val waitedMillis: Long?)
+
+    /** A [part] of the journey numbered [i], begun [at], in the run started as [run]. */
+    inner class Part internal constructor(
+        private val i: Int,
+        private val at: Long,
+        private val run: Long,
+        private val waitedBefore: Long,
+    ) {
+        /** It's over: how long it took. */
+        fun done(): TimeTaken = synchronized(lock) {
+            val ended = now()
+            val sameRun = run != NOT_STARTED && startedAt[i] != NOT_RUNNING && startedAs[i] == run
+            TimeTaken(ended - at, if (sameRun) waits.total(i, ended) - waitedBefore else null)
+        }
+    }
 
     private fun waitsOn(i: Int, streaming: Boolean, number: Long) = startedAt[i] != NOT_RUNNING &&
         startedAs[i] < number &&
@@ -220,6 +270,13 @@ class JourneyTimer(
         fun end() = synchronized(lock) { ended(number, streaming = true, torrent = true) }
     }
 
+    /** One [waiting] wait: the journeys running when it began are waiting on it until it ends. */
+    inner class Wait internal constructor(private val number: Long) {
+        /** The wait is over. */
+        @PublishedApi
+        internal fun end() = synchronized(lock) { ended(number, streaming = false) }
+    }
+
     /** One call: the journeys running when it started are waiting on it until it ends. */
     private inner class CallWait(private val streaming: Boolean) : EventListener() {
         private var number = NOT_STARTED
@@ -243,5 +300,15 @@ class JourneyTimer(
     companion object {
         private const val NOT_RUNNING = Long.MIN_VALUE
         private const val NOT_STARTED = Long.MIN_VALUE
+    }
+}
+
+/** Runs [block] as a [JourneyTimer.waitBegins] wait, ended however it ends. */
+inline fun <T> JourneyTimer.waiting(block: () -> T): T {
+    val wait = waitBegins()
+    try {
+        return block()
+    } finally {
+        wait.end()
     }
 }

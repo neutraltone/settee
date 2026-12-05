@@ -47,6 +47,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLog
 
 // Plain Application: OpenTvApp schedules WorkManager on start, which lone composables don't need.
 @OptIn(ExperimentalTestApi::class)
@@ -99,6 +100,63 @@ class VodShelvesTest {
     )
 
     private fun topOf(text: String) = compose.onNodeWithText(text).getUnclippedBoundsInRoot().top
+
+    /** The lines stick_baseline.py times Movies and Shows by (docs/PERFORMANCE.md). */
+    private fun drawnLines() = ShadowLog.getLogsForTag("Drawn").map { it.msg }
+
+    @Test
+    fun `Movies logs once that its first row is drawn, and once that Recommended and genre rows have their cards`() {
+        var recommended by mutableStateOf(emptyList<Movie>())
+        var genres by mutableStateOf(emptyList<GenreGroup<Movie>>())
+        var recommending by mutableStateOf(true)
+        compose.setTvContent {
+            ScreenFrame {
+                MovieShelves(
+                    resume = emptyList(),
+                    favourites = emptyList(),
+                    recommended = recommended,
+                    recentlyAdded = listOf(movie(2, "Collateral")),
+                    genreRows = genres,
+                    onResume = {},
+                    onOpenMovie = {},
+                    recommending = recommending,
+                )
+            }
+        }
+        compose.waitForIdle()
+        assertThat(drawnLines()).containsExactly("screen=movies drawn=first-row")
+
+        recommended = listOf(movie(3, "Heat"))
+        genres = listOf(GenreGroup("Crime", listOf(movie(4, "Ronin"))))
+        recommending = false
+        compose.waitForIdle()
+        recommended = listOf(movie(3, "Heat"), movie(5, "Fargo"))
+        compose.waitForIdle()
+
+        assertThat(drawnLines())
+            .containsExactly("screen=movies drawn=first-row", "screen=movies drawn=suggestions")
+            .inOrder()
+    }
+
+    @Test
+    fun `Shows logs that its suggestions have their cards as Shows`() {
+        compose.setTvContent {
+            ScreenFrame {
+                SeriesShelves(
+                    resume = emptyList(),
+                    favourites = emptyList(),
+                    recommended = listOf(series(3, "Severance")),
+                    recentlyAdded = emptyList(),
+                    genreRows = emptyList(),
+                    onResume = {},
+                    onOpenSeries = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+
+        assertThat(drawnLines()).containsExactly("screen=shows drawn=first-row", "screen=shows drawn=suggestions")
+    }
 
     @Test
     fun `Movies shows Favourite movies in a row under Continue Watching`() {

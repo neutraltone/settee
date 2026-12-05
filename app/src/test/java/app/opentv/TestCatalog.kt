@@ -10,6 +10,7 @@ import androidx.room.Room
 import app.opentv.core.AppDispatchers
 import app.opentv.core.AppSettings
 import app.opentv.core.ErrorWording
+import app.opentv.core.JourneyTimer
 import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.EpgChannelAlias
@@ -121,8 +122,11 @@ class TestCatalog(
 
     private val refreshing = CoroutineScope(SupervisorJob() + dispatchers.default)
 
-    /** A [CatalogueRefresh] over this catalogue, at [clock]; [awaitRefresh] waits for its background work. */
-    fun refresh(rescanSeriesRules: suspend () -> Unit = {}) = CatalogueRefresh(
+    /**
+     * A [CatalogueRefresh] over this catalogue, at [clock], timed by [journeys] where given;
+     * [awaitRefresh] waits for its background work.
+     */
+    fun refresh(journeys: JourneyTimer? = null, rescanSeriesRules: suspend () -> Unit = {}) = CatalogueRefresh(
         catalog = catalog,
         sources = SourceRepository(
             db.sources(),
@@ -137,6 +141,7 @@ class TestCatalog(
         rescanSeriesRules = rescanSeriesRules,
         clock = clock,
         scope = refreshing,
+        journeys = journeys,
     )
 
     suspend fun awaitRefresh() {
