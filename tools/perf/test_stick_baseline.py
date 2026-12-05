@@ -324,7 +324,10 @@ class ColdStartTest(StickTest):
 
         result = run(stick, "cold-start", "--runs", "1", "--settle-s", "20")
 
-        self.assertEqual(result["runs"], [{"first_frame_ms": 1234, "drawing_stopped_ms": 4500.0, "still_drawing": False}])
+        self.assertEqual(
+            result["runs"],
+            [{"first_frame_ms": 1234, "first_row_ms": None, "drawing_stopped_ms": 4500.0, "still_drawing": False}],
+        )
 
     def test_it_takes_the_median_of_its_runs(self):
         def line(time):
@@ -377,12 +380,12 @@ class ColdStartTest(StickTest):
 PHASES = textwrap.dedent(
     """\
     --------- beginning of main
-    I/CatalogueRefresh(12345): phase=channels provider=1 kind=xtream ms=41200 waited_ms=30100
-    I/CatalogueRefresh(12345): phase=movies-and-shows provider=1 kind=xtream ms=180400 waited_ms=150900
-    I/CatalogueRefresh(12345): phase=guide provider=all kind=xtream ms=80000 waited_ms=60000
-    I/CatalogueRefresh(12345): phase=matching provider=all kind=xtream ms=15000 waited_ms=0
-    I/CatalogueRefresh(12345): phase=catalogue-refresh provider=all kind=xtream ms=316600 waited_ms=241000
-    I/CatalogueRefresh(12345): phase=series-rules provider=all kind=xtream ms=1200
+    I/CatalogueRefresh(12345): phase=channels provider=1 kind=xtream ms=41200 waited_ms=30100 outcome=ok
+    I/CatalogueRefresh(12345): phase=movies-and-shows provider=1 kind=xtream ms=180400 waited_ms=150900 outcome=ok
+    I/CatalogueRefresh(12345): phase=guide provider=all kind=xtream ms=80000 waited_ms=60000 outcome=ok
+    I/CatalogueRefresh(12345): phase=matching provider=all kind=xtream ms=15000 waited_ms=0 outcome=ok
+    I/CatalogueRefresh(12345): phase=catalogue-refresh provider=all kind=xtream ms=316600 waited_ms=241000 outcome=ok
+    I/CatalogueRefresh(12345): phase=series-rules provider=all kind=xtream ms=1200 outcome=ok
     """
 )
 
@@ -392,7 +395,7 @@ class PhaseLinesTest(unittest.TestCase):
         phases = stick_baseline.parse_phases(PHASES)
 
         self.assertEqual(
-            phases["channels 1"], {"kind": "xtream", "ms": 41200, "waited_ms": 30100, "own_ms": 11100}
+            phases["channels 1"], {"kind": "xtream", "ms": 41200, "waited_ms": 30100, "own_ms": 11100, "outcome": "ok"}
         )
         self.assertEqual(
             list(phases),
@@ -402,7 +405,7 @@ class PhaseLinesTest(unittest.TestCase):
     def test_series_rules_has_no_wait_so_all_of_it_is_settees_own(self):
         phases = stick_baseline.parse_phases(PHASES)
 
-        self.assertEqual(phases["series-rules"], {"kind": "xtream", "ms": 1200, "waited_ms": None, "own_ms": 1200})
+        self.assertEqual(phases["series-rules"], {"kind": "xtream", "ms": 1200, "waited_ms": None, "own_ms": 1200, "outcome": "ok"})
 
     def test_fields_it_does_not_know_are_ignored_and_other_lines_are_skipped(self):
         text = (
@@ -411,8 +414,25 @@ class PhaseLinesTest(unittest.TestCase):
         )
 
         self.assertEqual(
-            stick_baseline.parse_phases(text), {"guide": {"kind": "m3u", "ms": 900, "waited_ms": 100, "own_ms": 800}}
+            stick_baseline.parse_phases(text),
+            {"guide": {"kind": "m3u", "ms": 900, "waited_ms": 100, "own_ms": 800, "outcome": "ok"}},
         )
+
+    def test_a_line_from_before_outcomes_were_logged_counts_as_ok(self):
+        text = "I/CatalogueRefresh( 1): phase=guide provider=all kind=m3u ms=900 waited_ms=100\n"
+
+        self.assertEqual(stick_baseline.parse_phases(text)["guide"]["outcome"], "ok")
+
+    def test_a_phase_that_failed_or_threw_says_so(self):
+        text = (
+            "I/CatalogueRefresh( 1): phase=channels provider=1 kind=xtream ms=10 waited_ms=5 outcome=failed\n"
+            "I/CatalogueRefresh( 1): phase=guide provider=all kind=other ms=20 waited_ms=5 outcome=threw\n"
+        )
+
+        phases = stick_baseline.parse_phases(text)
+
+        self.assertEqual(phases["channels 1"]["outcome"], "failed")
+        self.assertEqual((phases["guide"]["kind"], phases["guide"]["outcome"]), ("other", "threw"))
 
     def test_a_second_provider_is_kept_apart_from_the_first(self):
         text = (
@@ -512,7 +532,10 @@ class RefreshTest(StickTest):
         result = self.run_refresh(stick)
 
         run_result = result["runs"][0]
-        self.assertEqual(run_result["phases"]["guide"], {"kind": "xtream", "ms": 80000, "waited_ms": 60000, "own_ms": 20000})
+        self.assertEqual(
+            run_result["phases"]["guide"],
+            {"kind": "xtream", "ms": 80000, "waited_ms": 60000, "own_ms": 20000, "outcome": "ok"},
+        )
         self.assertEqual(run_result["refresh_s"], 10.0)
         self.assertEqual(run_result["busy_after_s"], 20.0)
         self.assertEqual(run_result["cpu_s_refresh"], 10.0)
@@ -565,9 +588,54 @@ class RefreshTest(StickTest):
         self.assertIsNone(result["runs"][0]["refresh_s"])
         self.assertIsNone(result["runs"][0]["busy_after_s"])
 
+    def test_a_refresh_that_threw_stops_waiting_for_its_end(self):
+        thrown = "I/CatalogueRefresh(12345): phase=guide provider=all kind=xtream ms=900 waited_ms=0 outcome=threw\n"
+        polls = [poll(101, 100, logged=2), poll(102, 200, logged=2) + thrown, poll(103, 300, logged=2)]
+        stick = self.refresh_stick({"pressed_s": 100, "polls": polls})
 
-def tab_reply(selected_ms, finished_ms, *frames):
-    return f"now at {selected_ms}000000 nsecs\nnow at {finished_ms}000000 nsecs\n{framestats(*frames)}"
+        result = run(stick, "refresh", "--runs", "1", "--catalogue", "c", "--timeout-s", "1800")
+
+        run_result = result["runs"][0]
+        self.assertEqual(run_result["phases"]["guide"]["outcome"], "threw")
+        self.assertIsNone(run_result["refresh_s"])
+        self.assertEqual(len([call for call in stick.calls() if "-s CatalogueRefresh:I" in call]), 2)
+
+    def test_a_phase_that_did_not_go_ok_is_counted_and_left_out_of_its_times(self):
+        failed = [reply.replace("ms=41200 waited_ms=30100 outcome=ok", "ms=99000 waited_ms=0 outcome=failed") for reply in one_refresh(300, 310, 320)]
+        stick = self.refresh_stick(
+            {"pressed_s": 100, "polls": one_refresh(100, 110, 130)},
+            {"pressed_s": 300, "polls": failed},
+        )
+
+        result = self.run_refresh(stick, runs=2)
+
+        channels = result["phases"]["channels 1"]
+        self.assertEqual(channels["ms"], {"median": 41200, "min": 41200, "max": 41200})
+        self.assertEqual(channels["outcomes"], {"ok": 1, "failed": 1})
+
+
+def drawn(at_ms, screen, what):
+    """A Drawn line as `logcat -v monotonic` gives it: seconds since boot, then pid, tid, level and tag."""
+    return f"{at_ms / 1000:12.3f}  4242  4242 I Drawn   : screen={screen} drawn={what}\n"
+
+
+class DrawnLinesTest(unittest.TestCase):
+    def test_each_mark_is_timed_from_the_clock_reading_by_its_first_line(self):
+        text = drawn(9000, "home", "first-row") + drawn(12000, "home", "first-row") + drawn(9500, "movies", "suggestions")
+
+        self.assertEqual(
+            stick_baseline.parse_drawn(text),
+            {"home first-row": 9_000_000_000, "movies suggestions": 9_500_000_000},
+        )
+
+    def test_other_tags_and_lines_are_skipped(self):
+        text = "  9.000  1  1 I ActivityManager: Displayed x\n  9.100  1  1 I Drawnish: screen=home drawn=first-row\n"
+
+        self.assertEqual(stick_baseline.parse_drawn(text), {})
+
+
+def tab_reply(selected_ms, finished_ms, *frames, marks=""):
+    return f"now at {selected_ms}000000 nsecs\nnow at {finished_ms}000000 nsecs\n{marks}{framestats(*frames)}"
 
 
 class HomeTest(StickTest):
@@ -584,9 +652,48 @@ class HomeTest(StickTest):
         result = run(stick, "home", "--runs", "1", "--catalogue", "c")
 
         self.assertEqual(
-            result["runs"][0]["home"], {"first_frame_ms": 700, "drawing_stopped_ms": 4800.0, "still_drawing": False}
+            result["runs"][0]["home"],
+            {"first_frame_ms": 700, "first_row_ms": None, "drawing_stopped_ms": 4800.0, "still_drawing": False},
         )
         self.assertNotIn("movies", result["runs"][0])
+
+    def test_home_is_timed_to_its_first_row_by_the_line_the_app_logs(self):
+        launched = self.launch(self.displayed("+700ms"), 5000, 25000, frame(9800))
+        stick = self.stick(["am start", [launched.replace("now at 25000", drawn(7250, "home", "first-row") + "now at 25000")]])
+
+        result = run(stick, "home", "--runs", "1", "--catalogue", "c")
+
+        self.assertEqual(result["runs"][0]["home"]["first_row_ms"], 2250.0)
+        self.assertEqual(result["home_first_row_ms"], {"median": 2250.0, "min": 2250.0, "max": 2250.0})
+        script = next(call for call in stick.calls() if "am start" in call)
+        self.assertIn("logcat -d -v monotonic -s Drawn:I", script)
+
+    def test_a_tab_is_timed_to_its_first_row_and_its_suggestions_by_the_lines_the_app_logs(self):
+        marks = drawn(31200, "movies", "first-row") + drawn(36000, "movies", "suggestions")
+        stick = self.stick(
+            ["am start", [self.launch(self.displayed("+700ms"), 5000, 25000, frame(9000))]],
+            ["reset >/dev/null", [tab_reply(30000, 40000, frame(37000), marks=marks)]],
+        )
+
+        result = run(stick, "home", "--runs", "1", "--catalogue", "c", "--movies")
+
+        movies = result["runs"][0]["movies"]
+        self.assertEqual((movies["first_row_ms"], movies["suggestions_ms"]), (1200.0, 6000.0))
+        self.assertEqual(result["movies_suggestions_ms"], {"median": 6000.0, "min": 6000.0, "max": 6000.0})
+        tab = next(call for call in stick.calls() if "reset >" in call)
+        select = f"sendevent /dev/input/event4 1 {stick_baseline.KEYS['SELECT']} 1"
+        self.assertLess(tab.index("logcat -c"), tab.index(select))
+        self.assertLess(tab.index(select), tab.index("logcat -d -v monotonic -s Drawn:I"))
+
+    def test_a_mark_from_another_screen_is_not_taken_for_the_tabs(self):
+        stick = self.stick(
+            ["am start", [self.launch(self.displayed("+700ms"), 5000, 25000, frame(9000))]],
+            ["reset >/dev/null", [tab_reply(30000, 40000, frame(31000), marks=drawn(31200, "shows", "first-row"))]],
+        )
+
+        result = run(stick, "home", "--runs", "1", "--catalogue", "c", "--movies")
+
+        self.assertIsNone(result["runs"][0]["movies"]["first_row_ms"])
 
     def test_movies_and_shows_are_timed_from_selecting_their_tab(self):
         stick = self.stick(
@@ -596,8 +703,8 @@ class HomeTest(StickTest):
 
         result = run(stick, "home", "--runs", "1", "--catalogue", "c", "--movies", "--shows")
 
-        self.assertEqual(result["runs"][0]["movies"], {"drawing_stopped_ms": 3500.0, "still_drawing": False})
-        self.assertEqual(result["runs"][0]["shows"], {"drawing_stopped_ms": 2000.0, "still_drawing": False})
+        self.assertEqual(result["runs"][0]["movies"]["drawing_stopped_ms"], 3500.0)
+        self.assertEqual(result["runs"][0]["shows"]["drawing_stopped_ms"], 2000.0)
 
     def test_each_tab_is_opened_from_home_after_its_own_cold_start(self):
         stick = self.stick(

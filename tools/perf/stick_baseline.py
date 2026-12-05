@@ -17,6 +17,7 @@ uk.neutraltone.settee. `<command> --help` says how refresh and home time what th
 """
 
 import argparse
+import collections
 import json
 import os
 import re
@@ -125,7 +126,9 @@ def parse_phases(text):
     """
     A refresh's phase lines (#718, docs/PERFORMANCE.md), by phase and, for one provider's phase, its
     place in the refresh: 'channels 1', 'guide'. Settee's own time is ms less waited_ms;
-    series-rules has no waited_ms, as the journey has ended, so all of it is Settee's own.
+    series-rules has no waited_ms, as the journey has ended, so all of it is Settee's own. outcome is
+    ok, failed (the refresh carried on), threw or cancelled (it stopped there); a build from before
+    outcomes were logged only logged phases that went ok.
     """
     phases = {}
     for line in text.splitlines():
@@ -135,8 +138,39 @@ def parse_phases(text):
         name = fields["phase"] if fields.get("provider", "all") == "all" else f"{fields['phase']} {fields['provider']}"
         ms = int(fields["ms"])
         waited = int(fields["waited_ms"]) if "waited_ms" in fields else None
-        phases[name] = {"kind": fields.get("kind"), "ms": ms, "waited_ms": waited, "own_ms": ms - (waited or 0)}
+        phases[name] = {
+            "kind": fields.get("kind"),
+            "ms": ms,
+            "waited_ms": waited,
+            "own_ms": ms - (waited or 0),
+            "outcome": fields.get("outcome", "ok"),
+        }
     return phases
+
+
+# A phase that ended the refresh: nothing is logged after it.
+STOPPED = ("threw", "cancelled")
+
+DRAWN = re.compile(r"^\s*(\d+)\.(\d+)\s.*?\sDrawn\s*: screen=(\S+) drawn=(\S+)", re.MULTILINE)
+
+
+def parse_drawn(text):
+    """
+    When each screen first drew what a measurement waits for, from the app's Drawn lines as
+    `logcat -v monotonic` gives them (docs/PERFORMANCE.md), in ns on the clock /proc/timer_list reads,
+    by 'screen what': 'home first-row', 'movies suggestions'.
+    """
+    marks = {}
+    for seconds, fraction, screen, what in DRAWN.findall(text):
+        at = int(seconds) * 1_000_000_000 + int(fraction.ljust(9, "0")[:9])
+        marks.setdefault(f"{screen} {what}", at)
+    return marks
+
+
+def mark_ms(output, screen, what):
+    """How long after the output's first clock reading the app said screen had drawn what, or None."""
+    at = parse_drawn(output).get(f"{screen} {what}")
+    return (at - clock_readings(output)[0]) / 1_000_000 if at is not None else None
 
 
 def cpu_ticks(stat):
@@ -332,10 +366,14 @@ def cold_start(stick, settle_s):
     output = stick.shell(
         f"am force-stop {stick.package};sleep 2;logcat -c;{CLOCK}"
         f"am start -n {stick.package}/app.opentv.MainActivity >/dev/null;sleep {settle_s};"
-        f"logcat -d -s ActivityManager:I | grep Displayed;{CLOCK}"
+        f"logcat -d -s ActivityManager:I | grep Displayed;logcat -d -v monotonic -s Drawn:I;{CLOCK}"
         f"dumpsys gfxinfo {stick.package} framestats"
     )
-    return {"first_frame_ms": parse_displayed_ms(output, stick.package), **drawing_stopped(output)}
+    return {
+        "first_frame_ms": parse_displayed_ms(output, stick.package),
+        "first_row_ms": mark_ms(output, "home", "first-row"),
+        **drawing_stopped(output),
+    }
 
 
 def measure_cold_start(stick, args):
@@ -349,15 +387,21 @@ def measure_cold_start(stick, args):
     }
 
 
-def open_tab(stick, device, keys, gap_ms, settle_s):
-    """Moves to a tab in the rail, then times from the press that selects it until drawing stops."""
-    return drawing_stopped(
-        stick.shell(
-            f"{press_keys(device, keys, gap_ms)}dumpsys gfxinfo {stick.package} reset >/dev/null;{CLOCK}"
-            f"{press(device, KEYS['SELECT'])}sleep {settle_s};{CLOCK}"
-            f"dumpsys gfxinfo {stick.package} framestats"
-        )
+def open_tab(stick, device, tab, keys, gap_ms, settle_s):
+    """
+    Moves to a tab in the rail, then times from the press that selects it until its first row and its
+    suggestions are drawn, by the app's Drawn lines, and until drawing stops.
+    """
+    output = stick.shell(
+        f"{press_keys(device, keys, gap_ms)}logcat -c;dumpsys gfxinfo {stick.package} reset >/dev/null;{CLOCK}"
+        f"{press(device, KEYS['SELECT'])}sleep {settle_s};{CLOCK}"
+        f"logcat -d -v monotonic -s Drawn:I;dumpsys gfxinfo {stick.package} framestats"
     )
+    return {
+        "first_row_ms": mark_ms(output, tab, "first-row"),
+        "suggestions_ms": mark_ms(output, tab, "suggestions"),
+        **drawing_stopped(output),
+    }
 
 
 def measure_home(stick, args):
@@ -370,7 +414,7 @@ def measure_home(stick, args):
             # Each tab from a fresh Home, so neither opens on what the other loaded.
             if index:
                 cold_start(stick, args.settle_s)
-            run[tab] = open_tab(stick, device, keys, args.gap_ms, args.tab_settle_s)
+            run[tab] = open_tab(stick, device, tab, keys, args.gap_ms, args.tab_settle_s)
         runs.append(run)
     return {
         "catalogue": args.catalogue,
@@ -379,6 +423,12 @@ def measure_home(stick, args):
         "settle_s": args.settle_s,
         "runs": runs,
         "home_first_frame_ms": spread(run["home"]["first_frame_ms"] for run in runs),
+        "home_first_row_ms": spread(run["home"]["first_row_ms"] for run in runs),
+        **{
+            f"{screen}_{mark}_ms": spread(run.get(screen, {}).get(f"{mark}_ms") for run in runs)
+            for screen in ("movies", "shows")
+            for mark in ("first_row", "suggestions")
+        },
         **{
             f"{screen}_drawing_stopped_ms": spread(run.get(screen, {}).get("drawing_stopped_ms") for run in runs)
             for screen in ("home", "movies", "shows")
@@ -405,14 +455,17 @@ def measure_refresh(stick, args):
         "quiet_s": args.quiet_s,
         "sample_s": args.sample_s,
         "runs": runs,
-        "phases": {
-            name: {
-                field: spread(run["phases"].get(name, {}).get(field) for run in runs)
-                for field in ("ms", "own_ms", "waited_ms")
-            }
-            for name in names
-        },
+        "phases": {name: phase_summary([run["phases"].get(name) for run in runs]) for name in names},
         **{field: spread(run[field] for run in runs) for field in ("refresh_s", "busy_after_s", "cpu_s_refresh", "cpu_s_after")},
+    }
+
+
+def phase_summary(runs):
+    """A phase's times across the runs where it went ok, and how many runs ended it each way."""
+    ok = [phase for phase in runs if phase and phase["outcome"] == "ok"]
+    return {
+        **{field: spread(phase[field] for phase in ok) for field in ("ms", "own_ms", "waited_ms")},
+        "outcomes": dict(collections.Counter(phase["outcome"] for phase in runs if phase)),
     }
 
 
@@ -447,7 +500,9 @@ def watch_refresh(stick, args, pid, pressed):
             ended = at
         if ended is not None:
             busy = busy_after_s(samples, ended, args.busy_below, args.quiet_s)
-        if (busy is not None and "series-rules" in phases) or at - pressed >= args.timeout_s * 1_000_000_000:
+        stopped = any(phase["outcome"] in STOPPED for phase in phases.values())
+        done = busy is not None and "series-rules" in phases
+        if stopped or done or at - pressed >= args.timeout_s * 1_000_000_000:
             break
     return {
         "phases": phases,
@@ -467,7 +522,9 @@ lists again" row and presses it, then goes back to Home. Reads each phase's time
 CatalogueRefresh log lines (docs/PERFORMANCE.md), and samples the app's CPU time, fields 14 and 15 of
 /proc/<pid>/stat, every --sample-s.
 
-The refresh counts as finished when its catalogue-refresh line appears, to within a sample. Busy after is
+The refresh counts as finished when its catalogue-refresh line appears, to within a sample. A phase
+that threw or was cancelled ends the run there. A phase's times are the median of the runs where it
+went ok; outcomes counts how each run's went. Busy after is
 from then to the start of the first stretch of --quiet-s seconds (default 10) in which the app used less
 than --busy-below cores (default 0.1, a tenth of one core) between every two samples. series-rules and
 anything the matcher's writes set off, such as Home re-running its queries, fall in it.
@@ -475,14 +532,16 @@ anything the matcher's writes set off, such as Home re-running its queries, fall
 
 
 HOME_HELP = """\
-Starts the app from stopped and times Home: Android's first frame, and when the app stopped drawing,
-from just before the start. With --movies or --shows, each tab gets a cold start of its own, then
-the keys move to it in the rail and SELECT opens it, timed from that press until the app stopped drawing.
+Starts the app from stopped and times Home, from just before the start: Android's first frame, and
+Home's first row drawn with its cards, by the app's Drawn line (docs/PERFORMANCE.md). With --movies or
+--shows, each tab gets a cold start of its own, then the keys move to it in the rail and SELECT opens
+it, timed from that press to its first row and to its Recommended or genre rows having their cards.
+Those suggestion rows are Movies' and Shows', worked out once a tab opens; Home itself has none.
 
-The app logs nothing when Home's Recommended and genre rows, or a tab's first row, have their cards, so
-'stopped drawing' stands in for it: the last frame drawn, from framestats, which holds the last 120. It
-is only right while nothing else draws, so no Live Preview, and artwork that fails rather than arrives
-late, as big_provider.py's does. still_drawing says when the wait ran out first.
+When the app stopped drawing is kept beside them, as a fallback for a build without the Drawn lines:
+the last frame drawn, from framestats, which holds the last 120. It is only right while nothing else
+draws, so no Live Preview, and artwork that fails rather than arrives late, as big_provider.py's does.
+still_drawing says when the wait ran out first.
 """
 
 
