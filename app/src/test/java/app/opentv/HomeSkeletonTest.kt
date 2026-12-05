@@ -46,6 +46,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLog
 
 /**
  * Home while its rows are still on their way (#581): their places held by skeletons from the first
@@ -158,12 +159,20 @@ class HomeSkeletonTest {
     fun `a cold start ends when Home's first row has drawn with its cards, not while only skeletons show`() {
         setHome()
         assertThat(firstRowsDrawn).isEqualTo(0)
+        assertThat(ShadowLog.getLogsForTag("Drawn")).isEmpty()
 
         recentMovies = listOf(Cover(VodTitle.OfMovie(movie(2, "Heat"))))
         loading = setOf(HomeRowKind.CONTINUE_WATCHING)
         compose.waitForIdle()
+        continueWatching = listOf(
+            ResumeItem(MediaKey.Movie(9), "Collateral", posterUrl = null, progress = 0.4f, titleKey = "movie:1:9"),
+        )
+        loading = emptySet()
+        compose.waitForIdle()
 
         assertThat(firstRowsDrawn).isEqualTo(1)
+        // What stick_baseline.py times Home by (docs/PERFORMANCE.md).
+        assertThat(ShadowLog.getLogsForTag("Drawn").map { it.msg }).containsExactly("screen=home drawn=first-row")
     }
 
     @Test
