@@ -8,9 +8,12 @@ Presses go to the remote's own input device with sendevent, not through `adb she
 which starts a JVM for every call: that took 0.77-1.18 s on the Stick, swamping what's being
 measured and making a realistic pace or a held key impossible.
 
-Run it with the app already on the screen being measured:
+Run highlight and scroll with the app already on the screen being measured:
 
     tools/perf/stick_baseline.py highlight --label home-rows --keys 'RIGHT*10,LEFT*10'
+
+cold-start, refresh and home start the app themselves. None of them runs against the real install,
+uk.neutraltone.settee. `<command> --help` says how refresh and home time what they time.
 """
 
 import argparse
@@ -21,11 +24,16 @@ import statistics
 import subprocess
 import sys
 
-KEYS = {"UP": 103, "DOWN": 108, "LEFT": 105, "RIGHT": 106}
+# Linux key codes. SELECT is KEY_SELECT and BACK KEY_BACK, which Android maps to DPAD_CENTER and BACK.
+KEYS = {"UP": 103, "DOWN": 108, "LEFT": 105, "RIGHT": 106, "SELECT": 353, "BACK": 158}
 REMOTE = "Amazon Fire TV Remote"
+# The viewer's own install: measuring restarts the app and refreshes its catalogue, so never that.
+REAL_INSTALL = "uk.neutraltone.settee"
 NO_INPUT_TIME = 9223372036854775807
 # CLOCK_MONOTONIC in ns, the clock framestats uses; `date` only reads the wall clock.
 CLOCK = "head -3 /proc/timer_list | tail -1;"
+# USER_HZ, the unit of /proc/<pid>/stat's CPU times: 100 on every Android kernel.
+TICKS_PER_SECOND = 100
 
 
 def parse_keys(pattern):
@@ -113,8 +121,83 @@ def parse_displayed_ms(text, package):
     return int(found.group(1) or 0) * 1000 + int(found.group(2) or 0)
 
 
+def parse_phases(text):
+    """
+    A refresh's phase lines (#718, docs/PERFORMANCE.md), by phase and, for one provider's phase, its
+    place in the refresh: 'channels 1', 'guide'. Settee's own time is ms less waited_ms;
+    series-rules has no waited_ms, as the journey has ended, so all of it is Settee's own.
+    """
+    phases = {}
+    for line in text.splitlines():
+        if "CatalogueRefresh" not in line or "phase=" not in line:
+            continue
+        fields = dict(part.split("=", 1) for part in line[line.index("phase=") :].split() if "=" in part)
+        name = fields["phase"] if fields.get("provider", "all") == "all" else f"{fields['phase']} {fields['provider']}"
+        ms = int(fields["ms"])
+        waited = int(fields["waited_ms"]) if "waited_ms" in fields else None
+        phases[name] = {"kind": fields.get("kind"), "ms": ms, "waited_ms": waited, "own_ms": ms - (waited or 0)}
+    return phases
+
+
+def cpu_ticks(stat):
+    """
+    utime plus stime, fields 14 and 15 of /proc/<pid>/stat, in clock ticks. Counted from after the
+    name's closing bracket, since the name itself can hold spaces and brackets.
+    """
+    fields = stat[stat.rindex(")") + 2 :].split()
+    # fields[0] is field 3, state.
+    return int(fields[11]) + int(fields[12])
+
+
+def cpu_seconds(samples, start_ns, end_ns):
+    """CPU time the app used between the first sample at or after start_ns and the last at or before end_ns."""
+    inside = [sample for sample in samples if start_ns <= sample["at_ns"] <= end_ns]
+    if len(inside) < 2:
+        return None
+    return (inside[-1]["ticks"] - inside[0]["ticks"]) / TICKS_PER_SECOND
+
+
+def busy_after_s(samples, ended_ns, below_cores, quiet_s):
+    """
+    Seconds from ended_ns to the start of the first stretch of at least quiet_s in which the app used
+    less than below_cores of CPU between every pair of samples, or None if the samples ran out first.
+    """
+    later = [sample for sample in samples if sample["at_ns"] >= ended_ns]
+    quiet_since = None
+    for before, after in zip(later, later[1:]):
+        seconds = (after["at_ns"] - before["at_ns"]) / 1_000_000_000
+        cores = (after["ticks"] - before["ticks"]) / TICKS_PER_SECOND / seconds
+        if cores >= below_cores:
+            quiet_since = None
+            continue
+        if quiet_since is None:
+            quiet_since = before["at_ns"]
+        if after["at_ns"] - quiet_since >= quiet_s * 1_000_000_000:
+            return (quiet_since - ended_ns) / 1_000_000_000
+    return None
+
+
 def clock_readings(text):
     return [int(found) for found in re.findall(r"^now at (\d+) nsecs", text, re.MULTILINE)]
+
+
+def spread(values):
+    """Median and range of the runs that gave an answer, or None if none did."""
+    present = [value for value in values if value is not None]
+    if not present:
+        return None
+    return {"median": statistics.median(present), "min": min(present), "max": max(present)}
+
+
+def commit():
+    """The commit of this checkout, which the build being measured should have come from."""
+
+    def git(*args):
+        here = os.path.dirname(os.path.abspath(__file__))
+        return subprocess.run(["git", "-C", here, *args], capture_output=True, text=True).stdout.strip()
+
+    head = git("rev-parse", "--short=8", "HEAD")
+    return f"{head}-dirty" if head and git("status", "--porcelain", "--untracked-files=no") else head or None
 
 
 def median_of(values):
@@ -134,6 +217,10 @@ def press(device, code, hold_ms=0):
     )
 
 
+def press_keys(device, keys, gap_ms):
+    return "".join(press(device, KEYS[key]) + pause(gap_ms) for key in keys)
+
+
 class Stick:
     def __init__(self, adb, serial, package):
         self.adb = [adb, *(["-s", serial] if serial else [])]
@@ -149,6 +236,16 @@ class Stick:
         if not found:
             sys.exit(f'No input device named "{REMOTE}" on this device.')
         return found.group(1)
+
+    def start(self, settle_s):
+        """Starts the app from stopped, on Home, and gives its process id."""
+        pid = self.shell(
+            f"am force-stop {self.package};sleep 2;am start -n {self.package}/app.opentv.MainActivity >/dev/null;"
+            f"sleep {settle_s};pidof {self.package}"
+        ).strip()
+        if not pid.isdigit():
+            sys.exit(f"{self.package} didn't start.")
+        return pid
 
     def describe(self):
         package = self.shell(f"dumpsys package {self.package}")
@@ -219,28 +316,30 @@ def measure_scroll(stick, args):
     }
 
 
-def measure_cold_start(stick, args):
+def drawing_stopped(output):
+    """When the last frame was drawn, from the first clock reading, and whether it was still drawing at the second."""
+    clocks = clock_readings(output)
+    last_frame = max((frame["completed"] for frame in parse_frames(output)), default=None)
+    return {
+        "drawing_stopped_ms": (last_frame - clocks[0]) / 1_000_000 if last_frame else None,
+        # Then the time above is only the end of the wait, not when the screen settled.
+        "still_drawing": bool(last_frame) and clocks[-1] - last_frame < 1_000_000_000,
+    }
+
+
+def cold_start(stick, settle_s):
     # `am start -W` gives up after 10 s, which a slow build passes, so the log is read instead.
-    script = (
+    output = stick.shell(
         f"am force-stop {stick.package};sleep 2;logcat -c;{CLOCK}"
-        f"am start -n {stick.package}/app.opentv.MainActivity >/dev/null;sleep {args.settle_s};"
+        f"am start -n {stick.package}/app.opentv.MainActivity >/dev/null;sleep {settle_s};"
         f"logcat -d -s ActivityManager:I | grep Displayed;{CLOCK}"
         f"dumpsys gfxinfo {stick.package} framestats"
     )
-    runs = []
-    for _ in range(args.runs):
-        output = stick.shell(script)
-        clocks = clock_readings(output)
-        frames = parse_frames(output)
-        last_frame = max((frame["completed"] for frame in frames), default=None)
-        runs.append(
-            {
-                "first_frame_ms": parse_displayed_ms(output, stick.package),
-                "drawing_stopped_ms": (last_frame - clocks[0]) / 1_000_000 if last_frame else None,
-                # Then the time above is only the end of the wait, not when the screen settled.
-                "still_drawing": bool(last_frame) and clocks[-1] - last_frame < 1_000_000_000,
-            }
-        )
+    return {"first_frame_ms": parse_displayed_ms(output, stick.package), **drawing_stopped(output)}
+
+
+def measure_cold_start(stick, args):
+    runs = [cold_start(stick, args.settle_s) for _ in range(args.runs)]
     return {
         "device": stick.describe(),
         "settle_s": args.settle_s,
@@ -248,6 +347,143 @@ def measure_cold_start(stick, args):
         "median_first_frame_ms": median_of(run["first_frame_ms"] for run in runs),
         "median_drawing_stopped_ms": median_of(run["drawing_stopped_ms"] for run in runs),
     }
+
+
+def open_tab(stick, device, keys, gap_ms, settle_s):
+    """Moves to a tab in the rail, then times from the press that selects it until drawing stops."""
+    return drawing_stopped(
+        stick.shell(
+            f"{press_keys(device, keys, gap_ms)}dumpsys gfxinfo {stick.package} reset >/dev/null;{CLOCK}"
+            f"{press(device, KEYS['SELECT'])}sleep {settle_s};{CLOCK}"
+            f"dumpsys gfxinfo {stick.package} framestats"
+        )
+    )
+
+
+def measure_home(stick, args):
+    device = stick.remote()
+    tabs = [(tab, keys) for tab, keys in (("movies", args.movies_keys), ("shows", args.shows_keys)) if getattr(args, tab)]
+    runs = []
+    for _ in range(args.runs):
+        run = {"home": cold_start(stick, args.settle_s)}
+        for index, (tab, keys) in enumerate(tabs):
+            # Each tab from a fresh Home, so neither opens on what the other loaded.
+            if index:
+                cold_start(stick, args.settle_s)
+            run[tab] = open_tab(stick, device, keys, args.gap_ms, args.tab_settle_s)
+        runs.append(run)
+    return {
+        "catalogue": args.catalogue,
+        "commit": commit(),
+        "device": stick.describe(),
+        "settle_s": args.settle_s,
+        "runs": runs,
+        "home_first_frame_ms": spread(run["home"]["first_frame_ms"] for run in runs),
+        **{
+            f"{screen}_drawing_stopped_ms": spread(run.get(screen, {}).get("drawing_stopped_ms") for run in runs)
+            for screen in ("home", "movies", "shows")
+        },
+    }
+
+
+def measure_refresh(stick, args):
+    device = stick.remote()
+    runs = []
+    for _ in range(args.runs):
+        pid = stick.start(args.settle_s)
+        output = stick.shell(
+            f"logcat -c;{press_keys(device, args.keys, args.gap_ms)}{CLOCK}cat /proc/{pid}/stat;"
+            f"{press(device, KEYS['SELECT'])}{pause(args.gap_ms)}{press_keys(device, args.after_keys, args.gap_ms)}"
+        )
+        runs.append(watch_refresh(stick, args, pid, sample(output, pid)))
+    names = list(dict.fromkeys(name for run in runs for name in run["phases"]))
+    return {
+        "catalogue": args.catalogue,
+        "commit": commit(),
+        "device": stick.describe(),
+        "busy_below_cores": args.busy_below,
+        "quiet_s": args.quiet_s,
+        "sample_s": args.sample_s,
+        "runs": runs,
+        "phases": {
+            name: {
+                field: spread(run["phases"].get(name, {}).get(field) for run in runs)
+                for field in ("ms", "own_ms", "waited_ms")
+            }
+            for name in names
+        },
+        **{field: spread(run[field] for run in runs) for field in ("refresh_s", "busy_after_s", "cpu_s_refresh", "cpu_s_after")},
+    }
+
+
+def sample(output, pid):
+    """The clock and the app's CPU ticks, or None for the ticks once the process has gone."""
+    stat = next((line for line in output.splitlines() if line.startswith(f"{pid} (")), None)
+    return {"at_ns": clock_readings(output)[0], "ticks": cpu_ticks(stat) if stat else None}
+
+
+def watch_refresh(stick, args, pid, pressed):
+    """
+    Samples the app's CPU time and the refresh's log lines every sample_s, from the press that started
+    it until it has logged its last phase and the app has been quiet for quiet_s, or timeout_s is up.
+    """
+    samples = [pressed] if pressed["ticks"] is not None else []
+    phases, channels, ended, busy = {}, [], None, None
+    pressed = pressed["at_ns"]
+    while True:
+        output = stick.shell(
+            f"sleep {args.sample_s:g};{CLOCK}cat /proc/{pid}/stat 2>/dev/null;"
+            "logcat -d -s CatalogueRefresh:I EpgRepository:I"
+        )
+        now = sample(output, pid)
+        if now["ticks"] is None:
+            break
+        at = now["at_ns"]
+        samples.append(now)
+        # Kept from every read, as a long refresh's early lines can leave logcat's ring buffer before it ends.
+        phases.update(parse_phases(output))
+        channels = re.findall(r"Matcher: \d+ of (\d+) channels", output)[-1:] or channels
+        if ended is None and "catalogue-refresh" in phases:
+            ended = at
+        if ended is not None:
+            busy = busy_after_s(samples, ended, args.busy_below, args.quiet_s)
+        if (busy is not None and "series-rules" in phases) or at - pressed >= args.timeout_s * 1_000_000_000:
+            break
+    return {
+        "phases": phases,
+        # Seen to the sample: the line itself has no time on it.
+        "refresh_s": (ended - pressed) / 1_000_000_000 if ended else None,
+        "busy_after_s": busy,
+        "cpu_s_refresh": cpu_seconds(samples, pressed, ended) if ended else None,
+        "cpu_s_after": cpu_seconds(samples, ended, ended + int(busy * 1_000_000_000)) if busy is not None else None,
+        "channels": int(channels[-1]) if channels else None,
+        "app_stopped": now["ticks"] is None,
+    }
+
+
+REFRESH_HELP = """\
+Starts the app from stopped, presses the remote's keys to Settings > Providers' "Fetch your providers'
+lists again" row and presses it, then goes back to Home. Reads each phase's time from the refresh's
+CatalogueRefresh log lines (docs/PERFORMANCE.md), and samples the app's CPU time, fields 14 and 15 of
+/proc/<pid>/stat, every --sample-s.
+
+The refresh counts as finished when its catalogue-refresh line appears, to within a sample. Busy after is
+from then to the start of the first stretch of --quiet-s seconds (default 10) in which the app used less
+than --busy-below cores (default 0.1, a tenth of one core) between every two samples. series-rules and
+anything the matcher's writes set off, such as Home re-running its queries, fall in it.
+"""
+
+
+HOME_HELP = """\
+Starts the app from stopped and times Home: Android's first frame, and when the app stopped drawing,
+from just before the start. With --movies or --shows, each tab gets a cold start of its own, then
+the keys move to it in the rail and SELECT opens it, timed from that press until the app stopped drawing.
+
+The app logs nothing when Home's Recommended and genre rows, or a tab's first row, have their cards, so
+'stopped drawing' stands in for it: the last frame drawn, from framestats, which holds the last 120. It
+is only right while nothing else draws, so no Live Preview, and artwork that fails rather than arrives
+late, as big_provider.py's does. still_drawing says when the wait ran out first.
+"""
 
 
 def parser():
@@ -277,11 +513,53 @@ def parser():
     cold_start.add_argument("--runs", type=int, default=7)
     cold_start.add_argument("--settle-s", type=int, default=20, help="how long to wait for drawing to stop")
     cold_start.set_defaults(measure=measure_cold_start)
+
+    refresh = commands.add_parser(
+        "refresh",
+        help="a full Catalogue Refresh from Settings: its phases, and how long the app stays busy afterwards",
+        description=REFRESH_HELP,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    refresh.add_argument("--catalogue", required=True, help="what the provider serves, recorded with the result")
+    refresh.add_argument("--runs", type=int, default=3)
+    refresh.add_argument("--settle-s", type=int, default=20, help="wait after starting the app, before the keys")
+    refresh.add_argument(
+        "--keys",
+        type=parse_keys,
+        default="LEFT,DOWN*12,SELECT,RIGHT,DOWN*5",
+        help="from Home's first highlight to Settings > Providers' refresh row, which SELECT then presses",
+    )
+    refresh.add_argument("--after-keys", type=parse_keys, default="BACK*2", help="after the refresh starts: back to Home")
+    refresh.add_argument("--gap-ms", type=int, default=1500, help="pause after each key")
+    refresh.add_argument("--sample-s", type=float, default=1, help="how often CPU time and the log are read")
+    refresh.add_argument("--busy-below", type=float, default=0.1, help="cores: below this the app counts as quiet")
+    refresh.add_argument("--quiet-s", type=int, default=10, help="how long it must stay quiet to count as done")
+    refresh.add_argument("--timeout-s", type=int, default=1800, help="give up on a run after this long")
+    refresh.set_defaults(measure=measure_refresh)
+
+    home = commands.add_parser(
+        "home",
+        help="cold start to Home drawn, and optionally Movies and Shows from selecting their tab",
+        description=HOME_HELP,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    home.add_argument("--catalogue", required=True, help="what the provider serves, recorded with the result")
+    home.add_argument("--runs", type=int, default=5)
+    home.add_argument("--settle-s", type=int, default=40, help="how long to wait for Home to stop drawing")
+    home.add_argument("--movies", action="store_true", help="also time opening Movies")
+    home.add_argument("--shows", action="store_true", help="also time opening Shows")
+    home.add_argument("--movies-keys", type=parse_keys, default="LEFT,DOWN*2", help="from Home's first highlight to Movies in the rail")
+    home.add_argument("--shows-keys", type=parse_keys, default="LEFT,DOWN*3", help="from Home's first highlight to Shows in the rail")
+    home.add_argument("--gap-ms", type=int, default=1000, help="pause after each key on the way to a tab")
+    home.add_argument("--tab-settle-s", type=int, default=20, help="how long to wait for a tab to stop drawing")
+    home.set_defaults(measure=measure_home)
     return top
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    if args.package == REAL_INSTALL:
+        sys.exit(f"{REAL_INSTALL} is the real install, with a viewer's data. Measure the .pr build or the debug one.")
     stick = Stick(args.adb, args.serial, args.package)
     # The screensaver would swallow the first press.
     stick.shell("input keyevent KEYCODE_WAKEUP")

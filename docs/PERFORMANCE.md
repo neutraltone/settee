@@ -159,6 +159,25 @@ For example, logcat's `-v brief` shows:
 I/CatalogueRefresh(12345): phase=channels provider=1 kind=xtream ms=41200 waited_ms=30100
 ```
 
+### Timing a refresh, Home, Movies and Shows (#719)
+
+Two commands time the journeys a big provider slows, each against the `.pr` build, and refuse the real install, `uk.neutraltone.settee`, as every command of the script does. Each starts the app itself, records the catalogue as given by `--catalogue`, the build (package, version, whether it's debuggable, how it's compiled) and the commit of the checkout it runs from, and gives each figure's median and range across its runs. The checkout should be the one the build came from.
+
+Set it up once: start the made-up provider on the Mac, add it in the `.pr` build as an Xtream Codes source with the address it prints, username `u` and password `p`, and let the first refresh and the guide matcher finish. Home should then open with its highlight on the first card of its first row, which is where the commands' keys start.
+
+```bash
+python3 tools/perf/big_provider.py --seed 1 --guide-start 2026-12-01   # note the sizes, seed and guide start
+export ANDROID_SERIAL=<stick-ip>:5555
+tools/perf/stick_baseline.py refresh --catalogue 'big_provider.py defaults, seed 1, guide from 2026-12-01' --runs 3
+tools/perf/stick_baseline.py home --catalogue 'big_provider.py defaults, seed 1, guide from 2026-12-01' --movies --shows --runs 5
+```
+
+**`refresh`** presses the remote's keys from Home to Settings › Providers' "Fetch your providers' lists again" row (`--keys`, by default `LEFT,DOWN*12,SELECT,RIGHT,DOWN*5`: into the rail, down to Settings at its foot, into the Providers pane and down to its last row), presses it, and goes back to Home (`--after-keys`, `BACK*2`). Then, every `--sample-s` (1 s), it reads the refresh's `CatalogueRefresh` lines above and the app's CPU time, fields 14 and 15 of `/proc/<pid>/stat`. Each run gives every phase's `ms`, `waited_ms` and own time, the refresh's length from the press to its `catalogue-refresh` line (to within a sample), the CPU seconds the app used in it and after it, and the channel count from the matcher's line. **Busy after** runs from the `catalogue-refresh` line to the start of the first stretch of `--quiet-s` (10 s) in which the app used less than `--busy-below` (0.1 of a core) between every two samples; `series-rules` and Home re-running its queries fall in it. A run stops once it has the `series-rules` line and a busy-after time, or after `--timeout-s` (30 minutes) with what it had. A Live Preview playing on Home keeps the app above 0.1 of a core, so it must be off.
+
+**`home`** cold-starts the app, as `cold-start` does, and gives Android's first frame and when the app stopped drawing. With `--movies` or `--shows`, each tab gets a cold start of its own, then the keys move to it in the rail (`--movies-keys` `LEFT,DOWN*2`, `--shows-keys` `LEFT,DOWN*3`, with Live TV's tab showing) and `SELECT` opens it, timed from that press until the app stopped drawing. Settee logs nothing when Home's Recommended and genre rows, or a tab's first row, have their cards (#582 used a log line that was never committed), so stopping drawing stands in for it: right only while nothing else draws, so with no Live Preview, and with artwork that fails rather than arrives late, as the made-up provider's does. `still_drawing` says a wait ran out first; give it a longer `--settle-s` or `--tab-settle-s`.
+
+The keys assume the rail's default tabs and one provider with no error showing. Check them by watching the TV, or with `adb exec-out screencap -p`, before a full run, and pass other keys if the screen differs.
+
 ## Baseline profile
 
 Since #148 the APK carries a baseline profile of Settee's own code, not just its libraries'. It lists the classes and methods that cold start and the main journeys run, so Android can compile them ahead of time instead of interpreting them and compiling them as they go. The profile is `app/src/main/generated/baselineProfiles/baseline-prof.txt`; every build compiles it into the APK's `assets/dexopt/baseline.prof`, and R8 maps its names onto the minified release.
