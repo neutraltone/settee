@@ -25,8 +25,6 @@ A journey's network wait is only the time its own calls were in flight, not any 
 
 A torrent's wait counts as `playback-start`'s wait too, and as no other journey's (#694). It's read through `TorrentDataSource`, not an HTTP client, so that marks the wait itself: opening, until the torrent is ready, and each read. A read includes a short copy from disk, and opening can include some of the torrent engine's own start-up; neither can be told apart from the wait. Only a torrent opened while the start was running counts: one still being read from an earlier start is neither start's wait once the next has begun. Resolving the stream, decoder start-up and gaps with no open or read in progress stay Settee's own time.
 
-Waiting for something that isn't a call, but that another download holds, is a wait too (#718): a Catalogue Refresh queued behind another download's turn at the same provider (`providerTurns`), or behind a guide pass already running (`guideLock`), marks that time with `JourneyTimer.waiting`. It counts by the same rules as a call: only for journeys running when the wait began, and once however many waits and calls overlap. It's reported in the network wait, as the report has no other field for it.
-
 An event is sent when Settee's own time passes the journey's threshold. Each threshold is about 2–3× the median the Fire TV Stick measured in [PERFORMANCE.md](../PERFORMANCE.md), rounded, so "too slow" means clearly slower than the stick normally is. Where the stick has no measurement of a journey, the threshold is a cautious guess marked provisional, to be replaced with 2–3× a median once one is measured:
 
 | Journey | From | To | Stick median | Threshold |
@@ -42,6 +40,8 @@ The thresholds are constants beside the timer (`JourneyTimer.Journey`), marked p
 - **At most one per journey per launch.** A second slow run of the same journey in one process sends nothing.
 - **A freeze wins.** A slow journey that also froze the app is reported once, as the freeze. Before Android 11, Sentry catches a freeze as it happens, while the journey may still be running, and the journey's report is then dropped. From Android 11 on, Sentry reports freezes only from Android's exit history at the next launch, and that history only holds freezes that killed the process: the journey a freeze like that froze never reached its end, so it was never reported, and a freeze found that way is never taken to be one of the new launch's journeys.
 - **Debug builds never send one**, but log to logcat when a journey passes its threshold, so slowness shows during development.
+
+**Amendment, 5 December 2026 (#718).** The network wait now also counts waits for a lock another download holds, not only calls: a Catalogue Refresh queued behind another download's turn at the same provider (`providerTurns`), or behind a guide pass already running (`guideLock`), marks that time with `JourneyTimer.waiting`. It counts by the same rules as a call: only for journeys running when the wait began, and once however many waits and calls overlap. The event keeps its `network` field for it, so that field is now Settee's waiting on anything outside its own work, not strictly the network. No field and no journey was added, and no threshold changed.
 
 ## Error Reports
 
