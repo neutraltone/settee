@@ -679,10 +679,8 @@ class CatalogueRefresh(
 
     private fun logPhase(name: Phase, tag: PhaseTag, took: JourneyTimer.TimeTaken, outcome: PhaseOutcome) {
         val waited = took.waitedMillis?.let { " waited_ms=$it" }.orEmpty()
-        Log.i(
-            TAG,
-            "phase=${name.tag} provider=${tag.provider} kind=${tag.kind} ms=${took.totalMillis}$waited outcome=${outcome.tag}",
-        )
+        val time = "ms=${took.totalMillis}$waited"
+        Log.i(TAG, "phase=${name.tag} provider=${tag.provider} kind=${tag.kind} $time outcome=${outcome.tag}")
     }
 
     /** A rule that can't be booked must not fail the refresh that revealed it. */

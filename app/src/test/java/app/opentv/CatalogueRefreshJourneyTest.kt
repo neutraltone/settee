@@ -101,7 +101,8 @@ class CatalogueRefreshJourneyTest {
         assertThat(journey.journey).isEqualTo(Journey.CATALOGUE_REFRESH)
         assertThat(journey.ownMillis).isEqualTo(280_000)
         assertThat(journey.networkMillis).isEqualTo(300_000)
-        assertThat(phases().first()).isEqualTo("phase=channels provider=1 kind=xtream ms=580000 waited_ms=300000 outcome=ok")
+        assertThat(phases().first())
+            .isEqualTo("phase=channels provider=1 kind=xtream ms=580000 waited_ms=300000 outcome=ok")
     }
 
     @Test
