@@ -655,7 +655,8 @@ class CatalogueRefresh(
     /**
      * Runs one phase of a refresh of every provider, [begun] when it started, and logs how long it
      * took and how it went, for the Stick's measurements to read in a release build too
-     * (docs/PERFORMANCE.md). It [failed] by its result or by throwing.
+     * (docs/PERFORMANCE.md): [failed] says whether its result was a failure the refresh carries on
+     * past, as a provider's channels failing is.
      */
     private inline fun <T> phase(
         name: Phase,
@@ -665,9 +666,9 @@ class CatalogueRefresh(
         block: () -> T,
     ): T {
         if (tag == null || begun == null) return block()
-        var outcome = PhaseOutcome.FAILED
+        var outcome = PhaseOutcome.THREW
         try {
-            return block().also { if (!failed(it)) outcome = PhaseOutcome.OK }
+            return block().also { outcome = if (failed(it)) PhaseOutcome.FAILED else PhaseOutcome.OK }
         } catch (e: CancellationException) {
             outcome = PhaseOutcome.CANCELLED
             throw e
@@ -739,10 +740,14 @@ private enum class Phase(val tag: String) {
     SERIES_RULES("series-rules"),
 }
 
-/** How a phase went: [FAILED] by its result or by throwing, [CANCELLED] when stopped. */
+/**
+ * How a phase went: [FAILED] when its result was a failure the refresh carries on past, [THREW] and
+ * [CANCELLED] when the refresh stops there, with no lines after.
+ */
 private enum class PhaseOutcome(val tag: String) {
     OK("ok"),
     FAILED("failed"),
+    THREW("threw"),
     CANCELLED("cancelled"),
 }
 
