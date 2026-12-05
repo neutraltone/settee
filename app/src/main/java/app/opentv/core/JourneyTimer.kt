@@ -13,7 +13,8 @@ import okhttp3.EventListener
 /**
  * Times the journeys that matter (ADR 0010, Slow Journeys): when each starts and ends, and how long the
  * network kept it waiting meanwhile, which the HTTP clients mark through [network] and [streaming], and
- * the torrent's data source through [streamWait].
+ * the torrent's data source through [streamWait]. Waiting that isn't a call, such as for another
+ * download's turn, is marked through [waiting] and counts the same way (#718).
  * Settee's own time is the total less that wait, so a slow Provider or connection never makes a journey
  * count as slow. When Settee's own time passes the journey's threshold, [slow] hears of it, once per
  * journey per process.
@@ -190,16 +191,6 @@ class JourneyTimer(
         Wait(number)
     }
 
-    /** Runs [block] as a [waitBegins] wait, ended however it ends. */
-    inline fun <T> waiting(block: () -> T): T {
-        val wait = waitBegins()
-        try {
-            return block()
-        } finally {
-            wait.end()
-        }
-    }
-
     /**
      * A part of [journey] starting now, such as one phase of a refresh, for a log to say how long each
      * part took: [Part.done] says. Not reported anywhere: a journey's own time is still the whole's.
@@ -307,5 +298,15 @@ class JourneyTimer(
     companion object {
         private const val NOT_RUNNING = Long.MIN_VALUE
         private const val NOT_STARTED = Long.MIN_VALUE
+    }
+}
+
+/** Runs [block] as a [JourneyTimer.waitBegins] wait, ended however it ends. */
+inline fun <T> JourneyTimer.waiting(block: () -> T): T {
+    val wait = waitBegins()
+    try {
+        return block()
+    } finally {
+        wait.end()
     }
 }

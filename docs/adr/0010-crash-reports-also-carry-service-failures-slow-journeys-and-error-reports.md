@@ -25,6 +25,8 @@ A journey's network wait is only the time its own calls were in flight, not any 
 
 A torrent's wait counts as `playback-start`'s wait too, and as no other journey's (#694). It's read through `TorrentDataSource`, not an HTTP client, so that marks the wait itself: opening, until the torrent is ready, and each read. A read includes a short copy from disk, and opening can include some of the torrent engine's own start-up; neither can be told apart from the wait. Only a torrent opened while the start was running counts: one still being read from an earlier start is neither start's wait once the next has begun. Resolving the stream, decoder start-up and gaps with no open or read in progress stay Settee's own time.
 
+Waiting for something that isn't a call, but that another download holds, is a wait too (#718): a Catalogue Refresh queued behind another download's turn at the same provider (`providerTurns`), or behind a guide pass already running (`guideLock`), marks that time with `JourneyTimer.waiting`. It counts by the same rules as a call: only for journeys running when the wait began, and once however many waits and calls overlap. It's reported in the network wait, as the report has no other field for it.
+
 An event is sent when Settee's own time passes the journey's threshold. Each threshold is about 2–3× the median the Fire TV Stick measured in [PERFORMANCE.md](../PERFORMANCE.md), rounded, so "too slow" means clearly slower than the stick normally is. Where the stick has no measurement of a journey, the threshold is a cautious guess marked provisional, to be replaced with 2–3× a median once one is measured:
 
 | Journey | From | To | Stick median | Threshold |

@@ -12,6 +12,7 @@ import app.opentv.core.JourneyTimer
 import app.opentv.core.JourneyTimer.Journey
 import app.opentv.core.ReportedSource
 import app.opentv.core.ViewerError
+import app.opentv.core.waiting
 import app.opentv.data.model.Source
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -32,7 +33,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * Every Catalogue Refresh goes through here, whatever asked for it. Callers say which [Trigger] they
@@ -233,16 +233,20 @@ class CatalogueRefresh(
         // Finishing and the result are one state, so a result equal to the last still reaches screens.
         return marking(refreshes, { copy(refreshing = it, last = outcome ?: last) }) {
             journeys?.start(Journey.CATALOGUE_REFRESH)
+            val whole = journeys?.part(Journey.CATALOGUE_REFRESH)
             var channels = 0
             val failures = LinkedHashMap<Long, ViewerError>()
             val enabled = catalog.enabledSources()
-            for (source in enabled) {
+            // A refresh of providers of more than one kind isn't any one kind's.
+            val kind = enabled.map { it.kind }.distinct().singleOrNull()
+            val kindTag = ReportedSource.of(kind)?.tag ?: if (enabled.isEmpty()) "none" else "mixed"
+            for ((index, source) in enabled.withIndex()) {
+                val provider = "${index + 1}"
+                val sourceTag = ReportedSource.of(source.kind)?.tag.orEmpty()
                 // Already-fetched rows are left untouched by a switch that's off: turning the type
                 // back on and refreshing restores it.
                 val live = if (settings.liveEnabled.value) {
-                    live(
-                        source,
-                    )
+                    phase("channels", provider, sourceTag) { live(source) }
                 } else {
                     CatalogRepository.SyncResult.Success(0, 0, 0)
                 }
@@ -251,16 +255,15 @@ class CatalogueRefresh(
                     is CatalogRepository.SyncResult.Success -> {
                         channels += live.channelCount
                         // Nobody is watching this one, and waiting lets providers take turns.
-                        vod(source, waitForNewEpisodes = true)
+                        phase("movies-and-shows", provider, sourceTag) { vod(source, waitForNewEpisodes = true) }
                     }
                 }
             }
-            val summary = syncGuide(force = trigger == Trigger.Manual)
-            // Written, guide and all: the rescan after is the recordings', not the catalogue's. A
-            // refresh of providers of more than one kind isn't any one kind's.
-            val kind = enabled.map { it.kind }.distinct().singleOrNull()
+            val summary = phase("guide", ALL_PROVIDERS, kindTag) { syncGuide(force = trigger == Trigger.Manual) }
+            // Written, guide and all: the rescan after is the recordings', not the catalogue's.
+            whole?.let { logPhase(Journey.CATALOGUE_REFRESH.tag, ALL_PROVIDERS, kindTag, it.done()) }
             journeys?.end(Journey.CATALOGUE_REFRESH, ReportedSource.of(kind))
-            rescan()
+            phase("matching", ALL_PROVIDERS, kindTag) { rescan() }
             Outcome.Refreshed(channels, summary, failures).also { outcome = it }
         }
     }
@@ -330,7 +333,7 @@ class CatalogueRefresh(
         liveDownloads.cancel(jobs.sourceId)
         vodDownloads.cancel(jobs.sourceId)
         val turns = providerTurns.getOrPut(jobs.sourceId) { Mutex() }
-        turns.withLock { catalog.deleteSource(jobs.sourceId) }
+        turns.takingTurn { catalog.deleteSource(jobs.sourceId) }
         settings.setSetupSourceId(0L)
         settings.setVodFetchedAtMillis(jobs.sourceId, 0L)
         _state.update { it.copy(setup = null, last = null) }
@@ -582,7 +585,7 @@ class CatalogueRefresh(
             if (vod.updated.isEmpty()) return@share null
             scope.launch {
                 // Its panel requests take the provider's turn like any other download.
-                providerTurns.getValue(source.id).withLock {
+                providerTurns.getValue(source.id).takingTurn {
                     runCatching { catalog.detectNewEpisodes(source, vod.updated, now) }
                         .onFailure { Log.w(TAG, "New Episode detection failed for source ${source.id}", it) }
                 }
@@ -603,7 +606,7 @@ class CatalogueRefresh(
         progress: (EpgRepository.SyncProgress) -> Unit = {},
     ): EpgRepository.SyncSummary {
         val runningSince = guidePassStarted.get()
-        return guideLock.withLock {
+        return guideLock.takingTurn {
             val now = clock()
             guidePassStarted.set(now)
             try {
@@ -617,6 +620,39 @@ class CatalogueRefresh(
                 guidePassStarted.set(0)
             }
         }
+    }
+
+    /**
+     * Holds this lock while [block] runs, marking the wait for it, behind another download or guide
+     * pass, as waiting rather than the running journeys' own time.
+     */
+    private suspend fun <T> Mutex.takingTurn(block: suspend () -> T): T {
+        when {
+            tryLock() -> Unit
+            journeys == null -> lock()
+            else -> journeys.waiting { lock() }
+        }
+        try {
+            return block()
+        } finally {
+            unlock()
+        }
+    }
+
+    /**
+     * Runs one phase of a refresh of every provider and logs how long it took, for the Stick's
+     * measurements to read in a release build too (docs/PERFORMANCE.md); a phase that throws isn't
+     * logged. [provider] is the provider's place in the refresh, or [ALL_PROVIDERS], and [kind] its
+     * kind: never which provider, since logs end up in bug reports.
+     */
+    private inline fun <T> phase(name: String, provider: String, kind: String, block: () -> T): T {
+        val part = journeys?.part(Journey.CATALOGUE_REFRESH) ?: return block()
+        return block().also { logPhase(name, provider, kind, part.done()) }
+    }
+
+    private fun logPhase(name: String, provider: String, kind: String, took: JourneyTimer.PartTime) {
+        val waited = took.waitedMillis?.let { " waited_ms=$it" }.orEmpty()
+        Log.i(TAG, "phase=$name provider=$provider kind=$kind ms=${took.totalMillis}$waited")
     }
 
     /** A rule that can't be booked must not fail the refresh that revealed it. */
@@ -640,7 +676,7 @@ class CatalogueRefresh(
                 running.getOrPut(key) {
                     scope.async {
                         try {
-                            turns.withLock { fetch() }
+                            turns.takingTurn { fetch() }
                         } finally {
                             synchronized(running) { running.remove(key) }
                         }
@@ -659,6 +695,9 @@ class CatalogueRefresh(
 
     private companion object {
         const val TAG = "CatalogueRefresh"
+
+        /** A phase line's `provider` for a phase that isn't one provider's. */
+        const val ALL_PROVIDERS = "all"
         const val VOD_FRESH_MILLIS = 12L * 60 * 60 * 1000
         const val OUT_OF_MEMORY = "OutOfMemory"
     }

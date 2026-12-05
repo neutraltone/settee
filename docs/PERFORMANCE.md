@@ -128,6 +128,25 @@ The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's tim
 
 The script doesn't produce the 320 ms row movement, the memory figures or the debug comparison, which were one-off checks: `dumpsys gfxinfo <package> framestats` after a press, `dumpsys meminfo <package>` and `/proc/meminfo`, and Android's `Displayed` log line.
 
+### A refresh's phases in logcat (#718)
+
+Each full Catalogue Refresh (the periodic one and Refresh now) logs how long each phase took, at info level under the `CatalogueRefresh` tag. Release builds keep these lines, the `.pr` build included, so `adb logcat -s CatalogueRefresh:I` reads them on the Stick. One line per phase, in this order: `channels` then `movies-and-shows` for each provider in turn, then `guide`, then `catalogue-refresh` (the whole journey, written when the catalogue and guide are), then `matching` (the series rules' rescan, which runs after the journey ends and isn't part of it). A phase that's switched off or doesn't run, such as movies and shows after a provider's channels failed, has no line.
+
+```
+phase=<name> provider=<n|all> kind=<kind> ms=<total> waited_ms=<waited>
+```
+
+- `provider` is the provider's place in the refresh, from 1, or `all` for a phase that isn't one provider's.
+- `kind` is `xtream`, `m3u`, `stalker` or `stremio`; for `all`, the refresh's one kind, or `mixed`, or `none`. A line never names a provider or gives its address, login or MAC.
+- `ms` is the phase's time on the clock; `waited_ms` how much of that the `catalogue-refresh` journey was waiting, on the network or for another download's turn or guide pass (ADR 0010). Settee's own time is `ms` less `waited_ms`. `matching` has no `waited_ms`, since the journey has ended by then.
+- The fields come in this order, separated by single spaces, and a script should ignore any it doesn't know.
+
+For example, logcat's `-v brief` shows:
+
+```
+I/CatalogueRefresh(12345): phase=channels provider=1 kind=xtream ms=41200 waited_ms=30100
+```
+
 ## Baseline profile
 
 Since #148 the APK carries a baseline profile of Settee's own code, not just its libraries'. It lists the classes and methods that cold start and the main journeys run, so Android can compile them ahead of time instead of interpreting them and compiling them as they go. The profile is `app/src/main/generated/baselineProfiles/baseline-prof.txt`; every build compiles it into the APK's `assets/dexopt/baseline.prof`, and R8 maps its names onto the minified release.
