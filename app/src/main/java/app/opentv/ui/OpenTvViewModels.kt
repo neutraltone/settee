@@ -1749,8 +1749,10 @@ private class HomeArrivals(
 private class TrendingRows(val shows: List<VodTitle>, val movies: List<VodTitle>)
 
 /**
- * What Home shows, top to bottom: the Live Preview, the active Profile's Continue Watching, what the
- * providers have Recently Added (shows, then movies), then its Favourite shows, movies and channels.
+ * What Home shows, top to bottom: the Live Preview, then the Home Rows in the order the active Profile
+ * put them in ([arrangement]); usually its Continue Watching, what's Trending (shows, then movies),
+ * Because you watched, what the providers have Recently Added (shows, then movies), then its Favourite
+ * shows, movies and channels.
  */
 data class HomeState(
     val continueWatching: List<ResumeItem>,
