@@ -72,6 +72,12 @@ Where a skill and this repo disagree, the repo wins. In particular:
    the Screenshots workflow puts a before and after table in the PR.
 8. **Merge by squash.** The PR title becomes the commit on `main`, and release-please turns `feat`,
    `fix` and `perf` titles into the changelog and the app's What's new (`docs/RELEASING.md`).
+8. **Remove the worktree once its PR is merged or closed.** Run `git worktree remove <path>`, then
+   `git branch -D <branch>`. `remove` refuses a worktree with uncommitted changes, and that refusal
+   is the check you want. Go by the PR's state, not `git branch --merged`: a squash merge never
+   shows up there. Worktrees made in a session's scratchpad disappear with the session, so
+   `git worktree prune` clears what they leave behind. A worktree holding uncommitted changes, or
+   commits no PR has, is the owner's to decide on. Report it rather than deleting it.
 
 For design work, run `/impeccable critique` on the screen first, agree what to change, then use the
 command it points to (`polish`, `harden`, `layout`, …). For a broad bug and performance sweep, the
