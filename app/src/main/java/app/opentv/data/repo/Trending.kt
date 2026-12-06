@@ -20,6 +20,7 @@ import app.opentv.data.remote.TmdbClient
 import app.opentv.data.remote.trendingIds
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -125,12 +126,30 @@ class Trending(
     suspend fun refreshIfDue() {
         if (!source.isConfigured) return
         refreshing.withLock {
-            for (kind in listOf(StreamKind.MOVIE, StreamKind.SERIES)) {
+            for (kind in KINDS) {
                 val now = clock()
                 val last = store.observe(kind).value?.fetchedMillis
                 if (last != null && now >= last && now - last < REFRESH_MILLIS) continue
                 source.trendingIds(kind).onSuccess { ids -> store.save(kind, TrendingStore.Saved(ids, now)) }
             }
+        }
+    }
+
+    /**
+     * [refreshIfDue] now and again whenever a list next falls due, for as long as the caller keeps it,
+     * so a device left on Home with the app open still gets each day's list. Asleep in a delay between
+     * times rather than looking: a timer, not WorkManager, as the lists only matter while they're shown,
+     * and showing them starts this. A list that didn't come is asked for again an hour later.
+     */
+    suspend fun keepFresh() {
+        if (!source.isConfigured) return
+        while (true) {
+            refreshIfDue()
+            val now = clock()
+            val due = KINDS.minOf { kind ->
+                store.observe(kind).value?.fetchedMillis?.takeIf { it <= now }?.plus(REFRESH_MILLIS) ?: now
+            }
+            delay(if (due > now) due - now else RETRY_MILLIS)
         }
     }
 
@@ -212,5 +231,10 @@ class Trending(
         private const val BY_IDS_MOST = 500
 
         private val REFRESH_MILLIS = TimeUnit.DAYS.toMillis(1)
+
+        /** How long [keepFresh] waits to ask again for a list that didn't come. */
+        private val RETRY_MILLIS = TimeUnit.HOURS.toMillis(1)
+
+        private val KINDS = listOf(StreamKind.MOVIE, StreamKind.SERIES)
     }
 }

@@ -2142,8 +2142,9 @@ class HomeViewModel @JvmOverloads constructor(
         // Drawn only with the fresh rows' quick checks, which say which rows to hold places for: a row the
         // saved Home lacks would otherwise come in a moment later and move every row below it.
         val saved = graph.homeSnapshots.readOnStart(profileId)
-        // At most once a day, so each time Home opens costs nothing more than a look at when it last did.
-        launch { graph.trending.refreshIfDue() }
+        // At most once a day, so each time Home opens costs nothing more than a look at when it last did,
+        // and again each day for as long as Home's rows are kept, as on a Stick left on Home.
+        launch { graph.trending.keepFresh() }
         val finished = MutableStateFlow<HomeState?>(null)
         launch {
             finished.filterNotNull().debounce(SAVE_PAUSE_MILLIS).collect { graph.homeSnapshots.save(profileId, it) }

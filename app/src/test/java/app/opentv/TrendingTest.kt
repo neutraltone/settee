@@ -20,7 +20,12 @@ import com.google.common.truth.Truth.assertThat
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -194,6 +199,55 @@ class TrendingTest {
         assertThat(trendingFilms()).containsExactly("Film 1", "Film 2", "Film 3", "Film 4", "Film 5").inOrder()
     }
 
+    /** Trending on a test's virtual clock, as a device left on Home with the app open keeps it. */
+    private fun TestScope.keptFresh(): Trending {
+        val kept = Trending(
+            db,
+            tmdb,
+            TrendingStore(context.getSharedPreferences("trending-test", Context.MODE_PRIVATE)),
+            locked,
+            clock = { DAY * 100 + testScheduler.currentTime },
+        )
+        backgroundScope.launch { kept.keepFresh() }
+        return kept
+    }
+
+    @Test
+    fun `with the app left open, TMDB is asked again each day`() = runTest {
+        tmdb.films = (1..5).map { "$it" }
+        keptFresh()
+        runCurrent()
+        val first = tmdb.asked
+
+        advanceTimeBy(DAY - 1)
+        assertThat(tmdb.asked).isEqualTo(first)
+
+        advanceTimeBy(2)
+        assertThat(tmdb.asked).isEqualTo(first * 2)
+
+        advanceTimeBy(DAY)
+        assertThat(tmdb.asked).isEqualTo(first * 3)
+    }
+
+    @Test
+    fun `with the app left open and TMDB not answering, it's asked again an hour later, not over and over`() =
+        runTest {
+            tmdb.failing = true
+            keptFresh()
+            runCurrent()
+            val first = tmdb.asked
+
+            advanceTimeBy(HOUR - 1)
+            assertThat(tmdb.asked).isEqualTo(first)
+
+            tmdb.failing = false
+            advanceTimeBy(2)
+            assertThat(tmdb.asked).isEqualTo(first * 2)
+
+            advanceTimeBy(DAY - 1)
+            assertThat(tmdb.asked).isEqualTo(first * 2)
+        }
+
     @Test
     fun `a build with no TMDB Key never asks TMDB and shows no Trending`() = runBlocking {
         db.movies().upsertAll(films(1, 2, 3, 4, 5))
@@ -207,6 +261,7 @@ class TrendingTest {
 
     private companion object {
         const val DAY = 24 * 60 * 60 * 1000L
+        const val HOUR = 60 * 60 * 1000L
     }
 }
 
