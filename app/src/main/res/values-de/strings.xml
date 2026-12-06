@@ -424,6 +424,7 @@
     <string name="help_xtream">So fügst du einen Xtream-Login hinzu, Schritt für Schritt.</string>
     <string name="help_m3u">So fügst du eine M3U-Playlist hinzu, Schritt für Schritt.</string>
     <string name="help_stalker">So fügst du ein Stalker-Portal hinzu, Schritt für Schritt.</string>
+    <string name="help_stremio">So fügst du ein Stremio-Add-on hinzu, und was es abspielen kann.</string>
     <string name="help_settings">Was jede Einstellung bewirkt.</string>
     <string name="help_scan">Scanne den Code mit deinem Handy oder gib diese Adresse in seinem Browser ein.</string>
     <string name="help_qr_desc">QR-Code für diese Hilfeseite</string>

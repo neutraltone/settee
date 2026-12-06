@@ -424,6 +424,7 @@
     <string name="help_xtream">Πώς να προσθέσετε μια σύνδεση Xtream, βήμα προς βήμα.</string>
     <string name="help_m3u">Πώς να προσθέσετε μια λίστα M3U, βήμα προς βήμα.</string>
     <string name="help_stalker">Πώς να προσθέσετε μια πύλη Stalker, βήμα προς βήμα.</string>
+    <string name="help_stremio">Πώς να προσθέσετε ένα πρόσθετο Stremio και τι μπορεί να αναπαράγει.</string>
     <string name="help_settings">Τι κάνει κάθε ρύθμιση.</string>
     <string name="help_scan">Σαρώστε τον κωδικό με το τηλέφωνό σας ή πληκτρολογήστε αυτή τη διεύθυνση στο πρόγραμμα περιήγησής του.</string>
     <string name="help_qr_desc">Κωδικός QR για αυτή τη σελίδα βοήθειας</string>

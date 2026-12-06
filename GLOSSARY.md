@@ -167,12 +167,16 @@ _Avoid_: Dashboard, start page
 The movies and shows the providers added most recently, newest first, whoever is watching. It says when a title reached the provider, not when it was released.
 _Avoid_: New, new releases
 
+**Trending**:
+The titles TMDB says the world has watched and talked about most this week, among those the providers carry, in TMDB's order. It's the same for every Profile, and says nothing about what this Profile likes or when a title reached the provider.
+_Avoid_: Popular, hot, top
+
 **Live Preview**:
 A muted, playing tile on Home of the live channel the Profile last watched on this device, shown only when live TV was the Profile's most recent playback. Settling on a channel full screen counts as watching it; zapping past one or seeing it in the guide's preview does not. A channel that has since left the channel list still shows, as a reminder that can't play; a channel the viewer hid does not.
 _Avoid_: Last channel, boot channel
 
 **Home Row**:
-One of Home's rows of titles or channels a Profile can move or hide: Continue Watching, Because you watched, Recently Added shows, Recently Added movies, Favourite shows, Favourite movies and Favourite channels. Each Profile keeps its own order and hidden rows, which follow it to its other devices. The Live Preview is not a Home Row: it can be turned off, but always comes first.
+One of Home's rows of titles or channels a Profile can move or hide: Continue Watching, Trending shows, Trending movies, Because you watched, Recently Added shows, Recently Added movies, Favourite shows, Favourite movies and Favourite channels. Each Profile keeps its own order and hidden rows, which follow it to its other devices. The Live Preview is not a Home Row: it can be turned off, but always comes first.
 _Avoid_: Shelf, section, rail
 
 ## Recordings
