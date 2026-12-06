@@ -1724,6 +1724,7 @@ private class HomeArrivals(
     val channels: Arrived<List<HomeChannel>>?,
     val recentShows: Arrived<List<VodTitle>>?,
     val recentMovies: Arrived<List<VodTitle>>?,
+    val trending: Arrived<TrendingRows>?,
 ) {
     /** The rows whose cards have come. */
     fun kinds(): Set<HomeRowKind> = buildSet {
@@ -1732,8 +1733,12 @@ private class HomeArrivals(
         if (channels != null) add(HomeRowKind.FAVOURITE_CHANNELS)
         if (recentShows != null) add(HomeRowKind.RECENT_SHOWS)
         if (recentMovies != null) add(HomeRowKind.RECENT_MOVIES)
+        if (trending != null) addAll(listOf(HomeRowKind.TRENDING_SHOWS, HomeRowKind.TRENDING_MOVIES))
     }
 }
+
+/** Home's Trending shows and Trending movies, each empty when it has no row. */
+private class TrendingRows(val shows: List<VodTitle>, val movies: List<VodTitle>)
 
 /**
  * What Home shows, top to bottom: the Live Preview, the active Profile's Continue Watching, what the
@@ -1750,6 +1755,10 @@ data class HomeState(
     /** How the Profile arranged Home; the Live Preview is in [live] even when it turned it off, for Home's hint. */
     val arrangement: HomeArrangement = HomeArrangement.USUAL,
     val becauseYouWatched: BecauseYouWatched? = null,
+    /** This week's Trending shows the Providers carry (GLOSSARY: Trending); empty when there's no row. */
+    val trendingShows: List<Cover> = emptyList(),
+    /** As [trendingShows], for films. */
+    val trendingMovies: List<Cover> = emptyList(),
     /**
      * The rows still on their way, each empty above until its cards arrive: Home holds their places
      * with skeletons, so none moves a row below it when it lands (#581).
@@ -1843,6 +1852,13 @@ class HomeViewModel @JvmOverloads constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val recentMovies: Flow<List<VodTitle>> =
         settings.moviesEnabled.flatMapLatest { on -> recentlyAdded(movies = on, shows = false) }
+
+    // Matched by Trending already: one cover per title, in TMDB's order, locked categories left out.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val trending: Flow<TrendingRows> = combine(
+        settings.seriesEnabled.flatMapLatest { on -> if (on) graph.trending.shows() else flowOf(emptyList()) },
+        settings.moviesEnabled.flatMapLatest { on -> if (on) graph.trending.movies() else flowOf(emptyList()) },
+    ) { shows, movies -> TrendingRows(shows.map(VodTitle::OfSeries), movies.map(VodTitle::OfMovie)) }
 
     /** Home's Recently Added rows, each title once where its newest Version puts it (ADR 0007). */
     private fun recentlyAdded(movies: Boolean, shows: Boolean): Flow<List<VodTitle>> = graph.titleIndex
@@ -1999,38 +2015,55 @@ class HomeViewModel @JvmOverloads constructor(
         return LiveNow(preview, shows.now?.title, shows.next?.title)
     }
 
+    /** Trending's rows of [expected]: a saved list long enough for a row, of a kind Home shows. */
+    private val expectedTrending: Flow<Set<HomeRowKind>> = combine(
+        graph.trending.mayShow(StreamKind.SERIES),
+        graph.trending.mayShow(StreamKind.MOVIE),
+        settings.seriesEnabled,
+        settings.moviesEnabled,
+    ) { shows, movies, showsOn, moviesOn ->
+        buildSet {
+            if (shows && showsOn) add(HomeRowKind.TRENDING_SHOWS)
+            if (movies && moviesOn) add(HomeRowKind.TRENDING_MOVIES)
+        }
+    }
+
     /**
      * The rows Home holds places for before their cards are built: what a quick look at the Profile's
      * own small tables says will have cards, never the cards' own reads, which on a big catalogue take
-     * seconds. Recently Added always does; a Profile's history or Favourites decide the rest (#581).
-     * Because you watched has none: it starts from the row it last had, at once.
+     * seconds. Recently Added always does; a Profile's history or Favourites decide the rest (#581),
+     * and the saved trending lists Trending's. Because you watched has none: it starts from the row it
+     * last had, at once.
      */
     private val expected: Flow<Set<HomeRowKind>> = combine(
-        graph.viewerLibrary.quickChecks.anythingToContinue(),
-        graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.SERIES),
-        graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.MOVIE),
-        graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.LIVE),
-        combine(settings.moviesEnabled, settings.seriesEnabled, settings.liveEnabled, ::Triple),
-    ) { played, shows, movies, channels, (moviesOn, showsOn, liveOn) ->
-        buildSet {
-            if (played && (moviesOn || showsOn)) add(HomeRowKind.CONTINUE_WATCHING)
-            if (showsOn) add(HomeRowKind.RECENT_SHOWS)
-            if (moviesOn) add(HomeRowKind.RECENT_MOVIES)
-            if (shows && showsOn) add(HomeRowKind.FAVOURITE_SHOWS)
-            if (movies && moviesOn) add(HomeRowKind.FAVOURITE_MOVIES)
-            if (channels && liveOn) add(HomeRowKind.FAVOURITE_CHANNELS)
-        }
-    }.distinctUntilChanged()
+        combine(
+            graph.viewerLibrary.quickChecks.anythingToContinue(),
+            graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.SERIES),
+            graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.MOVIE),
+            graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.LIVE),
+            combine(settings.moviesEnabled, settings.seriesEnabled, settings.liveEnabled, ::Triple),
+        ) { played, shows, movies, channels, (moviesOn, showsOn, liveOn) ->
+            buildSet {
+                if (played && (moviesOn || showsOn)) add(HomeRowKind.CONTINUE_WATCHING)
+                if (showsOn) add(HomeRowKind.RECENT_SHOWS)
+                if (moviesOn) add(HomeRowKind.RECENT_MOVIES)
+                if (shows && showsOn) add(HomeRowKind.FAVOURITE_SHOWS)
+                if (movies && moviesOn) add(HomeRowKind.FAVOURITE_MOVIES)
+                if (channels && liveOn) add(HomeRowKind.FAVOURITE_CHANNELS)
+            }
+        },
+        expectedTrending,
+    ) { own, trending -> own + trending }.distinctUntilChanged()
 
     /** Each row as it arrives, none waiting on another: Home draws a row's cards over its place as they come. */
     private val arrivals: Flow<HomeArrivals> = combine(
-        watching.arrival(),
-        favourites.arrival(),
-        favouriteChannels.arrival(),
+        combine(watching.arrival(), favourites.arrival(), favouriteChannels.arrival(), ::Triple),
         recentShows.arrival(),
         recentMovies.arrival(),
-        ::HomeArrivals,
-    )
+        trending.arrival(),
+    ) { (watching, favourites, channels), recentShows, recentMovies, trending ->
+        HomeArrivals(watching, favourites, channels, recentShows, recentMovies, trending)
+    }
 
     // The quick reads first: combine starts collecting in this order, and Room has four threads, which
     // the slow row reads queued ahead would otherwise take, leaving Home blank behind them.
@@ -2062,6 +2095,8 @@ class HomeViewModel @JvmOverloads constructor(
             favouriteChannels = arrived.channels?.value.orEmpty(),
             recentShows = arrived.recentShows?.value.orEmpty().withStatuses(statuses),
             recentMovies = arrived.recentMovies?.value.orEmpty().withStatuses(statuses),
+            trendingShows = arrived.trending?.value?.shows.orEmpty().withStatuses(statuses),
+            trendingMovies = arrived.trending?.value?.movies.orEmpty().withStatuses(statuses),
             live = live?.value,
             arrangement = arrangement,
             becauseYouWatched = because.row
@@ -2099,6 +2134,8 @@ class HomeViewModel @JvmOverloads constructor(
         // Drawn only with the fresh rows' quick checks, which say which rows to hold places for: a row the
         // saved Home lacks would otherwise come in a moment later and move every row below it.
         val saved = graph.homeSnapshots.readOnStart(profileId)
+        // At most once a day, so each time Home opens costs nothing more than a look at when it last did.
+        launch { graph.trending.refreshIfDue() }
         val finished = MutableStateFlow<HomeState?>(null)
         launch {
             finished.filterNotNull().debounce(SAVE_PAUSE_MILLIS).collect { graph.homeSnapshots.save(profileId, it) }
@@ -2148,6 +2185,8 @@ private fun HomeState.over(saved: HomeState): HomeState {
         favouriteChannels = pick(HomeRowKind.FAVOURITE_CHANNELS, favouriteChannels, saved.favouriteChannels),
         recentShows = pick(HomeRowKind.RECENT_SHOWS, recentShows, saved.recentShows),
         recentMovies = pick(HomeRowKind.RECENT_MOVIES, recentMovies, saved.recentMovies),
+        trendingShows = pick(HomeRowKind.TRENDING_SHOWS, trendingShows, saved.trendingShows),
+        trendingMovies = pick(HomeRowKind.TRENDING_MOVIES, trendingMovies, saved.trendingMovies),
         loading = loading - fromSaved,
         becauseYouWatched = becauseYouWatched ?: saved.becauseYouWatched?.takeIf { becausePending },
     )
@@ -2157,6 +2196,8 @@ private fun HomeState.over(saved: HomeState): HomeState {
 
 private fun HomeState.hasCards(kind: HomeRowKind): Boolean = when (kind) {
     HomeRowKind.CONTINUE_WATCHING -> continueWatching.isNotEmpty()
+    HomeRowKind.TRENDING_SHOWS -> trendingShows.isNotEmpty()
+    HomeRowKind.TRENDING_MOVIES -> trendingMovies.isNotEmpty()
     HomeRowKind.BECAUSE_YOU_WATCHED -> becauseYouWatched != null
     HomeRowKind.RECENT_SHOWS -> recentShows.isNotEmpty()
     HomeRowKind.RECENT_MOVIES -> recentMovies.isNotEmpty()

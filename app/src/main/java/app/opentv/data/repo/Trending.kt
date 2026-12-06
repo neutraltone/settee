@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -131,6 +132,16 @@ class Trending(
                 source.trendingIds(kind).onSuccess { ids -> store.save(kind, TrendingStore.Saved(ids, now)) }
             }
         }
+    }
+
+    /**
+     * Whether [kind]'s row may show: a saved list long enough for one, read without matching it, so Home
+     * can hold the row's place while it's matched. A list whose titles the Providers lack still says yes.
+     */
+    fun mayShow(kind: StreamKind): Flow<Boolean> = if (source.isConfigured) {
+        store.observe(kind).map { it != null && it.ids.size >= FEWEST_SHOWN }.distinctUntilChanged()
+    } else {
+        flowOf(false)
     }
 
     /** This week's trending films the Providers carry, most trending first; empty when there's no row. */

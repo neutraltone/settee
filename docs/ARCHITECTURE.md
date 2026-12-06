@@ -325,11 +325,15 @@ Key or its v4 Read Access Token; `TmdbClient` sends whichever it is the way TMDB
 
 Trending (`data/repo/Trending`) is TMDB's weekly trending films and TV, its top 100 of each (five pages),
 kept as ids in TMDB's order with when they were fetched, in the app's preferences rather than a table, so
-no migration, and per device, never synced. Opening Movies or Shows asks again once the saved list is a
+no migration, and per device, never synced. Opening Home, Movies or Shows asks again once the saved list is a
 day old, and a list replaces the saved one only once all of it has come, so offline the last stays. The
 ids are matched to the catalogue each time the list, the Parental Lock or the titles' grouping changes
 (not on the table's every write: the details pass writes for hours), through `picksWithTmdbIds`, so at
 most 100 bound variables: one cover per title, locked categories left out, at most 20, no row under 5.
+Home holds a Trending row's place while it's matched whenever the saved list has 5 ids or more, a
+look that costs nothing; a list whose titles the Providers lack drops its place once matched. A stored
+Home arrangement written before the Trending rows gains them just above Because you watched
+(`HomeArrangement.decode`), not at the end, where a Profile that arranged Home would never see them.
 
 ## Home opens without catalogue-sized work
 

@@ -20,6 +20,8 @@ import app.opentv.data.repo.HomeRowKind.FAVOURITE_MOVIES
 import app.opentv.data.repo.HomeRowKind.FAVOURITE_SHOWS
 import app.opentv.data.repo.HomeRowKind.RECENT_MOVIES
 import app.opentv.data.repo.HomeRowKind.RECENT_SHOWS
+import app.opentv.data.repo.HomeRowKind.TRENDING_MOVIES
+import app.opentv.data.repo.HomeRowKind.TRENDING_SHOWS
 import app.opentv.data.repo.ProfileSettings
 import app.opentv.data.repo.SubtitlePreference
 import com.google.common.truth.Truth.assertThat
@@ -176,6 +178,8 @@ class ProfileSettingsTest {
 
     private val usualRows = listOf(
         CONTINUE_WATCHING,
+        TRENDING_SHOWS,
+        TRENDING_MOVIES,
         BECAUSE_YOU_WATCHED,
         RECENT_SHOWS,
         RECENT_MOVIES,
@@ -188,6 +192,8 @@ class ProfileSettingsTest {
     private val channelsFirst = listOf(
         FAVOURITE_CHANNELS,
         CONTINUE_WATCHING,
+        TRENDING_SHOWS,
+        TRENDING_MOVIES,
         BECAUSE_YOU_WATCHED,
         RECENT_SHOWS,
         RECENT_MOVIES,
@@ -238,7 +244,12 @@ class ProfileSettingsTest {
         testing {
             // Written by an older or newer release: no Favourite movies yet, and a row since retired.
             db.profileSettings().upsert(
-                ProfileSetting(1L, "home.rows", "preview=off;channels,-cw,because,retiredRow,recentShows", now),
+                ProfileSetting(
+                    1L,
+                    "home.rows",
+                    "preview=off;channels,-cw,trendingShows,trendingMovies,because,retiredRow,recentShows",
+                    now,
+                ),
             )
 
             assertThat(home()).isEqualTo(
@@ -249,6 +260,71 @@ class ProfileSettingsTest {
                 ),
             )
         }
+
+    @Test
+    fun `a Profile that arranged Home before Trending gains both, shown, just above Because you watched`() = testing {
+        // Arranged before Trending: Recently Added shows moved up, Continue Watching and Favourite
+        // movies hidden.
+        db.profileSettings().upsert(
+            ProfileSetting(
+                1L,
+                "home.rows",
+                "preview=on;recentShows,-cw,because,recentMovies,favouriteShows,-favouriteMovies,channels",
+                now,
+            ),
+        )
+
+        assertThat(home()).isEqualTo(
+            HomeArrangement(
+                listOf(
+                    RECENT_SHOWS,
+                    CONTINUE_WATCHING,
+                    TRENDING_SHOWS,
+                    TRENDING_MOVIES,
+                    BECAUSE_YOU_WATCHED,
+                    RECENT_MOVIES,
+                    FAVOURITE_SHOWS,
+                    FAVOURITE_MOVIES,
+                    FAVOURITE_CHANNELS,
+                ),
+                hidden = setOf(CONTINUE_WATCHING, FAVOURITE_MOVIES),
+                livePreview = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `a stored arrangement without Because you watched gets the Trending rows where it would go, at the end`() =
+        testing {
+            db.profileSettings().upsert(
+                ProfileSetting(1L, "home.rows", "preview=on;channels,cw,recentShows,recentMovies", now),
+            )
+
+            assertThat(home().rows).containsExactly(
+                FAVOURITE_CHANNELS,
+                CONTINUE_WATCHING,
+                RECENT_SHOWS,
+                RECENT_MOVIES,
+                TRENDING_SHOWS,
+                TRENDING_MOVIES,
+                BECAUSE_YOU_WATCHED,
+                FAVOURITE_SHOWS,
+                FAVOURITE_MOVIES,
+            ).inOrder()
+        }
+
+    @Test
+    fun `a Trending row the Profile hid or moved stays as it left it`() = testing {
+        val arranged = HomeArrangement(
+            listOf(TRENDING_MOVIES) + usualRows.filterNot { it == TRENDING_MOVIES },
+            hidden = setOf(TRENDING_SHOWS),
+            livePreview = true,
+        )
+
+        settings.arrangeHome(arranged)
+
+        assertThat(ProfileSettings(db, MutableStateFlow(1L)).homeArrangement.first()).isEqualTo(arranged)
+    }
 
     @Test
     fun `a stored arrangement that can't be read is the usual one`() = testing {
@@ -272,6 +348,8 @@ class ProfileSettingsTest {
         assertThat(HomeRowKind.entries.map { it.key })
             .containsExactly(
                 "cw",
+                "trendingShows",
+                "trendingMovies",
                 "because",
                 "recentShows",
                 "recentMovies",
