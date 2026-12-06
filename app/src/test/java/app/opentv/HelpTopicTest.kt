@@ -22,6 +22,7 @@ class HelpTopicTest {
     fun `a topic's address is its page in the docs`() {
         assertThat(page(HelpTopic.XTREAM.url)).isEqualTo("/docs/providers/xtream")
         assertThat(page(HelpTopic.SETTINGS.url)).isEqualTo("/docs/settings")
+        assertThat(page(HelpTopic.STREMIO.url)).isEqualTo("/docs/providers/stremio")
     }
 
     @Test

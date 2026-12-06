@@ -423,6 +423,7 @@
     <string name="help_xtream">Cara menambahkan login Xtream, langkah demi langkah.</string>
     <string name="help_m3u">Cara menambahkan playlist M3U, langkah demi langkah.</string>
     <string name="help_stalker">Cara menambahkan portal Stalker, langkah demi langkah.</string>
+    <string name="help_stremio">Cara menambahkan add-on Stremio, dan apa yang bisa diputarnya.</string>
     <string name="help_settings">Kegunaan setiap pengaturan.</string>
     <string name="help_scan">Pindai kode dengan ponsel Anda, atau ketik alamat ini di browsernya.</string>
     <string name="help_qr_desc">Kode QR untuk halaman bantuan ini</string>

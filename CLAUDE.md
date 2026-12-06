@@ -269,6 +269,9 @@ changed error updates its entry too. `ErrorCodesTest` and the Site check fail wh
   when `BaselineProfileTest` fails, or when preparing a release whose changes reworked the screens the
   journeys walk (check with the `git diff` in that doc). When regenerating, follow that doc's steps for
   fixing a journey before doing full runs.
+- **Starting a ticket moves its card to In progress** on the project board, before the first commit,
+  and opening its PR moves it to In review (`docs/agents/issue-tracker.md`, Project board status). A
+  ticket not on the board yet is added first.
 - **When a ticket's fix is green, carry on to review; don't stop at the commit.** Run
   `/mattpocock-skills:code-review` against `origin/main` (not the built-in `/code-review`, and not local
   `main`, which lags in a worktree), ask the user which findings to fix, fix only those, then open the

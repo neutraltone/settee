@@ -16,6 +16,28 @@ Infer the repo from `git remote -v`; `gh` does this automatically when run insid
 
 Issues and PRs belong on `neutraltone/settee`. Never use the archived `neutraltone/opentv` fork or the upstream `opentvproject/opentv`. `gh repo set-default neutraltone/settee` pins this clone; if `gh` ever resolves elsewhere (e.g. after adding an `upstream` remote), pass `-R neutraltone/settee` explicitly.
 
+## Project board status
+
+Every ticket's card on [Settee's project board](https://github.com/users/neutraltone/projects/2) has a
+**Status**: Backlog, Ready, In progress, In review, Done. Keep it true:
+
+- **Starting a ticket** (before the first commit): set **In progress**.
+- **PR opened**: set **In review**.
+- **Done** needs nothing: the board's own workflows set it when the PR merges or the issue closes.
+
+`item-add` returns the card's id, adding the issue first if it isn't on the board yet (give a new card
+a Priority too, see `docs/WORKFLOW.md`):
+
+```bash
+ITEM=$(gh project item-add 2 --owner neutraltone --url https://github.com/neutraltone/settee/issues/<n> --format json --jq .id)
+gh project item-edit --project-id PVT_kwHOABB-YM4BpKRe --id "$ITEM" \
+  --field-id PVTSSF_lAHOABB-YM4BpKRezhnnH20 --single-select-option-id 47fc9ee4   # In progress
+```
+
+For **In review** use option `df73e18b`. If an id is refused (a field or option was recreated), look
+them up again with `gh project field-list 2 --owner neutraltone --format json`. This needs `gh`'s
+`project` scope (`gh auth refresh -s project`).
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_

@@ -426,6 +426,7 @@
     <string name="help_xtream">Jak dodać login Xtream, krok po kroku.</string>
     <string name="help_m3u">Jak dodać playlistę M3U, krok po kroku.</string>
     <string name="help_stalker">Jak dodać portal Stalker, krok po kroku.</string>
+    <string name="help_stremio">Jak dodać dodatek Stremio i co może odtwarzać.</string>
     <string name="help_settings">Do czego służy każde ustawienie.</string>
     <string name="help_scan">Zeskanuj kod telefonem lub wpisz ten adres w jego przeglądarce.</string>
     <string name="help_qr_desc">Kod QR tej strony pomocy</string>

@@ -424,6 +424,7 @@
     <string name="help_xtream">Xtream लॉगिन कैसे जोड़ें, चरण दर चरण।</string>
     <string name="help_m3u">M3U प्लेलिस्ट कैसे जोड़ें, चरण दर चरण।</string>
     <string name="help_stalker">Stalker पोर्टल कैसे जोड़ें, चरण दर चरण।</string>
+    <string name="help_stremio">Stremio ऐड-ऑन कैसे जोड़ें, और वह क्या चला सकता है।</string>
     <string name="help_settings">हर सेटिंग क्या करती है।</string>
     <string name="help_scan">कोड को अपने फ़ोन से स्कैन करें, या उसके ब्राउज़र में यह पता टाइप करें।</string>
     <string name="help_qr_desc">इस सहायता पेज का QR कोड</string>

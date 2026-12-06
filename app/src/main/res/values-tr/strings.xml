@@ -424,6 +424,7 @@
     <string name="help_xtream">Xtream girişi nasıl eklenir, adım adım.</string>
     <string name="help_m3u">M3U oynatma listesi nasıl eklenir, adım adım.</string>
     <string name="help_stalker">Stalker portalı nasıl eklenir, adım adım.</string>
+    <string name="help_stremio">Stremio eklentisi nasıl eklenir ve neleri oynatabilir.</string>
     <string name="help_settings">Her ayarın ne yaptığı.</string>
     <string name="help_scan">Kodu telefonunuzla tarayın veya bu adresi telefonun tarayıcısına yazın.</string>
     <string name="help_qr_desc">Bu yardım sayfasının QR kodu</string>

@@ -46,7 +46,10 @@ Where a skill and this repo disagree, the repo wins. In particular:
    them from Sentry labelled `sentry` and `needs-triage` ([`docs/agents/sentry-triage.md`](agents/sentry-triage.md)).
 2. **The board sets the order.** [Settee's project board](https://github.com/users/neutraltone/projects/2)
    ranks the work: P0 is the main sequence, P1 the rest, P2 undecided ideas; within a priority, the
-   top card is next.
+   top card is next. The board's Status shows who is on what: an agent that starts a ticket moves
+   its card to **In progress** before its first commit, and to **In review** once the PR is open.
+   GitHub's own workflows move it to **Done** when the PR merges or the issue closes. The commands
+   are in [`docs/agents/issue-tracker.md`](agents/issue-tracker.md#project-board-status).
 3. **One ticket, one branch, one PR.** Work in its own git worktree, so several pieces can be in
    flight at once. Commits and the PR title follow `type(#issue): description`, worded for a viewer
    when it's `feat`, `fix` or `perf` (see `CONTRIBUTING.md`). `git config core.hooksPath .githooks`

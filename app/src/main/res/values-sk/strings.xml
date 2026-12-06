@@ -426,6 +426,7 @@
     <string name="help_xtream">Ako pridať prihlásenie Xtream, krok za krokom.</string>
     <string name="help_m3u">Ako pridať playlist M3U, krok za krokom.</string>
     <string name="help_stalker">Ako pridať portál Stalker, krok za krokom.</string>
+    <string name="help_stremio">Ako pridať doplnok Stremio a čo dokáže prehrať.</string>
     <string name="help_settings">Čo robí každé nastavenie.</string>
     <string name="help_scan">Naskenujte kód telefónom alebo zadajte túto adresu do jeho prehliadača.</string>
     <string name="help_qr_desc">QR kód tejto stránky pomoci</string>

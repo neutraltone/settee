@@ -424,6 +424,7 @@
     <string name="help_xtream">Zo voeg je een Xtream-login toe, stap voor stap.</string>
     <string name="help_m3u">Zo voeg je een M3U-afspeellijst toe, stap voor stap.</string>
     <string name="help_stalker">Zo voeg je een Stalker-portal toe, stap voor stap.</string>
+    <string name="help_stremio">Zo voeg je een Stremio-add-on toe, en wat die kan afspelen.</string>
     <string name="help_settings">Wat elke instelling doet.</string>
     <string name="help_scan">Scan de code met je telefoon of typ dit adres in de browser ervan.</string>
     <string name="help_qr_desc">QR-code voor deze helppagina</string>
