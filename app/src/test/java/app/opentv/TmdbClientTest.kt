@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import app.opentv.core.ServiceFailure
 import app.opentv.data.remote.TmdbClient
 import app.opentv.data.remote.trendingIds
 import com.google.common.truth.Truth.assertThat
@@ -243,11 +244,16 @@ class TmdbClientTest {
     }
 
     /** TMDB's weekly trending [kind] ("movie" or "tv"), [perPage] ids a page, numbered from 1 overall. */
-    private fun trendingPages(kind: String, perPage: Int = 20, failPage: Int? = null) = FakeJsonHttp { request ->
+    private fun trendingPages(
+        kind: String,
+        perPage: Int = 20,
+        failPage: Int? = null,
+        failWith: String = "503",
+    ) = FakeJsonHttp { request ->
         val page = request.url.queryParameter("page")?.toInt() ?: 1
         when {
             request.url.encodedPath != "/3/trending/$kind/week" -> "404"
-            page == failPage -> "503"
+            page == failPage -> failWith
             else -> {
                 val ids = ((page - 1) * perPage + 1..page * perPage).joinToString(",") { """{"id": $it}""" }
                 """{"page": $page, "results": [$ids], "total_pages": 500}"""
@@ -282,6 +288,17 @@ class TmdbClientTest {
         val network = trendingPages("movie", failPage = 3)
 
         assertThat(TmdbClient(network.http, API_KEY).trendingIds(isMovie = true).isFailure).isTrue()
+    }
+
+    @Test
+    fun `a 404 to trending, an address TMDB always has, is a failure that's reported, not a shorter list`() {
+        val network = trendingPages("movie", failPage = 2, failWith = "404")
+        val reported = mutableListOf<ServiceFailure>()
+
+        val result = TmdbClient(network.http, API_KEY, reportFailure = { reported += it }).trendingIds(isMovie = true)
+
+        assertThat(result.isFailure).isTrue()
+        assertThat(reported.map { it.message }).containsExactly("TMDB trending http-404")
     }
 
     @Test

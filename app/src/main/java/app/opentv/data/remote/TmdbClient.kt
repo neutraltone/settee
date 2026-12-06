@@ -214,13 +214,19 @@ class TmdbClient(
     }
 
     /**
-     * The answer to [url], asked as [operation]; null for a 404, which is TMDB saying there's nothing.
-     * Throws if TMDB didn't answer, reporting it when the failure is Settee's own (a refused key, a
-     * search's 404, a reply it couldn't read).
+     * The answer to [url], asked as [operation]; null for a look-up's 404, which is TMDB saying there's
+     * nothing. Throws if TMDB didn't answer, reporting it when the failure is Settee's own (a refused
+     * key, a search's or trending's 404, a reply it couldn't read).
      */
     private fun fetch(url: HttpUrl, key: Credential, operation: Operation): JsonElement? =
         http.newCall(authorised(url, key)).execute().use { response ->
             when {
+                // Trending's address always exists, so its 404 is TMDB not answering, and a failure:
+                // as nothing, it would end the pages early and a short list would replace the saved one.
+                response.code == HTTP_NOT_FOUND && operation == Operation.TRENDING -> {
+                    ServiceFailure.ofStatus(Service.TMDB, operation, response.code)?.let(reportFailure)
+                    throw IOException("TMDB answered ${response.code}")
+                }
                 // A search answers no match with an empty list, so its 404 can only be Settee asking
                 // wrongly. A look-up by id answers 404 for a title TMDB doesn't know, and for an address
                 // it doesn't have alike: no telling them apart, so that 404 is never reported.
