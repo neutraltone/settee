@@ -200,7 +200,7 @@ internal fun HomeContent(
                         favouriteShows,
                         favouriteMovies,
                         becauseYouWatched,
-                        TrendingCovers(trendingShows, trendingMovies),
+                        ShowsAndMovies(trendingShows, trendingMovies),
                     ),
                     favouriteChannels,
                 ),
@@ -481,11 +481,9 @@ private class HomeTitles(
     val favouriteShows: List<Cover>,
     val favouriteMovies: List<Cover>,
     val becauseYouWatched: BecauseYouWatched?,
-    val trending: TrendingCovers,
+    /** Home's Trending shows and Trending movies, each empty when it has no row. */
+    val trending: ShowsAndMovies<List<Cover>>,
 )
-
-/** Home's Trending shows and Trending movies, each empty when it has no row. */
-private class TrendingCovers(val shows: List<Cover>, val movies: List<Cover>)
 
 /** What each of Home's rows has in it, and the shelf it makes. */
 private class HomeCards(

@@ -8,10 +8,10 @@ package app.opentv.data.repo
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import app.opentv.core.AppDispatchers
+import app.opentv.data.db.LikeThisPicks
 import app.opentv.data.db.MOVIES_TABLE
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.db.SERIES_TABLE
-import app.opentv.data.db.TitlePick
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.StreamKind
@@ -35,6 +35,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+/** Films and shows, the kinds that trend. */
+internal val TRENDING_KINDS = listOf(StreamKind.MOVIE, StreamKind.SERIES)
+
+/** [films] for a film, [shows] for a show: the one place Trending tells its two kinds apart. */
+internal fun <T> StreamKind.trendingPick(films: T, shows: T): T = if (this == StreamKind.SERIES) shows else films
+
 /** Where this week's trending titles come from: TMDB, through Settee's own key. */
 interface TrendingSource {
     /** False in a build without a TMDB Key: then nothing is asked and nothing trends. */
@@ -49,7 +55,7 @@ class TmdbTrending(private val tmdb: TmdbClient, private val dispatchers: AppDis
     override val isConfigured: Boolean get() = tmdb.isConfigured()
 
     override suspend fun trendingIds(kind: StreamKind): Result<List<String>> = withContext(dispatchers.io) {
-        tmdb.trendingIds(isMovie = kind != StreamKind.SERIES).map { it.orEmpty() }
+        tmdb.trendingIds(isMovie = kind.trendingPick(films = true, shows = false)).map { it.orEmpty() }
     }
 }
 
@@ -62,7 +68,7 @@ class TrendingStore(private val prefs: SharedPreferences) {
     /** One kind's list, TMDB's ids in its order, fetched at [fetchedMillis]. */
     data class Saved(val ids: List<String>, val fetchedMillis: Long)
 
-    private val saved = KINDS.associateWith { MutableStateFlow(read(it)) }
+    private val saved = TRENDING_KINDS.associateWith { MutableStateFlow(read(it)) }
 
     fun observe(kind: StreamKind): StateFlow<Saved?> = saved.getValue(kind).asStateFlow()
 
@@ -83,10 +89,6 @@ class TrendingStore(private val prefs: SharedPreferences) {
     private fun idsKey(kind: StreamKind) = "trending_${kind.name.lowercase()}_ids"
 
     private fun fetchedKey(kind: StreamKind) = "trending_${kind.name.lowercase()}_fetched"
-
-    private companion object {
-        val KINDS = listOf(StreamKind.MOVIE, StreamKind.SERIES)
-    }
 }
 
 /**
@@ -113,7 +115,7 @@ class Trending(
      * films' details writes every few seconds for hours.
      */
     private val changes: (kind: StreamKind) -> Flow<*> = { kind ->
-        db.invalidationTracker.createFlow(if (kind == StreamKind.SERIES) SERIES_TABLE else MOVIES_TABLE)
+        db.invalidationTracker.createFlow(kind.trendingPick(films = MOVIES_TABLE, shows = SERIES_TABLE))
     },
 ) {
     private val refreshing = Mutex()
@@ -126,7 +128,7 @@ class Trending(
     suspend fun refreshIfDue() {
         if (!source.isConfigured) return
         refreshing.withLock {
-            for (kind in KINDS) {
+            for (kind in TRENDING_KINDS) {
                 val now = clock()
                 val last = store.observe(kind).value?.fetchedMillis
                 if (last != null && now >= last && now - last < REFRESH_MILLIS) continue
@@ -146,7 +148,7 @@ class Trending(
         while (true) {
             refreshIfDue()
             val now = clock()
-            val due = KINDS.minOf { kind ->
+            val due = TRENDING_KINDS.minOf { kind ->
                 store.observe(kind).value?.fetchedMillis?.takeIf { it <= now }?.plus(REFRESH_MILLIS) ?: now
             }
             delay(if (due > now) due - now else RETRY_MILLIS)
@@ -164,51 +166,50 @@ class Trending(
     }
 
     /** This week's trending films the Providers carry, most trending first; empty when there's no row. */
-    fun movies(): Flow<List<Movie>> = matched(
-        StreamKind.MOVIE,
-        db.movies()::picksWithTmdbIds,
-        db.movies()::byIds,
-    ) { CoverFacts(it.id, it.sourceId, it.categoryId, it.tmdbId) }
+    fun movies(): Flow<List<Movie>> = matched(films)
 
     /** As [movies], for shows. */
-    fun shows(): Flow<List<Series>> = matched(
-        StreamKind.SERIES,
-        db.series()::picksWithTmdbIds,
-        db.series()::byIds,
-    ) { CoverFacts(it.id, it.sourceId, it.categoryId, it.tmdbId) }
+    fun shows(): Flow<List<Series>> = matched(series)
 
     private class CoverFacts(val id: Long, val sourceId: Long, val categoryId: String?, val tmdbId: String?)
 
-    private fun <T> matched(
-        kind: StreamKind,
-        picks: suspend (List<String>) -> List<TitlePick>,
-        rows: suspend (List<Long>) -> List<T>,
-        facts: (T) -> CoverFacts,
-    ): Flow<List<T>> {
+    /** How one kind's titles are read for matching: their table's picks and rows, and a row's [CoverFacts]. */
+    private class Readers<T>(
+        val kind: StreamKind,
+        val picks: LikeThisPicks,
+        val rows: suspend (List<Long>) -> List<T>,
+        val facts: (T) -> CoverFacts,
+    )
+
+    private val films = Readers(StreamKind.MOVIE, db.movies(), db.movies()::byIds) {
+        CoverFacts(it.id, it.sourceId, it.categoryId, it.tmdbId)
+    }
+
+    private val series = Readers(StreamKind.SERIES, db.series(), db.series()::byIds) {
+        CoverFacts(it.id, it.sourceId, it.categoryId, it.tmdbId)
+    }
+
+    private fun <T> matched(readers: Readers<T>): Flow<List<T>> {
         if (!source.isConfigured) return flowOf(emptyList())
-        return combine(store.observe(kind), locked, changes(kind)) { saved, locks, _ -> saved?.ids to locks }
-            .mapLatest { (ids, locks) -> match(kind, ids.orEmpty().take(MOST_ASKED), locks, picks, rows, facts) }
+        return combine(store.observe(readers.kind), locked, changes(readers.kind)) { saved, locks, _ ->
+            saved?.ids to locks
+        }
+            .mapLatest { (ids, locks) -> match(readers, ids.orEmpty().take(MOST_ASKED), locks) }
             .distinctUntilChanged()
             .flowOn(dispatchers.io)
     }
 
-    @Suppress("LongParameterList") // One kind's three readers, passed alike for films and shows.
-    private suspend fun <T> match(
-        kind: StreamKind,
-        ids: List<String>,
-        locks: Set<String>,
-        picks: suspend (List<String>) -> List<TitlePick>,
-        rows: suspend (List<Long>) -> List<T>,
-        facts: (T) -> CoverFacts,
-    ): List<T> {
+    private suspend fun <T> match(readers: Readers<T>, ids: List<String>, locks: Set<String>): List<T> {
         if (ids.isEmpty()) return emptyList()
         val rank = ids.withIndex().associate { (index, id) -> id to index }
         // Every Version of each trending title the Providers carry: a few hundred rows at most.
-        val versions = picks(ids).map { it.id }.chunked(BY_IDS_MOST).flatMap { rows(it) }
+        val versions = readers.picks.picksWithTmdbIds(ids).map { it.id }
+            .chunked(BY_IDS_MOST)
+            .flatMap { readers.rows(it) }
         val lockedTitles = LockedTitles(db, locks)
         val shown = versions
-            .map { it to facts(it) }
-            .filter { (_, f) -> !lockedTitles.has(kind, f.sourceId, f.categoryId) }
+            .map { it to readers.facts(it) }
+            .filter { (_, f) -> !lockedTitles.has(readers.kind, f.sourceId, f.categoryId) }
             // One cover per title, its first stored Version, so the cover doesn't change between reads.
             .sortedWith(compareBy({ rank[knownTmdbId(it.second.tmdbId)] ?: Int.MAX_VALUE }, { it.second.id }))
             .distinctBy { (_, f) -> knownTmdbId(f.tmdbId) }
@@ -234,7 +235,5 @@ class Trending(
 
         /** How long [keepFresh] waits to ask again for a list that didn't come. */
         private val RETRY_MILLIS = TimeUnit.HOURS.toMillis(1)
-
-        private val KINDS = listOf(StreamKind.MOVIE, StreamKind.SERIES)
     }
 }

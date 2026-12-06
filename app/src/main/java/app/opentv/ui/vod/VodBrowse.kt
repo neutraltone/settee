@@ -127,8 +127,8 @@ fun MoviesScreen(
         if (providers == ProvidersCarry.MOVIES_AND_SHOWS) viewModel.ensureVodLoaded()
     }
 
-    val others = listOf(recommended, genreRows)
-    val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, others, trending)
+    val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, listOf(recommended, genreRows))
+        .holdingTrending(expected, trending)
     val categories by viewModel.movieCategories.collectAsState()
     // null is For you, else a category's browseKey. Saved, since opening a title disposes this screen
     // and Back should land on the category it was opened from.
@@ -216,8 +216,8 @@ fun SeriesScreen(
         if (providers == ProvidersCarry.MOVIES_AND_SHOWS) viewModel.ensureVodLoaded()
     }
 
-    val others = listOf(recommended, genreRows)
-    val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, others, trending)
+    val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, listOf(recommended, genreRows))
+        .holdingTrending(expected, trending)
     val categories by viewModel.seriesCategories.collectAsState()
     // null is For you, else a category's browseKey. Saved, since opening a title disposes this screen
     // and Back should land on the category it was opened from.
@@ -392,6 +392,12 @@ internal data class ForYouLoading(
             else -> ForYouShown.EMPTY
         }
 
+    /** As this, holding Trending's place while [expected] says there'll be a row and [trending] hasn't come. */
+    fun holdingTrending(expected: ExpectedRows?, trending: List<*>?) = copy(
+        trending = expected?.trending == true && trending == null,
+        anyCards = anyCards || !trending.isNullOrEmpty(),
+    )
+
     companion object {
         val NONE = ForYouLoading(continueWatching = false, favourites = false, recentlyAdded = false, known = true)
 
@@ -402,15 +408,13 @@ internal data class ForYouLoading(
             recentlyAdded: List<*>?,
             /** Rows never held as skeletons here: Recommended has its own placeholder, genres come later. */
             others: List<List<*>>,
-            trending: List<*>? = emptyList<Any>(),
         ) = ForYouLoading(
             continueWatching = expected?.continueWatching == true && resume == null,
             favourites = expected?.favourites == true && favourites == null,
             recentlyAdded = recentlyAdded == null,
             known = expected != null,
-            anyCards = (listOf(resume, favourites, recentlyAdded, trending).map { it.orEmpty() } + others)
+            anyCards = (listOf(resume.orEmpty(), favourites.orEmpty(), recentlyAdded.orEmpty()) + others)
                 .any { it.isNotEmpty() },
-            trending = expected?.trending == true && trending == null,
         )
     }
 }

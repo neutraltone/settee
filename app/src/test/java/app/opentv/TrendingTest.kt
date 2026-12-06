@@ -230,23 +230,22 @@ class TrendingTest {
     }
 
     @Test
-    fun `with the app left open and TMDB not answering, it's asked again an hour later, not over and over`() =
-        runTest {
-            tmdb.failing = true
-            keptFresh()
-            runCurrent()
-            val first = tmdb.asked
+    fun `with the app left open and TMDB not answering, it's asked again an hour later, not over and over`() = runTest {
+        tmdb.failing = true
+        keptFresh()
+        runCurrent()
+        val first = tmdb.asked
 
-            advanceTimeBy(HOUR - 1)
-            assertThat(tmdb.asked).isEqualTo(first)
+        advanceTimeBy(HOUR - 1)
+        assertThat(tmdb.asked).isEqualTo(first)
 
-            tmdb.failing = false
-            advanceTimeBy(2)
-            assertThat(tmdb.asked).isEqualTo(first * 2)
+        tmdb.failing = false
+        advanceTimeBy(2)
+        assertThat(tmdb.asked).isEqualTo(first * 2)
 
-            advanceTimeBy(DAY - 1)
-            assertThat(tmdb.asked).isEqualTo(first * 2)
-        }
+        advanceTimeBy(DAY - 1)
+        assertThat(tmdb.asked).isEqualTo(first * 2)
+    }
 
     @Test
     fun `a build with no TMDB Key never asks TMDB and shows no Trending`() = runBlocking {

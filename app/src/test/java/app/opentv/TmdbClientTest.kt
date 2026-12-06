@@ -244,22 +244,18 @@ class TmdbClientTest {
     }
 
     /** TMDB's weekly trending [kind] ("movie" or "tv"), [perPage] ids a page, numbered from 1 overall. */
-    private fun trendingPages(
-        kind: String,
-        perPage: Int = 20,
-        failPage: Int? = null,
-        failWith: String = "503",
-    ) = FakeJsonHttp { request ->
-        val page = request.url.queryParameter("page")?.toInt() ?: 1
-        when {
-            request.url.encodedPath != "/3/trending/$kind/week" -> "404"
-            page == failPage -> failWith
-            else -> {
-                val ids = ((page - 1) * perPage + 1..page * perPage).joinToString(",") { """{"id": $it}""" }
-                """{"page": $page, "results": [$ids], "total_pages": 500}"""
+    private fun trendingPages(kind: String, perPage: Int = 20, failPage: Int? = null, failWith: String = "503") =
+        FakeJsonHttp { request ->
+            val page = request.url.queryParameter("page")?.toInt() ?: 1
+            when {
+                request.url.encodedPath != "/3/trending/$kind/week" -> "404"
+                page == failPage -> failWith
+                else -> {
+                    val ids = ((page - 1) * perPage + 1..page * perPage).joinToString(",") { """{"id": $it}""" }
+                    """{"page": $page, "results": [$ids], "total_pages": 500}"""
+                }
             }
         }
-    }
 
     @Test
     fun `this week's trending films are TMDB's top 100, in its order`() {

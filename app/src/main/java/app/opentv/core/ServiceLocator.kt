@@ -15,7 +15,6 @@ import app.opentv.data.db.DATABASE_VERSION
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.Episode
 import app.opentv.data.model.Series
-import app.opentv.data.model.StreamKind
 import app.opentv.data.remote.IntroDbClient
 import app.opentv.data.remote.OpenSubtitlesClient
 import app.opentv.data.remote.StalkerApi
@@ -55,6 +54,7 @@ import app.opentv.data.repo.TrendingStore
 import app.opentv.data.repo.ViewerLibrary
 import app.opentv.data.repo.VodQualities
 import app.opentv.data.repo.WaitingProgress
+import app.opentv.data.repo.trendingPick
 import app.opentv.diagnostics.DiagnosticsExport
 import app.opentv.diagnostics.DiagnosticsLog
 import app.opentv.diagnostics.DiagnosticsReporter
@@ -340,7 +340,7 @@ object ServiceLocator {
                 clock = clock,
                 dispatchers = dispatchers,
                 changes = { kind ->
-                    (if (kind == StreamKind.SERIES) titleIndex.series else titleIndex.movies).filterNotNull()
+                    kind.trendingPick(films = titleIndex.movies, shows = titleIndex.series).filterNotNull()
                 },
             )
         }
