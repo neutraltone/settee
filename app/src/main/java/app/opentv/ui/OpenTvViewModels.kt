@@ -50,11 +50,11 @@ import app.opentv.data.repo.KeyedCategories
 import app.opentv.data.repo.LineupChannel
 import app.opentv.data.repo.LineupScope
 import app.opentv.data.repo.LivePreview
+import app.opentv.data.repo.LockedTitles
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.Opened
 import app.opentv.data.repo.RefreshMessages
 import app.opentv.data.repo.ShowEpisodes
-import app.opentv.data.repo.SourceRepository
 import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.addonsSourceId
@@ -1120,6 +1120,14 @@ class VodViewModel @JvmOverloads constructor(
             .map { it.take(RECENT_TITLES_SHOWN) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** This week's trending films the Providers carry (GLOSSARY: Trending); empty when there's no row. */
+    val trendingMovies: StateFlow<List<Movie>> = graph.trending.movies()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** As [trendingMovies], for shows. */
+    val trendingSeries: StateFlow<List<Series>> = graph.trending.shows()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     // True while Recommended is being worked out, which takes seconds on a big library, so the
     // screen can keep its place with a placeholder row rather than have it land above the others.
     private val _recommendingMovies = MutableStateFlow(true)
@@ -1187,6 +1195,8 @@ class VodViewModel @JvmOverloads constructor(
      */
     fun loadHomeFeeds(): Job {
         homeFeedsWanted = true
+        // Apart from the feeds, so a slow TMDB never holds up Recommended. At most daily, so cheap here.
+        viewModelScope.launch { graph.trending.refreshIfDue() }
         return viewModelScope.launch { refreshHomeFeeds() }
     }
 
@@ -2242,7 +2252,7 @@ class ProfilesViewModel @JvmOverloads constructor(
     val stills: StateFlow<Map<Long, String>> =
         combine(graph.profiles.observeAll(), settings.hiddenCategories) { profiles, locked -> profiles to locked }
             .mapLatest { (profiles, locked) ->
-                val lockedCheck = LockedTitles(graph.catalogRepository, graph.sourceRepository, locked)
+                val lockedCheck = LockedTitles(graph.database, locked)
                 profiles.mapNotNull { profile -> stillFor(profile.id, lockedCheck)?.let { profile.id to it } }.toMap()
             }
             .flowOn(graph.dispatchers.io)
@@ -2287,29 +2297,6 @@ class ProfilesViewModel @JvmOverloads constructor(
 
     private companion object {
         const val STILL_CANDIDATES = 5
-    }
-}
-
-/**
- * Whether a title is in one of the [locked] category groups. Each kind's categories are read once,
- * and only when something is locked.
- */
-private class LockedTitles(
-    private val catalog: CatalogRepository,
-    private val providers: SourceRepository,
-    private val locked: Set<String>,
-) {
-    private val keys = mutableMapOf<StreamKind, Map<Pair<Long, String>, String>>()
-    private var sources: List<Source>? = null
-
-    suspend fun has(kind: StreamKind, sourceId: Long, categoryId: String?): Boolean {
-        if (locked.isEmpty() || categoryId == null) return false
-        val known = sources ?: providers.all().also { sources = it }
-        val byId = keys.getOrPut(kind) {
-            val keyed = KeyedCategories(catalog.observeCategories(kind).first(), known)
-            keyed.categories.associate { (it.sourceId to it.id) to keyed.keyOf(it) }
-        }
-        return byId[sourceId to categoryId] in locked
     }
 }
 

@@ -260,6 +260,35 @@ internal val TMDB_BASE: HttpUrl = "https://api.themoviedb.org/3".toHttpUrl()
 internal const val TMDB_IMG_POSTER = "https://image.tmdb.org/t/p/w500"
 internal const val TMDB_IMG_BACKDROP = "https://image.tmdb.org/t/p/w1280"
 
+/**
+ * The TMDB ids of this week's trending films ([isMovie]) or shows, worldwide, most trending first:
+ * TMDB's first [TRENDING_PAGES] pages, its top 100. Null with no key. A failure when any page didn't
+ * come, so a half-read list never stands in for the whole one kept from before.
+ */
+fun TmdbClient.trendingIds(isMovie: Boolean): Result<List<String>?> = lookUp(none = null) { read ->
+    val ids = LinkedHashSet<String>()
+    var page = 1
+    var more = true
+    while (more && page <= TRENDING_PAGES) {
+        val url = TMDB_BASE.newBuilder()
+            .addPathSegment("trending")
+            .addPathSegment(if (isMovie) "movie" else "tv")
+            .addPathSegment("week")
+            .addQueryParameter("page", page.toString())
+            .build()
+        val o = read(url, Operation.TRENDING)?.jsonObject
+        val results = o?.get("results")?.jsonArray.orEmpty()
+        results.mapNotNullTo(ids) { knownTmdbId(it.jsonObject["id"]?.jsonPrimitive?.contentOrNull) }
+        val pages = o?.get("total_pages")?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
+        more = results.isNotEmpty() && page < pages
+        page++
+    }
+    ids.toList()
+}
+
+/** TMDB's trending lists come 20 a page: five is its top 100. */
+private const val TRENDING_PAGES = 5
+
 /** Finds the best-matching TMDB id, retrying without the year filter if a year search comes back empty. */
 private fun searchId(title: TmdbTitle, read: (HttpUrl, Operation) -> JsonElement?): String? {
     val (isMovie, _, year) = title

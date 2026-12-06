@@ -40,6 +40,9 @@ class ServiceFailure private constructor(val service: Service, val operation: Op
         SEARCH("search"),
         DOWNLOAD("download"),
         DETAILS("details"),
+
+        /** TMDB: this week's trending films or shows. */
+        TRENDING("trending"),
         TIMINGS("timings"),
         LATEST_RELEASE("latest-release"),
     }

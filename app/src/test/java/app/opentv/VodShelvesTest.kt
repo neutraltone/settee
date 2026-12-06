@@ -123,6 +123,54 @@ class VodShelvesTest {
     }
 
     @Test
+    fun `Movies shows Trending between Favourites and Recommended, in TMDB's order`() {
+        compose.setTvContent {
+            ScreenFrame {
+                MovieShelves(
+                    resume = emptyList(),
+                    favourites = listOf(movie(1, "Heat")),
+                    recommended = listOf(movie(2, "Ronin")),
+                    recentlyAdded = emptyList(),
+                    genreRows = emptyList(),
+                    onResume = {},
+                    onOpenMovie = {},
+                    trending = listOf(movie(5, "Dune"), movie(3, "Alien"), movie(4, "Brazil")),
+                )
+            }
+        }
+
+        assertThat(topOf("Trending")).isGreaterThan(topOf("Favourites"))
+        assertThat(topOf("Trending")).isLessThan(topOf("Recommended for you"))
+        val left = { name: String -> compose.onNodeWithText(name).getUnclippedBoundsInRoot().left }
+        assertThat(left("Dune")).isLessThan(left("Alien"))
+        assertThat(left("Alien")).isLessThan(left("Brazil"))
+        captureScreen("movies_trending")
+    }
+
+    @Test
+    fun `Shows shows Trending between Favourites and Recommended`() {
+        compose.setTvContent {
+            ScreenFrame {
+                SeriesShelves(
+                    resume = emptyList(),
+                    favourites = listOf(series(1, "Severance")),
+                    recommended = listOf(series(2, "Slow Horses")),
+                    recentlyAdded = emptyList(),
+                    genreRows = emptyList(),
+                    onResume = {},
+                    onOpenSeries = {},
+                    trending = listOf(series(3, "Shogun"), series(4, "The Bear")),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Shogun").assertExists()
+        assertThat(topOf("Trending")).isGreaterThan(topOf("Favourites"))
+        assertThat(topOf("Trending")).isLessThan(topOf("Recommended for you"))
+        captureScreen("shows_trending")
+    }
+
+    @Test
     fun `Movies has no Favourites row when the Profile has none`() {
         compose.setTvContent {
             ScreenFrame {

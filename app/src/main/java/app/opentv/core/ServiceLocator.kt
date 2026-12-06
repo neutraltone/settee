@@ -15,6 +15,7 @@ import app.opentv.data.db.DATABASE_VERSION
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.Episode
 import app.opentv.data.model.Series
+import app.opentv.data.model.StreamKind
 import app.opentv.data.remote.IntroDbClient
 import app.opentv.data.remote.OpenSubtitlesClient
 import app.opentv.data.remote.StalkerApi
@@ -48,6 +49,9 @@ import app.opentv.data.repo.SourceRepository
 import app.opentv.data.repo.SyncedCategoryLocks
 import app.opentv.data.repo.SyncedHiddenChannels
 import app.opentv.data.repo.TitleIndex
+import app.opentv.data.repo.TmdbTrending
+import app.opentv.data.repo.Trending
+import app.opentv.data.repo.TrendingStore
 import app.opentv.data.repo.ViewerLibrary
 import app.opentv.data.repo.VodQualities
 import app.opentv.data.repo.WaitingProgress
@@ -81,6 +85,8 @@ import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
@@ -318,6 +324,26 @@ object ServiceLocator {
 
         /** Every film and show grouped into titles, for lists and covers (ADR 0007). */
         val titleIndex: TitleIndex by lazy { TitleIndex(database, decoders, dispatchers, pageSize = cataloguePageSize) }
+
+        /**
+         * This week's trending films and shows among those the Providers carry, for Movies', Shows' and
+         * Home's rows. Re-matched when the titles regroup, which waits for the catalogue to settle.
+         */
+        val trending: Trending by lazy {
+            Trending(
+                database,
+                TmdbTrending(tmdb, dispatchers),
+                TrendingStore(appContext.getSharedPreferences(APP_PREFS, Context.MODE_PRIVATE)),
+                locked = combine(settings.hiddenCategories, settings.hiddenUnlocked) { locked, unlocked ->
+                    if (unlocked) emptySet() else locked
+                },
+                clock = clock,
+                dispatchers = dispatchers,
+                changes = { kind ->
+                    (if (kind == StreamKind.SERIES) titleIndex.series else titleIndex.movies).filterNotNull()
+                },
+            )
+        }
 
         /** For you's Recommended and genre rows for films and shows. */
         val forYouRows: ForYouRows by lazy { ForYouRows(database, dispatchers, cataloguePageSize) }

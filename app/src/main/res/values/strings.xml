@@ -623,6 +623,8 @@
     <string name="home_rows_show_on_home">Show on Home</string>
     <string name="home_hidden_rows_hint">You\'ve hidden Home\'s rows. Turn them back on in Settings → Display → Home rows.</string>
     <string name="vod_recommended">Recommended for you</string>
+    <!-- For you's row of this week's trending titles the providers carry (GLOSSARY: Trending). -->
+    <string name="vod_trending">Trending</string>
     <string name="vod_recently_added">Recently added</string>
     <string name="vod_for_you">For you</string>
     <string name="categories_find">Find a category</string>
