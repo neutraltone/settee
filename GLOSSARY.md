@@ -168,8 +168,8 @@ The movies and shows the providers added most recently, newest first, whoever is
 _Avoid_: New, new releases
 
 **Trending**:
-The titles TMDB says the world has watched and talked about most this week, among those the providers carry, in TMDB's order. The same for every Profile; each device asks TMDB once a day.
-_Avoid_: Popular, hot, what's hot
+The titles TMDB says the world has watched and talked about most this week, among those the providers carry, in TMDB's order. It's the same for every Profile, and says nothing about what this Profile likes or when a title reached the provider.
+_Avoid_: Popular, hot, top
 
 **Live Preview**:
 A muted, playing tile on Home of the live channel the Profile last watched on this device, shown only when live TV was the Profile's most recent playback. Settling on a channel full screen counts as watching it; zapping past one or seeing it in the guide's preview does not. A channel that has since left the channel list still shows, as a reminder that can't play; a channel the viewer hid does not.
