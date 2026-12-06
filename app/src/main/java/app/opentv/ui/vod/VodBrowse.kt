@@ -127,13 +127,8 @@ fun MoviesScreen(
         if (providers == ProvidersCarry.MOVIES_AND_SHOWS) viewModel.ensureVodLoaded()
     }
 
-    val loading = ForYouLoading.of(
-        expected,
-        resume,
-        favourites,
-        recentlyAdded,
-        listOf(recommended, genreRows, trending),
-    )
+    val others = listOf(recommended, genreRows)
+    val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, others, trending)
     val categories by viewModel.movieCategories.collectAsState()
     // null is For you, else a category's browseKey. Saved, since opening a title disposes this screen
     // and Back should land on the category it was opened from.
@@ -184,7 +179,7 @@ fun MoviesScreen(
             recommending,
             loading,
             onFirstRowDrawn = { journeys.end(Journey.OPEN_MOVIES) },
-            trending = trending,
+            trending = trending.orEmpty(),
         )
     }
 }
@@ -221,13 +216,8 @@ fun SeriesScreen(
         if (providers == ProvidersCarry.MOVIES_AND_SHOWS) viewModel.ensureVodLoaded()
     }
 
-    val loading = ForYouLoading.of(
-        expected,
-        resume,
-        favourites,
-        recentlyAdded,
-        listOf(recommended, genreRows, trending),
-    )
+    val others = listOf(recommended, genreRows)
+    val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, others, trending)
     val categories by viewModel.seriesCategories.collectAsState()
     // null is For you, else a category's browseKey. Saved, since opening a title disposes this screen
     // and Back should land on the category it was opened from.
@@ -278,7 +268,7 @@ fun SeriesScreen(
             recommending,
             loading,
             onFirstRowDrawn = { journeys.end(Journey.OPEN_SHOWS) },
-            trending = trending,
+            trending = trending.orEmpty(),
         )
     }
 }
@@ -304,7 +294,7 @@ internal fun ScreenFrameScope.MovieShelves(
     val badges = LocalCoverBadges.current
     val rows = listOf(
         TitleRow("fav", stringResource(R.string.vod_favourites), favourites, pending = loading.favourites),
-        TitleRow("trending", stringResource(R.string.vod_trending), trending),
+        TitleRow("trending", stringResource(R.string.vod_trending), trending, pending = loading.trending),
         TitleRow("rec", stringResource(R.string.vod_recommended), held.titles, held.modifier, recommending),
         TitleRow("recent", stringResource(R.string.vod_recently_added), recentlyAdded, pending = loading.recentlyAdded),
     ) + genreRows.map { TitleRow("g:${it.genre}", it.genre, it.items) }
@@ -342,7 +332,7 @@ internal fun ScreenFrameScope.SeriesShelves(
     val badges = LocalCoverBadges.current
     val rows = listOf(
         TitleRow("fav", stringResource(R.string.vod_favourites), favourites, pending = loading.favourites),
-        TitleRow("trending", stringResource(R.string.vod_trending), trending),
+        TitleRow("trending", stringResource(R.string.vod_trending), trending, pending = loading.trending),
         TitleRow("rec", stringResource(R.string.vod_recommended), held.titles, held.modifier, recommending),
         TitleRow("recent", stringResource(R.string.vod_recently_added), recentlyAdded, pending = loading.recentlyAdded),
     ) + genreRows.map { TitleRow("g:${it.genre}", it.genre, it.items) }
@@ -391,12 +381,14 @@ internal data class ForYouLoading(
     val known: Boolean,
     /** Whether a row with cards in it has come. */
     val anyCards: Boolean = false,
+    /** Trending, while a saved list long enough for a row is matched to the Providers' titles. */
+    val trending: Boolean = false,
 ) {
     /** What Movies or Shows draws: nothing until the checks are back (a moment), then rows or why there are none. */
     val shown: ForYouShown
         get() = when {
             !known -> ForYouShown.WAITING
-            continueWatching || favourites || recentlyAdded || anyCards -> ForYouShown.ROWS
+            continueWatching || favourites || recentlyAdded || trending || anyCards -> ForYouShown.ROWS
             else -> ForYouShown.EMPTY
         }
 
@@ -410,13 +402,15 @@ internal data class ForYouLoading(
             recentlyAdded: List<*>?,
             /** Rows never held as skeletons here: Recommended has its own placeholder, genres come later. */
             others: List<List<*>>,
+            trending: List<*>? = emptyList<Any>(),
         ) = ForYouLoading(
             continueWatching = expected?.continueWatching == true && resume == null,
             favourites = expected?.favourites == true && favourites == null,
             recentlyAdded = recentlyAdded == null,
             known = expected != null,
-            anyCards = (listOf(resume.orEmpty(), favourites.orEmpty(), recentlyAdded.orEmpty()) + others)
+            anyCards = (listOf(resume, favourites, recentlyAdded, trending).map { it.orEmpty() } + others)
                 .any { it.isNotEmpty() },
+            trending = expected?.trending == true && trending == null,
         )
     }
 }

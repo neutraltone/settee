@@ -330,7 +330,7 @@ day old, and a list replaces the saved one only once all of it has come, so offl
 ids are matched to the catalogue each time the list, the Parental Lock or the titles' grouping changes
 (not on the table's every write: the details pass writes for hours), through `picksWithTmdbIds`, so at
 most 100 bound variables: one cover per title, locked categories left out, at most 20, no row under 5.
-Home holds a Trending row's place while it's matched whenever the saved list has 5 ids or more, a
+Home, Movies and Shows hold a Trending row's place while it's matched whenever the saved list has 5 ids or more, a
 look that costs nothing; a list whose titles the Providers lack drops its place once matched. A stored
 Home arrangement written before the Trending rows gains them just above Because you watched
 (`HomeArrangement.decode`), not at the end, where a Profile that arranged Home would never see them.

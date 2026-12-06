@@ -35,8 +35,10 @@ import app.opentv.data.model.Series
 import app.opentv.data.repo.GenreGroup
 import app.opentv.data.repo.MediaKey
 import app.opentv.ui.ResumeItem
+import app.opentv.ui.ExpectedRows
 import app.opentv.ui.SeasonEpisode
 import app.opentv.ui.design.ScreenFrame
+import app.opentv.ui.vod.ForYouLoading
 import app.opentv.ui.vod.MovieShelves
 import app.opentv.ui.vod.SeriesShelves
 import app.opentv.ui.vod.rememberHeldRow
@@ -145,6 +147,70 @@ class VodShelvesTest {
         assertThat(left("Dune")).isLessThan(left("Alien"))
         assertThat(left("Alien")).isLessThan(left("Brazil"))
         captureScreen("movies_trending")
+    }
+
+    @Test
+    fun `Trending on its way holds its place, so Recommended doesn't move when it lands`() {
+        var trending by mutableStateOf(emptyList<Movie>())
+        var loading by mutableStateOf(LOADING_TRENDING)
+        compose.setTvContent {
+            ScreenFrame {
+                MovieShelves(
+                    resume = emptyList(),
+                    favourites = listOf(movie(1, "Heat")),
+                    recommended = listOf(movie(2, "Ronin")),
+                    recentlyAdded = emptyList(),
+                    genreRows = emptyList(),
+                    onResume = {},
+                    onOpenMovie = {},
+                    loading = loading,
+                    trending = trending,
+                )
+            }
+        }
+        compose.onNodeWithText("Trending").assertExists()
+        val recommendedBefore = topOf("Recommended for you")
+
+        trending = listOf(movie(5, "Dune"), movie(3, "Alien"))
+        loading = ForYouLoading.NONE
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Dune").assertExists()
+        assertThat(topOf("Recommended for you")).isEqualTo(recommendedBefore)
+    }
+
+    @Test
+    fun `Shows holds Trending's place while it's on its way`() {
+        compose.setTvContent {
+            ScreenFrame {
+                SeriesShelves(
+                    resume = emptyList(),
+                    favourites = listOf(series(1, "Severance")),
+                    recommended = listOf(series(2, "Slow Horses")),
+                    recentlyAdded = emptyList(),
+                    genreRows = emptyList(),
+                    onResume = {},
+                    onOpenSeries = {},
+                    loading = LOADING_TRENDING,
+                )
+            }
+        }
+
+        assertThat(topOf("Trending")).isGreaterThan(topOf("Favourites"))
+        assertThat(topOf("Trending")).isLessThan(topOf("Recommended for you"))
+        captureScreen("shows_trending_loading")
+    }
+
+    @Test
+    fun `Trending is on its way only while a saved list says there'll be a row and its titles haven't come`() {
+        val expected = ExpectedRows(continueWatching = false, favourites = false, trending = true)
+        val of = { rows: ExpectedRows, trending: List<Movie>? ->
+            ForYouLoading.of(rows, emptyList<Any>(), emptyList<Any>(), emptyList<Any>(), emptyList(), trending).trending
+        }
+
+        assertThat(of(expected, null)).isTrue()
+        assertThat(of(expected, emptyList())).isFalse()
+        assertThat(of(expected.copy(trending = false), null)).isFalse()
     }
 
     @Test
@@ -695,5 +761,10 @@ class VodShelvesTest {
         resume = three.filterNot { it.title == "Insomnia" }
 
         compose.onNodeWithText("Memento").assertIsFocused()
+    }
+
+    private companion object {
+        /** Every row in but Trending, whose saved list says it'll have one. */
+        val LOADING_TRENDING = ForYouLoading.NONE.copy(trending = true)
     }
 }

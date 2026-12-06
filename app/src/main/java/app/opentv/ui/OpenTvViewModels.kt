@@ -948,16 +948,18 @@ class VodViewModel @JvmOverloads constructor(
     val movieRowsExpected: StateFlow<ExpectedRows?> = expectedRows(
         graph.viewerLibrary.quickChecks.filmToContinue(),
         graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.MOVIE),
+        graph.trending.mayShow(StreamKind.MOVIE),
     )
 
     /** As [movieRowsExpected], for Shows. */
     val seriesRowsExpected: StateFlow<ExpectedRows?> = expectedRows(
         graph.viewerLibrary.quickChecks.showToContinue(),
         graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.SERIES),
+        graph.trending.mayShow(StreamKind.SERIES),
     )
 
-    private fun expectedRows(played: Flow<Boolean>, favourites: Flow<Boolean>) =
-        combine(played, favourites, ::ExpectedRows)
+    private fun expectedRows(played: Flow<Boolean>, favourites: Flow<Boolean>, trending: Flow<Boolean>) =
+        combine(played, favourites, trending, ::ExpectedRows)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_EXPECTED_MILLIS), null)
 
     // null until loaded, which For you shows as a skeleton when [movieRowsExpected] expects the row.
@@ -1120,13 +1122,16 @@ class VodViewModel @JvmOverloads constructor(
             .map { it.take(RECENT_TITLES_SHOWN) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** This week's trending films the Providers carry (GLOSSARY: Trending); empty when there's no row. */
-    val trendingMovies: StateFlow<List<Movie>> = graph.trending.movies()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /**
+     * This week's trending films the Providers carry (GLOSSARY: Trending); empty when there's no row,
+     * null until matched, which For you holds a place for when [movieRowsExpected] expects the row.
+     */
+    val trendingMovies: StateFlow<List<Movie>?> = graph.trending.movies()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** As [trendingMovies], for shows. */
-    val trendingSeries: StateFlow<List<Series>> = graph.trending.shows()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val trendingSeries: StateFlow<List<Series>?> = graph.trending.shows()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // True while Recommended is being worked out, which takes seconds on a big library, so the
     // screen can keep its place with a placeholder row rather than have it land above the others.
@@ -1709,8 +1714,11 @@ internal suspend fun resumeItem(catalog: CatalogRepository, card: ContinueWatchi
 /** Home's Live Preview and the titles on its channel now and next, when the guide has them. */
 data class LiveNow(val preview: LivePreview, val nowTitle: String?, val nextTitle: String?)
 
-/** Which of For you's rows Movies or Shows hold places for while they load: Recently Added always does. */
-data class ExpectedRows(val continueWatching: Boolean, val favourites: Boolean)
+/**
+ * Which of For you's rows Movies or Shows hold places for while they load: Recently Added always does,
+ * and [trending] when a saved list is long enough for a row ([app.opentv.data.repo.Trending.mayShow]).
+ */
+data class ExpectedRows(val continueWatching: Boolean, val favourites: Boolean, val trending: Boolean = false)
 
 /** A row's value once it has come; before it, the row is null in [HomeArrivals]. */
 private class Arrived<T>(val value: T)
