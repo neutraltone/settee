@@ -57,6 +57,7 @@ import app.opentv.data.model.StreamKind
 import app.opentv.data.model.VersionRow
 import app.opentv.data.model.movieCredits
 import app.opentv.data.model.seriesCredits
+import app.opentv.data.model.userState
 import app.opentv.data.parser.ChannelNameNormalizer
 import app.opentv.sync.SyncHiddenChannel
 import kotlinx.coroutines.flow.Flow
@@ -470,18 +471,32 @@ interface ChannelDao {
 
     /**
      * Saves a refresh's merged rows by [updateOrInsert], not [upsertAll]. Stored are the rows the
-     * merge matched to [stored], read in this same transaction; not any row with an id, since a new
-     * one may carry its own.
+     * merge matched to [stored], by stream id, read in this same transaction; not any row with an id,
+     * since a new one may carry its own. A stored row the refresh left as it was is only stamped as
+     * seen at [syncStamp]: rewriting every column through the table's four indexes, for every channel
+     * of a refresh that changed a handful, was most of a refresh's database time (#751). At most 500
+     * rows, so the one stamp stays under SQLite's 999 variables.
      */
-    suspend fun saveMerged(merged: List<Channel>, stored: Map<String, ChannelUserState>) {
+    suspend fun saveMerged(merged: List<Channel>, stored: Map<String, Channel>, syncStamp: Long) {
+        val (kept, rest) = merged.partition { it.streamId in stored }
+        val (unchanged, changed) = kept.partition { it == stored[it.streamId]?.copy(lastSeenMillis = syncStamp) }
+        if (unchanged.isNotEmpty()) stampSeen(unchanged.map { it.id }, syncStamp)
         updateOrInsert(
-            merged,
+            changed + rest,
             Channel::id,
             isStored = { it.streamId in stored },
             update = { updateAll(it) },
             insert = { insertAll(it) },
         )
     }
+
+    /** The whole rows of [ids]; keep it under SQLite's 999 variables. */
+    @Query("SELECT * FROM channels WHERE id IN (:ids)")
+    suspend fun rowsWithIds(ids: List<Long>): List<Channel>
+
+    /** Marks [ids] as seen by the refresh stamped [syncStamp]; keep it under SQLite's 999 variables. */
+    @Query("UPDATE `channels` SET lastSeenMillis = :syncStamp WHERE id IN (:ids)")
+    suspend fun stampSeen(ids: List<Long>, syncStamp: Long)
 
     /**
      * Deletes channels the provider no longer lists.
@@ -628,7 +643,11 @@ interface ChannelDao {
             syncStamp,
         )
         // Chunked so a 40,000-channel playlist does not build one enormous statement.
-        merged.chunked(WRITE_CHUNK).forEach { saveMerged(it, stored) }
+        merged.chunked(WRITE_CHUNK).forEach { chunk ->
+            val ids = chunk.mapNotNull { stored[it.streamId]?.id }
+            val rows = if (ids.isEmpty()) emptyMap() else rowsWithIds(ids).associateBy { it.streamId }
+            saveMerged(chunk, rows, syncStamp)
+        }
         deleteStaleKeepingEdits(sourceId, syncStamp)
     }
 
@@ -650,15 +669,16 @@ interface ChannelDao {
                 // of one id would otherwise both be inserted, and the second break the unique index.
                 lastOfEach(batch) { it.streamId }.chunked(WRITE_CHUNK).forEach { chunk ->
                     val streamIds = chunk.map { it.streamId }
+                    // Whole rows, not only what the viewer set: [saveMerged] compares them to the merge's.
                     val stored = byStreamIds(sourceId, streamIds).associateBy { it.streamId }
                     val merged = mergedOver(
                         chunk,
-                        stored,
+                        stored.mapValues { it.value.userState },
                         hiddenChangesFor(sourceId, streamIds).associateBy { it.streamId },
                         editsFor(sourceId, streamIds).associateBy { it.streamId },
                         syncStamp,
                     )
-                    saveMerged(merged, stored)
+                    saveMerged(merged, stored, syncStamp)
                 }
             }
             deleteStaleKeepingEdits(sourceId, syncStamp)
@@ -679,13 +699,8 @@ interface ChannelDao {
     suspend fun userStateForSource(sourceId: Long): List<ChannelUserState>
 
     /** The stored rows for one refresh batch of [streamIds]; keep it under SQLite's 999 variables. */
-    @Query(
-        """
-        SELECT streamId, id, hidden, sortIndex, customName, epgOverrideId, matchedEpgId
-        FROM channels WHERE sourceId = :sourceId AND streamId IN (:streamIds)
-        """,
-    )
-    suspend fun byStreamIds(sourceId: Long, streamIds: List<String>): List<ChannelUserState>
+    @Query("SELECT * FROM channels WHERE sourceId = :sourceId AND streamId IN (:streamIds)")
+    suspend fun byStreamIds(sourceId: Long, streamIds: List<String>): List<Channel>
 
     /**
      * [hiddenChangesFor] only for one refresh batch's [streamIds]; keep it under SQLite's 999
