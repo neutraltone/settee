@@ -1266,6 +1266,10 @@ interface MovieDao : LikeThisPicks {
     @Query("SELECT * FROM movies WHERE sourceId = :sourceId AND streamId IN (:streamIds)")
     suspend fun byProviderIds(sourceId: Long, streamIds: List<String>): List<Movie>
 
+    /** Stamps films [ids] (one sync batch, at most 500) as listed by the refresh [stamp], changing nothing else. */
+    @Query("UPDATE movies SET lastSeenMillis = :stamp WHERE id IN (:ids)")
+    suspend fun stamp(ids: List<Long>, stamp: Long)
+
     /**
      * A page of the candidates for a film's More like this whose genre string contains [genre], those
      * with ids after [after], as just what the ranking reads: a big provider's Drama is tens of
@@ -1578,6 +1582,10 @@ interface SeriesDao : LikeThisPicks {
     /** The stored rows for one sync batch (at most 500) of [seriesIds]. */
     @Query("SELECT * FROM series WHERE sourceId = :sourceId AND seriesId IN (:seriesIds)")
     suspend fun byProviderIds(sourceId: Long, seriesIds: List<String>): List<Series>
+
+    /** Stamps series [ids] as [MovieDao.stamp] stamps films. */
+    @Query("UPDATE series SET lastSeenMillis = :stamp WHERE id IN (:ids)")
+    suspend fun stamp(ids: List<Long>, stamp: Long)
 
     /** Adds these rows as they are, returning their new ids. Use [upsertAll], which keeps credits in step. */
     @Insert
