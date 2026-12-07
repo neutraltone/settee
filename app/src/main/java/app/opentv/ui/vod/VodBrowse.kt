@@ -60,6 +60,7 @@ import app.opentv.data.repo.GenreGroup
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.TitleCover
 import app.opentv.ui.Backdrop
+import app.opentv.ui.DrawnLog
 import app.opentv.ui.ErrorReporting
 import app.opentv.ui.ExpectedRows
 import app.opentv.ui.HelpButton
@@ -68,6 +69,7 @@ import app.opentv.ui.ReportButton
 import app.opentv.ui.ResumeItem
 import app.opentv.ui.VodLoadFailure
 import app.opentv.ui.VodViewModel
+import app.opentv.ui.WhenDrawn
 import app.opentv.ui.activityViewModelStoreOwner
 import app.opentv.ui.browseKey
 import app.opentv.ui.design.ActionButton
@@ -291,6 +293,9 @@ internal fun ScreenFrameScope.MovieShelves(
     trending: List<Movie> = emptyList(),
 ) {
     val held = rememberHeldRow(recommended)
+    WhenDrawn(!recommending && (held.titles.isNotEmpty() || genreRows.isNotEmpty())) {
+        DrawnLog.drawn(DrawnLog.Screen.MOVIES, DrawnLog.What.SUGGESTIONS)
+    }
     val badges = LocalCoverBadges.current
     val rows = listOf(
         TitleRow("fav", stringResource(R.string.vod_favourites), favourites, pending = loading.favourites),
@@ -307,7 +312,10 @@ internal fun ScreenFrameScope.MovieShelves(
         onHighlight = onHighlight,
         options = { openOptionsOn(OptionsSubject.OfMovie(it)) },
         resumeLoading = loading.continueWatching,
-        onFirstRowDrawn = onFirstRowDrawn,
+        onFirstRowDrawn = {
+            DrawnLog.drawn(DrawnLog.Screen.MOVIES, DrawnLog.What.FIRST_ROW)
+            onFirstRowDrawn()
+        },
     )
 }
 
@@ -329,6 +337,9 @@ internal fun ScreenFrameScope.SeriesShelves(
     trending: List<Series> = emptyList(),
 ) {
     val held = rememberHeldRow(recommended)
+    WhenDrawn(!recommending && (held.titles.isNotEmpty() || genreRows.isNotEmpty())) {
+        DrawnLog.drawn(DrawnLog.Screen.SHOWS, DrawnLog.What.SUGGESTIONS)
+    }
     val badges = LocalCoverBadges.current
     val rows = listOf(
         TitleRow("fav", stringResource(R.string.vod_favourites), favourites, pending = loading.favourites),
@@ -345,7 +356,10 @@ internal fun ScreenFrameScope.SeriesShelves(
         onHighlight = onHighlight,
         options = { openOptionsOn(OptionsSubject.OfSeries(it)) },
         resumeLoading = loading.continueWatching,
-        onFirstRowDrawn = onFirstRowDrawn,
+        onFirstRowDrawn = {
+            DrawnLog.drawn(DrawnLog.Screen.SHOWS, DrawnLog.What.FIRST_ROW)
+            onFirstRowDrawn()
+        },
     )
 }
 

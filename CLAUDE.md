@@ -41,6 +41,9 @@ tools/check-message-test.sh                 # tests for the commit/PR-title conv
 ./gradlew recordRoborazziDebug              # screenshots → app/build/outputs/roborazzi/
 python3 -m unittest discover -s tools/screenshots  # screenshot comparison tests (needs Pillow)
 tools/perf/stick_baseline.py --help         # measure performance on a Fire TV Stick (docs/PERFORMANCE.md)
+tools/perf/stick_baseline.py refresh --catalogue '<sizes, seed>'  # time a full refresh's phases and the busy time after it
+tools/perf/stick_baseline.py home --catalogue '<sizes, seed>' --movies --shows  # time Home, Movies and Shows opening
+python3 tools/perf/big_provider.py [--help]  # made-up big Xtream provider to measure against, login u / p (docs/PERFORMANCE.md)
 python3 -m unittest discover -s tools/perf  # tests for that script
 python3 -m unittest discover -s tools/check # tests for check.py
 python3 -m unittest discover -s tools/ci    # tests for the site-only check and the workflows that use it

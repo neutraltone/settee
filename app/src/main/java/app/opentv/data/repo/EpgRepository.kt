@@ -272,14 +272,26 @@ class EpgRepository(
      * Downloads every enabled feed, merges, prunes, and re-runs the matcher when a guide or the channels
      * changed since it last ran (see [SelfEnabledGuide.matchedCatalogueSync]). [skipFetchedSince] leaves
      * out feeds already downloaded at or after that time, even when [force]d. [progress] hears how far
-     * through it is, 0 to 1, never backwards; see [GuideProgress].
+     * through it is, 0 to 1, never backwards; see [GuideProgress]. It's [writeGuides] then
+     * [WrittenGuides.match].
      */
     suspend fun syncAll(
         nowUtcMillis: Long,
         force: Boolean = false,
         skipFetchedSince: Long? = null,
         progress: (SyncProgress) -> Unit = {},
-    ): SyncSummary = withContext(dispatchers.io) {
+    ): SyncSummary = writeGuides(nowUtcMillis, force, skipFetchedSince, progress).match()
+
+    /**
+     * The first half of [syncAll]: downloads, merges and prunes, but leaves the matcher to
+     * [WrittenGuides.match], so a refresh can time the guide and matching apart (#718).
+     */
+    suspend fun writeGuides(
+        nowUtcMillis: Long,
+        force: Boolean = false,
+        skipFetchedSince: Long? = null,
+        progress: (SyncProgress) -> Unit = {},
+    ): WrittenGuides = withContext(dispatchers.io) {
         val guideDropped = ensureFeeds()
         maybeAutoEnableRegionalFeed()
 
@@ -334,13 +346,26 @@ class EpgRepository(
             programmeDao.deleteEndedBefore(nowUtcMillis - RETENTION_PAST_MILLIS)
         }
 
-        // Matching reads and cleans every channel's name, so it's skipped when neither side has changed:
-        // the launch's pass, which mostly finds every guide fresh, ran it each time (#582).
-        val channelsSaved = sourceDao.latestCatalogSync() > selfEnabledGuide.matchedCatalogueSync
-        val rematch = downloaded > 0 || guideDropped || channelsSaved
-        val (matched, total) = if (rematch) runMatcher() else countMatched()
-        reporting.done()
-        SyncSummary(succeeded, failures.size, written, matched, total, failures.firstOrNull())
+        WrittenGuides(succeeded, failures, written, guideChanged = downloaded > 0 || guideDropped, reporting::done)
+    }
+
+    /** A pass's guides, written by [writeGuides]: [match] finishes the pass. */
+    inner class WrittenGuides internal constructor(
+        private val succeeded: Int,
+        private val failures: List<ViewerError>,
+        private val written: Int,
+        private val guideChanged: Boolean,
+        private val progressDone: () -> Unit,
+    ) {
+        /** Matches the guide to the channels where either changed, and says how the pass went. */
+        suspend fun match(): SyncSummary = withContext(dispatchers.io) {
+            // Matching reads and cleans every channel's name, so it's skipped when neither side has
+            // changed: the launch's pass, which mostly finds every guide fresh, ran it each time (#582).
+            val channelsSaved = sourceDao.latestCatalogSync() > selfEnabledGuide.matchedCatalogueSync
+            val (matched, total) = if (guideChanged || channelsSaved) runMatcher() else countMatched()
+            progressDone()
+            SyncSummary(succeeded, failures.size, written, matched, total, failures.firstOrNull())
+        }
     }
 
     /**
