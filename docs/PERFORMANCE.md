@@ -197,6 +197,33 @@ A phase that threw or was cancelled ends its run. Each phase's `ms`, `waited_ms`
 
 The keys assume the rail's default tabs and one provider with no error showing. Check them by watching the TV, or with `adb exec-out screencap -p`, before a full run, and pass other keys if the screen differs.
 
+### A refresh's slow parts without the Stick (#748)
+
+`RefreshBenchmark` times the three paths of a Catalogue Refresh that grow with a big provider, on the developer's machine, so a fix can show what it saved before anyone picks up the Stick. One command runs it and prints six timings:
+
+```bash
+tools/check/check.py benchmark                  # every path: about 2 minutes, most of it Gradle
+tools/check/check.py benchmark guide            # one path: films, channels or guide
+```
+
+```
+channels, first refresh                 1957 ms
+channels, unchanged refresh              977 ms
+films and shows, first refresh          3433 ms
+films and shows, unchanged refresh      2431 ms
+guide, parse only                       1753 ms
+guide, parse and write                 10053 ms
+```
+
+- **Films and shows:** 40,000 films and 10,000 shows, from `get_vod_streams` and `get_series` through `XtreamApi` into `MovieDao.save` and `SeriesDao.save` (`VodLists.kt`), as `CatalogRepository.fetchMovies` and `fetchShows` save them, without the background genre and TMDB work that follows.
+- **Channels:** 16,830 channels through `CatalogRepository.fetchLive`: signing in, `get_live_categories`, `get_live_streams` decoded and normalised a batch at a time, staged, and merged by `ChannelDao.replaceCatalogue`.
+- **Guide:** 7 days of XMLTV for 3,034 channels (about 525,000 programmes) into `EpgRepository.writeGuides`, once with a save that does nothing (parsing only), then saving into an empty guide. Matching isn't included; it's `writeGuides`' `match()`, timed apart on the Stick.
+- **First** saves into an empty database; **unchanged** saves the same list again over what the first stored, as a periodic refresh of a provider that changed nothing does.
+
+The data is the made-up big provider's at its default size, generated from a seed in the same shapes (`big_provider.py`), written to files before the clock starts and served from them, so neither generating it nor a network is timed. The database is a file with WAL, as the app's is. Gradle leaves the class out unless `-Psettee.benchmark` is set, so CI never runs it and `./gradlew test` doesn't either; `check.py benchmark` sets it and always reruns.
+
+**It runs on host SQLite and HotSpot (through Robolectric), not on the Stick's SQLite and ART.** Its numbers are good for before and after ratios on the same machine, never as Stick times: a 1 GB Stick is many times slower and its slowest part may not be the same. Run before and after on the same machine with nothing else heavy running, since another Gradle build's load shows. Three runs in a row on an M-series Mac (2026-12-07, commit 6634063e) were within about 5% of each other per line; a change smaller than that isn't shown by one run. A fix ticket quotes the line it moved, before → after, in its PR and commit.
+
 ## Baseline profile
 
 Since #148 the APK carries a baseline profile of Settee's own code, not just its libraries'. It lists the classes and methods that cold start and the main journeys run, so Android can compile them ahead of time instead of interpreting them and compiling them as they go. The profile is `app/src/main/generated/baselineProfiles/baseline-prof.txt`; every build compiles it into the APK's `assets/dexopt/baseline.prof`, and R8 maps its names onto the minified release.

@@ -275,6 +275,11 @@ android {
                 it.systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)
                 it.dependsOn(syncFfmpegAar)
                 it.systemProperty("settee.ffmpegAarDir", ffmpegAarDir.get().asFile.absolutePath)
+                // RefreshBenchmark writes a big provider's catalogue and guide for minutes, only to
+                // print timings: run on request (tools/check/check.py benchmark), never in CI (#748).
+                if (!providers.gradleProperty("settee.benchmark").isPresent) {
+                    it.exclude("**/RefreshBenchmark*")
+                }
                 // BaselineProfileTest reads the committed profile, so a regenerated one reruns it.
                 it.inputs
                     .dir("src/main/generated/baselineProfiles")
