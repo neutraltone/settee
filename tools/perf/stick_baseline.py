@@ -4,9 +4,10 @@ Measures how Settee performs on a Fire TV Stick, over adb. The method and result
 docs/PERFORMANCE.md. Prints JSON, and never prints raw adb output, so nothing a provider
 sent can end up in a pasted result.
 
-Presses go to the remote's own input device with sendevent, not through `adb shell input`,
+Arrow presses go to the remote's own input device with sendevent, not through `adb shell input`,
 which starts a JVM for every call: that took 0.77-1.18 s on the Stick, swamping what's being
-measured and making a realistic pace or a held key impossible.
+measured and making a realistic pace or a held key impossible. SELECT and BACK are the exception,
+sent with `input keyevent` (see KEY_EVENTS).
 
 Run highlight and scroll with the app already on the screen being measured:
 
@@ -25,8 +26,14 @@ import statistics
 import subprocess
 import sys
 
-# Linux key codes. SELECT is KEY_SELECT and BACK KEY_BACK, which Android maps to DPAD_CENTER and BACK.
-KEYS = {"UP": 103, "DOWN": 108, "LEFT": 105, "RIGHT": 106, "SELECT": 353, "BACK": 158}
+# Linux key codes, sent with sendevent.
+SCANCODES = {"UP": 103, "DOWN": 108, "LEFT": 105, "RIGHT": 106}
+# Sent with `input keyevent` instead: on the Stick (AFTSS, Fire OS 7) Settee ignores KEY_SELECT (353)
+# and KEY_ENTER (28) from sendevent, though the remote's keylayout maps 353 to DPAD_CENTER, while the
+# arrows work. BACK goes the same way to be safe. Its JVM start costs ~1 s, so nothing is timed from
+# one of these but a whole tab opening or a refresh, with the clock read just before it's sent.
+KEY_EVENTS = {"SELECT": "KEYCODE_DPAD_CENTER", "BACK": "KEYCODE_BACK"}
+KEYS = [*SCANCODES, *KEY_EVENTS]
 REMOTE = "Amazon Fire TV Remote"
 # The viewer's own install: measuring restarts the app and refreshes its catalogue, so never that.
 REAL_INSTALL = "uk.neutraltone.settee"
@@ -243,7 +250,10 @@ def pause(ms):
     return f"sleep {ms / 1000:g};"
 
 
-def press(device, code, hold_ms=0):
+def press(device, key, hold_ms=0):
+    if key in KEY_EVENTS:
+        return f"input keyevent {KEY_EVENTS[key]};"
+    code = SCANCODES[key]
     held = pause(hold_ms) if hold_ms else ""
     return (
         f"sendevent {device} 1 {code} 1;sendevent {device} 0 0 0;{held}"
@@ -252,7 +262,7 @@ def press(device, code, hold_ms=0):
 
 
 def press_keys(device, keys, gap_ms):
-    return "".join(press(device, KEYS[key]) + pause(gap_ms) for key in keys)
+    return "".join(press(device, key) + pause(gap_ms) for key in keys)
 
 
 class Stick:
@@ -306,7 +316,7 @@ def measure_highlight(stick, args):
         # Each press is reset and read on its own: framestats only holds the last 120 frames.
         output = stick.shell(
             f"dumpsys gfxinfo {stick.package} reset >/dev/null;{CLOCK}"
-            f"{press(device, KEYS[key])}{settle}"
+            f"{press(device, key)}{settle}"
             f"dumpsys gfxinfo {stick.package} framestats"
         )
         frames = parse_frames(output)
@@ -334,7 +344,7 @@ def measure_highlight(stick, args):
 def measure_scroll(stick, args):
     device = stick.remote()
     settle = pause(args.gap_ms)
-    presses = "".join(press(device, KEYS[key], args.hold_ms) + settle for key in args.keys)
+    presses = "".join(press(device, key, args.hold_ms) + settle for key in args.keys)
     # The summary has no 120-frame limit, and reading framestats during a run would disturb it.
     script = f"dumpsys gfxinfo {stick.package} reset >/dev/null;{presses}dumpsys gfxinfo {stick.package}"
     runs = [parse_summary(stick.shell(script)) for _ in range(args.runs)]
@@ -394,7 +404,7 @@ def open_tab(stick, device, tab, keys, gap_ms, settle_s):
     """
     output = stick.shell(
         f"{press_keys(device, keys, gap_ms)}logcat -c;dumpsys gfxinfo {stick.package} reset >/dev/null;{CLOCK}"
-        f"{press(device, KEYS['SELECT'])}sleep {settle_s};{CLOCK}"
+        f"{press(device, 'SELECT')}sleep {settle_s};{CLOCK}"
         f"logcat -d -v monotonic -s Drawn:I;dumpsys gfxinfo {stick.package} framestats"
     )
     return {
@@ -443,7 +453,7 @@ def measure_refresh(stick, args):
         pid = stick.start(args.settle_s)
         output = stick.shell(
             f"logcat -c;{press_keys(device, args.keys, args.gap_ms)}{CLOCK}cat /proc/{pid}/stat;"
-            f"{press(device, KEYS['SELECT'])}{pause(args.gap_ms)}{press_keys(device, args.after_keys, args.gap_ms)}"
+            f"{press(device, 'SELECT')}{pause(args.gap_ms)}{press_keys(device, args.after_keys, args.gap_ms)}"
         )
         runs.append(watch_refresh(stick, args, pid, sample(output, pid)))
     names = list(dict.fromkeys(name for run in runs for name in run["phases"]))
@@ -581,7 +591,12 @@ def parser():
     )
     refresh.add_argument("--catalogue", required=True, help="what the provider serves, recorded with the result")
     refresh.add_argument("--runs", type=int, default=3)
-    refresh.add_argument("--settle-s", type=int, default=20, help="wait after starting the app, before the keys")
+    refresh.add_argument(
+        "--settle-s",
+        type=int,
+        default=20,
+        help="wait after starting the app, before the keys: Home must be ready, and a cold start also begins a guide download",
+    )
     refresh.add_argument(
         "--keys",
         type=parse_keys,

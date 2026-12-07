@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import stick_baseline
 
 PACKAGE = "uk.neutraltone.settee.pr"
+SELECT = "input keyevent KEYCODE_DPAD_CENTER"
 NO_INPUT = "9223372036854775807,0"
 HEADER = (
     "Flags,IntendedVsync,Vsync,OldestInputEvent,NewestInputEvent,HandleInputStart,"
@@ -218,6 +219,16 @@ class HighlightTest(StickTest):
         )
         self.assertLess(press.index(f"gfxinfo {PACKAGE} reset"), press.index("sendevent"))
         self.assertLess(press.rindex("sendevent"), press.index(f"gfxinfo {PACKAGE} framestats"))
+
+    def test_select_and_back_are_sent_as_key_events_not_scancodes(self):
+        stick = self.stick(["framestats", [press_reply(), press_reply()]])
+
+        run(stick, "highlight", "--label", "home", "--keys", "SELECT,BACK", "--gap-ms", "750")
+
+        presses = [call for call in stick.calls() if "framestats" in call]
+        self.assertIn("input keyevent KEYCODE_DPAD_CENTER;sleep 0.75;", presses[0])
+        self.assertIn("input keyevent KEYCODE_BACK;sleep 0.75;", presses[1])
+        self.assertNotIn("sendevent", "".join(presses))
 
     def test_the_result_says_what_was_measured(self):
         stick = self.stick(["framestats", [press_reply()]])
@@ -572,11 +583,20 @@ class RefreshTest(StickTest):
         self.run_refresh(stick)
 
         script = next(call for call in stick.calls() if "logcat -c" in call)
-        select = f"sendevent /dev/input/event4 1 {stick_baseline.KEYS['SELECT']} 1"
-        last_select = script.rindex(select)
+        last_select = script.rindex(SELECT)
         self.assertLess(script.index("logcat -c"), script.index("sendevent"))
         self.assertLess(script.index("/proc/timer_list"), last_select)
-        self.assertGreater(script.index(f"1 {stick_baseline.KEYS['BACK']} 1"), last_select)
+        self.assertGreater(script.index("input keyevent KEYCODE_BACK"), last_select)
+
+    def test_the_refresh_is_timed_from_just_before_its_select_is_sent(self):
+        stick = self.refresh_stick({"pressed_s": 100, "polls": one_refresh(100, 110, 130)})
+
+        self.run_refresh(stick)
+
+        script = next(call for call in stick.calls() if "logcat -c" in call)
+        between = script[script.index("/proc/timer_list") : script.rindex(SELECT)]
+        self.assertNotIn("sendevent", between)
+        self.assertNotIn("input keyevent", between)
 
     def test_a_refresh_that_never_ends_stops_at_the_time_limit_with_what_it_had(self):
         polls = [poll(100 + at, 100 * at, logged=2) for at in range(1, 4)]
@@ -681,9 +701,8 @@ class HomeTest(StickTest):
         self.assertEqual((movies["first_row_ms"], movies["suggestions_ms"]), (1200.0, 6000.0))
         self.assertEqual(result["movies_suggestions_ms"], {"median": 6000.0, "min": 6000.0, "max": 6000.0})
         tab = next(call for call in stick.calls() if "reset >" in call)
-        select = f"sendevent /dev/input/event4 1 {stick_baseline.KEYS['SELECT']} 1"
-        self.assertLess(tab.index("logcat -c"), tab.index(select))
-        self.assertLess(tab.index(select), tab.index("logcat -d -v monotonic -s Drawn:I"))
+        self.assertLess(tab.index("logcat -c"), tab.index(SELECT))
+        self.assertLess(tab.index(SELECT), tab.index("logcat -d -v monotonic -s Drawn:I"))
 
     def test_a_mark_from_another_screen_is_not_taken_for_the_tabs(self):
         stick = self.stick(
@@ -719,9 +738,9 @@ class HomeTest(StickTest):
         tab = [call for call in stick.calls() if "reset >" in call]
         down = "sendevent /dev/input/event4 1 108 1"
         self.assertEqual([script.count(down) for script in tab], [2, 3])
-        select = f"sendevent /dev/input/event4 1 {stick_baseline.KEYS['SELECT']} 1"
-        self.assertLess(tab[0].index("/proc/timer_list"), tab[0].index(select))
-        self.assertLess(tab[0].index(select), tab[0].index("framestats"))
+        clock = tab[0].rindex("/proc/timer_list", 0, tab[0].index(SELECT))
+        self.assertNotIn("sendevent", tab[0][clock : tab[0].index(SELECT)])
+        self.assertLess(tab[0].index(SELECT), tab[0].index("framestats"))
 
     def test_it_gives_medians_and_records_the_catalogue_and_commit(self):
         stick = self.stick(
