@@ -46,7 +46,10 @@ Where a skill and this repo disagree, the repo wins. In particular:
    them from Sentry labelled `sentry` and `needs-triage` ([`docs/agents/sentry-triage.md`](agents/sentry-triage.md)).
 2. **The board sets the order.** [Settee's project board](https://github.com/users/neutraltone/projects/2)
    ranks the work: P0 is the main sequence, P1 the rest, P2 undecided ideas; within a priority, the
-   top card is next.
+   top card is next. The board's Status shows who is on what: an agent that starts a ticket moves
+   its card to **In progress** before its first commit, and to **In review** once the PR is open.
+   GitHub's own workflows move it to **Done** when the PR merges or the issue closes. The commands
+   are in [`docs/agents/issue-tracker.md`](agents/issue-tracker.md#project-board-status).
 3. **One ticket, one branch, one PR.** Work in its own git worktree, so several pieces can be in
    flight at once. Commits and the PR title follow `type(#issue): description`, worded for a viewer
    when it's `feat`, `fix` or `perf` (see `CONTRIBUTING.md`). `git config core.hooksPath .githooks`
@@ -69,6 +72,16 @@ Where a skill and this repo disagree, the repo wins. In particular:
    the Screenshots workflow puts a before and after table in the PR.
 8. **Merge by squash.** The PR title becomes the commit on `main`, and release-please turns `feat`,
    `fix` and `perf` titles into the changelog and the app's What's new (`docs/RELEASING.md`).
+9. **Sweep merged worktrees when you start a ticket.** Nothing tells a session when its PR merges:
+   Auto-fix wakes it only for CI failures, conflicts and review comments. So before making a new
+   worktree, look through `git worktree list` and remove each one whose PR is merged or closed. Run
+   `git worktree remove <path>`, then `git branch -D <branch>`. `remove` refuses a worktree with
+   uncommitted changes, and that refusal is the check you want. Go by the PR's state
+   (`gh pr list --state all --head <branch>`), not `git branch --merged`: a squash merge never shows
+   up there. Then run `git worktree prune` to clear the records of worktrees made in session
+   scratchpads, which disappear with the session. Leave alone a worktree made in the last day with
+   no PR yet, since another session may be working in it. A worktree holding uncommitted changes,
+   or commits no PR has, is the owner's to decide on. Report it rather than deleting it.
 
 For design work, run `/impeccable critique` on the screen first, agree what to change, then use the
 command it points to (`polish`, `harden`, `layout`, …). For a broad bug and performance sweep, the

@@ -36,7 +36,7 @@ ktlint = "1.4.1"
 detekt = "1.23.8"
 # Compose rules run under detekt only, so findings are not reported twice. 0.4.x is the last
 # line built against detekt 1.23; 0.5+ needs detekt 2.
-composeRules = "0.6.8"
+composeRules = "0.6.10"
 # The baseline profile plugin reads AGP's variant API, so it moves with AGP in Dependabot's
 # toolchain group; Macrobenchmark shares its version.
 benchmark = "1.5.0"
@@ -47,7 +47,7 @@ androidxTestRunner = "1.7.0"
 # replay, which Settee never uses.
 sentry = "8.66.0"
 # Only uploads each release's R8 mapping (#577); everything else it can do is off in app/build.gradle.kts.
-sentryGradle = "6.27.0"
+sentryGradle = "6.28.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

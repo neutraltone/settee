@@ -2,6 +2,22 @@
 
 Settee is based on OpenTV 0.11.8; everything before this is in [OpenTV's changelog](https://github.com/opentvproject/opentv/blob/v0.11.8/CHANGELOG.md).
 
+## [1.9.0](https://github.com/neutraltone/settee/compare/v1.8.0...v1.9.0) (2026-12-06)
+
+
+### Features
+
+* **#283:** Help opens a page about what you're looking at, with a QR code for your phone ([#726](https://github.com/neutraltone/settee/issues/726)) ([6ea7545](https://github.com/neutraltone/settee/commit/6ea7545c8556d5b33079345767bb846fc1050563))
+* **#306:** Settings › Add-ons has Help, with a guide to adding add-ons and what they can play ([#736](https://github.com/neutraltone/settee/issues/736)) ([7d368a0](https://github.com/neutraltone/settee/commit/7d368a05f383dd6c0392430151b61a5cdd10f592))
+* **#710:** torrents bigger than the free space play ([#715](https://github.com/neutraltone/settee/issues/715)) ([6a8b4b5](https://github.com/neutraltone/settee/commit/6a8b4b521ebf37ce359ec8f737ec340c32b45ac6))
+* **#725:** mark a movie watched or unwatched, or play it from the start, from its page ([#729](https://github.com/neutraltone/settee/issues/729)) ([da4a571](https://github.com/neutraltone/settee/commit/da4a571c7c1169034ce784cd74e0b241b0f62132))
+
+
+### Bug fixes
+
+* **#708:** a slow-loading film no longer says this TV couldn't show it, and a stalled torrent stops ([#709](https://github.com/neutraltone/settee/issues/709)) ([ff95517](https://github.com/neutraltone/settee/commit/ff95517d50173ff027a6ecd462e78072964e5c69))
+* **#727:** Home no longer crashes when you come back while a row is still loading ([#728](https://github.com/neutraltone/settee/issues/728)) ([c6e757d](https://github.com/neutraltone/settee/commit/c6e757d2ee66025f9206e03daf7033cc1ce9975a))
+
 ## [1.8.0](https://github.com/neutraltone/settee/compare/v1.7.0...v1.8.0) (2026-12-02)
 
 

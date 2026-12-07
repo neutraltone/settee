@@ -43,6 +43,8 @@ import app.opentv.data.repo.HomeRowKind.FAVOURITE_MOVIES
 import app.opentv.data.repo.HomeRowKind.FAVOURITE_SHOWS
 import app.opentv.data.repo.HomeRowKind.RECENT_MOVIES
 import app.opentv.data.repo.HomeRowKind.RECENT_SHOWS
+import app.opentv.data.repo.HomeRowKind.TRENDING_MOVIES
+import app.opentv.data.repo.HomeRowKind.TRENDING_SHOWS
 import app.opentv.ui.design.ListRow
 import app.opentv.ui.settings.HomeRowsContent
 import app.opentv.ui.settings.homeRowGripTag
@@ -85,6 +87,8 @@ class HomeRowsScreenTest {
     private val usualRows =
         listOf(
             CONTINUE_WATCHING,
+            TRENDING_SHOWS,
+            TRENDING_MOVIES,
             BECAUSE_YOU_WATCHED,
             RECENT_SHOWS,
             RECENT_MOVIES,
@@ -133,6 +137,8 @@ class HomeRowsScreenTest {
         assertOnScreenInOrder(
             "Live Preview",
             "Continue watching",
+            "Trending shows",
+            "Trending movies",
             "Because you watched",
             "Recently added shows",
             "Recently added movies",
@@ -159,9 +165,11 @@ class HomeRowsScreenTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER)
 
         assertThat(arrangement.rows).containsExactly(
+            TRENDING_SHOWS,
+            TRENDING_MOVIES,
+            CONTINUE_WATCHING,
             BECAUSE_YOU_WATCHED,
             RECENT_SHOWS,
-            CONTINUE_WATCHING,
             RECENT_MOVIES,
             FAVOURITE_SHOWS,
             FAVOURITE_MOVIES,
@@ -170,7 +178,7 @@ class HomeRowsScreenTest {
         assertThat(saves).isEqualTo(1)
         highlighted().assertTextContains("Continue watching")
         compose.onNodeWithText(hint).assertDoesNotExist()
-        assertOnScreenInOrder("Recently added shows", "Continue watching", "Recently added movies")
+        assertOnScreenInOrder("Trending movies", "Continue watching", "Because you watched")
     }
 
     @Test
@@ -185,7 +193,7 @@ class HomeRowsScreenTest {
         assertThat(left).isEqualTo(0)
         assertThat(saves).isEqualTo(0)
         assertThat(arrangement.rows).isEqualTo(usualRows)
-        assertOnScreenInOrder("Continue watching", "Recently added shows", "Recently added movies")
+        assertOnScreenInOrder("Continue watching", "Trending shows", "Trending movies")
         highlighted().assertTextContains("Continue watching")
         compose.onNodeWithText(hint).assertDoesNotExist()
 
@@ -201,9 +209,9 @@ class HomeRowsScreenTest {
 
         press(KeyEvent.KEYCODE_DPAD_UP)
         highlighted().assertTextContains("Continue watching")
-        assertOnScreenInOrder("Live Preview", "Continue watching", "Recently added shows")
+        assertOnScreenInOrder("Live Preview", "Continue watching", "Trending shows")
 
-        repeat(8) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
+        repeat(10) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
         highlighted().assertTextContains("Continue watching")
         assertOnScreenInOrder("Favourite channels", "Continue watching", "Restore the usual order")
 
@@ -216,7 +224,7 @@ class HomeRowsScreenTest {
         show()
         press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
 
-        repeat(6) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
+        repeat(8) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
 
         assertWhollyOnScreen("Continue watching")
         captureScreen("home_rows_lifted_last")
@@ -230,9 +238,9 @@ class HomeRowsScreenTest {
         show()
         // Carry the last row up to the top, then Back: it goes back to the bottom of the page.
         press(KeyEvent.KEYCODE_DPAD_DOWN)
-        repeat(6) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
+        repeat(8) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
         press(KeyEvent.KEYCODE_DPAD_CENTER)
-        repeat(6) { press(KeyEvent.KEYCODE_DPAD_UP) }
+        repeat(8) { press(KeyEvent.KEYCODE_DPAD_UP) }
         assertWhollyOnScreen("Favourite channels")
 
         Espresso.pressBack()
@@ -270,7 +278,7 @@ class HomeRowsScreenTest {
     @Test
     fun `a row's options turn Show on Home off and on, and it keeps its place`() {
         show()
-        press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)
+        repeat(5) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
         highlighted().assertTextContains("Recently added shows")
 
         press(KeyEvent.KEYCODE_MENU)
@@ -298,7 +306,7 @@ class HomeRowsScreenTest {
         press(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_DPAD_DOWN)
         press(KeyEvent.KEYCODE_DPAD_CENTER)
 
-        assertThat(arrangement.rows.take(2)).containsExactly(BECAUSE_YOU_WATCHED, CONTINUE_WATCHING).inOrder()
+        assertThat(arrangement.rows.take(2)).containsExactly(TRENDING_SHOWS, CONTINUE_WATCHING).inOrder()
         assertThat(arrangement.hidden).containsExactly(CONTINUE_WATCHING)
     }
 
@@ -326,8 +334,9 @@ class HomeRowsScreenTest {
     @Test
     fun `on touch, dragging a row's grip moves it and letting go saves`() {
         show()
-        val grip = compose.onNodeWithTag(homeRowGripTag(FAVOURITE_MOVIES), useUnmergedTree = true)
-        val distance = topOf("Favourite movies") - topOf("Continue watching")
+        // The lowest row wholly on a TV's screen: a touch further down would land off it.
+        val grip = compose.onNodeWithTag(homeRowGripTag(RECENT_MOVIES), useUnmergedTree = true)
+        val distance = topOf("Recently added movies") - topOf("Continue watching")
         val by = with(compose.density) { distance.toPx() }
 
         grip.performTouchInput {
@@ -341,12 +350,14 @@ class HomeRowsScreenTest {
         compose.waitForIdle()
 
         assertThat(arrangement.rows).containsExactly(
-            FAVOURITE_MOVIES,
+            RECENT_MOVIES,
             CONTINUE_WATCHING,
+            TRENDING_SHOWS,
+            TRENDING_MOVIES,
             BECAUSE_YOU_WATCHED,
             RECENT_SHOWS,
-            RECENT_MOVIES,
             FAVOURITE_SHOWS,
+            FAVOURITE_MOVIES,
             FAVOURITE_CHANNELS,
         ).inOrder()
         assertThat(saves).isEqualTo(1)
@@ -396,8 +407,9 @@ class HomeRowsScreenTest {
     @Test
     fun `on touch, a drag that's cancelled puts the row back and saves nothing`() {
         show()
-        val grip = compose.onNodeWithTag(homeRowGripTag(FAVOURITE_MOVIES), useUnmergedTree = true)
-        val distance = topOf("Favourite movies") - topOf("Continue watching")
+        // The lowest row wholly on a TV's screen: a touch further down would land off it.
+        val grip = compose.onNodeWithTag(homeRowGripTag(RECENT_MOVIES), useUnmergedTree = true)
+        val distance = topOf("Recently added movies") - topOf("Continue watching")
         val by = with(compose.density) { distance.toPx() }
 
         grip.performTouchInput {
@@ -409,14 +421,14 @@ class HomeRowsScreenTest {
 
         assertThat(saves).isEqualTo(0)
         assertThat(arrangement.rows).isEqualTo(usualRows)
-        assertOnScreenInOrder("Favourite shows", "Favourite movies", "Favourite channels")
+        assertOnScreenInOrder("Recently added shows", "Recently added movies", "Favourite shows")
     }
 
     @Test
     fun `on touch, a long press on a row opens its options`() {
         show()
 
-        compose.onNodeWithText("Favourite shows").performTouchInput { longClick() }
+        compose.onNodeWithText("Recently added movies").performTouchInput { longClick() }
 
         val showOnHome = hasText("Show on Home") and hasAnyAncestor(isDialog())
         compose.onAllNodes(showOnHome).onFirst().assertExists()

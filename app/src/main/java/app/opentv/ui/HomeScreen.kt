@@ -120,6 +120,8 @@ internal fun HomeScreen(
         state.recentMovies,
         onNothingToShow,
         becauseYouWatched = state.becauseYouWatched,
+        trendingShows = state.trendingShows,
+        trendingMovies = state.trendingMovies,
         live = live?.let { LiveTile(it, preview.player, preview.error) },
         onWatchLive = play,
         onOpenLive = onOpenLive,
@@ -135,7 +137,8 @@ internal fun HomeScreen(
 
 /**
  * Home's rows, top to bottom: the Live Preview, then the Home Rows in the order the Profile put them
- * in ([arrangement]); usually what it can pick back up, what's like the title it finished last
+ * in ([arrangement]); usually what it can pick back up, what's Trending ([trendingShows],
+ * [trendingMovies]), what's like the title it finished last
  * ([becauseYouWatched]), what's Recently Added ([recentShows], [recentMovies]), then its Favourite
  * shows, movies and channels. An empty row is left out rather than shown blank, and so is one the
  * Profile hid.
@@ -160,6 +163,8 @@ internal fun HomeContent(
     stopPreview: () -> Unit = {},
     arrangement: HomeArrangement = HomeArrangement.USUAL,
     becauseYouWatched: BecauseYouWatched? = null,
+    trendingShows: List<Cover> = emptyList(),
+    trendingMovies: List<Cover> = emptyList(),
     banner: ProviderBanner? = null,
     onOpenProviders: (sourceId: Long) -> Unit = {},
     /** The rows still on their way, which hold their places as skeletons ([HomeState.loading]). */
@@ -179,6 +184,8 @@ internal fun HomeContent(
             favouriteChannels,
             recentShows,
             recentMovies,
+            trendingShows,
+            trendingMovies,
             arrangement,
             loading,
             liveLoading,
@@ -187,7 +194,14 @@ internal fun HomeContent(
                 live,
                 HomeCards(
                     continueWatching,
-                    HomeTitles(recentShows, recentMovies, favouriteShows, favouriteMovies, becauseYouWatched),
+                    HomeTitles(
+                        recentShows,
+                        recentMovies,
+                        favouriteShows,
+                        favouriteMovies,
+                        becauseYouWatched,
+                        ShowsAndMovies(trendingShows, trendingMovies),
+                    ),
                     favouriteChannels,
                 ),
                 arrangement,
@@ -470,6 +484,8 @@ private class HomeTitles(
     val favouriteShows: List<Cover>,
     val favouriteMovies: List<Cover>,
     val becauseYouWatched: BecauseYouWatched?,
+    /** Home's Trending shows and Trending movies, each empty when it has no row. */
+    val trending: ShowsAndMovies<List<Cover>>,
 )
 
 /** What each of Home's rows has in it, and the shelf it makes. */
@@ -480,6 +496,10 @@ private class HomeCards(
 ) {
     fun shelf(row: HomeRowKind): HomeShelf.Row = when (row) {
         HomeRowKind.CONTINUE_WATCHING -> HomeShelf.Resume(continueWatching)
+        HomeRowKind.TRENDING_SHOWS ->
+            HomeShelf.Covers(row.key, R.string.home_trending_shows, titles.trending.shows, showsStatus = true)
+        HomeRowKind.TRENDING_MOVIES ->
+            HomeShelf.Covers(row.key, R.string.home_trending_movies, titles.trending.movies, showsStatus = true)
         HomeRowKind.BECAUSE_YOU_WATCHED -> HomeShelf.Covers(
             row.key,
             R.string.home_because_you_watched,

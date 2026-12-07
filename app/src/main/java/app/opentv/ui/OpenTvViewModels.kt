@@ -50,11 +50,11 @@ import app.opentv.data.repo.KeyedCategories
 import app.opentv.data.repo.LineupChannel
 import app.opentv.data.repo.LineupScope
 import app.opentv.data.repo.LivePreview
+import app.opentv.data.repo.LockedTitles
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.Opened
 import app.opentv.data.repo.RefreshMessages
 import app.opentv.data.repo.ShowEpisodes
-import app.opentv.data.repo.SourceRepository
 import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.addonsSourceId
@@ -948,16 +948,18 @@ class VodViewModel @JvmOverloads constructor(
     val movieRowsExpected: StateFlow<ExpectedRows?> = expectedRows(
         graph.viewerLibrary.quickChecks.filmToContinue(),
         graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.MOVIE),
+        graph.trending.mayShow(StreamKind.MOVIE),
     )
 
     /** As [movieRowsExpected], for Shows. */
     val seriesRowsExpected: StateFlow<ExpectedRows?> = expectedRows(
         graph.viewerLibrary.quickChecks.showToContinue(),
         graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.SERIES),
+        graph.trending.mayShow(StreamKind.SERIES),
     )
 
-    private fun expectedRows(played: Flow<Boolean>, favourites: Flow<Boolean>) =
-        combine(played, favourites, ::ExpectedRows)
+    private fun expectedRows(played: Flow<Boolean>, favourites: Flow<Boolean>, trending: Flow<Boolean>) =
+        combine(played, favourites, trending, ::ExpectedRows)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_EXPECTED_MILLIS), null)
 
     // null until loaded, which For you shows as a skeleton when [movieRowsExpected] expects the row.
@@ -1120,6 +1122,17 @@ class VodViewModel @JvmOverloads constructor(
             .map { it.take(RECENT_TITLES_SHOWN) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /**
+     * This week's trending films the Providers carry (GLOSSARY: Trending); empty when there's no row,
+     * null until matched, which For you holds a place for when [movieRowsExpected] expects the row.
+     */
+    val trendingMovies: StateFlow<List<Movie>?> = graph.trending.movies()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** As [trendingMovies], for shows. */
+    val trendingSeries: StateFlow<List<Series>?> = graph.trending.shows()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     // True while Recommended is being worked out, which takes seconds on a big library, so the
     // screen can keep its place with a placeholder row rather than have it land above the others.
     private val _recommendingMovies = MutableStateFlow(true)
@@ -1187,6 +1200,8 @@ class VodViewModel @JvmOverloads constructor(
      */
     fun loadHomeFeeds(): Job {
         homeFeedsWanted = true
+        // Apart from the feeds, so a slow TMDB never holds up Recommended. At most daily, so cheap here.
+        viewModelScope.launch { graph.trending.refreshIfDue() }
         return viewModelScope.launch { refreshHomeFeeds() }
     }
 
@@ -1699,22 +1714,35 @@ internal suspend fun resumeItem(catalog: CatalogRepository, card: ContinueWatchi
 /** Home's Live Preview and the titles on its channel now and next, when the guide has them. */
 data class LiveNow(val preview: LivePreview, val nowTitle: String?, val nextTitle: String?)
 
-/** Which of For you's rows Movies or Shows hold places for while they load: Recently Added always does. */
-data class ExpectedRows(val continueWatching: Boolean, val favourites: Boolean)
+/**
+ * Which of For you's rows Movies or Shows hold places for while they load: Recently Added always does,
+ * and [trending] when a saved list is long enough for a row ([app.opentv.data.repo.Trending.mayShow]).
+ */
+data class ExpectedRows(val continueWatching: Boolean, val favourites: Boolean, val trending: Boolean = false)
 
 /** A row's value once it has come; before it, the row is null in [HomeArrivals]. */
 private class Arrived<T>(val value: T)
 
 private fun <T> Flow<T>.arrival(): Flow<Arrived<T>?> = map<T, Arrived<T>?> { Arrived(it) }.onStart { emit(null) }
 
-/** Home's rows, each null until it has come. */
-private class HomeArrivals(
+/** Home's rows of the Profile's own, each null until it has come. */
+private class ProfileArrivals(
     val watching: Arrived<Pair<List<ResumeItem>, CoverStatuses>>?,
     val favourites: Arrived<List<VodTitle>>?,
     val channels: Arrived<List<HomeChannel>>?,
+)
+
+/** Home's rows, each null until it has come. */
+private class HomeArrivals(
+    own: ProfileArrivals,
     val recentShows: Arrived<List<VodTitle>>?,
     val recentMovies: Arrived<List<VodTitle>>?,
+    val trending: Arrived<ShowsAndMovies<List<VodTitle>>>?,
 ) {
+    val watching = own.watching
+    val favourites = own.favourites
+    val channels = own.channels
+
     /** The rows whose cards have come. */
     fun kinds(): Set<HomeRowKind> = buildSet {
         if (watching != null) add(HomeRowKind.CONTINUE_WATCHING)
@@ -1722,12 +1750,29 @@ private class HomeArrivals(
         if (channels != null) add(HomeRowKind.FAVOURITE_CHANNELS)
         if (recentShows != null) add(HomeRowKind.RECENT_SHOWS)
         if (recentMovies != null) add(HomeRowKind.RECENT_MOVIES)
+        if (trending != null) addAll(listOf(HomeRowKind.TRENDING_SHOWS, HomeRowKind.TRENDING_MOVIES))
     }
 }
 
+/** Something Home has of shows and of films alike, as its Trending shows and Trending movies rows. */
+internal class ShowsAndMovies<T>(val shows: T, val movies: T)
+
+/** What [HomeViewModel]'s quick checks of the Profile's own small tables say: no cards are read. */
+private class ProfileChecks(
+    val played: Boolean,
+    val favouriteShows: Boolean,
+    val favouriteMovies: Boolean,
+    val favouriteChannels: Boolean,
+)
+
+/** Which kinds the app shows, from Settings. */
+private class KindsOn(val movies: Boolean, val shows: Boolean, val live: Boolean)
+
 /**
- * What Home shows, top to bottom: the Live Preview, the active Profile's Continue Watching, what the
- * providers have Recently Added (shows, then movies), then its Favourite shows, movies and channels.
+ * What Home shows, top to bottom: the Live Preview, then the Home Rows in the order the active Profile
+ * put them in ([arrangement]); usually its Continue Watching, what's Trending (shows, then movies),
+ * Because you watched, what the providers have Recently Added (shows, then movies), then its Favourite
+ * shows, movies and channels.
  */
 data class HomeState(
     val continueWatching: List<ResumeItem>,
@@ -1740,6 +1785,10 @@ data class HomeState(
     /** How the Profile arranged Home; the Live Preview is in [live] even when it turned it off, for Home's hint. */
     val arrangement: HomeArrangement = HomeArrangement.USUAL,
     val becauseYouWatched: BecauseYouWatched? = null,
+    /** This week's Trending shows the Providers carry (GLOSSARY: Trending); empty when there's no row. */
+    val trendingShows: List<Cover> = emptyList(),
+    /** As [trendingShows], for films. */
+    val trendingMovies: List<Cover> = emptyList(),
     /**
      * The rows still on their way, each empty above until its cards arrive: Home holds their places
      * with skeletons, so none moves a row below it when it lands (#581).
@@ -1833,6 +1882,13 @@ class HomeViewModel @JvmOverloads constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val recentMovies: Flow<List<VodTitle>> =
         settings.moviesEnabled.flatMapLatest { on -> recentlyAdded(movies = on, shows = false) }
+
+    // Matched by Trending already: one cover per title, in TMDB's order, locked categories left out.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val trending: Flow<ShowsAndMovies<List<VodTitle>>> = combine(
+        settings.seriesEnabled.flatMapLatest { on -> if (on) graph.trending.shows() else flowOf(emptyList()) },
+        settings.moviesEnabled.flatMapLatest { on -> if (on) graph.trending.movies() else flowOf(emptyList()) },
+    ) { shows, movies -> ShowsAndMovies(shows.map(VodTitle::OfSeries), movies.map(VodTitle::OfMovie)) }
 
     /** Home's Recently Added rows, each title once where its newest Version puts it (ADR 0007). */
     private fun recentlyAdded(movies: Boolean, shows: Boolean): Flow<List<VodTitle>> = graph.titleIndex
@@ -1989,36 +2045,52 @@ class HomeViewModel @JvmOverloads constructor(
         return LiveNow(preview, shows.now?.title, shows.next?.title)
     }
 
-    /**
-     * The rows Home holds places for before their cards are built: what a quick look at the Profile's
-     * own small tables says will have cards, never the cards' own reads, which on a big catalogue take
-     * seconds. Recently Added always does; a Profile's history or Favourites decide the rest (#581).
-     * Because you watched has none: it starts from the row it last had, at once.
-     */
-    private val expected: Flow<Set<HomeRowKind>> = combine(
+    /** The Profile's own small tables' quick checks, for [expected]: no cards are read. */
+    private val profileChecks: Flow<ProfileChecks> = combine(
         graph.viewerLibrary.quickChecks.anythingToContinue(),
         graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.SERIES),
         graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.MOVIE),
         graph.viewerLibrary.quickChecks.hasFavourite(StreamKind.LIVE),
-        combine(settings.moviesEnabled, settings.seriesEnabled, settings.liveEnabled, ::Triple),
-    ) { played, shows, movies, channels, (moviesOn, showsOn, liveOn) ->
+        ::ProfileChecks,
+    )
+
+    /** The saved trending lists' say, for [expected]: whether each is long enough for a row. */
+    private val trendingMayShow: Flow<ShowsAndMovies<Boolean>> = combine(
+        graph.trending.mayShow(StreamKind.SERIES),
+        graph.trending.mayShow(StreamKind.MOVIE),
+        ::ShowsAndMovies,
+    )
+
+    /**
+     * The rows Home holds places for before their cards are built: what a quick look at the Profile's
+     * own small tables says will have cards, never the cards' own reads, which on a big catalogue take
+     * seconds. Recently Added always does; a Profile's history or Favourites decide the rest (#581),
+     * and the saved trending lists Trending's. Because you watched has none: it starts from the row it
+     * last had, at once.
+     */
+    private val expected: Flow<Set<HomeRowKind>> = combine(
+        profileChecks,
+        trendingMayShow,
+        combine(settings.moviesEnabled, settings.seriesEnabled, settings.liveEnabled, ::KindsOn),
+    ) { checks, trending, on ->
         buildSet {
-            if (played && (moviesOn || showsOn)) add(HomeRowKind.CONTINUE_WATCHING)
-            if (showsOn) add(HomeRowKind.RECENT_SHOWS)
-            if (moviesOn) add(HomeRowKind.RECENT_MOVIES)
-            if (shows && showsOn) add(HomeRowKind.FAVOURITE_SHOWS)
-            if (movies && moviesOn) add(HomeRowKind.FAVOURITE_MOVIES)
-            if (channels && liveOn) add(HomeRowKind.FAVOURITE_CHANNELS)
+            if (checks.played && (on.movies || on.shows)) add(HomeRowKind.CONTINUE_WATCHING)
+            if (trending.shows && on.shows) add(HomeRowKind.TRENDING_SHOWS)
+            if (trending.movies && on.movies) add(HomeRowKind.TRENDING_MOVIES)
+            if (on.shows) add(HomeRowKind.RECENT_SHOWS)
+            if (on.movies) add(HomeRowKind.RECENT_MOVIES)
+            if (checks.favouriteShows && on.shows) add(HomeRowKind.FAVOURITE_SHOWS)
+            if (checks.favouriteMovies && on.movies) add(HomeRowKind.FAVOURITE_MOVIES)
+            if (checks.favouriteChannels && on.live) add(HomeRowKind.FAVOURITE_CHANNELS)
         }
     }.distinctUntilChanged()
 
     /** Each row as it arrives, none waiting on another: Home draws a row's cards over its place as they come. */
     private val arrivals: Flow<HomeArrivals> = combine(
-        watching.arrival(),
-        favourites.arrival(),
-        favouriteChannels.arrival(),
+        combine(watching.arrival(), favourites.arrival(), favouriteChannels.arrival(), ::ProfileArrivals),
         recentShows.arrival(),
         recentMovies.arrival(),
+        trending.arrival(),
         ::HomeArrivals,
     )
 
@@ -2052,6 +2124,8 @@ class HomeViewModel @JvmOverloads constructor(
             favouriteChannels = arrived.channels?.value.orEmpty(),
             recentShows = arrived.recentShows?.value.orEmpty().withStatuses(statuses),
             recentMovies = arrived.recentMovies?.value.orEmpty().withStatuses(statuses),
+            trendingShows = arrived.trending?.value?.shows.orEmpty().withStatuses(statuses),
+            trendingMovies = arrived.trending?.value?.movies.orEmpty().withStatuses(statuses),
             live = live?.value,
             arrangement = arrangement,
             becauseYouWatched = because.row
@@ -2089,6 +2163,9 @@ class HomeViewModel @JvmOverloads constructor(
         // Drawn only with the fresh rows' quick checks, which say which rows to hold places for: a row the
         // saved Home lacks would otherwise come in a moment later and move every row below it.
         val saved = graph.homeSnapshots.readOnStart(profileId)
+        // At most once a day, so each time Home opens costs nothing more than a look at when it last did,
+        // and again each day for as long as Home's rows are kept, as on a Stick left on Home.
+        launch { graph.trending.keepFresh() }
         val finished = MutableStateFlow<HomeState?>(null)
         launch {
             finished.filterNotNull().debounce(SAVE_PAUSE_MILLIS).collect { graph.homeSnapshots.save(profileId, it) }
@@ -2138,6 +2215,8 @@ private fun HomeState.over(saved: HomeState): HomeState {
         favouriteChannels = pick(HomeRowKind.FAVOURITE_CHANNELS, favouriteChannels, saved.favouriteChannels),
         recentShows = pick(HomeRowKind.RECENT_SHOWS, recentShows, saved.recentShows),
         recentMovies = pick(HomeRowKind.RECENT_MOVIES, recentMovies, saved.recentMovies),
+        trendingShows = pick(HomeRowKind.TRENDING_SHOWS, trendingShows, saved.trendingShows),
+        trendingMovies = pick(HomeRowKind.TRENDING_MOVIES, trendingMovies, saved.trendingMovies),
         loading = loading - fromSaved,
         becauseYouWatched = becauseYouWatched ?: saved.becauseYouWatched?.takeIf { becausePending },
     )
@@ -2147,6 +2226,8 @@ private fun HomeState.over(saved: HomeState): HomeState {
 
 private fun HomeState.hasCards(kind: HomeRowKind): Boolean = when (kind) {
     HomeRowKind.CONTINUE_WATCHING -> continueWatching.isNotEmpty()
+    HomeRowKind.TRENDING_SHOWS -> trendingShows.isNotEmpty()
+    HomeRowKind.TRENDING_MOVIES -> trendingMovies.isNotEmpty()
     HomeRowKind.BECAUSE_YOU_WATCHED -> becauseYouWatched != null
     HomeRowKind.RECENT_SHOWS -> recentShows.isNotEmpty()
     HomeRowKind.RECENT_MOVIES -> recentMovies.isNotEmpty()
@@ -2242,7 +2323,7 @@ class ProfilesViewModel @JvmOverloads constructor(
     val stills: StateFlow<Map<Long, String>> =
         combine(graph.profiles.observeAll(), settings.hiddenCategories) { profiles, locked -> profiles to locked }
             .mapLatest { (profiles, locked) ->
-                val lockedCheck = LockedTitles(graph.catalogRepository, graph.sourceRepository, locked)
+                val lockedCheck = LockedTitles(graph.database, locked)
                 profiles.mapNotNull { profile -> stillFor(profile.id, lockedCheck)?.let { profile.id to it } }.toMap()
             }
             .flowOn(graph.dispatchers.io)
@@ -2287,29 +2368,6 @@ class ProfilesViewModel @JvmOverloads constructor(
 
     private companion object {
         const val STILL_CANDIDATES = 5
-    }
-}
-
-/**
- * Whether a title is in one of the [locked] category groups. Each kind's categories are read once,
- * and only when something is locked.
- */
-private class LockedTitles(
-    private val catalog: CatalogRepository,
-    private val providers: SourceRepository,
-    private val locked: Set<String>,
-) {
-    private val keys = mutableMapOf<StreamKind, Map<Pair<Long, String>, String>>()
-    private var sources: List<Source>? = null
-
-    suspend fun has(kind: StreamKind, sourceId: Long, categoryId: String?): Boolean {
-        if (locked.isEmpty() || categoryId == null) return false
-        val known = sources ?: providers.all().also { sources = it }
-        val byId = keys.getOrPut(kind) {
-            val keyed = KeyedCategories(catalog.observeCategories(kind).first(), known)
-            keyed.categories.associate { (it.sourceId to it.id) to keyed.keyOf(it) }
-        }
-        return byId[sourceId to categoryId] in locked
     }
 }
 

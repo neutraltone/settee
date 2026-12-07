@@ -56,6 +56,8 @@ class HomeSnapshots(
             recentShows = home.recentShows.map(::SavedCover),
             recentMovies = home.recentMovies.map(::SavedCover),
             becauseYouWatched = home.becauseYouWatched?.let(::SavedBecause),
+            trendingShows = home.trendingShows.map(::SavedCover),
+            trendingMovies = home.trendingMovies.map(::SavedCover),
         )
         // Written aside and moved into place, so a cold start never reads half a file.
         val next = File(dir, "$profileId.json.tmp")
@@ -81,6 +83,8 @@ class HomeSnapshots(
             live = saved.live?.toLive(),
             liveStill = saved.live != null,
             becauseYouWatched = saved.becauseYouWatched?.toBecause(),
+            trendingShows = saved.trendingShows.map(SavedCover::toCover),
+            trendingMovies = saved.trendingMovies.map(SavedCover::toCover),
         )
     }
 
@@ -128,6 +132,9 @@ private data class SavedHome(
     val recentShows: List<SavedCover>,
     val recentMovies: List<SavedCover>,
     val becauseYouWatched: SavedBecause?,
+    // Defaults, so a Home saved before Trending still reads: with none, as it was.
+    val trendingShows: List<SavedCover> = emptyList(),
+    val trendingMovies: List<SavedCover> = emptyList(),
 )
 
 @Serializable
