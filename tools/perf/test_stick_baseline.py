@@ -585,16 +585,17 @@ class RefreshTest(StickTest):
         script = next(call for call in stick.calls() if "logcat -c" in call)
         last_select = script.rindex(SELECT)
         self.assertLess(script.index("logcat -c"), script.index("sendevent"))
-        self.assertLess(script.index("/proc/timer_list"), last_select)
+        self.assertGreater(script.index("/proc/timer_list"), last_select)
         self.assertGreater(script.index("input keyevent KEYCODE_BACK"), last_select)
 
-    def test_the_refresh_is_timed_from_just_before_its_select_is_sent(self):
+    def test_the_refresh_is_timed_from_just_after_its_select_is_sent(self):
         stick = self.refresh_stick({"pressed_s": 100, "polls": one_refresh(100, 110, 130)})
 
         self.run_refresh(stick)
 
         script = next(call for call in stick.calls() if "logcat -c" in call)
-        between = script[script.index("/proc/timer_list") : script.rindex(SELECT)]
+        select_ends = script.rindex(SELECT) + len(SELECT)
+        between = script[select_ends : script.index("/proc/timer_list", select_ends)]
         self.assertNotIn("sendevent", between)
         self.assertNotIn("input keyevent", between)
 
@@ -738,8 +739,9 @@ class HomeTest(StickTest):
         tab = [call for call in stick.calls() if "reset >" in call]
         down = "sendevent /dev/input/event4 1 108 1"
         self.assertEqual([script.count(down) for script in tab], [2, 3])
-        clock = tab[0].rindex("/proc/timer_list", 0, tab[0].index(SELECT))
-        self.assertNotIn("sendevent", tab[0][clock : tab[0].index(SELECT)])
+        select_ends = tab[0].index(SELECT) + len(SELECT)
+        between = tab[0][select_ends : tab[0].index("/proc/timer_list", select_ends)]
+        self.assertEqual(between, ";head -3 ")
         self.assertLess(tab[0].index(SELECT), tab[0].index("framestats"))
 
     def test_it_gives_medians_and_records_the_catalogue_and_commit(self):

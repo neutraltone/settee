@@ -30,8 +30,8 @@ import sys
 SCANCODES = {"UP": 103, "DOWN": 108, "LEFT": 105, "RIGHT": 106}
 # Sent with `input keyevent` instead: on the Stick (AFTSS, Fire OS 7) Settee ignores KEY_SELECT (353)
 # and KEY_ENTER (28) from sendevent, though the remote's keylayout maps 353 to DPAD_CENTER, while the
-# arrows work. BACK goes the same way to be safe. Its JVM start costs ~1 s, so nothing is timed from
-# one of these but a whole tab opening or a refresh, with the clock read just before it's sent.
+# arrows work. BACK goes the same way to be safe. `input` spends ~1 s starting a JVM and injects the
+# key at the end of its run, so a time from a SELECT starts at a clock read just after it returns.
 KEY_EVENTS = {"SELECT": "KEYCODE_DPAD_CENTER", "BACK": "KEYCODE_BACK"}
 KEYS = [*SCANCODES, *KEY_EVENTS]
 REMOTE = "Amazon Fire TV Remote"
@@ -403,8 +403,8 @@ def open_tab(stick, device, tab, keys, gap_ms, settle_s):
     suggestions are drawn, by the app's Drawn lines, and until drawing stops.
     """
     output = stick.shell(
-        f"{press_keys(device, keys, gap_ms)}logcat -c;dumpsys gfxinfo {stick.package} reset >/dev/null;{CLOCK}"
-        f"{press(device, 'SELECT')}sleep {settle_s};{CLOCK}"
+        f"{press_keys(device, keys, gap_ms)}logcat -c;dumpsys gfxinfo {stick.package} reset >/dev/null;"
+        f"{press(device, 'SELECT')}{CLOCK}sleep {settle_s};{CLOCK}"
         f"logcat -d -v monotonic -s Drawn:I;dumpsys gfxinfo {stick.package} framestats"
     )
     return {
@@ -452,8 +452,8 @@ def measure_refresh(stick, args):
     for _ in range(args.runs):
         pid = stick.start(args.settle_s)
         output = stick.shell(
-            f"logcat -c;{press_keys(device, args.keys, args.gap_ms)}{CLOCK}cat /proc/{pid}/stat;"
-            f"{press(device, 'SELECT')}{pause(args.gap_ms)}{press_keys(device, args.after_keys, args.gap_ms)}"
+            f"logcat -c;{press_keys(device, args.keys, args.gap_ms)}"
+            f"{press(device, 'SELECT')}{CLOCK}cat /proc/{pid}/stat;{pause(args.gap_ms)}{press_keys(device, args.after_keys, args.gap_ms)}"
         )
         runs.append(watch_refresh(stick, args, pid, sample(output, pid)))
     names = list(dict.fromkeys(name for run in runs for name in run["phases"]))
