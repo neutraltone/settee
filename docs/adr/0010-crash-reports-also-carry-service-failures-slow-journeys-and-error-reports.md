@@ -41,6 +41,8 @@ The thresholds are constants beside the timer (`JourneyTimer.Journey`), marked p
 - **A freeze wins.** A slow journey that also froze the app is reported once, as the freeze. Before Android 11, Sentry catches a freeze as it happens, while the journey may still be running, and the journey's report is then dropped. From Android 11 on, Sentry reports freezes only from Android's exit history at the next launch, and that history only holds freezes that killed the process: the journey a freeze like that froze never reached its end, so it was never reported, and a freeze found that way is never taken to be one of the new launch's journeys.
 - **Debug builds never send one**, but log to logcat when a journey passes its threshold, so slowness shows during development.
 
+**Amendment, 5 December 2026 (#718).** The network wait now also counts waits for a lock another download holds, not only calls: a Catalogue Refresh queued behind another download's turn at the same provider (`providerTurns`), or behind a guide pass already running (`guideLock`), marks that time with `JourneyTimer.waiting`. It counts by the same rules as a call: only for journeys running when the wait began, and once however many waits and calls overlap. The event keeps its `network` field for it, so that field is now Settee's waiting on anything outside its own work, not strictly the network. No field and no journey was added, and no threshold changed.
+
 ## Error Reports
 
 Error Reports are made on the errors where a failure could be Settee's: catalogue and VOD lists, a series' episodes, playback, a Provider's refresh failure and sign-in, and the services' sign-ins. Never on an error that's certainly the viewer's own, such as no internet or a wrong password (`ErrorReport.offeredFor`).

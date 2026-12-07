@@ -210,7 +210,10 @@ internal fun HomeContent(
             )
         }
     val shelves = all.shown
-    WhenDrawn(shelves.isEmpty() || shelves.any { it is HomeShelf.Row }, onFirstRowDrawn)
+    WhenDrawn(shelves.isEmpty() || shelves.any { it is HomeShelf.Row }) {
+        DrawnLog.drawn(DrawnLog.Screen.HOME, DrawnLog.What.FIRST_ROW)
+        onFirstRowDrawn()
+    }
     ScreenFrame {
         // Above the rows rather than one of them, so the rows' list still hands its first card the
         // opening Highlight; Up from the top row reaches the banner's button.
