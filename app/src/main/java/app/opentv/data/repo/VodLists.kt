@@ -5,8 +5,10 @@
  */
 package app.opentv.data.repo
 
+import app.opentv.core.AppDispatchers
 import app.opentv.data.db.MovieDao
 import app.opentv.data.db.SeriesDao
+import app.opentv.data.db.StagedBatches
 import app.opentv.data.db.lastOfEach
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
@@ -17,9 +19,13 @@ import app.opentv.data.remote.XtreamApi
 
 // How a downloaded movie or series list is saved.
 //
-// Each list is read off its download a batch at a time (see XtreamApi.CatalogueList) but saved in one
-// transaction: a transaction a batch would reload every screen watching movies a hundred times on a
-// big list, and a list cut off halfway saves nothing, as it always has.
+// Each list is read off its download a batch at a time (see XtreamApi.CatalogueList) and staged on disk
+// ([staged]), decoded, before it's saved, as live channels are: decoded inside the save's transaction,
+// a big provider's 40,000 films held SQLite's writer for the length of the decode, and the guide,
+// progress and the matcher queued behind it (#750). Staged a batch to a line, so no step holds every
+// film, plot and cast included, at once. The staged list is then saved in one transaction: a
+// transaction a batch would reload every screen watching movies a hundred times on a big list, and a
+// list cut off halfway throws while it's staged, so it saves nothing, as it always has.
 //
 // Fresh rows carry no local id, so each is matched to the row it replaces: the save then updates that
 // row instead of inserting a second one of the same (source, provider id), keeps the local id that
@@ -41,22 +47,26 @@ internal data class SavedMovies(val count: Int, val stamp: Long)
 /** Saves [list] as [sourceId]'s movies, each stamped as listed by this refresh ([refreshStamp]). */
 internal suspend fun MovieDao.save(
     sourceId: Long,
-    list: XtreamApi.CatalogueList<Movie>,
+    list: StagedBatches<Movie>,
     progress: (CatalogRepository.SaveProgress) -> Unit = {},
     now: Long = System.currentTimeMillis(),
+    dispatchers: AppDispatchers = AppDispatchers(),
 ): SavedMovies {
     var saved = 0
     var stamp = 0L
-    inTransaction {
-        stamp = refreshStamp(lastSeenOf(sourceId), now)
-        list.forEachBatch({ progress(CatalogRepository.SaveProgress(it, saved)) }) { batch ->
-            val rows = lastOfEach(batch) { it.streamId }
-            val stored = byProviderIds(sourceId, rows.map { it.streamId }).associateBy { it.streamId }
-            val (same, changed) = rows.map { it.over(stored[it.streamId]) }
-                .partition { it == stored[it.streamId]?.copy(lastSeenMillis = it.lastSeenMillis) }
-            stamp(same.map { it.id }, stamp)
-            upsertAll(changed.map { it.copy(lastSeenMillis = stamp) })
-            saved += batch.size
+    list.readAhead(dispatchers) { batches ->
+        inTransaction {
+            stamp = refreshStamp(lastSeenOf(sourceId), now)
+            for (batch in batches) {
+                val rows = lastOfEach(batch) { it.streamId }
+                val stored = byProviderIds(sourceId, rows.map { it.streamId }).associateBy { it.streamId }
+                val (same, changed) = rows.map { it.over(stored[it.streamId]) }
+                    .partition { it == stored[it.streamId]?.copy(lastSeenMillis = it.lastSeenMillis) }
+                stamp(same.map { it.id }, stamp)
+                upsertAll(changed.map { it.copy(lastSeenMillis = stamp) })
+                saved += batch.size
+                progress(CatalogRepository.SaveProgress(saved.toFloat() / list.count, saved))
+            }
         }
     }
     return SavedMovies(saved, stamp)
@@ -68,27 +78,31 @@ internal data class SavedSeries(val count: Int, val moved: List<Series>, val sta
 /** Saves [list] as [sourceId]'s series, stamped as [MovieDao.save] stamps movies. */
 internal suspend fun SeriesDao.save(
     sourceId: Long,
-    list: XtreamApi.CatalogueList<Series>,
+    list: StagedBatches<Series>,
     progress: (CatalogRepository.SaveProgress) -> Unit = {},
     now: Long = System.currentTimeMillis(),
+    dispatchers: AppDispatchers = AppDispatchers(),
 ): SavedSeries {
     var saved = 0
     var stamp = 0L
     val moved = mutableListOf<Series>()
-    inTransaction {
-        stamp = refreshStamp(lastSeenOf(sourceId), now)
-        list.forEachBatch({ progress(CatalogRepository.SaveProgress(it, saved)) }) { batch ->
-            val rows = lastOfEach(batch) { it.seriesId }
-            val stored = byProviderIds(sourceId, rows.map { it.seriesId }).associateBy { it.seriesId }
-            val merged = rows.map { it.over(stored[it.seriesId]) }
-            val (same, changed) = merged.partition {
-                it == stored[it.seriesId]?.copy(lastSeenMillis = it.lastSeenMillis)
+    list.readAhead(dispatchers) { batches ->
+        inTransaction {
+            stamp = refreshStamp(lastSeenOf(sourceId), now)
+            for (batch in batches) {
+                val rows = lastOfEach(batch) { it.seriesId }
+                val stored = byProviderIds(sourceId, rows.map { it.seriesId }).associateBy { it.seriesId }
+                val merged = rows.map { it.over(stored[it.seriesId]) }
+                val (same, changed) = merged.partition {
+                    it == stored[it.seriesId]?.copy(lastSeenMillis = it.lastSeenMillis)
+                }
+                stamp(same.map { it.id }, stamp)
+                upsertAll(changed.map { it.copy(lastSeenMillis = stamp) })
+                saved += batch.size
+                progress(CatalogRepository.SaveProgress(saved.toFloat() / list.count, saved))
+                // A show seen for the first time has nobody caught up on it, so only ones that moved.
+                merged.filterTo(moved) { it.addedMillis > (stored[it.seriesId]?.addedMillis ?: Long.MAX_VALUE) }
             }
-            stamp(same.map { it.id }, stamp)
-            upsertAll(changed.map { it.copy(lastSeenMillis = stamp) })
-            saved += batch.size
-            // A show seen for the first time has nobody caught up on it, so only ones that moved.
-            merged.filterTo(moved) { it.addedMillis > (stored[it.seriesId]?.addedMillis ?: Long.MAX_VALUE) }
         }
     }
     return SavedSeries(saved, moved, stamp)

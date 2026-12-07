@@ -222,8 +222,8 @@ class CatalogRepository(
     internal var lookupPace = LookupPace()
 
     /**
-     * Where a live list is staged, decoded, before it's saved; null is the JVM's temp folder, the
-     * app's cache on Android. A property for the reason [lookupPace] is.
+     * Where a live, film or show list is staged, decoded, before it's saved; null is the JVM's temp
+     * folder, the app's cache on Android. A property for the reason [lookupPace] is.
      */
     internal var staging: File? = null
 
@@ -834,16 +834,27 @@ class CatalogRepository(
     /** How far through saving a list: its [share], 0 to 1, and how many titles are [saved] so far. */
     data class SaveProgress(val share: Float, val saved: Int)
 
+    // A list is decoded, then saved (VodLists), and the bar gives each half: on a Stick neither is
+    // quick enough to leave the bar standing still through it.
+    private val ((SaveProgress) -> Unit).decoding: (Float) -> Unit
+        get() = { share -> this(SaveProgress(share / 2, saved = 0)) }
+
+    private val ((SaveProgress) -> Unit).saving: (SaveProgress) -> Unit
+        get() = { this(it.copy(share = (1 + it.share) / 2)) }
+
     /**
      * [source]'s movies, saved as in VodLists; the films' details then fill in in the background.
-     * [progress] hears how far through saving the downloaded list it is.
+     * [progress] hears how far through decoding and saving the downloaded list it is.
      */
     suspend fun fetchMovies(source: Source, progress: (SaveProgress) -> Unit = {}): ListFetch =
         withContext(dispatchers.io) {
             val categories = fetchList { categoryDao.upsertAll(api.movieCategories(source)) }
             var count = 0
             val list = fetchList {
-                val saved = api.movies(source).use { movieDao.save(source.id, it, progress) }
+                val staged = api.movies(source).use {
+                    it.staged(staging, Movie.serializer(), dispatchers, progress.decoding)
+                }
+                val saved = staged.use { movieDao.save(source.id, it, progress.saving, dispatchers = dispatchers) }
                 count = saved.count
                 // Only after a whole list: one that failed or was cut off threw before here.
                 if (saved.count > 0) viewerLibrary.retired.movies(source.id, saved.stamp)
@@ -858,7 +869,10 @@ class CatalogRepository(
             val categories = fetchList { categoryDao.upsertAll(api.seriesCategories(source)) }
             var saved = SavedSeries(0, emptyList(), stamp = 0)
             val list = fetchList {
-                saved = api.series(source).use { seriesDao.save(source.id, it, progress) }
+                val staged = api.series(source).use {
+                    it.staged(staging, Series.serializer(), dispatchers, progress.decoding)
+                }
+                saved = staged.use { seriesDao.save(source.id, it, progress.saving, dispatchers = dispatchers) }
                 if (saved.count > 0) {
                     viewerLibrary.retired.series(source.id, saved.stamp) { ensureEpisodes(source, it.seriesId) }
                 }
