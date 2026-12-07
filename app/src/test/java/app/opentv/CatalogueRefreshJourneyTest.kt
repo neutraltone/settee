@@ -52,6 +52,8 @@ class CatalogueRefreshJourneyTest {
         panel.replies[""] = """{"user_info": {"status": "Active"}}"""
         panel.replies["get_live_streams"] = """[{"stream_id": 1, "name": "BBC One"}]"""
         panel.replies["get_vod_streams"] = """[{"stream_id": 3, "name": "Drive", "added": "100"}]"""
+        panel.replies["xmltv.php"] = """<?xml version="1.0"?><tv><programme start="20260101100000 +0000" """ +
+            """stop="20260101110000 +0000" channel="bbc1"><title>News</title></programme></tv>"""
     }
 
     @After
@@ -169,5 +171,16 @@ class CatalogueRefreshJourneyTest {
         assertThat(lines.first()).endsWith(" outcome=failed")
         assertThat(lines.none { it.startsWith("phase=movies-and-shows") }).isTrue()
         assertThat(lines.drop(1).all { it.endsWith(" outcome=ok") }).isTrue()
+    }
+
+    @Test
+    fun `a guide that fails to download logs the guide phase as failed`() = runBlocking {
+        db.sources().insert(PANEL_SOURCE)
+        panel.replies["xmltv.php"] = "!503"
+
+        withContext(catalogueThreads) { refresh.refresh(CatalogueRefresh.Trigger.Periodic) }
+
+        val guide = phases().single { it.startsWith("phase=guide ") }
+        assertThat(guide).endsWith(" outcome=failed")
     }
 }

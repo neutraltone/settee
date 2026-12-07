@@ -271,6 +271,10 @@ data class ChannelUserState(
     val matchedEpgId: String?,
 )
 
+/** What the viewer set on this row, as a refresh carries it across. */
+val Channel.userState: ChannelUserState
+    get() = ChannelUserState(streamId, id, hidden, sortIndex, customName, epgOverrideId, matchedEpgId)
+
 /** A guide match to save on the [Channel] with this [id]. */
 data class ChannelEpgMatch(val id: Long, val matchedEpgId: String?)
 

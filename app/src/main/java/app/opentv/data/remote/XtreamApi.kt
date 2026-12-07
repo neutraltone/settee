@@ -322,10 +322,13 @@ class XtreamApi(
 
     /**
      * The provider's guide at [url], one of [epgAddresses], with its size where the server gives one
-     * (Setup's bar moves on it). The caller must close it.
+     * (Setup's bar moves on it), over [client]: the guide's own, as a guide outlasts the catalogue
+     * client's call timeout (#747). The caller must close it.
      */
-    suspend fun openEpg(source: Source, url: HttpUrl): ResponseBody = withContext(dispatchers.io) {
-        val response = http.newCall(request(source, url)).execute()
+    suspend fun openEpg(source: Source, url: HttpUrl, client: OkHttpClient): ResponseBody = withContext(
+        dispatchers.io,
+    ) {
+        val response = client.newCall(request(source, url)).execute()
         if (!response.isSuccessful) {
             response.close()
             throw XtreamException(

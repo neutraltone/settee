@@ -778,7 +778,7 @@ class CatalogRepository(
         sourceDao.setServerTimeZone(source.id, account.timezone)
 
         val liveCategories = api.liveCategories(source)
-        val categoryNames = liveCategories.associate { it.id to it.name }
+        val categories = CategoryQualities(liveCategories.associate { it.id to it.name })
         // Decoded a batch at a time off the download, as movies and shows are: a very large line-up
         // held whole, as a string, a JSON tree and the channels at once, can run a stick's heap out.
         // Cleaning a channel looks at it alone, so it happens per batch too. The cleaned batches are
@@ -787,7 +787,7 @@ class CatalogRepository(
         // writes queued behind it (#328). A reply cut off partway throws here, before anything's saved.
         val staged = api.liveStreams(source).use { list ->
             StagedBatches.stage(staging, Channel.serializer(), dispatchers) { stage ->
-                list.forEachBatch { batch -> stage(normalized(batch, categoryNames)) }
+                list.forEachBatch { batch -> stage(normalized(batch, categories)) }
             }
         }
         val saved = staged.use { channelDao.replaceCatalogue(source.id, nowUtcMillis, it) }
@@ -981,8 +981,11 @@ class CatalogRepository(
      * variants of a channel into a single row and is the join key for EPG matching, and
      * [Channel.displayName] is the cleaned name the UI shows instead of `UK| BBC ONE FHD`.
      */
-    private fun normalized(channels: List<Channel>, categoryNames: Map<String, String>): List<Channel> {
-        val stamped = channels.map { channel ->
+    private fun normalized(channels: List<Channel>, categoryNames: Map<String, String>): List<Channel> =
+        normalized(channels, CategoryQualities(categoryNames))
+
+    private fun normalized(channels: List<Channel>, categories: CategoryQualities): List<Channel> =
+        channels.map { channel ->
             val n = ChannelNameNormalizer.normalize(channel.name)
             var rank = n.qualityRank
             var label = n.qualityLabel
@@ -991,9 +994,8 @@ class CatalogRepository(
                 // 'UK| GENERAL HD/RAW' and 'UK| GENERAL hevc' holding identically named
                 // channels. Without this, the player's switch is four buttons all
                 // reading 'Standard' — grouped correctly, labelled uselessly.
-                val categoryName = channel.categoryId?.let { categoryNames[it] }
-                if (categoryName != null) {
-                    val c = ChannelNameNormalizer.normalize(categoryName)
+                val c = categories.of(channel.categoryId)
+                if (c != null) {
                     if (label.isEmpty()) label = c.qualityLabel
                     if (rank == 0) rank = c.qualityRank
                 }
@@ -1008,7 +1010,17 @@ class CatalogRepository(
             )
         }
 
-        return stamped
+    /**
+     * Each category's name normalised once, by its id: most channels carry no quality tag, and
+     * thousands of them share a few hundred categories, so normalising the category's name again for
+     * each was about a third of a big list's cleaning time (#751).
+     */
+    private class CategoryQualities(private val names: Map<String, String>) {
+        private val normalised = HashMap<String, ChannelNameNormalizer.Normalized?>()
+
+        fun of(categoryId: String?): ChannelNameNormalizer.Normalized? = categoryId?.let { id ->
+            normalised.getOrPut(id) { names[id]?.let(ChannelNameNormalizer::normalize) }
+        }
     }
 
     /** Decorative list headings: starts AND ends with a run of banner characters. */

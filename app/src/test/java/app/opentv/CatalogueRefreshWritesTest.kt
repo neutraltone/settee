@@ -161,6 +161,45 @@ class CatalogueRefreshWritesTest {
         assertThat(channels.forSource(sourceId).map { it.id }).containsExactly(7L)
     }
 
+    /** Room's UPDATE of a whole row, every column and the indexes on them, as `updateAll` writes it. */
+    private fun wholeRowUpdates() = writes("UPDATE", "channels").filter { "`streamUrl`" in it }
+
+    @Test
+    fun `refreshing a channel list rewrites only the channels that changed, and stamps the rest as seen`() = testing {
+        val sourceId = source()
+        channels.replaceCatalogue(sourceId, listOf(channel(sourceId, "a"), channel(sourceId, "b")), syncStamp = 1)
+        statements.clear()
+
+        channels.replaceCatalogue(
+            sourceId,
+            listOf(channel(sourceId, "a"), channel(sourceId, "b", "Renamed")),
+            syncStamp = 2,
+        )
+
+        // Once for "b" alone: a statement takes a row at a time.
+        assertThat(wholeRowUpdates()).hasSize(1)
+        val after = channels.forSource(sourceId).associateBy { it.streamId }
+        assertThat(after.getValue("b").name).isEqualTo("Renamed")
+        assertThat(after.values.map { it.lastSeenMillis }).containsExactly(2L, 2L)
+    }
+
+    @Test
+    fun `refreshing a channel list read in batches rewrites only the channels that changed`() = testing {
+        val sourceId = source(SourceKind.XTREAM)
+        refreshInBatches(sourceId, listOf(channel(sourceId, "a"), channel(sourceId, "b")), syncStamp = 1)
+        statements.clear()
+
+        refreshInBatches(sourceId, listOf(channel(sourceId, "a"), channel(sourceId, "b", "Renamed")), syncStamp = 2)
+
+        assertThat(wholeRowUpdates()).hasSize(1)
+        val after = channels.forSource(sourceId).associateBy { it.streamId }
+        assertThat(after.getValue("b").name).isEqualTo("Renamed")
+        assertThat(after.values.map { it.lastSeenMillis }).containsExactly(2L, 2L)
+        // Stamped as seen, so a later refresh that leaves them out still deletes them.
+        refreshInBatches(sourceId, listOf(channel(sourceId, "b", "Renamed")), syncStamp = 3)
+        assertThat(channels.forSource(sourceId).map { it.streamId }).containsExactly("b")
+    }
+
     private fun movie(sourceId: Long, streamId: String, name: String = "Film $streamId", cast: String? = null) = Movie(
         sourceId = sourceId,
         streamId = streamId,
