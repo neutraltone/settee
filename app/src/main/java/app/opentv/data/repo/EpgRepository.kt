@@ -89,12 +89,23 @@ class EpgRepository(
     private val channelDao: ChannelDao,
     private val sourceDao: SourceDao,
     private val api: XtreamApi,
-    private val http: OkHttpClient,
+    http: OkHttpClient,
     /** Words a feed that failed: its last result is shown in Guide settings. */
     private val wording: ErrorWording,
     private val selfEnabledGuide: SelfEnabledGuide,
     private val dispatchers: AppDispatchers = AppDispatchers(),
 ) {
+
+    /**
+     * [http] with no call timeout, its read timeout kept. A call's timeout runs until its body is
+     * closed, and a guide is parsed and written while its body is open, so on a Fire TV Stick a big
+     * provider's guide (half a million programmes, about 1,000 a second) ran out of the catalogue
+     * client's five minutes partway through, every time (#747). Downloading to a file first would end
+     * the call sooner but costs the Stick's storage a whole uncompressed guide; a provider that stops
+     * sending is still caught by the read timeout. Built from [http], so its calls still count as
+     * network wait for the journeys.
+     */
+    private val guideHttp: OkHttpClient = http.newBuilder().callTimeout(0, TimeUnit.MILLISECONDS).build()
 
     /**
      * What the guide keeps in [app.opentv.core.AppSettings] so it outlives the process. Named for its
@@ -357,6 +368,9 @@ class EpgRepository(
         private val guideChanged: Boolean,
         private val progressDone: () -> Unit,
     ) {
+        /** Whether a feed the viewer asked for failed, as a refresh's guide phase logs it (#747). */
+        val anyFailed: Boolean get() = failures.isNotEmpty()
+
         /** Matches the guide to the channels where either changed, and says how the pass went. */
         suspend fun match(): SyncSummary = withContext(dispatchers.io) {
             // Matching reads and cleans every channel's name, so it's skipped when neither side has
@@ -634,10 +648,10 @@ class EpgRepository(
      */
     private suspend fun openFeedStream(address: GuideAddress, onProgress: (Float) -> Unit): InputStream {
         val body: ResponseBody = when (address) {
-            is GuideAddress.Provider -> api.openEpg(address.source, address.url)
+            is GuideAddress.Provider -> api.openEpg(address.source, address.url, guideHttp)
             is GuideAddress.Plain -> {
                 val url = address.url.toHttpUrlOrNull() ?: throw GuideAddressException()
-                val response = http.newCall(Request.Builder().url(url).build()).execute()
+                val response = guideHttp.newCall(Request.Builder().url(url).build()).execute()
                 if (!response.isSuccessful) {
                     response.close()
                     throw GuideDownloadException(response.code)

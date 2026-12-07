@@ -24,6 +24,7 @@ import json
 import random
 import socket
 import sys
+import zlib
 from xml.sax.saxutils import escape, quoteattr
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -392,6 +393,15 @@ def account(username, password):
     }
 
 
+def gzip_pieces(pieces):
+    """[pieces] as one gzip stream, compressed as they come rather than all at once."""
+    compressor = zlib.compressobj(wbits=31)  # 31: the gzip header and trailer
+    for piece in pieces:
+        if compressed := compressor.compress(piece):
+            yield compressed
+    yield compressor.flush()
+
+
 class Handler(BaseHTTPRequestHandler):
     args = None
     verbose = False
@@ -404,7 +414,10 @@ class Handler(BaseHTTPRequestHandler):
             if username != USERNAME or password != PASSWORD:
                 self.send_error(401)
                 return
-            self.stream(self.catalogue.xmltv(), "application/xml")
+            # Real providers gzip their guide when asked (about 10:1), and OkHttp asks: sent plain,
+            # the Stick's wifi, not its parsing, would decide how long the guide takes.
+            gzipped = "gzip" in self.headers.get("Accept-Encoding", "")
+            self.stream(self.catalogue.xmltv(), "application/xml", gzipped=gzipped)
             return
         parts = url.path.strip("/").split("/")
         if len(parts) == 4 and parts[0] in ("live", "movie", "series"):
@@ -443,13 +456,17 @@ class Handler(BaseHTTPRequestHandler):
     def catalogue(self):
         return Catalogue(self.args)
 
-    def stream(self, pieces, content_type="application/json"):
+    def stream(self, pieces, content_type="application/json", gzipped=False):
         """Sends a reply as it's generated: no length, so the connection closing ends it (HTTP/1.0)."""
         self.send_response(200)
         self.send_header("Content-Type", content_type)
+        if gzipped:
+            self.send_header("Content-Encoding", "gzip")
         self.end_headers()
         if self.command == "HEAD":
             return
+        if gzipped:
+            pieces = gzip_pieces(pieces)
         try:
             for piece in pieces:
                 self.wfile.write(piece)

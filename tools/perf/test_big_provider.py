@@ -1,6 +1,7 @@
 """Asks the made-up big provider for what Settee asks an Xtream panel, over HTTP, at a small size."""
 
 import contextlib
+import gzip
 import json
 import os
 import sys
@@ -244,6 +245,23 @@ class Guide(unittest.TestCase):
             for before, after in zip(programmes, programmes[1:]):
                 self.assertEqual(before.get("stop"), after.get("start"))
             self.assertTrue(all(p.findtext("title") for p in programmes))
+
+    def test_the_guide_comes_gzipped_when_asked_for_as_real_providers_send_it(self):
+        url = "/xmltv.php?username=u&password=p"
+        with serving(*SMALL) as base:
+            plain = fetch(base + url)
+            asked = urllib.request.Request(base + url, headers={"Accept-Encoding": "gzip"})
+            with urllib.request.urlopen(asked, timeout=30) as reply:
+                encoding, body = reply.headers.get("Content-Encoding"), reply.read()
+        self.assertEqual(encoding, "gzip")
+        self.assertLess(len(body), len(plain))
+        self.assertEqual(gzip.decompress(body), plain)
+
+    def test_the_guide_comes_plain_when_gzip_isnt_asked_for(self):
+        with serving(*SMALL) as base:
+            with urllib.request.urlopen(f"{base}/xmltv.php?username=u&password=p", timeout=30) as reply:
+                self.assertIsNone(reply.headers.get("Content-Encoding"))
+                self.assertTrue(reply.read().startswith(b"<?xml"))
 
 
 class Streams(unittest.TestCase):

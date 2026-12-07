@@ -618,7 +618,7 @@ class CatalogueRefresh(
             try {
                 marking(guideBuilds, { copy(refreshingGuide = it, guideProgress = if (it) guideProgress else null) }) {
                     val skip = runningSince.takeIf { force && it > 0 }
-                    val written = phase(Phase.GUIDE, timed, begun = guideBegun) {
+                    val written = phase(Phase.GUIDE, timed, begun = guideBegun, failed = { it.anyFailed }) {
                         guide.writeGuides(now, force, skipFetchedSince = skip) { done ->
                             _state.update { it.copy(guideProgress = done.share) }
                             progress(done)
