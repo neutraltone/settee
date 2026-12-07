@@ -12,6 +12,8 @@ package app.opentv.data.repo
  */
 enum class HomeRowKind(val key: String) {
     CONTINUE_WATCHING("cw"),
+    TRENDING_SHOWS("trendingShows"),
+    TRENDING_MOVIES("trendingMovies"),
     BECAUSE_YOU_WATCHED("because"),
     RECENT_SHOWS("recentShows"),
     RECENT_MOVIES("recentMovies"),
@@ -56,10 +58,18 @@ data class HomeArrangement(val rows: List<HomeRowKind>, val hidden: Set<HomeRowK
         private const val OFF = "off"
         private const val HIDDEN = "-"
 
+        /** Rows added since Home could be arranged that a stored arrangement gains above Because you watched. */
+        private val ABOVE_BECAUSE = listOf(HomeRowKind.TRENDING_SHOWS, HomeRowKind.TRENDING_MOVIES)
+
         /**
          * Reads a stored arrangement. A row this release knows that the stored one doesn't, added since
          * it was written, goes at the end, shown; a stored row this release doesn't know is dropped.
          * Anything unreadable is the usual arrangement rather than an error on Home.
+         *
+         * The Trending rows are the exception: at the end, a Profile that arranged Home before them would
+         * never scroll down to them, so they go just above Because you watched, where a new Profile has
+         * them. Without Because you watched stored, they go at the end just before it, as [HomeRowKind]'s
+         * order already puts them.
          */
         internal fun decode(value: String?): HomeArrangement {
             val parts = value?.split(';', limit = 2)?.takeIf { it.size == 2 }
@@ -72,7 +82,9 @@ data class HomeArrangement(val rows: List<HomeRowKind>, val hidden: Set<HomeRowK
             val stored = parts[1].split(',').filter { it.isNotBlank() }.mapNotNull { entry ->
                 HomeRowKind.byKey(entry.removePrefix(HIDDEN))?.let { it to entry.startsWith(HIDDEN) }
             }.distinctBy { it.first }
-            val rows = stored.map { it.first }
+            val rows = stored.map { it.first }.toMutableList()
+            val because = rows.indexOf(HomeRowKind.BECAUSE_YOU_WATCHED)
+            if (because >= 0) rows.addAll(because, ABOVE_BECAUSE.filterNot { it in rows })
             return HomeArrangement(
                 rows = rows + HomeRowKind.entries.filterNot { it in rows },
                 hidden = stored.filter { it.second }.map { it.first }.toSet(),

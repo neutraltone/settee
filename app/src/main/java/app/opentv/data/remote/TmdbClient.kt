@@ -214,13 +214,19 @@ class TmdbClient(
     }
 
     /**
-     * The answer to [url], asked as [operation]; null for a 404, which is TMDB saying there's nothing.
-     * Throws if TMDB didn't answer, reporting it when the failure is Settee's own (a refused key, a
-     * search's 404, a reply it couldn't read).
+     * The answer to [url], asked as [operation]; null for a look-up's 404, which is TMDB saying there's
+     * nothing. Throws if TMDB didn't answer, reporting it when the failure is Settee's own (a refused
+     * key, a search's or trending's 404, a reply it couldn't read).
      */
     private fun fetch(url: HttpUrl, key: Credential, operation: Operation): JsonElement? =
         http.newCall(authorised(url, key)).execute().use { response ->
             when {
+                // Trending's address always exists, so its 404 is TMDB not answering, and a failure:
+                // as nothing, it would end the pages early and a short list would replace the saved one.
+                response.code == HTTP_NOT_FOUND && operation == Operation.TRENDING -> {
+                    ServiceFailure.ofStatus(Service.TMDB, operation, response.code)?.let(reportFailure)
+                    throw IOException("TMDB answered ${response.code}")
+                }
                 // A search answers no match with an empty list, so its 404 can only be Settee asking
                 // wrongly. A look-up by id answers 404 for a title TMDB doesn't know, and for an address
                 // it doesn't have alike: no telling them apart, so that 404 is never reported.
@@ -259,6 +265,35 @@ class TmdbClient(
 internal val TMDB_BASE: HttpUrl = "https://api.themoviedb.org/3".toHttpUrl()
 internal const val TMDB_IMG_POSTER = "https://image.tmdb.org/t/p/w500"
 internal const val TMDB_IMG_BACKDROP = "https://image.tmdb.org/t/p/w1280"
+
+/**
+ * The TMDB ids of this week's trending films ([isMovie]) or shows, worldwide, most trending first:
+ * TMDB's first [TRENDING_PAGES] pages, its top 100. Null with no key. A failure when any page didn't
+ * come, so a half-read list never stands in for the whole one kept from before.
+ */
+fun TmdbClient.trendingIds(isMovie: Boolean): Result<List<String>?> = lookUp(none = null) { read ->
+    val ids = LinkedHashSet<String>()
+    var page = 1
+    var more = true
+    while (more && page <= TRENDING_PAGES) {
+        val url = TMDB_BASE.newBuilder()
+            .addPathSegment("trending")
+            .addPathSegment(if (isMovie) "movie" else "tv")
+            .addPathSegment("week")
+            .addQueryParameter("page", page.toString())
+            .build()
+        val o = read(url, Operation.TRENDING)?.jsonObject
+        val results = o?.get("results")?.jsonArray.orEmpty()
+        results.mapNotNullTo(ids) { knownTmdbId(it.jsonObject["id"]?.jsonPrimitive?.contentOrNull) }
+        val pages = o?.get("total_pages")?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
+        more = results.isNotEmpty() && page < pages
+        page++
+    }
+    ids.toList()
+}
+
+/** TMDB's trending lists come 20 a page: five is its top 100. */
+private const val TRENDING_PAGES = 5
 
 /** Finds the best-matching TMDB id, retrying without the year filter if a year search comes back empty. */
 private fun searchId(title: TmdbTitle, read: (HttpUrl, Operation) -> JsonElement?): String? {

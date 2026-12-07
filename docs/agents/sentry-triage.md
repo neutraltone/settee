@@ -109,7 +109,7 @@ Settee keeps only an allow-list of fields before a report leaves the device:
   `app/src/main/java/app/opentv/core/CrashScrubbing.kt`):
   - `screen`: the navigation route that was open (`main` covers every tab). Nameable.
   - Service failures: `service` (`opensubtitles`, `tmdb`, `introdb` or `update-check`), `operation`
-    (`sign-in`, `account`, `search`, `download`, `details`, `timings` or `latest-release`) and
+    (`sign-in`, `account`, `search`, `download`, `details`, `trending`, `timings` or `latest-release`) and
     `status` (`http-400`, `http-401`, `http-403`, `http-404`, `http-410` or `unreadable-reply`). All nameable.
   - Slow Journeys: `journey` (`cold-start`, `open-movies`, `open-shows`, `catalogue-refresh` or
     `playback-start`), `own-ms` (Settee's own time) and `network-ms` (time waiting on the network),
