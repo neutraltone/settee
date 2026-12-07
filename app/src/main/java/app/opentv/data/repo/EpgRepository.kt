@@ -35,7 +35,11 @@ import java.io.InputStream
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.SendChannel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -543,46 +547,13 @@ class EpgRepository(
         onProgress: (Float) -> Unit,
         counted: () -> Unit,
     ): FeedResult {
-        val batch = ArrayList<Programme>(BATCH_SIZE)
         val aliases = ArrayList<EpgChannelAlias>(256)
-        var written = 0
         // One per channel, not per programme: a week of a national guide is hundreds of thousands.
         val spans = HashMap<String, GuideSpan>()
 
         return try {
             openFeedStream(address, onProgress).use { stream ->
-                val stats = XmltvParser.parse(
-                    input = stream,
-                    feedId = feed.id,
-                    onChannelAlias = { id, displayName ->
-                        aliases += EpgChannelAlias(
-                            feedId = feed.id,
-                            epgId = id,
-                            displayName = displayName ?: id,
-                            normalizedKey = ChannelNameNormalizer.normalize(displayName ?: id).groupKey,
-                        )
-                    },
-                    onProgramme = { programme ->
-                        counted()
-                        // Skip anything that finished before the retention cut-off; no point
-                        // writing rows we are about to prune.
-                        if (programme.endUtcMillis >= nowUtcMillis - RETENTION_PAST_MILLIS) {
-                            spans.getOrPut(programme.epgChannelId) {
-                                GuideSpan(programme.startUtcMillis, programme.endUtcMillis)
-                            }.widen(programme.startUtcMillis, programme.endUtcMillis)
-                            batch += programme
-                            if (batch.size >= BATCH_SIZE) {
-                                programmeDao.insertOrReplace(batch)
-                                written += batch.size
-                                batch.clear()
-                            }
-                        }
-                    },
-                )
-                if (batch.isNotEmpty()) {
-                    programmeDao.insertOrReplace(batch)
-                    written += batch.size
-                }
+                val (stats, written) = writeWhileParsing(stream, feed, nowUtcMillis, aliases, spans, counted)
                 saveAliases(aliases)
 
                 if (written == 0 && stats.programmeCount == 0) {
@@ -609,6 +580,90 @@ class EpgRepository(
             }
             failure(feed, e)
         }
+    }
+
+    /**
+     * Parses [stream] into the guide, returning what the parse counted and how many programmes were
+     * written.
+     */
+    @Suppress("LongParameterList")
+    private suspend fun writeWhileParsing(
+        stream: InputStream,
+        feed: EpgFeed,
+        nowUtcMillis: Long,
+        aliases: MutableList<EpgChannelAlias>,
+        spans: MutableMap<String, GuideSpan>,
+        counted: () -> Unit,
+    ): Pair<XmltvParser.Stats, Int> = coroutineScope {
+        var written = 0
+        // Parsing and writing overlap (#749): with both on one coroutine the parse stopped
+        // for every insert, and a big guide ran on about one core. The queue is small so a
+        // slow database holds the download back rather than filling the heap; each batch is
+        // still its own transaction, so a cut-off guide keeps every batch that reached it.
+        val batches = Channel<List<Programme>>(QUEUED_BATCHES)
+        val writer = launch {
+            for (rows in batches) {
+                programmeDao.insertOrReplace(rows)
+                written += rows.size
+            }
+        }
+        val stats = try {
+            parseInto(stream, feed, nowUtcMillis, aliases, spans, batches, counted)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // What was parsed before the break is still written, as it was before the
+            // writes moved to their own coroutine; only then does the failure count.
+            batches.close()
+            writer.join()
+            throw e
+        }
+        batches.close()
+        writer.join()
+        stats to written
+    }
+
+    /** Parses [stream], sending its programmes to [batches] [BATCH_SIZE] at a time and collecting its channels. */
+    @Suppress("LongParameterList")
+    private suspend fun parseInto(
+        stream: InputStream,
+        feed: EpgFeed,
+        nowUtcMillis: Long,
+        aliases: MutableList<EpgChannelAlias>,
+        spans: MutableMap<String, GuideSpan>,
+        batches: SendChannel<List<Programme>>,
+        counted: () -> Unit,
+    ): XmltvParser.Stats {
+        var batch = ArrayList<Programme>(BATCH_SIZE)
+        val stats = XmltvParser.parse(
+            input = stream,
+            feedId = feed.id,
+            onChannelAlias = { id, displayName ->
+                aliases += EpgChannelAlias(
+                    feedId = feed.id,
+                    epgId = id,
+                    displayName = displayName ?: id,
+                    normalizedKey = ChannelNameNormalizer.normalize(displayName ?: id).groupKey,
+                )
+            },
+            onProgramme = { programme ->
+                counted()
+                // Skip anything that finished before the retention cut-off; no point
+                // writing rows we are about to prune.
+                if (programme.endUtcMillis >= nowUtcMillis - RETENTION_PAST_MILLIS) {
+                    spans.getOrPut(programme.epgChannelId) {
+                        GuideSpan(programme.startUtcMillis, programme.endUtcMillis)
+                    }.widen(programme.startUtcMillis, programme.endUtcMillis)
+                    batch += programme
+                    if (batch.size >= BATCH_SIZE) {
+                        batches.send(batch)
+                        batch = ArrayList(BATCH_SIZE)
+                    }
+                }
+            },
+        )
+        if (batch.isNotEmpty()) batches.send(batch)
+        return stats
     }
 
     private suspend fun saveAliases(aliases: List<EpgChannelAlias>) {
@@ -788,6 +843,9 @@ class EpgRepository(
 
         /** Writes per transaction. Large enough to be fast, small enough not to hold WAL open. */
         const val BATCH_SIZE = 500
+
+        /** Parsed batches waiting for the writer: enough to keep it busy, not enough to matter to the heap. */
+        private const val QUEUED_BATCHES = 2
 
         /** Keep finished programmes for a day so "what was on" still works. */
         val RETENTION_PAST_MILLIS: Long = TimeUnit.DAYS.toMillis(1)

@@ -9,8 +9,6 @@ import android.util.Xml
 import app.opentv.data.model.Programme
 import java.io.IOException
 import java.io.InputStream
-import java.util.Calendar
-import java.util.TimeZone
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 
@@ -221,54 +219,86 @@ object XmltvParser {
      * value is interpreted as UTC — guessing the device's zone instead is what silently
      * shifts guides for users who travel or run a VPN.
      */
+    @Suppress("MagicNumber") // the XMLTV layout's field widths and positions, and the calendar's own
     fun parseXmltvTime(raw: String?): Long? {
-        if (raw.isNullOrBlank()) return null
-        val trimmed = raw.trim()
+        // Read in place, with no substrings and no Calendar: a big provider's week of guide is millions
+        // of these, and a Calendar for each was over a fifth of the parse (#749).
+        val text = raw.orEmpty()
+        var at = 0
+        while (at < text.length && text[at].isWhitespace()) at++
+        val first = at
+        while (at < text.length && text[at] in '0'..'9') at++
+        val digitCount = at - first
+        while (at < text.length && text[at].isWhitespace()) at++
 
-        val digits = trimmed.takeWhile { it.isDigit() }
-        if (digits.length < 8) return null
-
-        val remainder = trimmed.drop(digits.length).trim()
-        val offsetMinutes = parseOffset(remainder) ?: 0
-
-        return try {
-            val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-                clear()
-                set(Calendar.YEAR, digits.substring(0, 4).toInt())
-                set(Calendar.MONTH, digits.substring(4, 6).toInt() - 1)
-                set(Calendar.DAY_OF_MONTH, digits.substring(6, 8).toInt())
-                set(Calendar.HOUR_OF_DAY, digits.segmentOrZero(8))
-                set(Calendar.MINUTE, digits.segmentOrZero(10))
-                set(Calendar.SECOND, digits.segmentOrZero(12))
-            }
-            calendar.timeInMillis - offsetMinutes * 60_000L
-        } catch (_: NumberFormatException) {
+        return if (digitCount < 8) {
             null
-        } catch (_: IndexOutOfBoundsException) {
-            null
+        } else {
+            val year = text.number(first, 4)
+            val month = text.number(first + 4, 2)
+            val day = text.number(first + 6, 2)
+            val hour = if (digitCount >= 10) text.number(first + 8, 2) else 0
+            val minute = if (digitCount >= 12) text.number(first + 10, 2) else 0
+            val second = if (digitCount >= 14) text.number(first + 12, 2) else 0
+
+            // Out-of-range months and days roll over, as Calendar's lenient fields always did.
+            val months = year * 12L + (month - 1)
+            val firstOfMonth = daysFromCivil(Math.floorDiv(months, 12L), Math.floorMod(months, 12L).toInt() + 1)
+            val seconds = (firstOfMonth + day - 1) * SECONDS_PER_DAY + hour * 3_600L + minute * 60L + second
+            (seconds - text.offsetAt(at) * 60L) * 1_000L
         }
     }
 
-    private fun String.segmentOrZero(from: Int): Int =
-        if (length >= from + 2) substring(from, from + 2).toIntOrNull() ?: 0 else 0
+    private fun String.number(from: Int, count: Int): Int {
+        var value = 0
+        for (i in from until from + count) value = value * 10 + (this[i] - '0')
+        return value
+    }
 
-    /** `+0100` / `-0530` / `+01:00` / `UTC` / `Z` / empty. Returns minutes east of UTC. */
-    private fun parseOffset(raw: String): Int? {
-        if (raw.isEmpty()) return null
-        if (raw.equals("Z", true) || raw.equals("UTC", true) || raw.equals("GMT", true)) return 0
-
-        val sign = when (raw.first()) {
+    /**
+     * Minutes east of UTC from a `+0100` / `-0530` / `+01:00` offset starting at [at]. Anything else,
+     * `Z` and `UTC` included, or nothing at all, is zero.
+     */
+    @Suppress("MagicNumber")
+    private fun String.offsetAt(at: Int): Int {
+        val sign = when (getOrNull(at)) {
             '+' -> 1
             '-' -> -1
-            else -> return null
+            else -> 0
         }
-        val body = raw.drop(1).replace(":", "")
-        if (body.length < 4) return null
-        val hours = body.substring(0, 2).toIntOrNull() ?: return null
-        val minutes = body.substring(2, 4).toIntOrNull() ?: return null
-        return sign * (hours * 60 + minutes)
+        var value = 0
+        var read = 0
+        var i = at + 1
+        while (sign != 0 && read < OFFSET_DIGITS && i < length) {
+            val c = this[i++]
+            when (c) {
+                ':' -> Unit
+                in '0'..'9' -> {
+                    value = value * 10 + (c - '0')
+                    read++
+                }
+                else -> i = length
+            }
+        }
+        return if (read == OFFSET_DIGITS) sign * (value / 100 * 60 + value % 100) else 0
     }
 
+    /**
+     * Days from 1970-01-01 to the first of [month] in [year], proleptic Gregorian (Howard Hinnant's
+     * days_from_civil).
+     */
+    @Suppress("MagicNumber")
+    private fun daysFromCivil(year: Long, month: Int): Long {
+        val y = if (month <= 2) year - 1 else year
+        val era = Math.floorDiv(y, 400L)
+        val yearOfEra = y - era * 400
+        val dayOfYear = (153 * (if (month > 2) month - 3 else month + 9) + 2) / 5
+        val dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        return era * 146_097 + dayOfEra - 719_468
+    }
+
+    private const val OFFSET_DIGITS = 4
+    private const val SECONDS_PER_DAY = 86_400L
     private const val DEFAULT_DURATION_MILLIS = 30 * 60 * 1000L
     private const val UNTITLED = "No information"
 }

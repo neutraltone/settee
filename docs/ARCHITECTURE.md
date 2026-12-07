@@ -105,7 +105,11 @@ address's reason.
 
 `XmltvParser` streams via `XmlPullParser` and emits programmes to a callback. A week of guide
 data for a large provider is comfortably 150 MB of XML; nothing about that fits in the heap of
-a cheap TV stick, and `String`-based parsing is an OOM waiting to happen.
+a cheap TV stick, and `String`-based parsing is an OOM waiting to happen. The parse and the
+database writes run side by side (#749): the parser hands 500-row batches through a small bounded
+queue to a writer coroutine, each batch its own transaction, so neither waits on the other and a
+slow database holds the download back instead of filling the heap. A guide cut off part way still
+gets every batch parsed before the break written, then reports the failure.
 
 **Guide parsing is deliberately lenient about entities, and only about entities** (#347). Scraped
 guides carry bare `&`s and HTML entities (`&nbsp;`, `&eacute;`) that strict XML stops at, every
@@ -120,7 +124,10 @@ channel aliases read before the failure are still saved, like the programmes alr
 
 **Times are stored as UTC epoch millis, always.** `XmltvParser.parseXmltvTime` normalises the
 `+0100`-style offsets that XMLTV uses, treats a missing offset as UTC rather than guessing the
-device zone, and converts to local time only at draw time. `XmltvTimeTest` changes the JVM's
+device zone, and converts to local time only at draw time. It works the time out with arithmetic
+(days from the civil date, digits read in place), not a `Calendar` per timestamp, which was over a
+fifth of a big guide's parse (#749); `XmltvTimeArithmeticTest` holds it to `Calendar` over many
+generated times. `XmltvTimeTest` changes the JVM's
 default zone between assertions specifically to catch the "works on my machine, an hour out on
 yours" bug.
 
