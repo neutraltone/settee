@@ -47,7 +47,7 @@ androidxTestRunner = "1.7.0"
 # replay, which Settee never uses.
 sentry = "8.66.0"
 # Only uploads each release's R8 mapping (#577); everything else it can do is off in app/build.gradle.kts.
-sentryGradle = "6.27.0"
+sentryGradle = "6.28.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

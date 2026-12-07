@@ -111,6 +111,7 @@ fun MoviesScreen(
     val recommended by viewModel.recommendedMovies.collectAsState()
     val recommending by viewModel.recommendingMovies.collectAsState()
     val recentlyAdded = viewModel.recentlyAddedMovies.collectAsState().value
+    val trending by viewModel.trendingMovies.collectAsState()
     val genreRows by viewModel.movieGenreRows.collectAsState()
     val vodLoading by viewModel.vodLoading.collectAsState()
     val loadFailure = viewModel.moviesLoadFailure.collectAsState().value
@@ -127,6 +128,7 @@ fun MoviesScreen(
     }
 
     val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, listOf(recommended, genreRows))
+        .holdingTrending(expected, trending)
     val categories by viewModel.movieCategories.collectAsState()
     // null is For you, else a category's browseKey. Saved, since opening a title disposes this screen
     // and Back should land on the category it was opened from.
@@ -177,6 +179,7 @@ fun MoviesScreen(
             recommending,
             loading,
             onFirstRowDrawn = { journeys.end(Journey.OPEN_MOVIES) },
+            trending = trending.orEmpty(),
         )
     }
 }
@@ -199,6 +202,7 @@ fun SeriesScreen(
     val recommended by viewModel.recommendedSeries.collectAsState()
     val recommending by viewModel.recommendingSeries.collectAsState()
     val recentlyAdded = viewModel.recentlyAddedSeries.collectAsState().value
+    val trending by viewModel.trendingSeries.collectAsState()
     val genreRows by viewModel.seriesGenreRows.collectAsState()
     val vodLoading by viewModel.vodLoading.collectAsState()
     val loadFailure = viewModel.showsLoadFailure.collectAsState().value
@@ -213,6 +217,7 @@ fun SeriesScreen(
     }
 
     val loading = ForYouLoading.of(expected, resume, favourites, recentlyAdded, listOf(recommended, genreRows))
+        .holdingTrending(expected, trending)
     val categories by viewModel.seriesCategories.collectAsState()
     // null is For you, else a category's browseKey. Saved, since opening a title disposes this screen
     // and Back should land on the category it was opened from.
@@ -263,6 +268,7 @@ fun SeriesScreen(
             recommending,
             loading,
             onFirstRowDrawn = { journeys.end(Journey.OPEN_SHOWS) },
+            trending = trending.orEmpty(),
         )
     }
 }
@@ -281,11 +287,14 @@ internal fun ScreenFrameScope.MovieShelves(
     recommending: Boolean = false,
     loading: ForYouLoading = ForYouLoading.NONE,
     onFirstRowDrawn: () -> Unit = {},
+    /** This week's Trending, matched to the Providers' titles; empty for no row. */
+    trending: List<Movie> = emptyList(),
 ) {
     val held = rememberHeldRow(recommended)
     val badges = LocalCoverBadges.current
     val rows = listOf(
         TitleRow("fav", stringResource(R.string.vod_favourites), favourites, pending = loading.favourites),
+        TitleRow("trending", stringResource(R.string.vod_trending), trending, pending = loading.trending),
         TitleRow("rec", stringResource(R.string.vod_recommended), held.titles, held.modifier, recommending),
         TitleRow("recent", stringResource(R.string.vod_recently_added), recentlyAdded, pending = loading.recentlyAdded),
     ) + genreRows.map { TitleRow("g:${it.genre}", it.genre, it.items) }
@@ -316,11 +325,14 @@ internal fun ScreenFrameScope.SeriesShelves(
     recommending: Boolean = false,
     loading: ForYouLoading = ForYouLoading.NONE,
     onFirstRowDrawn: () -> Unit = {},
+    /** This week's Trending, matched to the Providers' titles; empty for no row. */
+    trending: List<Series> = emptyList(),
 ) {
     val held = rememberHeldRow(recommended)
     val badges = LocalCoverBadges.current
     val rows = listOf(
         TitleRow("fav", stringResource(R.string.vod_favourites), favourites, pending = loading.favourites),
+        TitleRow("trending", stringResource(R.string.vod_trending), trending, pending = loading.trending),
         TitleRow("rec", stringResource(R.string.vod_recommended), held.titles, held.modifier, recommending),
         TitleRow("recent", stringResource(R.string.vod_recently_added), recentlyAdded, pending = loading.recentlyAdded),
     ) + genreRows.map { TitleRow("g:${it.genre}", it.genre, it.items) }
@@ -369,14 +381,22 @@ internal data class ForYouLoading(
     val known: Boolean,
     /** Whether a row with cards in it has come. */
     val anyCards: Boolean = false,
+    /** Trending, while a saved list long enough for a row is matched to the Providers' titles. */
+    val trending: Boolean = false,
 ) {
     /** What Movies or Shows draws: nothing until the checks are back (a moment), then rows or why there are none. */
     val shown: ForYouShown
         get() = when {
             !known -> ForYouShown.WAITING
-            continueWatching || favourites || recentlyAdded || anyCards -> ForYouShown.ROWS
+            continueWatching || favourites || recentlyAdded || trending || anyCards -> ForYouShown.ROWS
             else -> ForYouShown.EMPTY
         }
+
+    /** As this, holding Trending's place while [expected] says there'll be a row and [trending] hasn't come. */
+    fun holdingTrending(expected: ExpectedRows?, trending: List<*>?) = copy(
+        trending = expected?.trending == true && trending == null,
+        anyCards = anyCards || !trending.isNullOrEmpty(),
+    )
 
     companion object {
         val NONE = ForYouLoading(continueWatching = false, favourites = false, recentlyAdded = false, known = true)
