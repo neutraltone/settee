@@ -38,9 +38,10 @@ class JourneyTimer(
 ) {
     /**
      * The journeys timed, by the [tag] events name them with, each with its threshold for Settee's own
-     * time: about 2–3× the stick's median in docs/PERFORMANCE.md, measured by `tools/perf/stick_baseline.py`.
-     * The one marked provisional is a cautious guess until the stick measures it, when it becomes 2–3×
-     * that median. ADR 0010's table lists the same numbers, and changes with them. [waitsOnStream]: whether a stream's calls and reads are this journey's wait.
+     * time: about 2–3× the stick's median in docs/PERFORMANCE.md, measured by
+     * `tools/perf/stick_baseline.py`. The one marked provisional is a cautious guess until the stick
+     * measures it, when it becomes 2–3× that median. ADR 0010's table lists the same numbers, and
+     * changes with them. [waitsOnStream]: whether a stream's calls and reads are this journey's wait.
      */
     enum class Journey(val tag: String, val thresholdMillis: Long, val waitsOnStream: Boolean = false) {
         /** Process start to Home's first row drawn with its cards (stick median 2.2 s, measured). */
