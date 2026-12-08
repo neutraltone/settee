@@ -282,14 +282,17 @@ class Stick:
         return found.group(1)
 
     def start(self, settle_s):
-        """Starts the app from stopped, on Home, and gives its process id."""
-        pid = self.shell(
-            f"am force-stop {self.package};sleep 2;am start -n {self.package}/app.opentv.MainActivity >/dev/null;"
-            f"sleep {settle_s};pidof {self.package}"
-        ).strip()
-        if not pid.isdigit():
-            sys.exit(f"{self.package} didn't start.")
-        return pid
+        """
+        Starts the app from stopped, on Home: its process id, or None and the log's kill lines for it if
+        it had gone by the end of settle_s. A 1 GB Stick's low-memory killer can take it while it starts.
+        """
+        lines = self.shell(
+            f"am force-stop {self.package};sleep 2;logcat -c;am start -n {self.package}/app.opentv.MainActivity >/dev/null;"
+            f"sleep {settle_s};pidof {self.package} || logcat -d -s ActivityManager:I | grep -F {self.package} | grep -i kill;true"
+        ).strip().splitlines()
+        if lines and lines[0].strip().isdigit():
+            return lines[0].strip(), []
+        return None, lines
 
     def describe(self):
         package = self.shell(f"dumpsys package {self.package}")
@@ -425,7 +428,7 @@ def measure_home(stick, args):
             if index:
                 cold_start(stick, args.settle_s)
             run[tab] = open_tab(stick, device, tab, keys, args.gap_ms, args.tab_settle_s)
-        runs.append(run)
+        runs.append(kept(run))
     return {
         "catalogue": args.catalogue,
         "commit": commit(),
@@ -446,17 +449,39 @@ def measure_home(stick, args):
     }
 
 
+def kept(run):
+    """Writes a finished run to stderr straight away, so a later run that crashes the script doesn't lose it."""
+    print(json.dumps(run), file=sys.stderr, flush=True)
+    return run
+
+
+def started(stick, args):
+    """Starts the app, up to start_attempts times: its process id, or None, and each failed start's kill lines."""
+    failed = []
+    for _ in range(args.start_attempts):
+        pid, killed = stick.start(args.settle_s)
+        if pid:
+            return pid, failed
+        failed.append(killed)
+    return None, failed
+
+
+def refresh_once(stick, args, device):
+    pid, failed = started(stick, args)
+    if not pid:
+        return {"started": False, "failed_starts": failed}
+    output = stick.shell(
+        f"logcat -c;{press_keys(device, args.keys, args.gap_ms)}"
+        f"{press(device, 'SELECT')}{CLOCK}cat /proc/{pid}/stat;{pause(args.gap_ms)}{press_keys(device, args.after_keys, args.gap_ms)}"
+    )
+    run = watch_refresh(stick, args, pid, sample(output, pid))
+    return {**run, "failed_starts": failed} if failed else run
+
+
 def measure_refresh(stick, args):
     device = stick.remote()
-    runs = []
-    for _ in range(args.runs):
-        pid = stick.start(args.settle_s)
-        output = stick.shell(
-            f"logcat -c;{press_keys(device, args.keys, args.gap_ms)}"
-            f"{press(device, 'SELECT')}{CLOCK}cat /proc/{pid}/stat;{pause(args.gap_ms)}{press_keys(device, args.after_keys, args.gap_ms)}"
-        )
-        runs.append(watch_refresh(stick, args, pid, sample(output, pid)))
-    names = list(dict.fromkeys(name for run in runs for name in run["phases"]))
+    runs = [kept(refresh_once(stick, args, device)) for _ in range(args.runs)]
+    names = list(dict.fromkeys(name for run in runs for name in run.get("phases", {})))
     return {
         "catalogue": args.catalogue,
         "commit": commit(),
@@ -465,8 +490,9 @@ def measure_refresh(stick, args):
         "quiet_s": args.quiet_s,
         "sample_s": args.sample_s,
         "runs": runs,
-        "phases": {name: phase_summary([run["phases"].get(name) for run in runs]) for name in names},
-        **{field: spread(run[field] for run in runs) for field in ("refresh_s", "busy_after_s", "cpu_s_refresh", "cpu_s_after")},
+        "phases": {name: phase_summary([run.get("phases", {}).get(name) for run in runs]) for name in names},
+        **{field: spread(run.get(field) for run in runs) for field in ("refresh_s", "busy_after_s", "cpu_s_refresh", "cpu_s_after")},
+        "failed_starts": sum(len(run.get("failed_starts", [])) for run in runs),
     }
 
 
@@ -538,6 +564,11 @@ went ok; outcomes counts how each run's went. Busy after is
 from then to the start of the first stretch of --quiet-s seconds (default 10) in which the app used less
 than --busy-below cores (default 0.1, a tenth of one core) between every two samples. series-rules and
 anything the matcher's writes set off, such as Home re-running its queries, fall in it.
+
+A Stick with 1 GB can kill the app while it starts. A start that finds it gone is tried again, up to
+--start-attempts, and the log's kill lines are kept in the run's failed_starts. Each run is written to
+stderr as one line of JSON as soon as it ends, so a run that crashes the script doesn't take the
+earlier ones with it.
 """
 
 
@@ -609,6 +640,7 @@ def parser():
     refresh.add_argument("--busy-below", type=float, default=0.1, help="cores: below this the app counts as quiet")
     refresh.add_argument("--quiet-s", type=int, default=10, help="how long it must stay quiet to count as done")
     refresh.add_argument("--timeout-s", type=int, default=1800, help="give up on a run after this long")
+    refresh.add_argument("--start-attempts", type=int, default=3, help="starts to try when Android kills the app while it starts")
     refresh.set_defaults(measure=measure_refresh)
 
     home = commands.add_parser(
