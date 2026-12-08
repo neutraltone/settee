@@ -107,6 +107,19 @@ Movies drew neither mark in one of the five runs, so its figures are from four. 
 
 **The guide is now the slowest phase by far,** about 8 of the refresh's 9 minutes, and it is the Stick's own work: the Mac serving it sends all 22 MB in 8.5 s, but the guide is unzipped and parsed as it streams, at about one core. That work happens inside the download, so `waited_ms` counts it and the guide's own time (9.6 s, the writes) understates it. Matching takes longer than before only because the whole guide now arrives.
 
+**#750 came out on these numbers.** It staged films and shows to disk, decoded, before their save's transaction, so SQLite's writer was free sooner; on the developer's machine it made the phase slower. A build of the same commit without it (`05e21f76`, not merged), 3 refreshes the same day on the same data, was quicker on the Stick too, and the guide and the time after the refresh were no better with it:
+
+| Median (range) | With #750 | Without |
+|---|---:|---:|
+| movies-and-shows, total | 44.6 s (38.5-46.6) | 37.0 s (34.6-39.1) |
+| movies-and-shows, own | 16.8 s (15.9-16.9) | 14.8 s (14.4-15.6) |
+| guide, total | 482.2 s (477.1-498.9) | 482.7 s (468.5-492.3) |
+| catalogue-refresh, own | 38.6 s (36.8-39.9) | 36.5 s (35.3-37.5) |
+| CPU in the refresh | 425 s (425-436) | 415 s (404-423) |
+| busy after | 0 s (0-40.7) | 0 s (0-1.4) |
+
+The tables above are with #750; what merged is without it, so its movies-and-shows phase is nearer the right-hand column.
+
 **#697's check:** after a cold start, opening a film from Movies, playing it (the made-up provider's stream can't be played, so it stopped at error P6), marking it watched on its details page and going Back, Movies had its rows filled and rebuilt within a second, and logcat had no `CursorWindow: Window is full` warnings.
 
 ## What stands out

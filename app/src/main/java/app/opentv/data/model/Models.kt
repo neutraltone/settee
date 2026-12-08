@@ -430,8 +430,6 @@ data class GuideProgramme(
     }
 }
 
-// Serializable so a list can be staged on disk, decoded, before the transaction that saves it.
-@Serializable
 @Entity(
     tableName = "movies",
     indices = [
@@ -514,8 +512,6 @@ data class Movie(
     val lastSeenMillis: Long = 0,
 )
 
-// Serializable so a list can be staged on disk, decoded, before the transaction that saves it.
-@Serializable
 @Entity(
     tableName = "series",
     indices = [

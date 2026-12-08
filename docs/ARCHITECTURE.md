@@ -605,9 +605,10 @@ does `ChannelDao.replaceCatalogue` open the transaction, merge the staged batche
 stale channels after the last. Decoding a 60,000-channel list inside the transaction held SQLite's
 writer the whole time, and playback-position and guide writes queued behind it. A reply cut off
 partway throws while staging, so nothing is saved, and the staged file is deleted on success and on
-failure alike. Films and shows are staged the same way (`StagedTitles`' `staged`) before `MovieDao.save`
-and `SeriesDao.save` open theirs (#750): decoded inside it, a big provider's 40,000 films held the
-writer for the length of the decode.
+failure alike. Films and shows are still decoded inside their transaction: staging them the same
+way was tried (#750) and measured slower on the Stick, 37.0 s against 44.6 s for the phase on a big
+provider, with the guide and the time after a refresh no better for the writer being free sooner
+(docs/PERFORMANCE.md).
 
 Similarly, `syncXtream` treats VOD as optional: plenty of accounts are live-TV only, and a 404
 on `get_vod_streams` must never cost the user their channel list.

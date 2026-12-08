@@ -15,14 +15,11 @@ import app.opentv.data.db.EpgChannelAliasDao
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.db.ProgrammeDao
 import app.opentv.data.model.EpgChannelAlias
-import app.opentv.data.model.Movie
 import app.opentv.data.model.Programme
-import app.opentv.data.model.Series
 import app.opentv.data.remote.XtreamApi
 import app.opentv.data.repo.CatalogRepository
 import app.opentv.data.repo.EpgRepository
 import app.opentv.data.repo.save
-import app.opentv.data.repo.staged
 import com.google.common.truth.Truth.assertThat
 import java.time.Instant
 import java.time.ZoneOffset
@@ -81,29 +78,16 @@ class RefreshBenchmark {
         serve("get_vod_streams", GeneratedList(FILMS, ::film))
         serve("get_series", GeneratedList(SHOWS, ::show))
         val api = XtreamApi(panel.http, files.newFolder("downloads"))
-        val staging = files.newFolder("staging")
-
-        // How long the saves held SQLite's writer, which other writes queue behind (#750).
-        var held = 0L
-        suspend fun <R> holding(save: suspend () -> R): R {
-            val started = System.nanoTime()
-            return save().also { held += System.nanoTime() - started }
-        }
 
         suspend fun refresh(now: Long) {
-            held = 0
-            val films = api.movies(PANEL_SOURCE).use { it.staged(staging, Movie.serializer()) }
-                .use { holding { db.movies().save(PANEL_SOURCE.id, it, now = now) } }
-            val shows = api.series(PANEL_SOURCE).use { it.staged(staging, Series.serializer()) }
-                .use { holding { db.series().save(PANEL_SOURCE.id, it, now = now) } }
+            val films = api.movies(PANEL_SOURCE).use { db.movies().save(PANEL_SOURCE.id, it, now = now) }
+            val shows = api.series(PANEL_SOURCE).use { db.series().save(PANEL_SOURCE.id, it, now = now) }
             assertThat(films.count).isEqualTo(FILMS)
             assertThat(shows.count).isEqualTo(SHOWS)
         }
 
         report("films and shows, first refresh") { refresh(NOW) }
-        reportMillis("films and shows, first, writer held", held / 1_000_000)
         report("films and shows, unchanged refresh") { refresh(NOW + HOUR) }
-        reportMillis("films and shows, unchanged, writer held", held / 1_000_000)
     }
 
     @Test
@@ -165,11 +149,9 @@ class RefreshBenchmark {
     private suspend fun report(label: String, block: suspend () -> Unit) {
         val started = System.nanoTime()
         block()
-        reportMillis(label, (System.nanoTime() - started) / 1_000_000)
-    }
-
-    private fun reportMillis(label: String, millis: Long) =
+        val millis = (System.nanoTime() - started) / 1_000_000
         println("BENCHMARK  ${label.padEnd(LABEL_WIDTH)} ${millis.toString().padStart(MILLIS_WIDTH)} ms")
+    }
 
     // ---- The made-up provider, after tools/perf/big_provider.py ----
 
@@ -313,7 +295,7 @@ class RefreshBenchmark {
         // unchanged refresh needs what's stored to come from that same list. big_provider.py's default.
         const val SEED = 1
         const val DATABASE = "refresh-benchmark.db"
-        const val LABEL_WIDTH = 40
+        const val LABEL_WIDTH = 36
         const val MILLIS_WIDTH = 7
 
         /** 2026-01-05, midnight UTC: when the guide starts, so nothing in it is pruned as past. */
