@@ -38,29 +38,29 @@ class JourneyTimer(
 ) {
     /**
      * The journeys timed, by the [tag] events name them with, each with its threshold for Settee's own
-     * time: about 2–3× the stick's median in docs/PERFORMANCE.md, where the stick has one. The ones
-     * marked provisional are cautious guesses until the stick measures them, when each becomes 2–3×
-     * that median: `tools/perf/stick_baseline.py` measures only cold start so far, and the refresh's
-     * median comes from the stick's own Slow Journey reports. ADR 0010's table lists the same numbers,
-     * and changes with them. [waitsOnStream]: whether a stream's calls and reads are this journey's wait.
+     * time: about 2–3× the stick's median in docs/PERFORMANCE.md, measured by `tools/perf/stick_baseline.py`.
+     * The one marked provisional is a cautious guess until the stick measures it, when it becomes 2–3×
+     * that median. ADR 0010's table lists the same numbers, and changes with them. [waitsOnStream]: whether a stream's calls and reads are this journey's wait.
      */
     enum class Journey(val tag: String, val thresholdMillis: Long, val waitsOnStream: Boolean = false) {
         /** Process start to Home's first row drawn with its cards (stick median 2.2 s, measured). */
         COLD_START("cold-start", thresholdMillis = 6_000),
 
-        /** Movies selected to its first row drawn. Provisional: no median measured from selecting the tab. */
-        OPEN_MOVIES("open-movies", thresholdMillis = 5_000),
+        /** Movies selected to its first row drawn (stick median 0.65 s on a big provider, #716). */
+        OPEN_MOVIES("open-movies", thresholdMillis = 2_000),
 
-        /** Shows selected to its first row drawn. Provisional, as for Movies. */
-        OPEN_SHOWS("open-shows", thresholdMillis = 5_000),
+        /** Shows selected to its first row drawn (stick median 0.58 s on a big provider, #716). */
+        OPEN_SHOWS("open-shows", thresholdMillis = 1_800),
 
         /**
-         * A refresh of every provider started to its catalogue written (stick median about 92 s, measured
-         * from 30 Slow Journey reports of a big Xtream provider, #661). Nearly 3× rather than 2, so a
-         * refresh sharing the stick with playback or browsing (two such took 234 s and 255 s) isn't
-         * reported. It grows with the catalogue, so a bigger provider can pass it without anything wrong.
+         * A refresh of every provider started to its catalogue written (stick median 36.5 s for
+         * `big_provider.py`'s default size: 16,830 channels, 40,000 films, 10,000 shows, 7 days of guide
+         * for 3,034 channels, #716). 3× rather than 2, as a refresh sharing the stick with playback or
+         * browsing is slower. It grows with the catalogue, so a bigger provider can pass it without
+         * anything wrong. The guide's parse runs inside its download, so it counts as waiting and
+         * isn't in this time, though it is most of a big refresh (about 8 minutes on the stick).
          */
-        CATALOGUE_REFRESH("catalogue-refresh", thresholdMillis = 270_000),
+        CATALOGUE_REFRESH("catalogue-refresh", thresholdMillis = 110_000),
 
         /** Asked to play to the first frame drawn, which waits on the stream. Provisional: none measured. */
         PLAYBACK_START("playback-start", thresholdMillis = 4_000, waitsOnStream = true),

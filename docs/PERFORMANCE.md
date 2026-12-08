@@ -80,7 +80,7 @@ Settee's own time for a full refresh of a big Xtream provider, the network wait 
 | Settee's own time | about 92 s | 79-110 s, and two of 234 s and 255 s |
 | Waiting on the network | about 235 s | 194-386 s |
 
-The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's time, 238.9 s and 233.3 s of network. The 234 s refresh ran while the Stick was playing a stream on the same build, and the 255 s one most likely while the viewer was browsing Shows, so both shared the CPU. Free memory was 250-400 MB. `catalogue-refresh`'s threshold is 270 s from these, about 2.9× the median (ADR 0010): nearer 3× than 2, so a refresh slowed by sharing the Stick isn't reported, while one that is slower on its own still is. How Settee's own time divides between channels, films and shows, and the guide, on a made-up provider of about that size, is in the next section.
+The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's time, 238.9 s and 233.3 s of network. The 234 s refresh ran while the Stick was playing a stream on the same build, and the 255 s one most likely while the viewer was browsing Shows, so both shared the CPU. Free memory was 250-400 MB. `catalogue-refresh`'s threshold was 270 s from these, about 2.9× the median (ADR 0010), until #721 set it from the next section's measurements. How Settee's own time divides between channels, films and shows, and the guide, on a made-up provider of known size, is in the next section.
 
 ### A big provider before and after #675 (#716)
 

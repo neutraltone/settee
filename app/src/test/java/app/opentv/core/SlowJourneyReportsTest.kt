@@ -101,9 +101,22 @@ class SlowJourneyReportsTest {
     fun `a journey within its threshold sends nothing`() {
         reports.setOn(true)
 
-        run(Journey.OPEN_MOVIES, millis = 4_900)
+        run(Journey.OPEN_MOVIES, millis = 1_900)
 
         assertThat(sentEvents()).isEmpty()
+    }
+
+    @Test
+    fun `movies and shows are reported past three times the stick's median for opening them`() {
+        reports.setOn(true)
+
+        // Stick medians from selecting the tab to its first row (#716): Movies 0.65 s, Shows 0.58 s.
+        run(Journey.OPEN_MOVIES, millis = 2_100)
+        run(Journey.OPEN_SHOWS, millis = 1_900)
+
+        val (movies, shows) = sentEvents()
+        assertThat(movies).contains("SLOW_JOURNEY: open-movies")
+        assertThat(shows).contains("SLOW_JOURNEY: open-shows")
     }
 
     @Test
@@ -116,20 +129,23 @@ class SlowJourneyReportsTest {
     }
 
     @Test
-    fun `a full refresh slowed by sharing the stick with browsing sends nothing`() {
+    fun `a big provider's refresh as slow as the stick's slowest measured sends nothing`() {
         reports.setOn(true)
 
-        // A refresh the stick reported that shared it with browsing (#661): 255 s of its own, 320 s waiting.
-        run(Journey.CATALOGUE_REFRESH, millis = 255_000, network = 320_000)
+        // The made-up big provider's slowest of 3 refreshes on the stick (#716): 37.5 s own, the guide's parse
+        // counted in its 513 s of waiting.
+        run(Journey.CATALOGUE_REFRESH, millis = 37_500, network = 513_000)
 
         assertThat(sentEvents()).isEmpty()
     }
 
     @Test
-    fun `a refresh past its threshold is reported`() {
+    fun `a refresh past three times the stick's median is reported`() {
         reports.setOn(true)
 
-        run(Journey.CATALOGUE_REFRESH, millis = Journey.CATALOGUE_REFRESH.thresholdMillis + 10_000)
+        // 3x the made-up big provider's median of 36.5 s (#716), which a refresh sharing the stick with
+        // playback can pass: #661's two such took 234 s and 255 s against a median of 92 s.
+        run(Journey.CATALOGUE_REFRESH, millis = 111_000, network = 400_000)
 
         assertThat(sentEvents().single()).contains("SLOW_JOURNEY: catalogue-refresh")
     }
