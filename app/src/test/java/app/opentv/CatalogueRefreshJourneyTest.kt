@@ -183,4 +183,18 @@ class CatalogueRefreshJourneyTest {
         val guide = phases().single { it.startsWith("phase=guide ") }
         assertThat(guide).endsWith(" outcome=failed")
     }
+
+    @Test
+    fun `a guide Settee turned on itself that fails logs the guide phase as failed too`() = runBlocking {
+        db.sources().insert(PANEL_SOURCE)
+        // Enough UK channels for Settee to turn on the UK guide itself, which the panel can't serve.
+        panel.replies["get_live_streams"] =
+            (1..5).joinToString(",", "[", "]") { """{"stream_id": $it, "name": "UK| Channel $it"}""" }
+
+        withContext(catalogueThreads) { refresh.refresh(CatalogueRefresh.Trigger.Periodic) }
+
+        assertThat(db.epgFeeds().all().filter { it.builtIn && it.enabled }).isNotEmpty()
+        val guide = phases().single { it.startsWith("phase=guide ") }
+        assertThat(guide).endsWith(" outcome=failed")
+    }
 }

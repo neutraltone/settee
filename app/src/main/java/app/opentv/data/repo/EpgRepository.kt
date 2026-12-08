@@ -312,6 +312,7 @@ class EpgRepository(
 
         var succeeded = 0
         val failures = mutableListOf<ViewerError>()
+        var anyFailed = false
         var written = 0
         var downloaded = 0
 
@@ -346,6 +347,7 @@ class EpgRepository(
                     )
                 }
                 is FeedResult.Failed -> {
+                    anyFailed = true
                     // A guide the viewer never asked for doesn't make the refresh a failure (Setup
                     // would say the guide didn't load); Guide settings still shows why it failed.
                     if (!feed.isSelfEnabled(selfEnabledGuide.name)) failures += result.reason
@@ -361,20 +363,29 @@ class EpgRepository(
             programmeDao.deleteEndedBefore(nowUtcMillis - RETENTION_PAST_MILLIS)
         }
 
-        WrittenGuides(succeeded, failures, written, guideChanged = downloaded > 0 || guideDropped, reporting::done)
+        WrittenGuides(
+            succeeded,
+            failures,
+            anyFailed,
+            written,
+            guideChanged = downloaded > 0 || guideDropped,
+            reporting::done,
+        )
     }
 
     /** A pass's guides, written by [writeGuides]: [match] finishes the pass. */
     inner class WrittenGuides internal constructor(
         private val succeeded: Int,
         private val failures: List<ViewerError>,
+        /**
+         * Whether any feed failed, as a refresh's guide phase logs it (#747): one Settee turned on itself
+         * too, which [failures] leaves out so the viewer isn't told about a guide they never asked for.
+         */
+        val anyFailed: Boolean,
         private val written: Int,
         private val guideChanged: Boolean,
         private val progressDone: () -> Unit,
     ) {
-        /** Whether a feed the viewer asked for failed, as a refresh's guide phase logs it (#747). */
-        val anyFailed: Boolean get() = failures.isNotEmpty()
-
         /** Matches the guide to the channels where either changed, and says how the pass went. */
         suspend fun match(): SyncSummary = withContext(dispatchers.io) {
             // Matching reads and cleans every channel's name, so it's skipped when neither side has
