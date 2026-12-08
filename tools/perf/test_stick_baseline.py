@@ -387,6 +387,16 @@ class ColdStartTest(StickTest):
         positions = [script.index(step) for step in order]
         self.assertEqual(positions, sorted(positions))
 
+    def test_each_run_wakes_the_stick_first_so_a_screensaver_does_not_swallow_a_press(self):
+        stick = self.stick(["am start", [self.launch("", 5000, 25000)]])
+
+        run(stick, "cold-start", "--runs", "2", "--settle-s", "20")
+
+        starts = [call for call in stick.calls() if "am start" in call]
+        self.assertEqual(len(starts), 2)
+        for script in starts:
+            self.assertLess(script.index("KEYCODE_WAKEUP"), script.index("am force-stop"))
+
 
 PHASES = textwrap.dedent(
     """\
@@ -577,14 +587,15 @@ class RefreshTest(StickTest):
         self.assertEqual(result["busy_below_cores"], 0.1)
         self.assertEqual(result["quiet_s"], 5)
 
-    def test_the_refresh_is_started_with_the_remotes_keys_after_the_log_is_cleared(self):
+    def test_the_refresh_is_started_with_key_events_after_the_log_is_cleared(self):
         stick = self.refresh_stick({"pressed_s": 100, "polls": one_refresh(100, 110, 130)})
 
         self.run_refresh(stick)
 
         script = next(call for call in stick.calls() if "logcat -c" in call and "am start" not in call)
         last_select = script.rindex(SELECT)
-        self.assertLess(script.index("logcat -c"), script.index("sendevent"))
+        self.assertLess(script.index("logcat -c"), script.index("input keyevent KEYCODE_DPAD_LEFT"))
+        self.assertNotIn("sendevent", script)
         self.assertGreater(script.index("/proc/timer_list"), last_select)
         self.assertGreater(script.index("input keyevent KEYCODE_BACK"), last_select)
 
@@ -634,6 +645,17 @@ class RefreshTest(StickTest):
         self.assertEqual(channels["ms"], {"median": 41200, "min": 41200, "max": 41200})
         self.assertEqual(channels["outcomes"], {"ok": 1, "failed": 1})
 
+    def test_it_needs_no_remote_which_drops_its_link_while_a_long_run_leaves_it_idle(self):
+        stick = self.refresh_stick({"pressed_s": 100, "polls": one_refresh(100, 110, 130)})
+        rules = json.loads((stick.home / "rules.json").read_text())
+        next(rule for rule in rules if rule[0] == "getevent")[1] = ["add device 2: /dev/input/event3\n  name:     \"kcmouse\"\n"]
+        (stick.home / "rules.json").write_text(json.dumps(rules))
+
+        result = self.run_refresh(stick)
+
+        self.assertEqual(result["runs"][0]["refresh_s"], 10.0)
+        self.assertFalse([call for call in stick.calls() if "getevent" in call])
+
     def test_an_app_killed_while_it_starts_is_started_again_and_the_kill_recorded(self):
         stick = self.refresh_stick({"pressed_s": 100, "polls": one_refresh(100, 110, 130)})
         rules = json.loads((stick.home / "rules.json").read_text())
@@ -677,6 +699,19 @@ class RefreshTest(StickTest):
 
         script = next(call for call in stick.calls() if "am start" in call)
         self.assertLess(script.index("logcat -c"), script.index("am start"))
+
+    def test_every_refresh_run_wakes_the_stick_before_it_starts_the_app(self):
+        stick = self.refresh_stick(
+            {"pressed_s": 100, "polls": one_refresh(100, 110, 130)},
+            {"pressed_s": 300, "polls": one_refresh(300, 310, 320)},
+        )
+
+        self.run_refresh(stick, runs=2)
+
+        starts = [call for call in stick.calls() if "am start" in call]
+        self.assertEqual(len(starts), 2)
+        for script in starts:
+            self.assertLess(script.index("KEYCODE_WAKEUP"), script.index("am force-stop"))
 
 
 KILLED = "12-08 09:51:49.123   512   530 I ActivityManager: Killing 10377:uk.neutraltone.settee.pr/u0a95 (adj 900): cch CAC\n"
@@ -784,7 +819,7 @@ class HomeTest(StickTest):
         calls = [("start" if "am start" in call else "tab") for call in stick.calls() if "am start" in call or "reset >" in call]
         self.assertEqual(calls, ["start", "tab", "start", "tab"])
         tab = [call for call in stick.calls() if "reset >" in call]
-        down = "sendevent /dev/input/event4 1 108 1"
+        down = "input keyevent KEYCODE_DPAD_DOWN"
         self.assertEqual([script.count(down) for script in tab], [2, 3])
         select_ends = tab[0].index(SELECT) + len(SELECT)
         between = tab[0][select_ends : tab[0].index("/proc/timer_list", select_ends)]

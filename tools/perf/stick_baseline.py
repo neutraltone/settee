@@ -34,6 +34,10 @@ SCANCODES = {"UP": 103, "DOWN": 108, "LEFT": 105, "RIGHT": 106}
 # key at the end of its run, so a time from a SELECT starts at a clock read just after it returns.
 KEY_EVENTS = {"SELECT": "KEYCODE_DPAD_CENTER", "BACK": "KEYCODE_BACK"}
 KEYS = [*SCANCODES, *KEY_EVENTS]
+# The arrows as key events, for screens reached by the keys rather than timed from them. The remote
+# drops its Bluetooth link after a few idle minutes and only a real press brings it back, which a
+# 30-minute refresh run always outlasts, so refresh and home don't use it.
+ARROW_EVENTS = {key: f"KEYCODE_DPAD_{key}" for key in SCANCODES}
 REMOTE = "Amazon Fire TV Remote"
 # The viewer's own install: measuring restarts the app and refreshes its catalogue, so never that.
 REAL_INSTALL = "uk.neutraltone.settee"
@@ -246,13 +250,21 @@ def median_of(values):
     return statistics.median(present) if present else None
 
 
+# Before every start, not just the first: a refresh run is long enough for the screensaver to come on,
+# and the press that ends it would be swallowed, sending the rest of the keys to the wrong rows.
+WAKE = "input keyevent KEYCODE_WAKEUP;sleep 1;"
+
+
 def pause(ms):
     return f"sleep {ms / 1000:g};"
 
 
 def press(device, key, hold_ms=0):
+    """A key on the remote at device, or, with no device, as a key event."""
     if key in KEY_EVENTS:
         return f"input keyevent {KEY_EVENTS[key]};"
+    if device is None:
+        return f"input keyevent {ARROW_EVENTS[key]};"
     code = SCANCODES[key]
     held = pause(hold_ms) if hold_ms else ""
     return (
@@ -287,7 +299,7 @@ class Stick:
         it had gone by the end of settle_s. A 1 GB Stick's low-memory killer can take it while it starts.
         """
         lines = self.shell(
-            f"am force-stop {self.package};sleep 2;logcat -c;am start -n {self.package}/app.opentv.MainActivity >/dev/null;"
+            f"{WAKE}am force-stop {self.package};sleep 2;logcat -c;am start -n {self.package}/app.opentv.MainActivity >/dev/null;"
             f"sleep {settle_s};pidof {self.package} || logcat -d -s ActivityManager:I | grep -F {self.package} | grep -i kill;true"
         ).strip().splitlines()
         if lines and lines[0].strip().isdigit():
@@ -377,7 +389,7 @@ def drawing_stopped(output):
 def cold_start(stick, settle_s):
     # `am start -W` gives up after 10 s, which a slow build passes, so the log is read instead.
     output = stick.shell(
-        f"am force-stop {stick.package};sleep 2;logcat -c;{CLOCK}"
+        f"{WAKE}am force-stop {stick.package};sleep 2;logcat -c;{CLOCK}"
         f"am start -n {stick.package}/app.opentv.MainActivity >/dev/null;sleep {settle_s};"
         f"logcat -d -s ActivityManager:I | grep Displayed;logcat -d -v monotonic -s Drawn:I;{CLOCK}"
         f"dumpsys gfxinfo {stick.package} framestats"
@@ -418,7 +430,7 @@ def open_tab(stick, device, tab, keys, gap_ms, settle_s):
 
 
 def measure_home(stick, args):
-    device = stick.remote()
+    device = None
     tabs = [(tab, keys) for tab, keys in (("movies", args.movies_keys), ("shows", args.shows_keys)) if getattr(args, tab)]
     runs = []
     for _ in range(args.runs):
@@ -479,7 +491,7 @@ def refresh_once(stick, args, device):
 
 
 def measure_refresh(stick, args):
-    device = stick.remote()
+    device = None
     runs = [kept(refresh_once(stick, args, device)) for _ in range(args.runs)]
     names = list(dict.fromkeys(name for run in runs for name in run.get("phases", {})))
     return {
@@ -553,7 +565,7 @@ def watch_refresh(stick, args, pid, pressed):
 
 
 REFRESH_HELP = """\
-Starts the app from stopped, presses the remote's keys to Settings > Providers' "Fetch your providers'
+Starts the app from stopped, sends key events to Settings > Providers' "Fetch your providers'
 lists again" row and presses it, then goes back to Home. Reads each phase's time from the refresh's
 CatalogueRefresh log lines (docs/PERFORMANCE.md), and samples the app's CPU time, fields 14 and 15 of
 /proc/<pid>/stat, every --sample-s.
