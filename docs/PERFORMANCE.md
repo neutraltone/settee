@@ -80,13 +80,40 @@ Settee's own time for a full refresh of a big Xtream provider, the network wait 
 | Settee's own time | about 92 s | 79-110 s, and two of 234 s and 255 s |
 | Waiting on the network | about 235 s | 194-386 s |
 
-The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's time, 238.9 s and 233.3 s of network. The 234 s refresh ran while the Stick was playing a stream on the same build, and the 255 s one most likely while the viewer was browsing Shows, so both shared the CPU. Free memory was 250-400 MB. `catalogue-refresh`'s threshold is 270 s from these, about 2.9× the median (ADR 0010): nearer 3× than 2, so a refresh slowed by sharing the Stick isn't reported, while one that is slower on its own still is. How the 92 s divides between channels, films and shows, and the guide hasn't been measured yet (#675).
+The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's time, 238.9 s and 233.3 s of network. The 234 s refresh ran while the Stick was playing a stream on the same build, and the 255 s one most likely while the viewer was browsing Shows, so both shared the CPU. Free memory was 250-400 MB. `catalogue-refresh`'s threshold is 270 s from these, about 2.9× the median (ADR 0010): nearer 3× than 2, so a refresh slowed by sharing the Stick isn't reported, while one that is slower on its own still is. How Settee's own time divides between channels, films and shows, and the guide, on a made-up provider of about that size, is in the next section.
+
+### A big provider before and after #675 (#716)
+
+`tools/perf/stick_baseline.py refresh` and `home --movies --shows` (below) on the Stick, AFTSS on Fire OS 7.7.1.8, `uk.neutraltone.settee.pr` 1.9.0 compiled `speed-profile`, with `big_provider.py --seed 1` at its defaults as the only source: 16,830 channels, 3,034 of them in a guide of 527,391 programmes over 7 days (22 MB gzipped, 171 MB of XML), 40,000 films and 10,000 shows of 10 episodes. Before is PR #738's single scripted run at `624446ec` on 2026-12-07 (guide from that day). After is the integration branch, the app at `3e83a7f4`, on 2026-12-08 (guide from that day): 3 refreshes and 5 cold starts of Home with each tab, medians with ranges. Both refreshes are scripted the same way, so each also runs alongside the start-up guide sync.
+
+| Refresh phase, total / own | Before | After |
+|---|---:|---:|
+| channels | 29.5 s / 15.1 s | 12.9 s (12.8-13.5) / 7.2 s (6.8-7.6) |
+| movies-and-shows | 104.6 s / 40.0 s | 44.6 s (38.5-46.6) / 16.8 s (15.9-16.9) |
+| guide | 431.7 s / 4.6 s, timed out with about 300,000 programmes | 482.2 s (477.1-498.9) / 9.6 s (9.1-11.2), all of them |
+| matching | 1.8 s / 1.3 s | 4.7 s (4.6-5.0) / the same |
+| catalogue-refresh | 567.6 s / **61.0 s** | 539.4 s (538.2-563.6) / **38.6 s (36.8-39.9)** |
+| busy after | 2.6 s | 0 s (0-40.7) |
+| CPU in the refresh | 499 s | 425 s (425-436) |
+
+| Cold start, from process start or the tab's press | Before | After |
+|---|---:|---:|
+| Home first frame | 869 ms | 860 ms (781-1010) |
+| Home first row | 3.06 s | 2.72 s (2.63-3.06) |
+| Movies first row, suggestions | 0.78 s, 3.20 s | 0.65 s (0.55-0.73), 2.89 s (2.83-2.97) |
+| Shows first row, suggestions | 0.79 s, 3.52 s | 0.58 s (0.46-0.64), 3.29 s (2.79-3.39) |
+
+Movies drew neither mark in one of the five runs, so its figures are from four. Home kept drawing until the 40 s wait ran out, as before.
+
+**The guide is now the slowest phase by far,** about 8 of the refresh's 9 minutes, and it is the Stick's own work: the Mac serving it sends all 22 MB in 8.5 s, but the guide is unzipped and parsed as it streams, at about one core. That work happens inside the download, so `waited_ms` counts it and the guide's own time (9.6 s, the writes) understates it. Matching takes longer than before only because the whole guide now arrives.
+
+**#697's check:** after a cold start, opening a film from Movies, playing it (the made-up provider's stream can't be played, so it stopped at error P6), marking it watched on its details page and going Back, Movies had its rows filled and rebuilt within a second, and logcat had no `CursorWindow: Window is full` warnings.
 
 ## What stands out
 
 - **The guide is the weakest screen.** Most of its frames miss the deadline, and holding Down draws about a third as many frames as holding Right on Home.
 - **Moving between Home rows costs far more than moving along one:** 43% janky against 1.7%.
-- **The Stick stays busy after the guide finishes building.** `EpgRepository.runMatcher` writes each channel's match as its own update and Home re-runs its queries after them. The app used 1-1.3 cores for at least 3.5 minutes after the "Building the TV guide" bar had gone, with nothing on screen to say so. Scrolling wasn't measured during this.
+- **The guide takes the Stick about 8 minutes to parse on a big provider** (#716, above), at about a core, while nothing but the progress bar says so. An earlier hand-sampled note had the app busy at 1-1.3 cores for 3.5 minutes after the "Building the TV guide" bar had gone and blamed the matcher's writes. Measured since, the app is quiet within 0-41 s of a refresh ending (median 0 s of 3), and matching takes under 5 s, so those minutes were most likely the guide still parsing. Scrolling wasn't measured during it.
 - **A debug build is no guide.** Its first launch drew its first frame in 12.3 s, against 1.5 s for a release build's first launch, both with no provider added.
 
 ## How to measure
