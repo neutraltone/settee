@@ -813,8 +813,8 @@ class CatalogRepository(
             return SyncResult.Failed(wording.of(R.string.error_no_channels, NO_CHANNELS), null)
         }
         categoryDao.upsertAll(liveCategories)
-        val categoryNames = liveCategories.associate { it.id to it.name }
-        channelDao.replaceCatalogue(source.id, normalized(channels, categoryNames), nowUtcMillis)
+        val categoryQualities = CategoryQualities(liveCategories.associate { it.id to it.name })
+        channelDao.replaceCatalogue(source.id, normalized(channels, categoryQualities), nowUtcMillis)
         sourceDao.markCatalogSynced(source.id, nowUtcMillis)
         return SyncResult.Success(channels.size, 0, 0)
     }
@@ -834,13 +834,17 @@ class CatalogRepository(
     /** How far through saving a list: its [share], 0 to 1, and how many titles are [saved] so far. */
     data class SaveProgress(val share: Float, val saved: Int)
 
-    // A list is decoded, then saved (VodLists), and the bar gives each half: on a Stick neither is
-    // quick enough to leave the bar standing still through it.
-    private val ((SaveProgress) -> Unit).decoding: (Float) -> Unit
-        get() = { share -> this(SaveProgress(share / 2, saved = 0)) }
+    /**
+     * [progress] split in two halves, as a list is decoded and then saved (VodLists): on a Stick
+     * neither is quick enough to leave the bar standing still through it.
+     */
+    private class SplitProgress(private val progress: (SaveProgress) -> Unit) {
+        /** How far through decoding, 0 to 1: the bar's first half, with nothing saved yet. */
+        fun decoding(share: Float) = progress(SaveProgress(share / 2, saved = 0))
 
-    private val ((SaveProgress) -> Unit).saving: (SaveProgress) -> Unit
-        get() = { this(it.copy(share = (1 + it.share) / 2)) }
+        /** How far through saving: the bar's second half. */
+        fun saving(saved: SaveProgress) = progress(saved.copy(share = (1 + saved.share) / 2))
+    }
 
     /**
      * [source]'s movies, saved as in VodLists; the films' details then fill in in the background.
@@ -850,11 +854,12 @@ class CatalogRepository(
         withContext(dispatchers.io) {
             val categories = fetchList { categoryDao.upsertAll(api.movieCategories(source)) }
             var count = 0
+            val split = SplitProgress(progress)
             val list = fetchList {
                 val staged = api.movies(source).use {
-                    it.staged(staging, Movie.serializer(), dispatchers, progress.decoding)
+                    it.staged(staging, Movie.serializer(), dispatchers, split::decoding)
                 }
-                val saved = staged.use { movieDao.save(source.id, it, progress.saving, dispatchers = dispatchers) }
+                val saved = staged.use { movieDao.save(source.id, it, split::saving, dispatchers = dispatchers) }
                 count = saved.count
                 // Only after a whole list: one that failed or was cut off threw before here.
                 if (saved.count > 0) viewerLibrary.retired.movies(source.id, saved.stamp)
@@ -868,11 +873,12 @@ class CatalogRepository(
         withContext(dispatchers.io) {
             val categories = fetchList { categoryDao.upsertAll(api.seriesCategories(source)) }
             var saved = SavedSeries(0, emptyList(), stamp = 0)
+            val split = SplitProgress(progress)
             val list = fetchList {
                 val staged = api.series(source).use {
-                    it.staged(staging, Series.serializer(), dispatchers, progress.decoding)
+                    it.staged(staging, Series.serializer(), dispatchers, split::decoding)
                 }
-                saved = staged.use { seriesDao.save(source.id, it, progress.saving, dispatchers = dispatchers) }
+                saved = staged.use { seriesDao.save(source.id, it, split::saving, dispatchers = dispatchers) }
                 if (saved.count > 0) {
                     viewerLibrary.retired.series(source.id, saved.stamp) { ensureEpisodes(source, it.seriesId) }
                 }
@@ -957,8 +963,8 @@ class CatalogRepository(
             }
 
         categoryDao.upsertAll(categories)
-        val categoryNames = categories.associate { it.id to it.name }
-        channelDao.replaceCatalogue(source.id, normalized(parsed.channels, categoryNames), nowUtcMillis)
+        val categoryQualities = CategoryQualities(categories.associate { it.id to it.name })
+        channelDao.replaceCatalogue(source.id, normalized(parsed.channels, categoryQualities), nowUtcMillis)
         // A playlist's categories are only its channels' group-titles, so one no channel is in any
         // more is a group the playlist dropped, or the films and shows an earlier version stored.
         categoryDao.deleteEmptyLive(source.id)
@@ -981,9 +987,6 @@ class CatalogRepository(
      * variants of a channel into a single row and is the join key for EPG matching, and
      * [Channel.displayName] is the cleaned name the UI shows instead of `UK| BBC ONE FHD`.
      */
-    private fun normalized(channels: List<Channel>, categoryNames: Map<String, String>): List<Channel> =
-        normalized(channels, CategoryQualities(categoryNames))
-
     private fun normalized(channels: List<Channel>, categories: CategoryQualities): List<Channel> =
         channels.map { channel ->
             val n = ChannelNameNormalizer.normalize(channel.name)
@@ -1050,7 +1053,7 @@ class CatalogRepository(
         val bySource = existing.groupBy { it.sourceId }
         var changed = 0
         for ((sourceId, channels) in bySource) {
-            val names = categoryDao.liveNamesOf(sourceId).associate { it.id to it.name }
+            val names = CategoryQualities(categoryDao.liveNamesOf(sourceId).associate { it.id to it.name })
             val renamed = normalized(channels, names)
             // Only write rows that actually changed, to keep the write small.
             val diff = renamed.zip(channels).filter { (c, old) ->
