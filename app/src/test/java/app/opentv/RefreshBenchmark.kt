@@ -306,6 +306,11 @@ class RefreshBenchmark {
         const val LIVE_CATEGORIES = 250
         const val FILM_CATEGORIES = 80
         const val SHOW_CATEGORIES = 50
+
+        // Not BigCatalogueTest's seed, as #748 suggested: that one seeds the database straight with
+        // 30,000 films alike bar their number, one plot and cast for all, where this needs the
+        // provider's list the made-up provider's default 40,000 films make, varied as its are, and an
+        // unchanged refresh needs what's stored to come from that same list. big_provider.py's default.
         const val SEED = 1
         const val DATABASE = "refresh-benchmark.db"
         const val LABEL_WIDTH = 40
