@@ -558,19 +558,17 @@ class EpgRepository(
         onProgress: (Float) -> Unit,
         counted: () -> Unit,
     ): FeedResult {
-        val aliases = ArrayList<EpgChannelAlias>(256)
-        // One per channel, not per programme: a week of a national guide is hundreds of thousands.
-        val spans = HashMap<String, GuideSpan>()
+        val parse = FeedParse(feed, nowUtcMillis, counted)
 
         return try {
             openFeedStream(address, onProgress).use { stream ->
-                val (stats, written) = writeWhileParsing(stream, feed, nowUtcMillis, aliases, spans, counted)
-                saveAliases(aliases)
+                val (stats, written) = writeWhileParsing(stream, parse)
+                saveAliases(parse.aliases)
 
                 if (written == 0 && stats.programmeCount == 0) {
                     FeedResult.Failed(wording.of(R.string.error_guide_empty, "NoProgrammes"))
                 } else {
-                    FeedResult.Success(written, stats.channelCount, spans)
+                    FeedResult.Success(written, stats.channelCount, parse.spans)
                 }
             }
         } catch (e: CancellationException) {
@@ -581,7 +579,7 @@ class EpgRepository(
             // failure: saved, the matcher can still join them to the programmes already written (#347).
             Log.w(TAG, "Feed '${feed.name}' download failed", e)
             try {
-                saveAliases(aliases)
+                saveAliases(parse.aliases)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (ignored: Exception) {
@@ -594,18 +592,22 @@ class EpgRepository(
     }
 
     /**
-     * Parses [stream] into the guide, returning what the parse counted and how many programmes were
-     * written.
+     * One guide read into the database: its [feed], the time ([nowUtcMillis]) programmes ended before
+     * the retention cut-off are measured from, [counted] for each programme read, and what the parse
+     * collects besides programmes.
      */
-    @Suppress("LongParameterList")
-    private suspend fun writeWhileParsing(
-        stream: InputStream,
-        feed: EpgFeed,
-        nowUtcMillis: Long,
-        aliases: MutableList<EpgChannelAlias>,
-        spans: MutableMap<String, GuideSpan>,
-        counted: () -> Unit,
-    ): Pair<XmltvParser.Stats, Int> = coroutineScope {
+    private class FeedParse(val feed: EpgFeed, val nowUtcMillis: Long, val counted: () -> Unit) {
+        val aliases = ArrayList<EpgChannelAlias>(256)
+
+        // One per channel, not per programme: a week of a national guide is hundreds of thousands.
+        val spans = HashMap<String, GuideSpan>()
+    }
+
+    /**
+     * Parses [stream] into the guide, returning what the parse counted ([XmltvParser.Stats]) and how many
+     * programmes were written.
+     */
+    private suspend fun writeWhileParsing(stream: InputStream, parse: FeedParse) = coroutineScope {
         var written = 0
         // Parsing and writing overlap (#749): with both on one coroutine the parse stopped
         // for every insert, and a big guide ran on about one core. The queue is small so a
@@ -619,7 +621,7 @@ class EpgRepository(
             }
         }
         val stats = try {
-            parseInto(stream, feed, nowUtcMillis, aliases, spans, batches, counted)
+            parseInto(stream, parse, batches)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -635,16 +637,11 @@ class EpgRepository(
     }
 
     /** Parses [stream], sending its programmes to [batches] [BATCH_SIZE] at a time and collecting its channels. */
-    @Suppress("LongParameterList")
     private suspend fun parseInto(
         stream: InputStream,
-        feed: EpgFeed,
-        nowUtcMillis: Long,
-        aliases: MutableList<EpgChannelAlias>,
-        spans: MutableMap<String, GuideSpan>,
+        parse: FeedParse,
         batches: SendChannel<List<Programme>>,
-        counted: () -> Unit,
-    ): XmltvParser.Stats {
+    ): XmltvParser.Stats = with(parse) {
         var batch = ArrayList<Programme>(BATCH_SIZE)
         val stats = XmltvParser.parse(
             input = stream,
@@ -674,7 +671,7 @@ class EpgRepository(
             },
         )
         if (batch.isNotEmpty()) batches.send(batch)
-        return stats
+        stats
     }
 
     private suspend fun saveAliases(aliases: List<EpgChannelAlias>) {
