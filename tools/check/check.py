@@ -26,8 +26,11 @@ Usage, from anywhere in a checkout (a worktree included):
   tools/check/check.py all        what a PR's checks run, in one pass that doesn't stop at the first failure
   tools/check/check.py ci         CI's `./gradlew test`, both variants, with Gradle's whole output printed
   tools/check/check.py sweep      kill test processes left running for over half an hour, in any checkout
+  tools/check/check.py benchmark [films|channels|guide]
+                                  time a Catalogue Refresh's slow parts on host SQLite (#748), every path
+                                  or one, and print the milliseconds each took (docs/PERFORMANCE.md)
 
---timeout MINUTES changes how long a run may take (test and quick: 8, all: 25, ci: 22); at least 1.
+--timeout MINUTES changes how long a run may take (test and quick: 8, all: 25, ci: 22, benchmark: 20); at least 1.
 --rerun, with test, runs the tests even if nothing has changed since they last passed.
 `all` runs the debug unit tests only; CI's `./gradlew test` runs the release variant's as well.
 Run one Gradle command per checkout at a time: a run treats any other test process there as left over.
@@ -59,6 +62,14 @@ STALE_MINUTES = 30
 FROZEN_SECONDS = 120
 # A CI runner starts with no Robolectric SDK jars, so the first test on each SDK waits on a download.
 CI_FROZEN_SECONDS = 300
+# One benchmark path is a single test that writes a big provider's catalogue or guide twice.
+BENCHMARK_FROZEN_SECONDS = 300
+
+BENCHMARK = f"{PACKAGE}.RefreshBenchmark"
+# Each path's tests are named starting with its word, so one path runs on its own.
+BENCHMARK_PATHS = ("films", "channels", "guide")
+# How RefreshBenchmark starts each line of timings it prints.
+TIMING = "BENCHMARK"
 POLL_SECONDS = 2
 # Long enough for a JVM that is merely busy to answer; one frozen in the kernel never does.
 DUMP_SECONDS = 30
@@ -105,6 +116,10 @@ MODES = {
     # the report and dumps still get uploaded; a CI log is read after the fact, so it streams.
     "ci": Mode(("test", "--stacktrace"), 22, (RESULTS, RELEASE_RESULTS), CI_FROZEN_SECONDS, streams=True),
     "sweep": Mode((), 1),
+    # Opt in (the property), and always run: a timing Gradle calls up to date is no timing at all.
+    "benchmark": Mode(
+        ("testDebugUnitTest", "-Psettee.benchmark=true", "--rerun"), 20, frozen_seconds=BENCHMARK_FROZEN_SECONDS
+    ),
 }
 
 
@@ -174,6 +189,23 @@ def read_results(directories, since):
                     results.failures.append(_failure(name, problem.text or problem.get("message") or ""))
     results.slow.sort(reverse=True)
     return results
+
+
+def benchmark_timings(directories, since):
+    """The timings RefreshBenchmark printed this run, in the order it printed them. Gradle keeps a
+    passing test's output only in its results file, so this is where they can be read back."""
+    timings = []
+    for directory in directories:
+        path = Path(directory) / f"TEST-{BENCHMARK}.xml"
+        if not path.is_file() or path.stat().st_mtime < since:
+            continue
+        try:
+            suite = ET.parse(path).getroot()
+        except ET.ParseError:
+            continue
+        for out in suite.iter("system-out"):
+            timings += [line[len(TIMING) :].strip() for line in (out.text or "").splitlines() if line.startswith(TIMING)]
+    return timings
 
 
 def _failure(name, text):
@@ -359,6 +391,8 @@ def stop_leftover(root, minutes):
 
 def gradle_tasks(mode, names, rerun=False):
     tasks = list(MODES[mode].tasks)
+    if mode == "benchmark":
+        return tasks + ["--tests", f"{BENCHMARK}.{names[0]}*" if names else BENCHMARK]
     if rerun:
         tasks.append("--rerun")
     for name in names:
@@ -379,7 +413,10 @@ def parse_args(args):
             return None
         minutes = int(args[at + 1])
         del args[at : at + 2]
-    if not args or args[0] not in MODES or (args[0] == "test") != (len(args) > 1):
+    if args and args[0] == "benchmark":
+        if len(args) > 2 or not set(args[1:]) <= set(BENCHMARK_PATHS) or rerun:
+            return None
+    elif not args or args[0] not in MODES or (args[0] == "test") != (len(args) > 1):
         return None
     if rerun and args[0] != "test":
         return None
@@ -548,6 +585,8 @@ def main(argv):
         cut_off,
     )
     print(report)
+    if mode == "benchmark":
+        print("\n".join(benchmark_timings(results, since=started)))
     print(f"({time.time() - started:.0f}s: {' '.join(command)})")
     return code
 

@@ -18,9 +18,6 @@ import okhttp3.Response
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
-import okio.Buffer
-import okio.Source
-import okio.Timeout
 import okio.buffer
 import org.junit.Rule
 import org.junit.Test
@@ -194,34 +191,6 @@ class XtreamStreamingTest {
             it.seek(start + film(0).indexOf("Film"))
             it.write(word.toByteArray())
         }
-    }
-
-    /**
-     * A JSON array of [count] elements, written only as it's read, so the test never holds the body
-     * either.
-     */
-    private class GeneratedList(private val count: Int, private val element: (Int) -> String) : Source {
-        private var next = 0
-        private val pending = Buffer().writeUtf8("[")
-
-        override fun read(sink: Buffer, byteCount: Long): Long {
-            while (pending.size == 0L && next <= count) {
-                pending.writeUtf8(
-                    when {
-                        next == count -> "]"
-                        next == 0 -> element(next)
-                        else -> "," + element(next)
-                    },
-                )
-                next++
-            }
-            if (pending.size == 0L) return -1
-            return pending.read(sink, byteCount)
-        }
-
-        override fun timeout(): Timeout = Timeout.NONE
-
-        override fun close() = Unit
     }
 
     private companion object {

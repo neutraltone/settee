@@ -105,7 +105,11 @@ address's reason.
 
 `XmltvParser` streams via `XmlPullParser` and emits programmes to a callback. A week of guide
 data for a large provider is comfortably 150 MB of XML; nothing about that fits in the heap of
-a cheap TV stick, and `String`-based parsing is an OOM waiting to happen.
+a cheap TV stick, and `String`-based parsing is an OOM waiting to happen. The parse and the
+database writes run side by side (#749): the parser hands 500-row batches through a small bounded
+queue to a writer coroutine, each batch its own transaction, so neither waits on the other and a
+slow database holds the download back instead of filling the heap. A guide cut off part way still
+gets every batch parsed before the break written, then reports the failure.
 
 **Guide parsing is deliberately lenient about entities, and only about entities** (#347). Scraped
 guides carry bare `&`s and HTML entities (`&nbsp;`, `&eacute;`) that strict XML stops at, every
@@ -120,7 +124,10 @@ channel aliases read before the failure are still saved, like the programmes alr
 
 **Times are stored as UTC epoch millis, always.** `XmltvParser.parseXmltvTime` normalises the
 `+0100`-style offsets that XMLTV uses, treats a missing offset as UTC rather than guessing the
-device zone, and converts to local time only at draw time. `XmltvTimeTest` changes the JVM's
+device zone, and converts to local time only at draw time. It works the time out with arithmetic
+(days from the civil date, digits read in place), not a `Calendar` per timestamp, which was over a
+fifth of a big guide's parse (#749); `XmltvTimeArithmeticTest` holds it to `Calendar` over many
+generated times. `XmltvTimeTest` changes the JVM's
 default zone between assertions specifically to catch the "works on my machine, an hour out on
 yours" bug.
 
@@ -591,14 +598,17 @@ The big lists (live channels, movies and series) never arrive whole. `XtreamApi`
 to a temp file as it downloads and hands it back as a `CatalogueList`, which reads one array
 element at a time (`decodeToSequence`) and gives the caller 500 at a time. A large panel's list is
 tens of megabytes, and holding it as a string, a JSON tree and the parsed rows at once ran a Fire
-TV Stick's 128 MB heap out. Each list is saved in one transaction across its batches. Live channels
-are decoded and cleaned *before* that transaction opens: `CatalogRepository` stages each cleaned
+TV Stick's 128 MB heap out. Each list is saved in one transaction across its batches, and decoded
+*before* that transaction opens. For live channels, cleaned too: `CatalogRepository` stages each cleaned
 batch to a temp file (`StagedBatches`, one batch a line) and only once the whole reply has decoded
 does `ChannelDao.replaceCatalogue` open the transaction, merge the staged batches in turn and delete
 stale channels after the last. Decoding a 60,000-channel list inside the transaction held SQLite's
 writer the whole time, and playback-position and guide writes queued behind it. A reply cut off
 partway throws while staging, so nothing is saved, and the staged file is deleted on success and on
-failure alike. Movies and series are still decoded inside their transaction.
+failure alike. Films and shows are still decoded inside their transaction: staging them the same
+way was tried (#750) and measured slower on the Stick, 37.0 s against 44.6 s for the phase on a big
+provider, with the guide and the time after a refresh no better for the writer being free sooner
+(docs/PERFORMANCE.md).
 
 Similarly, `syncXtream` treats VOD as optional: plenty of accounts are live-TV only, and a 404
 on `get_vod_streams` must never cost the user their channel list.

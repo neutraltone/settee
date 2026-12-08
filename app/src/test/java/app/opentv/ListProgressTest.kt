@@ -68,4 +68,35 @@ class ListProgressTest {
         assertThat(counts).isInOrder()
         assertThat(counts.last()).isEqualTo(3_000)
     }
+
+    @Test
+    fun `a film the list gives twice is counted once, and the bar still reaches its end`() = testing {
+        catalogue.db.sources().insert(PANEL_SOURCE)
+        // Film 1 again in a later batch of 500, film 3000 twice in its own.
+        val ids = (1..3_000) + 1 + 3_000
+        catalogue.panel.replies["get_vod_streams"] =
+            ids.joinToString(",", "[", "]") { """{"stream_id": $it, "name": "Film $it", "genre": "Drama"}""" }
+        val counts = mutableListOf<Int>()
+        val shares = mutableListOf<Float>()
+
+        val fetched = catalogue.catalog.fetchMovies(PANEL_SOURCE, progress = {
+            counts += it.saved
+            shares += it.share
+        })
+
+        assertThat(fetched.count).isEqualTo(3_000)
+        assertThat(counts).isInOrder()
+        assertThat(counts.last()).isEqualTo(3_000)
+        assertThat(shares.last()).isEqualTo(1f)
+    }
+
+    @Test
+    fun `a show the list gives twice is counted once`() = testing {
+        catalogue.db.sources().insert(PANEL_SOURCE)
+        val ids = (1..1_000) + 1 + 1_000
+        catalogue.panel.replies["get_series"] =
+            ids.joinToString(",", "[", "]") { """{"series_id": $it, "name": "Show $it"}""" }
+
+        assertThat(catalogue.catalog.fetchShows(PANEL_SOURCE).count).isEqualTo(1_000)
+    }
 }

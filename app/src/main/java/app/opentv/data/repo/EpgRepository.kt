@@ -35,7 +35,11 @@ import java.io.InputStream
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.SendChannel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -89,12 +93,23 @@ class EpgRepository(
     private val channelDao: ChannelDao,
     private val sourceDao: SourceDao,
     private val api: XtreamApi,
-    private val http: OkHttpClient,
+    http: OkHttpClient,
     /** Words a feed that failed: its last result is shown in Guide settings. */
     private val wording: ErrorWording,
     private val selfEnabledGuide: SelfEnabledGuide,
     private val dispatchers: AppDispatchers = AppDispatchers(),
 ) {
+
+    /**
+     * [http] with no call timeout, its read timeout kept. A call's timeout runs until its body is
+     * closed, and a guide is parsed and written while its body is open, so on a Fire TV Stick a big
+     * provider's guide (half a million programmes, about 1,000 a second) ran out of the catalogue
+     * client's five minutes partway through, every time (#747). Downloading to a file first would end
+     * the call sooner but costs the Stick's storage a whole uncompressed guide; a provider that stops
+     * sending is still caught by the read timeout. Built from [http], so its calls still count as
+     * network wait for the journeys.
+     */
+    private val guideHttp: OkHttpClient = http.newBuilder().callTimeout(0, TimeUnit.MILLISECONDS).build()
 
     /**
      * What the guide keeps in [app.opentv.core.AppSettings] so it outlives the process. Named for its
@@ -297,6 +312,7 @@ class EpgRepository(
 
         var succeeded = 0
         val failures = mutableListOf<ViewerError>()
+        var anyFailed = false
         var written = 0
         var downloaded = 0
 
@@ -331,6 +347,7 @@ class EpgRepository(
                     )
                 }
                 is FeedResult.Failed -> {
+                    anyFailed = true
                     // A guide the viewer never asked for doesn't make the refresh a failure (Setup
                     // would say the guide didn't load); Guide settings still shows why it failed.
                     if (!feed.isSelfEnabled(selfEnabledGuide.name)) failures += result.reason
@@ -346,13 +363,25 @@ class EpgRepository(
             programmeDao.deleteEndedBefore(nowUtcMillis - RETENTION_PAST_MILLIS)
         }
 
-        WrittenGuides(succeeded, failures, written, guideChanged = downloaded > 0 || guideDropped, reporting::done)
+        WrittenGuides(
+            succeeded,
+            failures,
+            anyFailed,
+            written,
+            guideChanged = downloaded > 0 || guideDropped,
+            reporting::done,
+        )
     }
 
     /** A pass's guides, written by [writeGuides]: [match] finishes the pass. */
     inner class WrittenGuides internal constructor(
         private val succeeded: Int,
         private val failures: List<ViewerError>,
+        /**
+         * Whether any feed failed, as a refresh's guide phase logs it (#747): one Settee turned on itself
+         * too, which [failures] leaves out so the viewer isn't told about a guide they never asked for.
+         */
+        val anyFailed: Boolean,
         private val written: Int,
         private val guideChanged: Boolean,
         private val progressDone: () -> Unit,
@@ -529,52 +558,17 @@ class EpgRepository(
         onProgress: (Float) -> Unit,
         counted: () -> Unit,
     ): FeedResult {
-        val batch = ArrayList<Programme>(BATCH_SIZE)
-        val aliases = ArrayList<EpgChannelAlias>(256)
-        var written = 0
-        // One per channel, not per programme: a week of a national guide is hundreds of thousands.
-        val spans = HashMap<String, GuideSpan>()
+        val parse = FeedParse(feed, nowUtcMillis, counted)
 
         return try {
             openFeedStream(address, onProgress).use { stream ->
-                val stats = XmltvParser.parse(
-                    input = stream,
-                    feedId = feed.id,
-                    onChannelAlias = { id, displayName ->
-                        aliases += EpgChannelAlias(
-                            feedId = feed.id,
-                            epgId = id,
-                            displayName = displayName ?: id,
-                            normalizedKey = ChannelNameNormalizer.normalize(displayName ?: id).groupKey,
-                        )
-                    },
-                    onProgramme = { programme ->
-                        counted()
-                        // Skip anything that finished before the retention cut-off; no point
-                        // writing rows we are about to prune.
-                        if (programme.endUtcMillis >= nowUtcMillis - RETENTION_PAST_MILLIS) {
-                            spans.getOrPut(programme.epgChannelId) {
-                                GuideSpan(programme.startUtcMillis, programme.endUtcMillis)
-                            }.widen(programme.startUtcMillis, programme.endUtcMillis)
-                            batch += programme
-                            if (batch.size >= BATCH_SIZE) {
-                                programmeDao.insertOrReplace(batch)
-                                written += batch.size
-                                batch.clear()
-                            }
-                        }
-                    },
-                )
-                if (batch.isNotEmpty()) {
-                    programmeDao.insertOrReplace(batch)
-                    written += batch.size
-                }
-                saveAliases(aliases)
+                val (stats, written) = writeWhileParsing(stream, parse)
+                saveAliases(parse.aliases)
 
                 if (written == 0 && stats.programmeCount == 0) {
                     FeedResult.Failed(wording.of(R.string.error_guide_empty, "NoProgrammes"))
                 } else {
-                    FeedResult.Success(written, stats.channelCount, spans)
+                    FeedResult.Success(written, stats.channelCount, parse.spans)
                 }
             }
         } catch (e: CancellationException) {
@@ -585,7 +579,7 @@ class EpgRepository(
             // failure: saved, the matcher can still join them to the programmes already written (#347).
             Log.w(TAG, "Feed '${feed.name}' download failed", e)
             try {
-                saveAliases(aliases)
+                saveAliases(parse.aliases)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (ignored: Exception) {
@@ -595,6 +589,89 @@ class EpgRepository(
             }
             failure(feed, e)
         }
+    }
+
+    /**
+     * One guide read into the database: its [feed], the time ([nowUtcMillis]) programmes ended before
+     * the retention cut-off are measured from, [counted] for each programme read, and what the parse
+     * collects besides programmes.
+     */
+    private class FeedParse(val feed: EpgFeed, val nowUtcMillis: Long, val counted: () -> Unit) {
+        val aliases = ArrayList<EpgChannelAlias>(256)
+
+        // One per channel, not per programme: a week of a national guide is hundreds of thousands.
+        val spans = HashMap<String, GuideSpan>()
+    }
+
+    /**
+     * Parses [stream] into the guide, returning what the parse counted ([XmltvParser.Stats]) and how many
+     * programmes were written.
+     */
+    private suspend fun writeWhileParsing(stream: InputStream, parse: FeedParse) = coroutineScope {
+        var written = 0
+        // Parsing and writing overlap (#749): with both on one coroutine the parse stopped
+        // for every insert, and a big guide ran on about one core. The queue is small so a
+        // slow database holds the download back rather than filling the heap; each batch is
+        // still its own transaction, so a cut-off guide keeps every batch that reached it.
+        val batches = Channel<List<Programme>>(QUEUED_BATCHES)
+        val writer = launch {
+            for (rows in batches) {
+                programmeDao.insertOrReplace(rows)
+                written += rows.size
+            }
+        }
+        val stats = try {
+            parseInto(stream, parse, batches)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // What was parsed before the break is still written, as it was before the
+            // writes moved to their own coroutine; only then does the failure count.
+            batches.close()
+            writer.join()
+            throw e
+        }
+        batches.close()
+        writer.join()
+        stats to written
+    }
+
+    /** Parses [stream], sending its programmes to [batches] [BATCH_SIZE] at a time and collecting its channels. */
+    private suspend fun parseInto(
+        stream: InputStream,
+        parse: FeedParse,
+        batches: SendChannel<List<Programme>>,
+    ): XmltvParser.Stats = with(parse) {
+        var batch = ArrayList<Programme>(BATCH_SIZE)
+        val stats = XmltvParser.parse(
+            input = stream,
+            feedId = feed.id,
+            onChannelAlias = { id, displayName ->
+                aliases += EpgChannelAlias(
+                    feedId = feed.id,
+                    epgId = id,
+                    displayName = displayName ?: id,
+                    normalizedKey = ChannelNameNormalizer.normalize(displayName ?: id).groupKey,
+                )
+            },
+            onProgramme = { programme ->
+                counted()
+                // Skip anything that finished before the retention cut-off; no point
+                // writing rows we are about to prune.
+                if (programme.endUtcMillis >= nowUtcMillis - RETENTION_PAST_MILLIS) {
+                    spans.getOrPut(programme.epgChannelId) {
+                        GuideSpan(programme.startUtcMillis, programme.endUtcMillis)
+                    }.widen(programme.startUtcMillis, programme.endUtcMillis)
+                    batch += programme
+                    if (batch.size >= BATCH_SIZE) {
+                        batches.send(batch)
+                        batch = ArrayList(BATCH_SIZE)
+                    }
+                }
+            },
+        )
+        if (batch.isNotEmpty()) batches.send(batch)
+        stats
     }
 
     private suspend fun saveAliases(aliases: List<EpgChannelAlias>) {
@@ -634,10 +711,10 @@ class EpgRepository(
      */
     private suspend fun openFeedStream(address: GuideAddress, onProgress: (Float) -> Unit): InputStream {
         val body: ResponseBody = when (address) {
-            is GuideAddress.Provider -> api.openEpg(address.source, address.url)
+            is GuideAddress.Provider -> api.openEpg(address.source, address.url, guideHttp)
             is GuideAddress.Plain -> {
                 val url = address.url.toHttpUrlOrNull() ?: throw GuideAddressException()
-                val response = http.newCall(Request.Builder().url(url).build()).execute()
+                val response = guideHttp.newCall(Request.Builder().url(url).build()).execute()
                 if (!response.isSuccessful) {
                     response.close()
                     throw GuideDownloadException(response.code)
@@ -774,6 +851,9 @@ class EpgRepository(
 
         /** Writes per transaction. Large enough to be fast, small enough not to hold WAL open. */
         const val BATCH_SIZE = 500
+
+        /** Parsed batches waiting for the writer: enough to keep it busy, not enough to matter to the heap. */
+        private const val QUEUED_BATCHES = 2
 
         /** Keep finished programmes for a day so "what was on" still works. */
         val RETENTION_PAST_MILLIS: Long = TimeUnit.DAYS.toMillis(1)

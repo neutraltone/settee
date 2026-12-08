@@ -27,6 +27,7 @@ tools/check/check.py test M3uParserTest     # named test classes; prints each fa
 tools/check/check.py test 'M3uParserTest.some test name'  # one test (backticked names)
 tools/check/check.py quick                  # ktlintFormat + detekt + detektTestWaits, after each change
 tools/check/check.py sweep                  # kill test processes an abandoned run left spinning, in any checkout of this project
+tools/check/check.py benchmark [films|channels|guide]  # time a big provider's refresh paths on host SQLite, for before → after (docs/PERFORMANCE.md)
 tools/check/check.py ci                     # what CI's Unit tests step runs: ./gradlew test, both variants (not on this Mac, see below)
 ./gradlew test                              # all unit tests (what CI runs; not on this Mac, see below)
 ./gradlew assembleDebug                     # APK → app/build/outputs/apk/debug/

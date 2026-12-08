@@ -80,13 +80,53 @@ Settee's own time for a full refresh of a big Xtream provider, the network wait 
 | Settee's own time | about 92 s | 79-110 s, and two of 234 s and 255 s |
 | Waiting on the network | about 235 s | 194-386 s |
 
-The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's time, 238.9 s and 233.3 s of network. The 234 s refresh ran while the Stick was playing a stream on the same build, and the 255 s one most likely while the viewer was browsing Shows, so both shared the CPU. Free memory was 250-400 MB. `catalogue-refresh`'s threshold is 270 s from these, about 2.9× the median (ADR 0010): nearer 3× than 2, so a refresh slowed by sharing the Stick isn't reported, while one that is slower on its own still is. How the 92 s divides between channels, films and shows, and the guide hasn't been measured yet (#675).
+The medians are between the two releases' own: 91.0 s and 92.4 s of Settee's time, 238.9 s and 233.3 s of network. The 234 s refresh ran while the Stick was playing a stream on the same build, and the 255 s one most likely while the viewer was browsing Shows, so both shared the CPU. Free memory was 250-400 MB. `catalogue-refresh`'s threshold was 270 s from these, about 2.9× the median (ADR 0010), until #721 set it from the next section's measurements. How Settee's own time divides between channels, films and shows, and the guide, on a made-up provider of known size, is in the next section.
+
+### A big provider before and after #675 (#716)
+
+`tools/perf/stick_baseline.py refresh` and `home --movies --shows` (below) on the Stick, AFTSS on Fire OS 7.7.1.8, `uk.neutraltone.settee.pr` 1.9.0 compiled `speed-profile`, with `big_provider.py --seed 1` at its defaults as the only source: 16,830 channels, 3,034 of them in a guide of 527,391 programmes over 7 days (22 MB gzipped, 171 MB of XML), 40,000 films and 10,000 shows of 10 episodes. Before is PR #738's single scripted run at `624446ec` on 2026-12-07 (guide from that day). After is the integration branch, the app at `3e83a7f4`, on 2026-12-08 (guide from that day): 3 refreshes and 5 cold starts of Home with each tab, medians with ranges. Both refreshes are scripted the same way, so each also runs alongside the start-up guide sync.
+
+| Refresh phase, total / own | Before | After |
+|---|---:|---:|
+| channels | 29.5 s / 15.1 s | 12.9 s (12.8-13.5) / 7.2 s (6.8-7.6) |
+| movies-and-shows | 104.6 s / 40.0 s | 44.6 s (38.5-46.6) / 16.8 s (15.9-16.9) |
+| guide | 431.7 s / 4.6 s, timed out with about 300,000 programmes | 482.2 s (477.1-498.9) / 9.6 s (9.1-11.2), all of them |
+| matching | 1.8 s / 1.3 s | 4.7 s (4.6-5.0) / the same |
+| catalogue-refresh | 567.6 s / **61.0 s** | 539.4 s (538.2-563.6) / **38.6 s (36.8-39.9)** |
+| busy after | 2.6 s | 0 s (0-40.7) |
+| CPU in the refresh | 499 s | 425 s (425-436) |
+
+| Cold start, from process start or the tab's press | Before | After |
+|---|---:|---:|
+| Home first frame | 869 ms | 860 ms (781-1010) |
+| Home first row | 3.06 s | 2.72 s (2.63-3.06) |
+| Movies first row, suggestions | 0.78 s, 3.20 s | 0.65 s (0.55-0.73), 2.89 s (2.83-2.97) |
+| Shows first row, suggestions | 0.79 s, 3.52 s | 0.58 s (0.46-0.64), 3.29 s (2.79-3.39) |
+
+Movies drew neither mark in one of the five runs, so its figures are from four. Home kept drawing until the 40 s wait ran out, as before.
+
+**The guide is now the slowest phase by far,** about 8 of the refresh's 9 minutes, and it is the Stick's own work: the Mac serving it sends all 22 MB in 8.5 s, but the guide is unzipped and parsed as it streams, at about one core. That work happens inside the download, so `waited_ms` counts it and the guide's own time (9.6 s, the writes) understates it. Matching takes longer than before only because the whole guide now arrives.
+
+**#750 came out on these numbers.** It staged films and shows to disk, decoded, before their save's transaction, so SQLite's writer was free sooner; on the developer's machine it made the phase slower. A build of the same commit without it (`05e21f76`, not merged), 3 refreshes the same day on the same data, was quicker on the Stick too, and the guide and the time after the refresh were no better with it:
+
+| Median (range) | With #750 | Without |
+|---|---:|---:|
+| movies-and-shows, total | 44.6 s (38.5-46.6) | 37.0 s (34.6-39.1) |
+| movies-and-shows, own | 16.8 s (15.9-16.9) | 14.8 s (14.4-15.6) |
+| guide, total | 482.2 s (477.1-498.9) | 482.7 s (468.5-492.3) |
+| catalogue-refresh, own | 38.6 s (36.8-39.9) | 36.5 s (35.3-37.5) |
+| CPU in the refresh | 425 s (425-436) | 415 s (404-423) |
+| busy after | 0 s (0-40.7) | 0 s (0-1.4) |
+
+The tables above are with #750; what merged is without it, so its movies-and-shows phase is nearer the right-hand column.
+
+**#697's check:** after a cold start, opening a film from Movies, playing it (the made-up provider's stream can't be played, so it stopped at error P6), marking it watched on its details page and going Back, Movies had its rows filled and rebuilt within a second, and logcat had no `CursorWindow: Window is full` warnings.
 
 ## What stands out
 
 - **The guide is the weakest screen.** Most of its frames miss the deadline, and holding Down draws about a third as many frames as holding Right on Home.
 - **Moving between Home rows costs far more than moving along one:** 43% janky against 1.7%.
-- **The Stick stays busy after the guide finishes building.** `EpgRepository.runMatcher` writes each channel's match as its own update and Home re-runs its queries after them. The app used 1-1.3 cores for at least 3.5 minutes after the "Building the TV guide" bar had gone, with nothing on screen to say so. Scrolling wasn't measured during this.
+- **The guide takes the Stick about 8 minutes to parse on a big provider** (#716, above), at about a core, while nothing but the progress bar says so. An earlier hand-sampled note had the app busy at 1-1.3 cores for 3.5 minutes after the "Building the TV guide" bar had gone and blamed the matcher's writes. Measured since, the app is quiet within 0-41 s of a refresh ending (median 0 s of 3), and matching takes under 5 s, so those minutes were most likely the guide still parsing. Scrolling wasn't measured during it.
 - **A debug build is no guide.** Its first launch drew its first frame in 12.3 s, against 1.5 s for a release build's first launch, both with no provider added.
 
 ## How to measure
@@ -189,13 +229,40 @@ tools/perf/stick_baseline.py refresh --catalogue 'big_provider.py defaults, seed
 tools/perf/stick_baseline.py home --catalogue 'big_provider.py defaults, seed 1, guide from 2026-12-01' --movies --shows --runs 5
 ```
 
-**`refresh`** starts the app from stopped, waits `--settle-s` (20 s) for Home to be ready, since a cold start on a big catalogue took about 2.8 s to its first row but also begins a guide download, then presses the remote's keys from Home to Settings › Providers' "Fetch your providers' lists again" row (`--keys`, by default `LEFT,DOWN*12,SELECT,RIGHT,DOWN*5`: into the rail, down to Settings at its foot, into the Providers pane and down to its last row), presses it, and goes back to Home (`--after-keys`, `BACK*2`). Then, every `--sample-s` (1 s), it reads the refresh's `CatalogueRefresh` lines above and the app's CPU time, fields 14 and 15 of `/proc/<pid>/stat`. Each run gives every phase's `ms`, `waited_ms` and own time, the refresh's length from the press to its `catalogue-refresh` line (to within a sample), the CPU seconds the app used in it and after it, and the channel count from the matcher's line. **Busy after** runs from the `catalogue-refresh` line to the start of the first stretch of `--quiet-s` (10 s) in which the app used less than `--busy-below` (0.1 of a core) between every two samples; `series-rules` and Home re-running its queries fall in it. A run stops once it has the `series-rules` line and a busy-after time, or after `--timeout-s` (30 minutes) with what it had. A Live Preview playing on Home keeps the app above 0.1 of a core, so it must be off.
+**`refresh`** starts the app from stopped, waits `--settle-s` (20 s) for Home to be ready, since a cold start on a big catalogue took about 2.8 s to its first row but also begins a guide download, then sends key events from Home to Settings › Providers' "Fetch your providers' lists again" row (`--keys`, by default `LEFT,DOWN*12,SELECT,RIGHT,DOWN*5`: into the rail, down to Settings at its foot, into the Providers pane and down to its last row), presses it, and goes back to Home (`--after-keys`, `BACK*2`). Then, every `--sample-s` (1 s), it reads the refresh's `CatalogueRefresh` lines above and the app's CPU time, fields 14 and 15 of `/proc/<pid>/stat`. Each run gives every phase's `ms`, `waited_ms` and own time, the refresh's length from the press to its `catalogue-refresh` line (to within a sample), the CPU seconds the app used in it and after it, and the channel count from the matcher's line. **Busy after** runs from the `catalogue-refresh` line to the start of the first stretch of `--quiet-s` (10 s) in which the app used less than `--busy-below` (0.1 of a core) between every two samples; `series-rules` and Home re-running its queries fall in it. A run stops once it has the `series-rules` line and a busy-after time, or after `--timeout-s` (30 minutes) with what it had. A Live Preview playing on Home keeps the app above 0.1 of a core, so it must be off.
 
 A phase that threw or was cancelled ends its run. Each phase's `ms`, `waited_ms` and own time are the median and range of the runs in which it went `ok`, and `outcomes` counts how each run's went.
 
 **`home`** cold-starts the app, as `cold-start` does, and gives Android's first frame and Home's `first-row` from the `Drawn` lines above, timed from just before the start. With `--movies` or `--shows`, each tab gets a cold start of its own, then the keys move to it in the rail (`--movies-keys` `LEFT,DOWN*2`, `--shows-keys` `LEFT,DOWN*3`, with Live TV's tab showing) and `SELECT` opens it, timed from that press to the tab's `first-row` and `suggestions`. When the app stopped drawing is kept beside each, a fallback for a build from before the `Drawn` lines: right only while nothing else draws, so with no Live Preview, and with artwork that fails rather than arrives late, as the made-up provider's does. `still_drawing` says a wait ran out first; give it a longer `--settle-s` or `--tab-settle-s`. A mark the screen never logged within the wait is `null`.
 
 The keys assume the rail's default tabs and one provider with no error showing. Check them by watching the TV, or with `adb exec-out screencap -p`, before a full run, and pass other keys if the screen differs.
+
+### A refresh's slow parts without the Stick (#748)
+
+`RefreshBenchmark` times the three paths of a Catalogue Refresh that grow with a big provider, on the developer's machine, so a fix can show what it saved before anyone picks up the Stick. One command runs it and prints six timings:
+
+```bash
+tools/check/check.py benchmark                  # every path: about 2 minutes, most of it Gradle
+tools/check/check.py benchmark guide            # one path: films, channels or guide
+```
+
+```
+channels, first refresh                 1957 ms
+channels, unchanged refresh              977 ms
+films and shows, first refresh          3433 ms
+films and shows, unchanged refresh      2431 ms
+guide, parse only                       1753 ms
+guide, parse and write                 10053 ms
+```
+
+- **Films and shows:** 40,000 films and 10,000 shows, from `get_vod_streams` and `get_series` through `XtreamApi` into `MovieDao.save` and `SeriesDao.save` (`VodLists.kt`), as `CatalogRepository.fetchMovies` and `fetchShows` save them, without the background genre and TMDB work that follows.
+- **Channels:** 16,830 channels through `CatalogRepository.fetchLive`: signing in, `get_live_categories`, `get_live_streams` decoded and normalised a batch at a time, staged, and merged by `ChannelDao.replaceCatalogue`.
+- **Guide:** 7 days of XMLTV for 3,034 channels (about 525,000 programmes) into `EpgRepository.writeGuides`, once with a save that does nothing (parsing only), then saving into an empty guide. Matching isn't included; it's `writeGuides`' `match()`, timed apart on the Stick.
+- **First** saves into an empty database; **unchanged** saves the same list again over what the first stored, as a periodic refresh of a provider that changed nothing does.
+
+The data is the made-up big provider's at its default size, generated from a seed in the same shapes (`big_provider.py`), written to files before the clock starts and served from them, so neither generating it nor a network is timed. The database is a file with WAL, as the app's is. Gradle leaves the class out unless `-Psettee.benchmark` is set, so CI never runs it and `./gradlew test` doesn't either; `check.py benchmark` sets it and always reruns.
+
+**It runs on host SQLite and HotSpot (through Robolectric), not on the Stick's SQLite and ART.** Its numbers are good for before and after ratios on the same machine, never as Stick times: a 1 GB Stick is many times slower and its slowest part may not be the same. Run before and after on the same machine with nothing else heavy running, since another Gradle build's load shows. Three runs in a row on an M-series Mac (2026-12-07, commit 6634063e) were within about 5% of each other per line; a change smaller than that isn't shown by one run. A fix ticket quotes the line it moved, before → after, in its PR and commit.
 
 ## Baseline profile
 
@@ -285,5 +352,5 @@ as Slow Journeys count it (ADR 0010).
 - **Frame timing** comes from the app-wide `dumpsys gfxinfo` summary, whose histogram has coarse buckets at the top, and "janky" is Android's own count. The summary also counts "high input latency", but that's left out here because it flagged most frames in every run, even the smooth ones.
 - **Highlight response** uses the time on the key event itself. A press that draws nothing leaves its time on the next frame, which once read as a 27.7 s response, so anything older than the press is timed from a clock read just before it (`timed_from_clock`), a slight overestimate. One press in these results was timed that way.
 - **A press with `no_frame`** drew nothing, which usually means the highlight had nowhere to go. There were none in these results.
-- **Presses** of the arrows are real key events on the remote's own input device, sent with `sendevent`. `adb shell input keyevent` took 0.77-1.18 s per call here, too slow for a realistic pace. `SELECT` and `BACK` are sent with `input keyevent` (`KEYCODE_DPAD_CENTER`, `KEYCODE_BACK`) all the same: on the Stick Settee ignores `KEY_SELECT` (353) and `KEY_ENTER` (28) from `sendevent`, though the remote's keylayout maps 353 to `DPAD_CENTER`. `input` spends about a second starting a JVM and injects the key at the end of its run, so a time from a `SELECT` (a tab opening in `home`, a refresh's press) starts at a clock read just after `input` returns, within a few ms of the key arriving; one read before it would be about a second early.
+- **Presses** of the arrows are real key events on the remote's own input device, sent with `sendevent`. `adb shell input keyevent` took 0.77-1.18 s per call here, too slow for a realistic pace. `SELECT` and `BACK` are sent with `input keyevent` (`KEYCODE_DPAD_CENTER`, `KEYCODE_BACK`) all the same: on the Stick Settee ignores `KEY_SELECT` (353) and `KEY_ENTER` (28) from `sendevent`, though the remote's keylayout maps 353 to `DPAD_CENTER`. `input` spends about a second starting a JVM and injects the key at the end of its run, so a time from a `SELECT` (a tab opening in `home`, a refresh's press) starts at a clock read just after `input` returns, within a few ms of the key arriving; one read before it would be about a second early. `refresh` and `home` send their arrows with `input keyevent` too, since they only move to a screen rather than time a press: the remote drops its Bluetooth link after a few idle minutes and only a real press brings it back, which a 30-minute refresh run always outlasts. Every start also wakes the Stick first (`KEYCODE_WAKEUP`), since the screensaver can come on during a long run and would swallow the next press.
 - **Screenshots** taken with `screencap` can show provider artwork and the phone setup code, so they stay out of the repo, and the script prints no raw adb output.

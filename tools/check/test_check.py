@@ -536,5 +536,58 @@ class CommandTest(unittest.TestCase):
         )
 
 
+BENCHMARKED = """<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.opentv.RefreshBenchmark" tests="1" skipped="0" failures="0" errors="0" time="9.0">
+  <testcase name="channels" classname="app.opentv.RefreshBenchmark" time="9.0"/>
+  <system-out><![CDATA[Robolectric chatter
+BENCHMARK  channels, first refresh          4210 ms
+BENCHMARK  channels, unchanged refresh      3050 ms
+]]></system-out>
+</testsuite>
+"""
+
+
+class BenchmarkTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+
+    def test_benchmark_mode_runs_every_path_of_the_refresh_benchmark_every_time(self):
+        self.assertEqual(check.parse_args(["benchmark"]), ("benchmark", [], 20, False))
+        self.assertEqual(
+            check.gradle_tasks("benchmark", []),
+            ["testDebugUnitTest", "-Psettee.benchmark=true", "--rerun", "--tests", "app.opentv.RefreshBenchmark"],
+        )
+
+    def test_benchmark_mode_can_run_one_path(self):
+        self.assertEqual(check.parse_args(["benchmark", "guide"]), ("benchmark", ["guide"], 20, False))
+        self.assertEqual(
+            check.gradle_tasks("benchmark", ["guide"]),
+            ["testDebugUnitTest", "-Psettee.benchmark=true", "--rerun", "--tests", "app.opentv.RefreshBenchmark.guide*"],
+        )
+
+    def test_benchmark_mode_refuses_a_path_it_doesnt_have(self):
+        self.assertIsNone(check.parse_args(["benchmark", "recordings"]))
+        self.assertIsNone(check.parse_args(["benchmark", "guide", "films"]))
+
+    def test_a_benchmark_path_can_take_longer_than_a_test_before_it_counts_as_frozen(self):
+        self.assertGreater(check.MODES["benchmark"].frozen_seconds, check.MODES["test"].frozen_seconds)
+
+    def test_the_timings_the_benchmark_printed_are_read_back_in_order(self):
+        (self.dir / "TEST-app.opentv.RefreshBenchmark.xml").write_text(BENCHMARKED)
+        (self.dir / "TEST-app.opentv.QuickTest.xml").write_text(PASSING)
+
+        self.assertEqual(
+            check.benchmark_timings([self.dir], since=0),
+            ["channels, first refresh          4210 ms", "channels, unchanged refresh      3050 ms"],
+        )
+
+    def test_timings_from_an_earlier_run_are_not_this_runs(self):
+        path = self.dir / "TEST-app.opentv.RefreshBenchmark.xml"
+        path.write_text(BENCHMARKED)
+        os.utime(path, (1_000, 1_000))
+
+        self.assertEqual(check.benchmark_timings([self.dir], since=2_000), [])
+
+
 if __name__ == "__main__":
     unittest.main()

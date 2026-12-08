@@ -42,10 +42,13 @@ val PANEL_SOURCE =
  * as it's read, as a list too big for the device would; `"!crash"` with a body that throws an
  * [IllegalStateException] as it's read, as a reply the client trips over would. A reply keyed
  * `<username>/<action>` answers only that login's requests, so two providers on one panel can be told
- * apart.
+ * apart. An action in [streamed] answers with the body it makes instead, for a reply too big to hold.
  */
 class FakePanel(vararg initial: Pair<String, String>) {
     val replies = initial.toMap().toMutableMap()
+
+    /** Actions answered with a fresh body made for each request, such as a [GeneratedList], before [replies]. */
+    val streamed: MutableMap<String, () -> okio.Source> = java.util.concurrent.ConcurrentHashMap()
 
     /** Every `action` (with its series or movie id, where it has one) asked for, in order. */
     val asked: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
@@ -107,6 +110,15 @@ class FakePanel(vararg initial: Pair<String, String>) {
         asked += keyed ?: action
         if (action == "create_link") cmds += request.url.queryParameter("cmd").orEmpty()
         val user = request.url.queryParameter("username")
+        streamed[action]?.let { body ->
+            return@addInterceptor Response.Builder()
+                .request(request)
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("OK")
+                .body(body().buffer().asResponseBody("application/json".toMediaType()))
+                .build()
+        }
         val body = keyed?.let { replies[it] } ?: replies["$user/$action"] ?: replies[action] ?: "[]"
         (keyed?.let { holds[it] } ?: holds[action])?.pass()
         if (body == "!") throw java.io.IOException("Panel timed out")
