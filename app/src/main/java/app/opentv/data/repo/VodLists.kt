@@ -10,6 +10,7 @@ import app.opentv.data.db.MovieDao
 import app.opentv.data.db.SeriesDao
 import app.opentv.data.db.StagedBatches
 import app.opentv.data.db.lastOfEach
+import app.opentv.data.db.partitionUnchanged
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.joinRecommendations
@@ -20,7 +21,7 @@ import app.opentv.data.remote.XtreamApi
 // How a downloaded movie or series list is saved.
 //
 // Each list is read off its download a batch at a time (see XtreamApi.CatalogueList) and staged on disk
-// ([staged]), decoded, before it's saved, as live channels are: decoded inside the save's transaction,
+// (StagedTitles' `staged`), decoded, before it's saved, as live channels are: decoded inside the save's transaction,
 // a big provider's 40,000 films held SQLite's writer for the length of the decode, and the guide,
 // progress and the matcher queued behind it (#750). Staged a batch to a line, so no step holds every
 // film, plot and cast included, at once. The staged list is then saved in one transaction: a
@@ -41,7 +42,7 @@ import app.opentv.data.remote.XtreamApi
 // A list that fails or is cut off throws, saving and stamping nothing, and an empty list stamps nothing,
 // so neither deletes anything.
 
-/** How many movies a list had, and the stamp each of them was saved with. */
+/** How many movies a list had, a film listed twice counted once, and the stamp each of them was saved with. */
 internal data class SavedMovies(val count: Int, val stamp: Long)
 
 /** Saves [list] as [sourceId]'s movies, each stamped as listed by this refresh ([refreshStamp]). */
@@ -52,27 +53,31 @@ internal suspend fun MovieDao.save(
     now: Long = System.currentTimeMillis(),
     dispatchers: AppDispatchers = AppDispatchers(),
 ): SavedMovies {
-    var saved = 0
     var stamp = 0L
+    val counter = SaveCounter(list.count, progress)
     list.readAhead(dispatchers) { batches ->
         inTransaction {
             stamp = refreshStamp(lastSeenOf(sourceId), now)
             for (batch in batches) {
                 val rows = lastOfEach(batch) { it.streamId }
                 val stored = byProviderIds(sourceId, rows.map { it.streamId }).associateBy { it.streamId }
-                val (same, changed) = rows.map { it.over(stored[it.streamId]) }
-                    .partition { it == stored[it.streamId]?.copy(lastSeenMillis = it.lastSeenMillis) }
-                stamp(same.map { it.id }, stamp)
+                val merged = rows.map { it.over(stored[it.streamId]) }
+                val (same, changed) = partitionUnchanged(merged, stored, Movie::streamId) {
+                    copy(lastSeenMillis = it.lastSeenMillis)
+                }
+                if (same.isNotEmpty()) stampSeen(same.map { it.id }, stamp)
                 upsertAll(changed.map { it.copy(lastSeenMillis = stamp) })
-                saved += batch.size
-                progress(CatalogRepository.SaveProgress(saved.toFloat() / list.count, saved))
+                counter.batchDone(batch.size, saved = rows.count { stored[it.streamId]?.lastSeenMillis != stamp })
             }
         }
     }
-    return SavedMovies(saved, stamp)
+    return SavedMovies(counter.saved, stamp)
 }
 
-/** How many series a list had, the ones the provider updated since they were last saved, and their stamp. */
+/**
+ * How many series a list had, as [SavedMovies] counts films, the ones the provider updated since they
+ * were last saved, and their stamp.
+ */
 internal data class SavedSeries(val count: Int, val moved: List<Series>, val stamp: Long)
 
 /** Saves [list] as [sourceId]'s series, stamped as [MovieDao.save] stamps movies. */
@@ -83,8 +88,8 @@ internal suspend fun SeriesDao.save(
     now: Long = System.currentTimeMillis(),
     dispatchers: AppDispatchers = AppDispatchers(),
 ): SavedSeries {
-    var saved = 0
     var stamp = 0L
+    val counter = SaveCounter(list.count, progress)
     val moved = mutableListOf<Series>()
     list.readAhead(dispatchers) { batches ->
         inTransaction {
@@ -93,19 +98,36 @@ internal suspend fun SeriesDao.save(
                 val rows = lastOfEach(batch) { it.seriesId }
                 val stored = byProviderIds(sourceId, rows.map { it.seriesId }).associateBy { it.seriesId }
                 val merged = rows.map { it.over(stored[it.seriesId]) }
-                val (same, changed) = merged.partition {
-                    it == stored[it.seriesId]?.copy(lastSeenMillis = it.lastSeenMillis)
+                val (same, changed) = partitionUnchanged(merged, stored, Series::seriesId) {
+                    copy(lastSeenMillis = it.lastSeenMillis)
                 }
-                stamp(same.map { it.id }, stamp)
+                if (same.isNotEmpty()) stampSeen(same.map { it.id }, stamp)
                 upsertAll(changed.map { it.copy(lastSeenMillis = stamp) })
-                saved += batch.size
-                progress(CatalogRepository.SaveProgress(saved.toFloat() / list.count, saved))
+                counter.batchDone(batch.size, saved = rows.count { stored[it.seriesId]?.lastSeenMillis != stamp })
                 // A show seen for the first time has nobody caught up on it, so only ones that moved.
                 merged.filterTo(moved) { it.addedMillis > (stored[it.seriesId]?.addedMillis ?: Long.MAX_VALUE) }
             }
         }
     }
-    return SavedSeries(saved, moved, stamp)
+    return SavedSeries(counter.saved, moved, stamp)
+}
+
+/**
+ * How far through saving a list of [total] rows, for [progress]. The bar moves on the rows read, so it
+ * reaches its end; the count is of titles saved, a title the list gives twice counted once: twice in a
+ * batch it's saved once, and in a later batch it's met already stamped by this refresh.
+ */
+private class SaveCounter(private val total: Int, private val progress: (CatalogRepository.SaveProgress) -> Unit) {
+    private var read = 0
+
+    var saved = 0
+        private set
+
+    fun batchDone(rows: Int, saved: Int) {
+        read += rows
+        this.saved += saved
+        progress(CatalogRepository.SaveProgress(read.toFloat() / total, this.saved))
+    }
 }
 
 /**

@@ -605,7 +605,7 @@ does `ChannelDao.replaceCatalogue` open the transaction, merge the staged batche
 stale channels after the last. Decoding a 60,000-channel list inside the transaction held SQLite's
 writer the whole time, and playback-position and guide writes queued behind it. A reply cut off
 partway throws while staging, so nothing is saved, and the staged file is deleted on success and on
-failure alike. Films and shows are staged the same way (`VodLists`' `staged`) before `MovieDao.save`
+failure alike. Films and shows are staged the same way (`StagedTitles`' `staged`) before `MovieDao.save`
 and `SeriesDao.save` open theirs (#750): decoded inside it, a big provider's 40,000 films held the
 writer for the length of the decode.
 

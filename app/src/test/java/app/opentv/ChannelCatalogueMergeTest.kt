@@ -15,6 +15,7 @@ import app.opentv.data.model.ChannelEpgMatch
 import app.opentv.data.model.ChannelUserState
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
+import app.opentv.data.model.userState
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Test
@@ -166,7 +167,7 @@ class ChannelCatalogueMergeTest {
         channels.setEpgOverride(a.id, "override.guide")
         channels.setMatchedEpgIds(listOf(ChannelEpgMatch(a.id, "matched.guide")))
 
-        assertThat(channels.userStateForSource(home)).containsExactly(
+        assertThat(channels.byStreamIds(home, listOf("a", "b")).map { it.userState }).containsExactly(
             ChannelUserState(
                 streamId = "a",
                 id = a.id,
