@@ -6,6 +6,8 @@
 package app.opentv.ui
 
 import android.app.Application
+import android.os.SystemClock
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.opentv.R
@@ -400,9 +402,11 @@ class SourcesViewModel @JvmOverloads constructor(
     fun delete(source: Source) {
         viewModelScope.launch {
             graph.catalogRepository.deleteSource(source.id)
-            // Every Profile's saved Home: another provider can be given this one's row ids (#595). Only
-            // here, where a viewer removes a provider: Setup's other removals are of one that never loaded.
+            // Every Profile's saved Home and Movies and Shows rows: another provider can be given this
+            // one's row ids (#595, #754). Only here, where a viewer removes a provider: Setup's other
+            // removals are of one that never loaded.
             graph.homeSnapshots.forgetAll()
+            graph.vodFeedSnapshots.forgetAll()
         }
     }
 
@@ -1019,6 +1023,8 @@ class VodViewModel @JvmOverloads constructor(
         /** As long as the rows they hold places for, so coming back draws no skeleton the rows don't need. */
         const val KEEP_EXPECTED_MILLIS = 5_000L
 
+        const val FEEDS_TAG = "VodFeeds"
+
         /** Two genres keep the backdrop's line of facts to one line. */
         const val BACKDROP_GENRES = 2
     }
@@ -1153,18 +1159,10 @@ class VodViewModel @JvmOverloads constructor(
     private val _seriesGenreRows = MutableStateFlow<List<GenreGroup<Series>>>(emptyList())
     val seriesGenreRows: StateFlow<List<GenreGroup<Series>>> = _seriesGenreRows.asStateFlow()
 
-    /** What one title type's computed rows were last built from — the redundant-reload guard. */
-    private data class HomeFeedsKey<T>(
-        val profileId: Long,
-        val catalogue: String?,
-        val started: Set<T>,
-        val recent: List<T>,
-        val dismissed: Set<T> = emptySet(),
-    )
+    // What each kind's computed rows were last built from: the redundant-reload guard.
+    @Volatile private var loadedMovieFeeds: VodFeedsKey<Long>? = null
 
-    @Volatile private var loadedMovieFeeds: HomeFeedsKey<Long>? = null
-
-    @Volatile private var loadedSeriesFeeds: HomeFeedsKey<SeriesRef>? = null
+    @Volatile private var loadedSeriesFeeds: VodFeedsKey<SeriesRef>? = null
 
     // Each kind's lock serialises its builds, so two near-simultaneous calls (screen open + a profile
     // switch) can't both start the heavy scan: the second waits, sees the guard satisfied, returns.
@@ -1200,14 +1198,14 @@ class VodViewModel @JvmOverloads constructor(
      * covers the computed feeds. On a 20k-title library the old version was the lag: it read the
      * whole movie table three times over (recommended + movie genres, plus a profile-change reload)
      * and again on every tab re-open. Now each library is read once for all its rows, a page of narrow
-     * picks at a time (#693), off the main thread, and only when a [HomeFeedsKey] says something they
+     * picks at a time (#693), off the main thread, and only when a [VodFeedsKey] says something they
      * depend on changed — so re-opening Movies/Shows is free and a post-sync refresh still fills the
      * rows in.
      *
      * [first] is the tab asking (Movies or Shows), whose rows are built before the other kind's, so
      * Shows' never wait behind a big provider's films, nor Movies' behind its shows. The other kind's
      * follow, ready for its tab: after any build of them already running, and only if that one's
-     * [HomeFeedsKey] is out of date by then.
+     * [VodFeedsKey] is out of date by then.
      */
     fun loadHomeFeeds(first: StreamKind = StreamKind.MOVIE): Job {
         feedsFirst = first
@@ -1237,57 +1235,156 @@ class VodViewModel @JvmOverloads constructor(
     }
 
     private suspend fun refreshMovieFeeds(profileId: Long) {
-        val key = HomeFeedsKey(
+        val history = graph.viewerLibrary.history
+        val started = runCatching { history.startedMovieIds(profileId) }.getOrDefault(emptySet())
+        // Before anything that reads the catalogue, which a cold start on a big provider waits seconds
+        // for: the rows this Profile last finished, less what it has started since (#754).
+        val saved = graph.vodFeedSnapshots.moviesOnStart(profileId)
+            ?.also {
+                showSaved(it, { movie ->
+                    movie.id in started
+                }, _recommendedMovies, _movieGenreRows, _recommendingMovies)
+            }
+        val key = VodFeedsKey(
             profileId,
             catalogue = runCatching { graph.catalogRepository.movieFingerprint() }.getOrNull(),
-            started = runCatching { graph.viewerLibrary.history.startedMovieIds(profileId) }.getOrDefault(emptySet()),
-            recent = runCatching { graph.viewerLibrary.history.recentMovieIds(profileId) }.getOrDefault(emptyList()),
+            started = started,
+            recent = runCatching { history.recentMovieIds(profileId) }.getOrDefault(emptyList()),
         )
-        val loaded = loadedMovieFeeds
-        if (key == loaded) return
-        _recommendingMovies.value = true
-
-        // Now, not after the scan: that takes seconds on a big library, and in the meantime the
-        // viewer could move onto a title they have only just started.
-        _recommendedMovies.value = _recommendedMovies.value.filterNot { it.id in key.started }
+        if (key == loadedMovieFeeds) return
+        if (key == saved?.key) {
+            // Built from what they would be built from now, so they're what building them again gives.
+            loadedMovieFeeds = key
+            _recommendingMovies.value = false
+            return
+        }
+        if (saved == null) {
+            _recommendingMovies.value = true
+            // Now, not after the scan: that takes seconds on a big library, and in the meantime the
+            // viewer could move onto a title they have only just started.
+            _recommendedMovies.value = _recommendedMovies.value.filterNot { it.id in key.started }
+        }
+        val generation = graph.vodFeedSnapshots.generation
 
         // One row per title, and a title started in any Version counts as started in all (#181).
+        val begun = SystemClock.elapsedRealtime()
         val titles = graph.titleIndex.movies.filterNotNull().first()
+        val grouped = SystemClock.elapsedRealtime()
         val feeds = runCatching {
             graph.forYouRows.movieFeeds(titles, key.started, key.recent)
         }.getOrNull()
+        logFeedsBuilt(StreamKind.MOVIE, begun, grouped, saved != null)
         _recommendedMovies.value = feeds?.recommended.orEmpty()
         _recommendingMovies.value = false
         // Watching something takes it out of its rows and can move its genres to the top.
         _movieGenreRows.value = feeds?.genreRows.orEmpty()
         loadedMovieFeeds = key
+        if (feeds != null) {
+            keepFeeds(StreamKind.MOVIE) {
+                graph.vodFeedSnapshots.saveMovies(
+                    profileId,
+                    VodFeeds(key, feeds.recommended, feeds.genreRows),
+                    generation,
+                )
+            }
+        }
     }
 
     private suspend fun refreshSeriesFeeds(profileId: Long) {
-        val key = HomeFeedsKey(
+        val history = graph.viewerLibrary.history
+        val started = runCatching { history.startedSeries(profileId) }.getOrDefault(emptySet())
+        val dismissed = runCatching { history.dismissedSeries(profileId) }.getOrDefault(emptySet())
+        // As in [refreshMovieFeeds], less shows dismissed since as well.
+        val saved = graph.vodFeedSnapshots.seriesOnStart(profileId)?.also {
+            showSaved(
+                it,
+                { series -> series.ref in started || series.ref in dismissed },
+                _recommendedSeries,
+                _seriesGenreRows,
+                _recommendingSeries,
+            )
+        }
+        val key = VodFeedsKey(
             profileId,
             catalogue = runCatching { graph.catalogRepository.seriesFingerprint() }.getOrNull(),
-            started = runCatching { graph.viewerLibrary.history.startedSeries(profileId) }.getOrDefault(emptySet()),
-            recent = runCatching { graph.viewerLibrary.history.recentSeries(profileId) }.getOrDefault(emptyList()),
-            dismissed = runCatching { graph.viewerLibrary.history.dismissedSeries(profileId) }.getOrDefault(emptySet()),
+            started = started,
+            recent = runCatching { history.recentSeries(profileId) }.getOrDefault(emptyList()),
+            dismissed = dismissed,
         )
-        val loaded = loadedSeriesFeeds
-        if (key == loaded) return
-        _recommendingSeries.value = true
-
-        // As in [refreshMovieFeeds].
-        _recommendedSeries.value =
-            _recommendedSeries.value.filterNot { it.ref in key.started || it.ref in key.dismissed }
+        if (key == loadedSeriesFeeds) return
+        if (key == saved?.key) {
+            loadedSeriesFeeds = key
+            _recommendingSeries.value = false
+            return
+        }
+        if (saved == null) {
+            _recommendingSeries.value = true
+            // As in [refreshMovieFeeds].
+            _recommendedSeries.value =
+                _recommendedSeries.value.filterNot { it.ref in key.started || it.ref in key.dismissed }
+        }
+        val generation = graph.vodFeedSnapshots.generation
 
         // As in [refreshMovieFeeds]: one row per title, started or dismissed in any Version.
+        val begun = SystemClock.elapsedRealtime()
         val titles = graph.titleIndex.series.filterNotNull().first()
+        val grouped = SystemClock.elapsedRealtime()
         val feeds = runCatching {
             graph.forYouRows.seriesFeeds(titles, key.started, key.dismissed, key.recent)
         }.getOrNull()
+        logFeedsBuilt(StreamKind.SERIES, begun, grouped, saved != null)
         _recommendedSeries.value = feeds?.recommended.orEmpty()
         _recommendingSeries.value = false
         _seriesGenreRows.value = feeds?.genreRows.orEmpty()
         loadedSeriesFeeds = key
+        if (feeds != null) {
+            keepFeeds(StreamKind.SERIES) {
+                graph.vodFeedSnapshots.saveSeries(
+                    profileId,
+                    VodFeeds(key, feeds.recommended, feeds.genreRows),
+                    generation,
+                )
+            }
+        }
+    }
+
+    /**
+     * Draws a kind's [saved] rows less what's [gone] since they were kept. Recommended isn't loading
+     * unless that leaves it empty, when it holds its place for the fresh row, so that can't land above
+     * the Highlight; a build that ends without one clears it.
+     */
+    private fun <T> showSaved(
+        saved: VodFeeds<T, *>,
+        gone: (T) -> Boolean,
+        recommended: MutableStateFlow<List<T>>,
+        genreRows: MutableStateFlow<List<GenreGroup<T>>>,
+        recommending: MutableStateFlow<Boolean>,
+    ) {
+        recommended.value = saved.recommended.filterNot(gone)
+        genreRows.value = saved.genreRows.map { row -> row.copy(items = row.items.filterNot(gone)) }
+        recommending.value = recommended.value.isEmpty()
+    }
+
+    // Not a reason to fail the rows: the next cold start just waits for them, as before #754.
+    private suspend fun keepFeeds(kind: StreamKind, save: suspend () -> Unit) {
+        try {
+            save()
+        } catch (e: java.io.IOException) {
+            Log.w(FEEDS_TAG, "Couldn't keep the ${kind.name.lowercase()} suggestions for the next start", e)
+        }
+    }
+
+    /**
+     * How long one kind's rows waited for the titles' grouping and then took to pick, in the style of
+     * the catalogue refresh's phase lines, so a Stick run shows how the wait splits between the two.
+     */
+    private fun logFeedsBuilt(kind: StreamKind, begun: Long, grouped: Long, fromSaved: Boolean) {
+        val picked = SystemClock.elapsedRealtime()
+        Log.i(
+            FEEDS_TAG,
+            "feeds kind=${kind.name.lowercase()} grouping_ms=${grouped - begun} " +
+                "picks_ms=${picked - grouped} saved=$fromSaved",
+        )
     }
 
     // The first provider's movies and shows are fetched during Setup, while the viewer is waiting

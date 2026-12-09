@@ -383,6 +383,14 @@ started draws it: back from a player or the background, Home waits for fresh row
 - The Highlight stays on its title when fresh rows replace saved ones because shelves follow the
   card's key (source and provider id), which saved cards share with fresh ones.
 
+Movies and Shows keep their suggestion rows (Recommended and the genre rows) the same way
+(`VodFeedSnapshots`, #754), a file per Profile and kind under the same rules. A cold start's first
+build of each kind draws them before reading the catalogue, less titles started (and shows
+dismissed) since, then rebuilds behind them and saves the result. They're saved with the
+`VodFeedsKey` they were built from: when it matches the key worked out now, nothing is rebuilt.
+Each build logs how long it waited for the titles' grouping and then took to pick
+(`adb logcat -s VodFeeds:I`).
+
 ## SQLite's bound-variable limit is a real constraint here
 
 Two queries are written in a non-obvious way because of it, and both are marked in the code.
