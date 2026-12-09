@@ -122,6 +122,18 @@ The tables above are with #750; what merged is without it, so its movies-and-sho
 
 **#697's check:** after a cold start, opening a film from Movies, playing it (the made-up provider's stream can't be played, so it stopped at error P6), marking it watched on its details page and going Back, Movies had its rows filled and rebuilt within a second, and logcat had no `CursorWindow: Window is full` warnings.
 
+### Shows not waiting for the films' suggestions (#506)
+
+`home --movies --shows`, 5 cold starts of each tab, on the same Stick, data and `.pr` build setup as above, both builds compiled `speed-profile`, on 2026-12-09 (guide from that day). Before is `main` at `1bcabfee`. After is PR #753 at `3683502a`, which gives films and shows their own lock and builds the open tab's kind first. Before that, Shows waited for every film to be ranked.
+
+| Cold start, from process start or the tab's press | Before | After |
+|---|---:|---:|
+| Home first row | 1.90 s (1.79-2.00) | 1.80 s (1.56-2.09) |
+| Movies first row, suggestions | 0.27 s (0.17-0.29), 2.54 s (2.39-2.70) | 0.22 s (0.08-0.30), 2.65 s (2.57-2.85) |
+| Shows first row, suggestions | 0.20 s (0.17-0.29), 2.91 s (2.83-3.14) | 0.27 s (0.18-0.38), **1.36 s (1.29-1.46)** |
+
+Shows' suggestions arrive in under half the time. Movies' are unchanged within their ranges, since Movies still builds films first. Today's first rows are quicker than #716's on both builds, so compare within this table, not with the one above.
+
 ## What stands out
 
 - **The guide is the weakest screen.** Most of its frames miss the deadline, and holding Down draws about a third as many frames as holding Right on Home.
