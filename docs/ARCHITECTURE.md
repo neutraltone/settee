@@ -387,7 +387,7 @@ Movies and Shows keep their suggestion rows (Recommended and the genre rows) the
 (`VodFeedSnapshots`, #754), a file per Profile and kind under the same rules. A cold start's first
 build of each kind draws them before reading the catalogue, less titles started (and shows
 dismissed) since, then rebuilds behind them and saves the result. They're saved with the
-`HomeFeedsKey` they were built from: when it matches the key worked out now, nothing is rebuilt.
+`VodFeedsKey` they were built from: when it matches the key worked out now, nothing is rebuilt.
 Each build logs how long it waited for the titles' grouping and then took to pick
 (`adb logcat -s VodFeeds:I`).
 

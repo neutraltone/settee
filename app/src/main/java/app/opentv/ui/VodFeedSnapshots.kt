@@ -5,30 +5,39 @@
  */
 package app.opentv.ui
 
+import app.opentv.BuildConfig
 import app.opentv.core.AppDispatchers
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.SeriesRef
+import app.opentv.data.model.StreamKind
 import app.opentv.data.repo.GenreGroup
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-/** What one kind's suggestion rows were built from: when it's unchanged, so are they. */
-data class HomeFeedsKey<T>(
+/**
+ * What one kind's suggestion rows were built from: when it's unchanged, so are they. [appVersion] too,
+ * as an update can change how titles are ranked, and rows kept from a key that matches aren't rebuilt.
+ */
+data class VodFeedsKey<T>(
     val profileId: Long,
     val catalogue: String?,
     val started: Set<T>,
     val recent: List<T>,
     val dismissed: Set<T> = emptySet(),
+    val appVersion: Int = BuildConfig.VERSION_CODE,
 )
 
 /** One kind's suggestion rows on Movies or Shows, Recommended and the genre rows, with what they were built from. */
-data class VodFeeds<T, K>(val key: HomeFeedsKey<K>, val recommended: List<T>, val genreRows: List<GenreGroup<T>>)
+data class VodFeeds<T, K>(val key: VodFeedsKey<K>, val recommended: List<T>, val genreRows: List<GenreGroup<T>>)
 
 /**
  * Each Profile's last finished suggestion rows on Movies and on Shows, kept so a cold start can draw
@@ -49,107 +58,117 @@ class VodFeedSnapshots(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun saveMovies(profileId: Long, feeds: VodFeeds<Movie, Long>) = write(
-        dir.feeds(profileId, MOVIES),
-        SavedFeeds.serializer(SavedTitle.serializer(), Long.serializer()),
-        SavedFeeds(
-            format = FORMAT,
-            schema = schemaVersion,
-            savedAt = clock(),
-            key = savedKey(feeds.key) { it },
-            recommended = feeds.recommended.map(::SavedTitle),
-            genreRows = feeds.genreRows.map { row -> SavedRow(row.genre, row.items.map(::SavedTitle)) },
-        ),
-    )
+    // Saving and forgetting one at a time, so a save checked against [forgotten] can't land after a forgetting.
+    private val writing = Mutex()
 
-    suspend fun saveSeries(profileId: Long, feeds: VodFeeds<Series, SeriesRef>) = write(
-        dir.feeds(profileId, SERIES),
-        SavedFeeds.serializer(SavedTitle.serializer(), SavedRef.serializer()),
-        SavedFeeds(
-            format = FORMAT,
-            schema = schemaVersion,
-            savedAt = clock(),
-            key = savedKey(feeds.key, ::SavedRef),
-            recommended = feeds.recommended.map(::SavedTitle),
-            genreRows = feeds.genreRows.map { row -> SavedRow(row.genre, row.items.map(::SavedTitle)) },
-        ),
-    )
+    /** How many times every Profile's rows have been forgotten since Settee started. */
+    @Volatile private var forgotten = 0L
+
+    /**
+     * What to pass a save of rows whose build starts now: rows built from a provider removed while they
+     * were being worked out are dropped rather than saved after its files were forgotten.
+     */
+    val generation: Long get() = forgotten
+
+    suspend fun saveMovies(profileId: Long, feeds: VodFeeds<Movie, Long>, generation: Long = this.generation) =
+        write(profileId, StreamKind.MOVIE, generation, Long.serializer(), feeds, { it }, ::SavedTitle)
+
+    suspend fun saveSeries(profileId: Long, feeds: VodFeeds<Series, SeriesRef>, generation: Long = this.generation) =
+        write(profileId, StreamKind.SERIES, generation, SavedRef.serializer(), feeds, ::SavedRef, ::SavedTitle)
 
     suspend fun readMovies(profileId: Long): VodFeeds<Movie, Long>? =
-        read(dir.feeds(profileId, MOVIES), SavedFeeds.serializer(SavedTitle.serializer(), Long.serializer()))
-            ?.let { saved ->
-                VodFeeds(
-                    saved.key.toKey { it },
-                    saved.recommended.map(SavedTitle::toMovie),
-                    saved.genreRows.map { it.toGroup(SavedTitle::toMovie) },
-                )
-            }
+        read(profileId, StreamKind.MOVIE, Long.serializer(), { it }, SavedTitle::toMovie)
 
     suspend fun readSeries(profileId: Long): VodFeeds<Series, SeriesRef>? =
-        read(dir.feeds(profileId, SERIES), SavedFeeds.serializer(SavedTitle.serializer(), SavedRef.serializer()))
-            ?.let { saved ->
-                VodFeeds(
-                    saved.key.toKey(SavedRef::toRef),
-                    saved.recommended.map(SavedTitle::toSeries),
-                    saved.genreRows.map { it.toGroup(SavedTitle::toSeries) },
-                )
-            }
+        read(profileId, StreamKind.SERIES, SavedRef.serializer(), SavedRef::toRef, SavedTitle::toSeries)
 
     /** Each Profile and kind whose saved rows have been read for a start since Settee started. */
-    private val started = ConcurrentHashMap.newKeySet<String>()
+    private val started = ConcurrentHashMap.newKeySet<Pair<Long, StreamKind>>()
 
     /**
      * [profileId]'s saved films' rows for Movies' first build since Settee started; null every time
      * after, when the rows already showing are newer.
      */
-    suspend fun moviesOnStart(profileId: Long) = if (started.add("$profileId.$MOVIES")) readMovies(profileId) else null
+    suspend fun moviesOnStart(profileId: Long) =
+        if (started.add(profileId to StreamKind.MOVIE)) readMovies(profileId) else null
 
     /** As [moviesOnStart], for Shows. */
-    suspend fun seriesOnStart(profileId: Long) = if (started.add("$profileId.$SERIES")) readSeries(profileId) else null
+    suspend fun seriesOnStart(profileId: Long) =
+        if (started.add(profileId to StreamKind.SERIES)) readSeries(profileId) else null
 
     /** Forgets [profileId]'s saved rows, as when the Profile is removed: a new one can be given its id. */
-    suspend fun forget(profileId: Long) {
-        withContext(dispatchers.io) { listOf(MOVIES, SERIES).forEach { dir.feeds(profileId, it).delete() } }
+    suspend fun forget(profileId: Long) = writing.withLock {
+        withContext(dispatchers.io) { KINDS.forEach { dir.feeds(profileId, it).delete() } }
     }
 
     /** Forgets every Profile's saved rows, as when a provider is removed: another can be given its row ids. */
-    suspend fun forgetAll() {
+    suspend fun forgetAll() = writing.withLock {
+        forgotten++
         withContext(dispatchers.io) { dir.listFiles()?.forEach { it.delete() } }
     }
 
-    private suspend fun <K> write(
-        to: File,
-        serializer: KSerializer<SavedFeeds<SavedTitle, K>>,
-        saved: SavedFeeds<SavedTitle, K>,
-    ) = withContext(dispatchers.io) {
-        dir.mkdirs()
-        // Written aside and moved into place, so a cold start never reads half a file.
-        val next = File(dir, "${to.name}.tmp")
-        next.writeText(json.encodeToString(serializer, saved))
-        next.renameTo(to)
+    // A failure is thrown as an IOException: keeping rows is never a reason to fail building them.
+    @Suppress("LongParameterList")
+    private suspend fun <T, K, S> write(
+        profileId: Long,
+        kind: StreamKind,
+        generation: Long,
+        keySerializer: KSerializer<S>,
+        feeds: VodFeeds<T, K>,
+        keyOf: (K) -> S,
+        titleOf: (T) -> SavedTitle,
+    ) = writing.withLock {
+        if (generation != forgotten) return@withLock
+        val saved = SavedFeeds(
+            format = FORMAT,
+            schema = schemaVersion,
+            savedAt = clock(),
+            key = savedKey(feeds.key, keyOf),
+            recommended = feeds.recommended.map(titleOf),
+            genreRows = feeds.genreRows.map { row -> SavedRow(row.genre, row.items.map(titleOf)) },
+        )
+        val text = json.encodeToString(SavedFeeds.serializer(SavedTitle.serializer(), keySerializer), saved)
+        withContext(dispatchers.io) {
+            dir.mkdirs()
+            // Written aside and moved into place, so a cold start never reads half a file.
+            val to = dir.feeds(profileId, kind)
+            val next = File(dir, "${to.name}.tmp")
+            next.writeText(text)
+            if (!next.renameTo(to)) throw IOException("Couldn't move ${next.name} into place")
+        }
     }
 
-    private suspend fun <K> read(from: File, serializer: KSerializer<SavedFeeds<SavedTitle, K>>) =
-        withContext(dispatchers.io) {
-            val text = runCatching { from.readText() }.getOrNull() ?: return@withContext null
-            val saved = runCatching { json.decodeFromString(serializer, text) }.getOrNull() ?: return@withContext null
-            // As Home's: older than a week, rows are more likely to mislead than help.
-            val stale = saved.format != FORMAT ||
-                saved.schema != schemaVersion ||
-                clock() - saved.savedAt > MAX_AGE_MILLIS
-            saved.takeUnless { stale }
-        }
+    private suspend fun <T, K, S> read(
+        profileId: Long,
+        kind: StreamKind,
+        keySerializer: KSerializer<S>,
+        keyBack: (S) -> K,
+        titleBack: (SavedTitle) -> T,
+    ): VodFeeds<T, K>? = withContext(dispatchers.io) {
+        val text = runCatching { dir.feeds(profileId, kind).readText() }.getOrNull() ?: return@withContext null
+        val serializer = SavedFeeds.serializer(SavedTitle.serializer(), keySerializer)
+        val saved = runCatching { json.decodeFromString(serializer, text) }.getOrNull() ?: return@withContext null
+        // As Home's: older than a week, rows are more likely to mislead than help.
+        val stale = saved.format != FORMAT ||
+            saved.schema != schemaVersion ||
+            clock() - saved.savedAt > MAX_AGE_MILLIS
+        if (stale) return@withContext null
+        VodFeeds(
+            saved.key.toKey(keyBack),
+            saved.recommended.map(titleBack),
+            saved.genreRows.map { it.toGroup(titleBack) },
+        )
+    }
 
     private companion object {
         /** Raised whenever what's saved changes meaning, so an old file is passed over rather than misread. */
         const val FORMAT = 1
         const val MAX_AGE_MILLIS = 7L * 24 * 60 * 60 * 1000
-        const val MOVIES = "movies"
-        const val SERIES = "series"
+        val KINDS = listOf(StreamKind.MOVIE, StreamKind.SERIES)
     }
 }
 
-private fun File.feeds(profileId: Long, kind: String) = File(this, "$profileId.$kind.json")
+private fun File.feeds(profileId: Long, kind: StreamKind) = File(this, "$profileId.${kind.name.lowercase()}.json")
 
 @Serializable
 private data class SavedFeeds<T, K>(
@@ -168,17 +187,25 @@ private data class SavedKey<K>(
     val started: List<K>,
     val recent: List<K>,
     val dismissed: List<K>,
+    val appVersion: Int,
 ) {
-    fun <T> toKey(of: (K) -> T) =
-        HomeFeedsKey(profileId, catalogue, started.map(of).toSet(), recent.map(of), dismissed.map(of).toSet())
+    fun <T> toKey(of: (K) -> T) = VodFeedsKey(
+        profileId,
+        catalogue,
+        started.map(of).toSet(),
+        recent.map(of),
+        dismissed.map(of).toSet(),
+        appVersion,
+    )
 }
 
-private fun <T, K> savedKey(key: HomeFeedsKey<T>, of: (T) -> K) = SavedKey(
+private fun <T, K> savedKey(key: VodFeedsKey<T>, of: (T) -> K) = SavedKey(
     key.profileId,
     key.catalogue,
     key.started.map(of),
     key.recent.map(of),
     key.dismissed.map(of),
+    key.appVersion,
 )
 
 @Serializable

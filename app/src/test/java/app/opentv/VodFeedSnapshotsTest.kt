@@ -9,9 +9,9 @@ import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.SeriesRef
 import app.opentv.data.repo.GenreGroup
-import app.opentv.ui.HomeFeedsKey
 import app.opentv.ui.VodFeedSnapshots
 import app.opentv.ui.VodFeeds
+import app.opentv.ui.VodFeedsKey
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -38,12 +38,12 @@ class VodFeedSnapshotsTest {
     )
 
     private val films = VodFeeds(
-        HomeFeedsKey(profileId = 1, catalogue = "2:6:0.0:5:0", started = setOf(9L), recent = listOf(9L)),
+        VodFeedsKey(profileId = 1, catalogue = "2:6:0.0:5:0", started = setOf(9L), recent = listOf(9L)),
         recommended = listOf(heat, ronin),
         genreRows = listOf(GenreGroup("Crime", listOf(ronin, heat))),
     )
     private val shows = VodFeeds(
-        HomeFeedsKey(
+        VodFeedsKey(
             profileId = 1,
             catalogue = "1:7:0.0:5:0",
             started = setOf(SeriesRef(1, "300")),
@@ -96,6 +96,31 @@ class VodFeedSnapshotsTest {
         store(schema = 22).saveMovies(profileId = 1, films)
 
         assertThat(store(schema = 23).readMovies(profileId = 1)).isNull()
+    }
+
+    @Test
+    fun `rows saved in another file format aren't drawn`() = runTest {
+        store().saveMovies(profileId = 1, films)
+        val file = folder.root.walk().single { it.isFile }
+        assertThat(file.readText()).contains("\"format\":1")
+
+        file.writeText(file.readText().replace("\"format\":1", "\"format\":0"))
+
+        assertThat(store().readMovies(profileId = 1)).isNull()
+    }
+
+    // A provider removed while the rows were being worked out: their ids may soon mean another's titles.
+    @Test
+    fun `rows built before every Profile's rows were forgotten aren't saved after`() = runTest {
+        val kept = store()
+        val building = kept.generation
+
+        kept.forgetAll()
+        kept.saveMovies(profileId = 1, films, building)
+
+        assertThat(kept.readMovies(profileId = 1)).isNull()
+        kept.saveMovies(profileId = 1, films, kept.generation)
+        assertThat(kept.readMovies(profileId = 1)).isEqualTo(films)
     }
 
     @Test
