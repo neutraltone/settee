@@ -9,6 +9,7 @@ import app.opentv.data.db.MOVIE_PICKS_PAGE
 import app.opentv.data.db.SERIES_PICKS_PAGE
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
+import app.opentv.data.model.StreamKind
 import app.opentv.data.repo.ContinueWatchingCard
 import app.opentv.ui.VodViewModel
 import com.google.common.truth.Truth.assertThat
@@ -41,10 +42,16 @@ class VodHomeFeedsTest {
     @get:Rule
     val testGraph = TestGraph(
         name = "vod-home-feeds-test",
-        statements = { sql -> statements += sql.trim() },
+        statements = { sql ->
+            statements += sql.trim()
+            if (sql.trim() == bound(MOVIE_PICKS_PAGE)) heldFilms?.await(HELD_SECONDS)
+        },
         cataloguePageSize = PAGE,
         openHelperFactory = cursors,
     )
+
+    // Set to hold the films' build at its first page, on the thread reading it, until released.
+    @Volatile private var heldFilms: TestGraph.Held? = null
 
     private val app = testGraph.app
     private val graph = testGraph.graph
@@ -119,9 +126,9 @@ class VodHomeFeedsTest {
     private suspend fun VodViewModel.awaitRecommendedMovies(vararg ids: Long) =
         recommendedMovies.first { row -> row.map { it.id } == ids.toList() }
 
-    // Home is still drawing when the app's one model is built, and Movies and Shows may be off. The
-    // rows are built one at a time, in the order asked for, so once Movies' own build has finished,
-    // any read that building the model or switching Profile started has finished too.
+    // Home is still drawing when the app's one model is built, and Movies and Shows may be off. Each
+    // kind's rows are built one build at a time, so once Movies' own build of both has finished, any
+    // read that building the model or switching Profile started has finished too.
     @Test
     fun `nothing reads either library until Movies or Shows opens, whatever Profile is switched to`() = testing {
         withTwoOfEach()
@@ -136,6 +143,48 @@ class VodHomeFeedsTest {
         assertThat(libraryReads()).isEqualTo(1 to 1)
         // Built for the Profile active by then, who hasn't started movie 1.
         assertThat(vod.recommendedMovieIds()).containsExactly(1L, 2L).inOrder()
+    }
+
+    // On a big provider the films take seconds to rank, and Shows waited for them before working
+    // out its own rows, however few shows there were (#506).
+    @Test
+    fun `Shows fills its rows while Movies' are still being worked out`() = testing {
+        withTwoOfEach()
+        val vod = testGraph.track(VodViewModel(app, graph))
+        val films = TestGraph.Held().also { heldFilms = it }
+        val movies = vod.loadHomeFeeds()
+
+        try {
+            vod.loadHomeFeeds(StreamKind.SERIES)
+            vod.recommendingSeries.first { !it }
+
+            assertThat(vod.recommendedSeriesIds()).containsExactly(1L, 2L).inOrder()
+            assertThat(vod.recommendingMovies.value).isTrue()
+        } finally {
+            films.release()
+        }
+        movies.join()
+        assertThat(vod.recommendedMovieIds()).containsExactly(1L, 2L).inOrder()
+    }
+
+    // The rows rebuilt for another Profile, or after a first-open download, come in the open tab's
+    // order too, or Shows would again wait behind the films.
+    @Test
+    fun `switching Profile on Shows rebuilds its rows while Movies' are still being worked out`() = testing {
+        withTwoOfEach()
+        graph.viewerLibrary.recordProgress("ep:1", positionMillis = 600_000, durationMillis = 2_400_000)
+        val vod = testGraph.track(VodViewModel(app, graph))
+        vod.loadHomeFeeds(StreamKind.SERIES).join()
+        assertThat(vod.recommendedSeriesIds()).containsExactly(2L)
+        val films = TestGraph.Held().also { heldFilms = it }
+
+        try {
+            graph.settings.setActiveProfile(OTHER_PROFILE)
+            vod.recommendedSeries.first { row -> row.map { it.id } == listOf(1L, 2L) }
+        } finally {
+            films.release()
+        }
+        vod.awaitRecommendedMovies(1L, 2L)
     }
 
     @Test
@@ -519,6 +568,9 @@ class VodHomeFeedsTest {
 
         /** How many titles a read returns at most here, so a few hundred take several pages. */
         const val PAGE = 50
+
+        /** Longer than a test's checks take; a films' build held this long was never released. */
+        const val HELD_SECONDS = 10L
 
         /** Long enough ago that no title counts as new. */
         const val OLD = 1_000_000_000L
