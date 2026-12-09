@@ -1166,10 +1166,16 @@ class VodViewModel @JvmOverloads constructor(
 
     @Volatile private var loadedSeriesFeeds: HomeFeedsKey<SeriesRef>? = null
 
-    /** Serialises [loadHomeFeeds] so two near-simultaneous calls (screen open + a profile switch)
-     *  can't both start the heavy scan — the second waits, sees the guard satisfied, returns.
-     *  Declared before the `init` block below, which collects a StateFlow during construction. */
-    private val homeFeedsMutex = Mutex()
+    // Each kind's lock serialises its builds, so two near-simultaneous calls (screen open + a profile
+    // switch) can't both start the heavy scan: the second waits, sees the guard satisfied, returns.
+    // One per kind, not one for both: Shows waited for a big provider's films to be ranked (#506).
+    // Declared before the `init` block below, which collects a StateFlow during construction.
+    private val movieFeedsMutex = Mutex()
+    private val seriesFeedsMutex = Mutex()
+
+    // The tab that last asked for its rows, whose kind every rebuild does first: a Profile switch or a
+    // first-open download while Shows is open would otherwise start on the films again.
+    @Volatile private var feedsFirst = StreamKind.MOVIE
 
     // Set by the first [loadHomeFeeds], not when it finishes: a Profile switched during that first
     // scan, which read the Profile before the switch, still needs the rows rebuilt.
@@ -1183,7 +1189,7 @@ class VodViewModel @JvmOverloads constructor(
         // start (#258). Routed through the guarded [loadHomeFeeds] so a profile switch triggers
         // exactly one library scan.
         viewModelScope.launch {
-            settings.activeProfileId.collect { if (homeFeedsWanted) loadHomeFeeds() }
+            settings.activeProfileId.collect { if (homeFeedsWanted) rebuildHomeFeeds() }
         }
     }
 
@@ -1197,20 +1203,37 @@ class VodViewModel @JvmOverloads constructor(
      * picks at a time (#693), off the main thread, and only when a [HomeFeedsKey] says something they
      * depend on changed — so re-opening Movies/Shows is free and a post-sync refresh still fills the
      * rows in.
+     *
+     * [first] is the tab asking (Movies or Shows), whose rows are built before the other kind's, so
+     * Shows' never wait behind a big provider's films, nor Movies' behind its shows. The other kind's
+     * follow, ready for its tab: after any build of them already running, and only if that one's
+     * [HomeFeedsKey] is out of date by then.
      */
-    fun loadHomeFeeds(): Job {
+    fun loadHomeFeeds(first: StreamKind = StreamKind.MOVIE): Job {
+        feedsFirst = first
         homeFeedsWanted = true
         // Apart from the feeds, so a slow TMDB never holds up Recommended. At most daily, so cheap here.
         viewModelScope.launch { graph.trending.refreshIfDue() }
-        return viewModelScope.launch { refreshHomeFeeds() }
+        return rebuildHomeFeeds()
     }
 
-    private suspend fun refreshHomeFeeds() {
-        homeFeedsMutex.withLock {
-            val profileId = settings.activeProfileId.value
-            refreshMovieFeeds(profileId)
-            refreshSeriesFeeds(profileId)
+    private fun rebuildHomeFeeds(): Job = viewModelScope.launch {
+        if (feedsFirst == StreamKind.SERIES) {
+            lockedSeriesFeeds()
+            lockedMovieFeeds()
+        } else {
+            lockedMovieFeeds()
+            lockedSeriesFeeds()
         }
+    }
+
+    // The Profile is read once the lock is held, so a build that waited reads the one active now.
+    private suspend fun lockedMovieFeeds() = movieFeedsMutex.withLock {
+        refreshMovieFeeds(settings.activeProfileId.value)
+    }
+
+    private suspend fun lockedSeriesFeeds() = seriesFeedsMutex.withLock {
+        refreshSeriesFeeds(settings.activeProfileId.value)
     }
 
     private suspend fun refreshMovieFeeds(profileId: Long) {
@@ -1297,7 +1320,7 @@ class VodViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             graph.catalogueRefresh.refresh(CatalogueRefresh.Trigger.OpenedMoviesOrShows)
             // The catalogue may have grown — recompute the computed home rows off the fresh data.
-            loadHomeFeeds()
+            rebuildHomeFeeds()
         }
     }
 

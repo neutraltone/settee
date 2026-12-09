@@ -123,7 +123,7 @@ fun MoviesScreen(
 
     // Pull the movie library the first time this tab is opened, not at login; refresh the computed
     // rows (recommended, by genre) on open too: cheap, and covers a library already on disk.
-    LaunchedEffect(Unit) { viewModel.loadHomeFeeds() }
+    LaunchedEffect(Unit) { viewModel.loadHomeFeeds(StreamKind.MOVIE) }
     // Keyed on what the providers carry, so switching an Xtream login on while here fetches its titles.
     LaunchedEffect(providers) {
         if (providers == ProvidersCarry.MOVIES_AND_SHOWS) viewModel.ensureVodLoaded()
@@ -212,7 +212,7 @@ fun SeriesScreen(
     val journeys = ServiceLocator.get(LocalContext.current).journeys
     DisposableEffect(journeys) { onDispose { journeys.cancel(Journey.OPEN_SHOWS) } }
 
-    LaunchedEffect(Unit) { viewModel.loadHomeFeeds() }
+    LaunchedEffect(Unit) { viewModel.loadHomeFeeds(StreamKind.SERIES) }
     // Keyed on what the providers carry, so switching an Xtream login on while here fetches its titles.
     LaunchedEffect(providers) {
         if (providers == ProvidersCarry.MOVIES_AND_SHOWS) viewModel.ensureVodLoaded()
