@@ -75,6 +75,7 @@ import app.opentv.recording.RecordingStorage
 import app.opentv.recording.StreamCapture
 import app.opentv.sync.LastNasSync
 import app.opentv.ui.HomeSnapshots
+import app.opentv.ui.VodFeedSnapshots
 import app.opentv.update.UpdateChecker
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
@@ -167,6 +168,11 @@ object ServiceLocator {
         /** Each Profile's last finished Home, drawn at once on a cold start (#595). */
         val homeSnapshots: HomeSnapshots by lazy {
             HomeSnapshots(java.io.File(appContext.filesDir, "home"), DATABASE_VERSION, clock, dispatchers)
+        }
+
+        /** Each Profile's last finished suggestion rows on Movies and Shows, drawn at once on a cold start (#754). */
+        val vodFeedSnapshots: VodFeedSnapshots by lazy {
+            VodFeedSnapshots(java.io.File(appContext.filesDir, "vod-feeds"), DATABASE_VERSION, clock, dispatchers)
         }
 
         val database: OpenTvDatabase by lazy {
@@ -585,7 +591,12 @@ object ServiceLocator {
                 recordingRepository,
                 settings,
                 clock,
-            ).apply { onRemoved = homeSnapshots::forget }
+            ).apply {
+                onRemoved = { id ->
+                    homeSnapshots.forget(id)
+                    vodFeedSnapshots.forget(id)
+                }
+            }
         }
 
         val recordingRepository: RecordingRepository by lazy {
