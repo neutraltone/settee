@@ -14,6 +14,7 @@ import app.opentv.ui.VodViewModel
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -189,6 +190,34 @@ class ShowPageFetchTest {
             assertThat(opened.noEpisodes).isFalse()
             assertThat(opened.failure).isNull()
         }
+
+    @Test
+    fun `a show left before TMDB answers still fetches the Version TMDB matches it with, for the next visit`() {
+        graph.tmdbKey = TMDB_KEY
+        runBlocking {
+            graph.database.sources().insert(PANEL_SOURCE)
+            graph.database.series().upsertAll(listOf(series(1, "Dragons").copy(tmdbId = null), series(2, "Wyrms 4K")))
+            testGraph.firstWhenIdle(graph.titleIndex.series.filterNotNull()) { it.of(2) != null }
+        }
+        panel.replies["get_series_info:1"] = reply("101")
+        panel.replies["get_series_info:2"] = reply("201")
+        panel.replies["/3/search/tv"] = """{"results": [{"id": 94997}]}"""
+        panel.replies["/3/tv/94997"] = """{"id": 94997, "overview": "Dragons."}"""
+        val tmdb = panel.hold("/3/search/tv")
+        // The page shows the stored show and is left, as the viewer goes Back before TMDB answers.
+        val opening = testGraph.launch { viewModel.openShow(1).first() }
+        try {
+            testGraph.awaitIdle()
+            assertThat(opening.isCompleted).isTrue()
+            assertThat(timesAsked(2)).isEqualTo(0)
+        } finally {
+            tmdb.release()
+        }
+        testGraph.awaitIdle()
+
+        assertThat(timesAsked(2)).isEqualTo(1)
+        assertThat(runBlocking { episodeIds(2) }).containsExactly("201")
+    }
 
     /** The show as each opening gives it, as these shows are all stored. */
     private fun Flow<Opened<OpenedShow>>.found() = mapNotNull { (it as? Opened.Found)?.title }

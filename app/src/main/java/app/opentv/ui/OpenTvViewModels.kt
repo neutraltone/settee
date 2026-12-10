@@ -18,6 +18,7 @@ import app.opentv.core.ServiceLocator
 import app.opentv.core.StatusBus
 import app.opentv.core.ViewerError
 import app.opentv.core.ViewerTime
+import app.opentv.core.outliving
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
 import app.opentv.data.model.EpgFeed
@@ -1547,10 +1548,15 @@ class VodViewModel @JvmOverloads constructor(
      * large provider, and most of it is never looked at. Collected again for the page's Try again.
      * [Opened.Gone] if the show isn't stored. Nothing here waits on a clock (#757): Series Details draw
      * from the stored row at once, and with no episodes stored show a skeleton Episode List until the
-     * fetches end, by answer or by the client's own timeout. Leaving doesn't cancel them: they carry
-     * on and store what they find, for the next visit.
+     * fetches end, by answer or by the client's own timeout. Leaving doesn't cancel any of it ([outliving]):
+     * the other Versions' fetches, those TMDB's answer adds and the add-on seasons carry on and store what
+     * they find, for the next visit (#757).
      */
-    fun openShow(id: Long): Flow<Opened<OpenedShow>> = channelFlow {
+    // Try again never re-asks for episodes a first opening is still fetching: it's only offered once every
+    // fetch has failed, so all that can still be running is the add-on seasons' look-up, which is TMDB's.
+    fun openShow(id: Long): Flow<Opened<OpenedShow>> = openingShow(id).outliving(viewModelScope)
+
+    private fun openingShow(id: Long): Flow<Opened<OpenedShow>> = channelFlow {
         // A set the fetches share, as they run side by side: each Version is asked for once.
         val asked: MutableSet<Long> = ConcurrentHashMap.newKeySet<Long>().apply { add(id) }
         // Set on the repository's thread, read here once the series has stopped coming.

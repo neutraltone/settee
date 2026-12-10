@@ -12,6 +12,7 @@ import app.opentv.core.AppDispatchers
 import app.opentv.core.AppSettings
 import app.opentv.core.ErrorWording
 import app.opentv.core.ViewerError
+import app.opentv.core.outliving
 import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.ChannelCleaned
 import app.opentv.data.db.ChannelDao
@@ -42,7 +43,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -50,7 +50,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -406,25 +405,12 @@ class CatalogRepository(
     }.flowOn(dispatchers.io)
 
     /**
-     * [source]'s values, collected on [background] rather than by the caller: leaving Details doesn't
-     * cancel the provider's or TMDB's request, which runs to the end and saves what it finds, so the
-     * next visit has it (#757). A failure reaches the caller, if it's still there. Collected by the
-     * caller, leaving would stop it: XtreamApi cancels a cancelled request's HTTP call (#760). Left
-     * running, an Xtream page-open request is still bounded by its client's 30 s call timeout.
+     * [source]'s values, collected on [background] rather than by the caller ([outliving]): leaving Details
+     * doesn't cancel the provider's or TMDB's request. Collected by the caller, leaving would stop it:
+     * XtreamApi cancels a cancelled request's HTTP call (#760). Left running, an Xtream page-open request is
+     * still bounded by its client's 30 s call timeout.
      */
-    // Passed through a channel, as a flow can't emit from inside another coroutine. Unlimited, so the
-    // request never waits on a caller that has gone.
-    private fun <T> outliving(source: Flow<T>): Flow<T> = flow {
-        val passed = kotlinx.coroutines.channels.Channel<T>(kotlinx.coroutines.channels.Channel.UNLIMITED)
-        background.launch {
-            source
-                .onCompletion { passed.close(it) }
-                // Reaches the caller through the channel instead.
-                .catch { }
-                .collect { passed.send(it) }
-        }
-        for (each in passed) emit(each)
-    }
+    private fun <T> outliving(source: Flow<T>): Flow<T> = source.outliving(background)
 
     /**
      * Loads a series and lazily back-fills a still-bare row from `get_series_info`. See [movieDetail].
