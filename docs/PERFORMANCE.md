@@ -134,6 +134,20 @@ The tables above are with #750; what merged is without it, so its movies-and-sho
 
 Shows' suggestions arrive in under half the time. Movies' are unchanged within their ranges, since Movies still builds films first. Today's first rows are quicker than #716's on both builds, so compare within this table, not with the one above.
 
+### Movies' and Shows' suggestions kept from the last run (#754)
+
+`home --movies --shows`, 5 cold starts of each tab, on the same Stick, data and `.pr` build setup as above, both builds compiled `speed-profile`, on 2026-12-09 (guide from that day), each start running alongside the start-up guide sync. Before is `main` at `7b794257`. After is PR #755 at `c6434a41`, after one cold start that opened both tabs and saved their rows, with nothing watched or refreshed since, so the saved rows' key matched and nothing was rebuilt.
+
+| Cold start, from process start or the tab's press | Before | After |
+|---|---:|---:|
+| Home first frame, first row | 1.15 s (1.03-1.31), 3.60 s (3.19-3.88) | 0.79 s (0.76-0.86), 2.84 s (2.77-2.90) |
+| Movies first row, suggestions | 0.50 s (0.44-0.81), 3.88 s (3.37-3.91) | 0.74 s (0.43-1.07), **1.39 s (1.18-1.59)** |
+| Shows first row, suggestions | 0.80 s (0.72-0.89), 2.68 s (2.56-2.84) | 0.78 s (0.76-0.80), **1.29 s (1.26-1.31)** |
+
+Movies' suggestions come 2.5 s sooner and Shows' 1.4 s sooner, about half a second after each tab's first row rather than two to three seconds. Shows' after figures are from 2 runs: in the other 3, Shows had drawn both marks while the highlight was passing over it in the rail, inside the script's 1 s pause before `SELECT`, so the timer started after they'd been logged and the press opened a card. Those runs were quicker than the two that counted. Home's quicker start on the after build may come from not rebuilding the suggestions, but nothing here separates that from the guide sync's timing, so take it as unexplained. Both builds were slower this afternoon than in the morning's table above, so compare within this one.
+
+With the key matching, `VodFeeds` logs nothing. After a refresh or something watched, the saved rows still draw at once and the rebuild runs behind them, logging its `grouping_ms` and `picks_ms`; that case wasn't measured.
+
 ## What stands out
 
 - **The guide is the weakest screen.** Most of its frames miss the deadline, and holding Down draws about a third as many frames as holding Right on Home.
