@@ -254,10 +254,7 @@ internal fun SearchContent(
                 SearchShows.KeepTyping -> SearchHint(stringResource(R.string.common_keep_typing))
                 is SearchShows.NoMatch -> SearchHint(stringResource(R.string.search_no_results, shown.words))
                 is SearchShows.Found -> SearchResults(
-                    channelResults = shown.channels,
-                    movieResults = shown.movies,
-                    seriesResults = shown.series,
-                    addonResults = shown.addons,
+                    found = shown,
                     returnTo = returnTo,
                     returnFallback = searchBox,
                     onReturned = { returnTo = null },
@@ -370,10 +367,7 @@ private fun itemIndexOf(key: String, found: SearchShows.Found): Int? {
  */
 @Composable
 private fun SearchResults(
-    channelResults: List<ChannelsViewModel.Row>,
-    movieResults: List<Movie>,
-    seriesResults: List<Series>,
-    addonResults: List<AddonTitle>,
+    found: SearchShows.Found,
     returnTo: String?,
     returnFallback: FocusRequester,
     onReturned: () -> Unit,
@@ -383,16 +377,17 @@ private fun SearchResults(
     onOpenAddonTitle: (AddonTitle) -> Unit,
     onLeave: (key: String, go: () -> Unit) -> Unit,
 ) {
+    val channelResults = found.channels
+    val movieResults = found.movies
+    val seriesResults = found.series
+    val addonResults = found.addons
     val listState = rememberLazyListState()
     // The rows start after the section's header.
     val highlight = rememberRowHighlight(channelResults, listState, itemIndex = { 1 + it }) { it.key }
     val returnRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
-        val index =
-            returnTo?.let {
-                itemIndexOf(it, SearchShows.Found(channelResults, movieResults, seriesResults, addonResults))
-            }
-                ?: return@LaunchedEffect
+        val index = returnTo?.let { itemIndexOf(it, found) }
+            ?: return@LaunchedEffect
         // A frame for the list to be laid out where its saved scroll left it.
         withFrameNanos {}
         if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
