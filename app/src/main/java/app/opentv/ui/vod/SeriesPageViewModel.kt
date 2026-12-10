@@ -21,9 +21,7 @@ import app.opentv.data.repo.TitleCover
 import app.opentv.ui.VodViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,9 +29,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -89,12 +84,7 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
     private val versionsChosen = MutableStateFlow(0)
     private var opening: Job? = null
 
-    // What the stored reads last gave, so a re-subscription (the page back after more than
-    // KEEP_MILLIS under a player) starts from it rather than an empty Episode List.
-    private var lastRead: StoredRead? = null
-
-    // Set once, and never reset by a re-subscription: the gate is for the first showing only.
-    private var shown = false
+    private val firstShowing = FirstShowing()
 
     init {
         open()
@@ -163,38 +153,41 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
     // The episodes are read again once the seasons the Provider lacks have been looked for, as an Add-ons
     // copy may be new (#683), and once TMDB has filled the series in. flatMapLatest keeps the last read
     // until the new one comes, so the Episode List never empties under the Highlight meanwhile.
-    private val storedRead: Flow<StoredRead?> = opened
-        .mapNotNull { page -> page.series?.let { it to page.addonSeasons } }
-        .distinctUntilChanged()
-        .flatMapLatest { (series, _) -> vod.showEpisodes(series) }
-        .flatMapLatest { show ->
-            combine(
-                vod.seriesMainAction(show.all),
-                vod.seriesStatus(show.all),
-                vod.episodeStatuses,
-                versionsChosen,
-                // The Versions are read from what's stored, so again once opening has fetched every
-                // Version's episodes (#769): the pill fills in where it is, without the page waiting again.
-                opened.map { it.fetched }.distinctUntilChanged(),
-            ) { action, status, played, _, _ ->
-                StoredRead(show, show.statusesFrom(played), action?.let(show::shownAs), status)
+    private val storedRead = LastRead(
+        opened
+            .mapNotNull { page -> page.series?.let { it to page.addonSeasons } }
+            .distinctUntilChanged()
+            .flatMapLatest { (series, _) -> vod.showEpisodes(series) }
+            .flatMapLatest { show ->
+                combine(
+                    vod.seriesMainAction(show.all),
+                    vod.seriesStatus(show.all),
+                    vod.episodeStatuses,
+                    versionsChosen,
+                    // The Versions are read from what's stored, so again once opening has fetched every
+                    // Version's episodes (#769): the pill fills in where it is, without the page waiting again.
+                    opened.map { it.fetched }.distinctUntilChanged(),
+                ) { action, status, played, _, _ ->
+                    StoredRead(show, show.statusesFrom(played), action?.let(show::shownAs), status)
+                }
             }
-        }
-        .mapLatest { read ->
-            // The whole show's Versions, as its main episode has them.
-            val key = (read.mainAction?.episode ?: read.episodes.shown.firstOrNull())?.let { MediaKey.Episode(it.id) }
-            read.copy(versions = key?.let { it to vod.pageVersions(it) })
-        }
-        .onEach { lastRead = it }
+            .mapLatest { read ->
+                // The whole show's Versions, as its main episode has them.
+                val key = (read.mainAction?.episode ?: read.episodes.shown.firstOrNull())?.let {
+                    MediaKey.Episode(it.id)
+                }
+                read.copy(versions = key?.let { it to vod.pageVersions(it) })
+            },
+    )
 
     /** The page, for as long as its entry is on the back stack; the last value comes back at once on return. */
     val page: StateFlow<SeriesPage> = combine(
         opened,
         // Null until first read, so the page can say Gone, or wait, before any episodes are read.
-        storedRead.onStart { emit(lastRead) },
+        storedRead.reads,
         suggestions,
     ) { page, read, likeThis ->
-        shown = shown || (read != null && showButtonsKnown(read))
+        val shown = firstShowing.passed(read != null && showButtonsKnown(read))
         page.copy(
             episodes = read?.episodes,
             statuses = read?.statuses ?: EpisodeStatuses(),
@@ -205,7 +198,7 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
             ready = shown,
         )
     }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), first)
+        .keptPage(viewModelScope, first)
 
     /**
      * Whether Series Details' buttons are all known from stored data, so they're there when Details show
@@ -221,10 +214,6 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
         val status: CoverStatus?,
         val versions: Pair<MediaKey, PageVersions>? = null,
     )
-
-    private companion object {
-        const val KEEP_MILLIS = 5_000L
-    }
 }
 
 /** [seriesId]'s page state, owned by the back stack entry composing it. */

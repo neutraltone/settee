@@ -17,9 +17,7 @@ import app.opentv.ui.VodViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,9 +25,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -68,11 +63,7 @@ class MoviePageViewModel(private val vod: VodViewModel, private val movieId: Lon
     // Bumped after a choice or a mark, which change what's stored without changing the film's status.
     private val changed = MutableStateFlow(0)
 
-    // What the stored reads last gave, so a re-subscription starts from it rather than from nothing.
-    private var lastRead: StoredRead? = null
-
-    // Set once, and never reset by a re-subscription: the gate is for the first showing only.
-    private var shown = false
+    private val firstShowing = FirstShowing()
 
     init {
         viewModelScope.launch {
@@ -110,29 +101,30 @@ class MoviePageViewModel(private val vod: VodViewModel, private val movieId: Lon
     // What the buttons depend on, read side by side, so they're all there when the page shows rather than
     // arriving one by one: Resume replacing Play. Again for a fill-in, as a bare film that gains a TMDB id
     // may join other Versions (ADR 0007), and whenever its status changes, as a resume point may have.
-    private val storedRead: Flow<StoredRead?> = opened
-        .mapNotNull { it.movie }
-        .distinctUntilChanged()
-        .flatMapLatest { movie ->
-            combine(vod.movieStatus(movieId), changed) { status, _ -> status }
-                .mapLatest { status ->
-                    coroutineScope {
-                        val resumes = async { vod.resumesPartway(movie) }
-                        val versions = async { vod.pageVersions(MediaKey.Movie(movie.id)) }
-                        StoredRead(resumes.await(), versions.await(), status)
+    private val storedRead = LastRead(
+        opened
+            .mapNotNull { it.movie }
+            .distinctUntilChanged()
+            .flatMapLatest { movie ->
+                combine(vod.movieStatus(movieId), changed) { status, _ -> status }
+                    .mapLatest { status ->
+                        coroutineScope {
+                            val resumes = async { vod.resumesPartway(movie) }
+                            val versions = async { vod.pageVersions(MediaKey.Movie(movie.id)) }
+                            StoredRead(resumes.await(), versions.await(), status)
+                        }
                     }
-                }
-        }
-        .onEach { lastRead = it }
+            },
+    )
 
     /** The page, for as long as its entry is on the back stack; the last value comes back at once on return. */
     val page: StateFlow<MoviePage> = combine(
         opened,
         // Null until first read, so the page can say Gone, or wait, before it's read.
-        storedRead.onStart { emit(lastRead) },
+        storedRead.reads,
         similar,
     ) { page, read, likeThis ->
-        shown = shown || (page.movie != null && read != null)
+        val shown = firstShowing.passed(page.movie != null && read != null)
         if (read == null) {
             page.copy(similar = likeThis, ready = shown)
         } else {
@@ -145,13 +137,9 @@ class MoviePageViewModel(private val vod: VodViewModel, private val movieId: Lon
             )
         }
     }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), first)
+        .keptPage(viewModelScope, first)
 
     private data class StoredRead(val resumes: Boolean, val versions: PageVersions, val status: CoverStatus?)
-
-    private companion object {
-        const val KEEP_MILLIS = 5_000L
-    }
 }
 
 /** [movieId]'s page state, owned by the back stack entry composing it. */

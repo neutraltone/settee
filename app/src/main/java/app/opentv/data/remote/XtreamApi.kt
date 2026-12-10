@@ -271,7 +271,7 @@ class XtreamApi(
      */
     suspend fun movieInfo(source: Source, streamId: String): VodInfo? = withContext(dispatchers.io) {
         val body = try {
-            getJson(source, "get_vod_info", oneTitle = true) {
+            getJson(source, "get_vod_info", opensPage = true) {
                 it.addQueryParameter("vod_id", streamId)
             }
         } catch (e: CancellationException) {
@@ -304,7 +304,7 @@ class XtreamApi(
      * the panel doesn't answer, so callers can tell that apart from a series with nothing to give.
      */
     suspend fun seriesInfo(source: Source, seriesId: String): SeriesReply = withContext(dispatchers.io) {
-        val body = getJson(source, "get_series_info", oneTitle = true) {
+        val body = getJson(source, "get_series_info", opensPage = true) {
             it.addQueryParameter("series_id", seriesId)
         }.jsonObjectOrNull
         val info = body?.get("info").jsonObjectOrNull ?: JsonObject(emptyMap())
@@ -436,17 +436,18 @@ class XtreamApi(
     // ---- Plumbing ------------------------------------------------------------------------
 
     /**
-     * [action]'s reply as JSON. A [oneTitle] request is to a panel whose login and lists already worked,
-     * so a web page or a 404 from it is about that title, never [Problem.NOT_A_PANEL].
+     * [action]'s reply as JSON. An [opensPage] request is the one title a page waits on as it opens: it goes
+     * through [pageHttp], and is to a panel whose login and lists already worked, so a web page or a 404
+     * from it is about that title, never [Problem.NOT_A_PANEL].
      */
     private suspend fun getJson(
         source: Source,
         action: String?,
-        oneTitle: Boolean = false,
+        opensPage: Boolean = false,
         extra: (HttpUrl.Builder) -> Unit = {},
     ): JsonElement {
-        val text = open(source, action, oneTitle, extra) { it.body.string() }
-        return reportingSettees({ text.reader() }) { parsed(json, text, oneTitle) }
+        val text = open(source, action, opensPage, extra) { it.body.string() }
+        return reportingSettees({ text.reader() }) { parsed(json, text, opensPage) }
     }
 
     /**
@@ -463,12 +464,12 @@ class XtreamApi(
 
     /**
      * [action]'s successful reply, handed to [read] and closed after; cancelling the caller stops it. A
-     * [oneTitle] request is one a page waits on as it opens, so it goes through [pageHttp].
+     * [opensPage] request is one a page waits on as it opens, so it goes through [pageHttp].
      */
     private suspend fun <T> open(
         source: Source,
         action: String?,
-        oneTitle: Boolean = false,
+        opensPage: Boolean = false,
         extra: (HttpUrl.Builder) -> Unit = {},
         read: (Response) -> T,
     ): T {
@@ -479,11 +480,11 @@ class XtreamApi(
         if (action != null) builder.addQueryParameter("action", action)
         extra(builder)
 
-        val client = if (oneTitle) pageHttp else http
+        val client = if (opensPage) pageHttp else http
         return client.newCall(request(source, builder.build())).readCancellably { response ->
             if (!response.isSuccessful) {
                 // No player_api.php at all: a website, or the wrong port, rather than a panel in trouble.
-                val notAPanel = response.code == HTTP_NOT_FOUND && !oneTitle
+                val notAPanel = response.code == HTTP_NOT_FOUND && !opensPage
                 throw XtreamException(
                     "The panel answered HTTP ${response.code}.",
                     problem = if (notAPanel) Problem.NOT_A_PANEL else Problem.HTTP_STATUS,
@@ -650,13 +651,13 @@ class XtreamApi(
     data class SeriesReply(val info: SeriesInfo, val episodes: List<Episode>)
 }
 
-private fun parsed(json: Json, text: String, oneTitle: Boolean = false): JsonElement {
+private fun parsed(json: Json, text: String, opensPage: Boolean = false): JsonElement {
     if (text.isBlank()) throw XtreamApi.XtreamException("The server returned an empty response.")
     // Only a reply that isn't a JSON object, array or string from its first character is a website or a
     // sign-in page (panels send nothing else at the top): JSON that breaks off later is a panel whose
     // reply was cut short, and trying again can help with that.
     val startsAsJson = text.trimStart().first() in "{[\""
-    val problem = if (startsAsJson || oneTitle) Problem.BAD_REPLY else Problem.NOT_A_PANEL
+    val problem = if (startsAsJson || opensPage) Problem.BAD_REPLY else Problem.NOT_A_PANEL
     return readingCatalogue(problem) { json.parseToJsonElement(text) }
 }
 

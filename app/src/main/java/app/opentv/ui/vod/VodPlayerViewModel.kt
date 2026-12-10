@@ -12,8 +12,6 @@ import androidx.lifecycle.viewModelScope
 import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Episode
 import app.opentv.data.model.EpisodeTimings
-import app.opentv.data.model.Movie
-import app.opentv.data.model.Series
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.VodQualities
 import app.opentv.data.repo.WatchStatus
@@ -242,26 +240,23 @@ class VodPlayerViewModel(
     }
 
     // The film, or the episode's series, of what's playing; null until read, and for what has no Details.
-    private var playingTitle: Any? = null
+    private var playingTitle: HandedTitle? = null
 
     /**
      * Hands what's playing (the film, or the episode's series) to [handover], for the Details that Back
      * opens to draw its Hero on the first frame (#766). Nothing, before it's read or for what has no Details.
      */
     fun handOverTitle(handover: TitleHandover) {
-        when (val title = playingTitle) {
-            is Movie -> handover.put(title)
-            is Series -> handover.put(title)
-        }
+        playingTitle?.let(handover::put)
     }
 
     /** [key]'s film, or the series of the episode it plays: [episode], when that's been read already. */
-    private suspend fun titleOf(key: MediaKey, episode: Episode? = null): Any? =
+    private suspend fun titleOf(key: MediaKey, episode: Episode? = null): HandedTitle? =
         when (val title = (key as? MediaKey.AddonStream)?.title ?: key) {
-            is MediaKey.Movie -> graph.catalogRepository.movie(title.movieId)
+            is MediaKey.Movie -> graph.catalogRepository.movie(title.movieId)?.let(HandedTitle::Film)
             is MediaKey.Episode -> {
                 val playing = episode ?: graph.catalogRepository.episode(title.episodeId)
-                playing?.let { graph.catalogRepository.seriesOf(it) }
+                playing?.let { graph.catalogRepository.seriesOf(it) }?.let(HandedTitle::Show)
             }
             else -> null
         }

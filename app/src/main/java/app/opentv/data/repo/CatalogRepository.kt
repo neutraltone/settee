@@ -6,6 +6,7 @@
 package app.opentv.data.repo
 
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.room.withTransaction
 import app.opentv.R
 import app.opentv.core.AppDispatchers
@@ -350,7 +351,9 @@ class CatalogRepository(
      * answer. Safe to call whenever a backdrop wants a film's details: it runs off the main thread, only
      * touches the network when something is missing, tolerates any failure (returning the row
      * unchanged), and cancels with its caller. Null if the film isn't stored; one a refresh deletes
-     * while it asks is returned as it was, unsaved.
+     * while it asks is returned as it was, unsaved. For a highlighted card's backdrop, which wants the
+     * request to stop when the highlight moves on; Movie Details use [openMoviePage], which shows the
+     * stored row first and outlives them (#757).
      */
     suspend fun movieDetail(id: Long, now: Long = System.currentTimeMillis()): Movie? = withContext(dispatchers.io) {
         val movie = movieDao.byId(id) ?: return@withContext null
@@ -429,8 +432,11 @@ class CatalogRepository(
      * A row whose details are already in is emitted before that request instead. [onFetched] hears
      * how that request went, once it has, so the page can say why no episodes came: reported beside
      * the series rather than with it, as a failure changes nothing about the row to show again.
+     * Only a step of [openSeriesPage], which Series Details use: it cancels with its caller. Internal for
+     * the tests of what the request stores and in what order.
      */
-    fun openSeries(
+    @VisibleForTesting
+    internal fun openSeries(
         id: Long,
         now: Long = System.currentTimeMillis(),
         onFetched: (Result<Unit>) -> Unit = {},
