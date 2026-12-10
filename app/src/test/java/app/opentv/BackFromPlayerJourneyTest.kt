@@ -28,7 +28,12 @@ import app.opentv.ui.vod.MovieDetailScreen
 import app.opentv.ui.vod.SeriesDetailScreen
 import com.google.common.truth.Truth.assertThat
 import java.util.Collections
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -254,6 +259,36 @@ class BackFromPlayerJourneyTest {
 
         assertThat(running()).isFalse()
         assertThat(finished).isEmpty()
+    }
+
+    @Test
+    fun `a page lookup that fails or is cancelled stops the journey, and the next Back is timed`() {
+        setApp()
+        go(PLAYER)
+        // The player's own scope, which goes when the player does, mid-lookup; the failure is swallowed
+        // here as the app's would crash it, so the test can see what's left behind.
+        val playerScope = CoroutineScope(Dispatchers.Main + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
+        val lookup = CompletableDeferred<String?>()
+
+        compose.runOnIdle {
+            nav.leaveVodPlayer(nav.currentBackStackEntry!!, graph.backFromPlayer, playerScope) { lookup.await() }
+        }
+        compose.runOnIdle { assertThat(running()).isTrue() }
+        compose.runOnIdle { playerScope.cancel() }
+        compose.waitForIdle()
+        assertThat(running()).isFalse()
+
+        val failing = CoroutineScope(Dispatchers.Main + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
+        compose.runOnIdle {
+            nav.leaveVodPlayer(nav.currentBackStackEntry!!, graph.backFromPlayer, failing) { error("no page") }
+        }
+        compose.waitForIdle()
+        assertThat(running()).isFalse()
+
+        pressBack(Routes.movieDetail(film.id))
+        waitForButton("Play")
+
+        assertThat(finished).containsExactly(Journey.BACK_FROM_PLAYER)
     }
 
     private companion object {

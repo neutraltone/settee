@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 /**
  * Back pressed in the movie and episode player shown by [from]: [leaveVodPlayer] for the page
  * [titlePage] looks up, in [scope], timed by [timing] from the press (#765), since the lookup is part
- * of the wait. A press once [from] has gone, as the player animates out, changes nothing.
+ * of the wait. A press once [from] has gone, as the player animates out, changes nothing. A lookup that
+ * fails or is cancelled cancels the journey.
  */
 fun NavController.leaveVodPlayer(
     from: NavBackStackEntry,
@@ -32,8 +33,16 @@ fun NavController.leaveVodPlayer(
     if (currentBackStackEntry != from) return
     timing.pressed()
     scope.launch {
-        val page = titlePage()
-        timing.landed(leaveVodPlayer(from, page), currentBackStackEntry?.id)
+        var landed = false
+        try {
+            val page = titlePage()
+            timing.landed(leaveVodPlayer(from, page), currentBackStackEntry?.id)
+            landed = true
+        } finally {
+            // A lookup that failed, or was cancelled with the player's scope, lands nowhere: otherwise the
+            // journey would stay pressed for good, and no later Back from a player would be timed.
+            if (!landed) timing.landed(page = null, entryId = null)
+        }
     }
 }
 
