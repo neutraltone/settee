@@ -52,6 +52,31 @@ class CrashScrubbingTest {
         assertThat(CrashScrubbing.event(event, installId = null, screen = null).debugMeta).isNull()
     }
 
+    @Test
+    fun `a return from a player's page, busy and since-start tags pass, and no other new tag does`() {
+        val event = SentryEvent().apply {
+            setTag("journey", "back-from-player")
+            setTag("page", "returned")
+            setTag("busy", "refresh,guide")
+            setTag("since-start-s", "120")
+            setTag("title", "The Quiet Road")
+            setTag("series-id", "7")
+        }
+
+        val tags = CrashScrubbing.event(event, installId = null, screen = null).tags
+
+        assertThat(tags).containsExactly(
+            "journey",
+            "back-from-player",
+            "page",
+            "returned",
+            "busy",
+            "refresh,guide",
+            "since-start-s",
+            "120",
+        )
+    }
+
     private companion object {
         const val MAPPING_ID = "0b5b5f2a-8c1e-4f5e-9d3a-2a7f1c9e4b6d"
     }

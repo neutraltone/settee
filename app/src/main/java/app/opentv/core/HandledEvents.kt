@@ -52,6 +52,11 @@ internal object HandledEvents {
         setTag(CrashScrubbing.OWN_TIME_TAG, rounded(slow.ownMillis))
         setTag(CrashScrubbing.NETWORK_WAIT_TAG, rounded(slow.networkMillis))
         slow.source?.let { setTag(CrashScrubbing.SOURCE_KIND_TAG, it.tag) }
+        slow.backFromPlayer?.let {
+            setTag(CrashScrubbing.PAGE_TAG, it.page.tag)
+            setTag(CrashScrubbing.BUSY_TAG, it.busy)
+            setTag(CrashScrubbing.SINCE_START_TAG, it.sinceStart.seconds.toString())
+        }
     }
 
     /**
