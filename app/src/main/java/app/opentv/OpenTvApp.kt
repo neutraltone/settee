@@ -7,6 +7,7 @@ package app.opentv
 
 import android.app.ActivityManager
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.os.Process
 import android.util.Log
@@ -23,6 +24,7 @@ import app.opentv.recording.RecordingEngine
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
+import coil.imageLoader
 import coil.memory.MemoryCache
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -47,8 +49,11 @@ open class OpenTvApp :
      * The app-wide Coil loader, tuned for a poster-and-logo heavy UI on a low-end TV box. The
      * default loader keeps a small memory cache and no disk cache, so scrolling back through a
      * shelf — or reopening Movies — re-downloads and re-decodes every image. Here:
-     *  - a generous memory cache and a 256 MB disk cache mean art you've already seen paints from
-     *    cache, instantly, instead of hitting the network;
+     *  - a memory cache of 0.15 of the memory class, about 19 MB on a 1 GB Fire TV Stick (#763).
+     *    Set outright because the Stick doesn't report itself as a low-RAM device, so Coil's
+     *    default would give it 0.20; and emptied in [onTrimMemory] once Settee is out of sight;
+     *  - a 256 MB disk cache, so art you've already seen paints from storage instead of hitting
+     *    the network, including after the memory cache was emptied;
      *  - no crossfade — an immediate swap reads as snappier on a d-pad grid than a fade, and skips
      *    a frame of blending per image;
      *  - RGB_565 for opaque art (posters/backdrops) halves the memory per bitmap, so more fits in
@@ -57,7 +62,7 @@ open class OpenTvApp :
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
         .memoryCache {
             MemoryCache.Builder(this)
-                .maxSizePercent(0.25)
+                .maxSizePercent(MEMORY_CACHE_PERCENT)
                 .build()
         }
         .diskCache {
@@ -69,6 +74,17 @@ open class OpenTvApp :
         .crossfade(false)
         .allowRgb565(true)
         .build()
+
+    /**
+     * Empties Coil's memory cache once Settee's UI is hidden. Coil on its own only trims at
+     * TRIM_MEMORY_BACKGROUND, so decoded posters stayed in memory after the viewer left, and on a
+     * 1 GB Stick lmkd stops a backgrounded app sooner the more it holds. The levels below UI_HIDDEN
+     * arrive while Settee is still on screen and are left to Coil, which only halves the cache.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) imageLoader.memoryCache?.clear()
+    }
 
     // So notifications and any app-context resources use the chosen language too, not just the UI.
     override fun attachBaseContext(base: Context) {
@@ -186,6 +202,7 @@ open class OpenTvApp :
 
     private companion object {
         const val TAG = "OpenTV"
+        const val MEMORY_CACHE_PERCENT = 0.15
     }
 }
 

@@ -213,7 +213,6 @@
     <string name="vod_no_shows">Ingen serier</string>
     <string name="vod_no_shows_provider">Din udbyder har ikke sendt nogen serier endnu.</string>
     <string name="vod_no_shows_add">Din udbyders serier vises her. Tilføj en udbyder for at komme i gang.</string>
-    <string name="vod_loading_episodes">Indlæser episoder…</string>
     <string name="vod_episodes_failed">Afsnittene af denne serie kunne ikke indlæses. Prøv igen om lidt.</string>
     <string name="vod_no_episodes">Din udbyder har ikke tilføjet nogen afsnit af denne serie.</string>
     <string name="vod_no_episodes_addons">Der er endnu ikke angivet nogen afsnit af dette program.</string>

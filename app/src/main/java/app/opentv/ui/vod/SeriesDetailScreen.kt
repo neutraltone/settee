@@ -73,7 +73,7 @@ fun SeriesDetailScreen(
     } else if (s == null) {
         LoadingDetail()
     } else {
-        // Back to waiting at once, so the page says Loading episodes while it asks rather than the old failure.
+        // Back to waiting at once, so Details show the skeleton Episode List while it asks rather than the old failure.
         val source = ReportedSource.of(sources.find { it.id == s.sourceId }?.kind)
         val episodes = EpisodeFetch(noEpisodes, failure, source, fromAddons) {
             noEpisodes = false
@@ -99,10 +99,11 @@ private fun ShowPage(
     viewModel: VodViewModel,
 ) {
     val scope = rememberCoroutineScope()
-    // From stored data only, so the page never waits on it; null until first read. Read again once
-    // TMDB's answer is stored, keeping the last read meanwhile, so a pill already there stays put.
+    // From stored data only, so the page never waits on it; null until first read. Picked once per visit,
+    // so it doesn't change under the viewer (#757): TMDB recommendations that arrive meanwhile are used next
+    // time, unless there were none, as More like this's pill is last, and appearing late moves nothing.
     val suggestions = produceState<List<TitleCover>?>(null, series.id, series.tmdbRecommendations) {
-        value = viewModel.moreLikeThis(series)
+        if (value.isNullOrEmpty()) value = viewModel.moreLikeThis(series)
     }.value
     var versions by remember(series.id) { mutableStateOf<Pair<MediaKey, PageVersions>?>(null) }
     // One row per episode across the show's Versions, and each Version's for what's been watched (#181).
@@ -127,7 +128,7 @@ private fun ShowPage(
     // Only the first showing waits: a choice or a finished episode then updates the page in place.
     var ready by remember(series.id) { mutableStateOf(false) }
     if (!ready && status != null) {
-        ready = showButtonsKnown(read, episodes.noEpisodes, action != null, versions?.first, versionKey)
+        ready = showButtonsKnown(read, action != null, versions?.first, versionKey)
     }
     if (favourites == null || !ready) {
         LoadingDetail()
@@ -162,20 +163,18 @@ private fun ShowPage(
 }
 
 /**
- * Whether a show page's buttons are all known, so they're there when it shows rather than arriving one by
- * one: its episodes [read], its main episode [hasAction], and the Versions read for [versionKey] ([versionsFor]).
- * Stored episodes are enough, as the fetch on every open rarely changes them; only a show opened for the first
- * time waits for that fetch, and shows without a Play button once it has left [noneStored]. Until then an
- * empty read waits, as episodes the fetch stored may be a moment behind it.
+ * Whether Series Details' buttons are all known from stored data, so they're there when Details show rather
+ * than arriving one by one: its stored episodes [read], its main episode [hasAction], and the Versions read
+ * for [versionKey] ([versionsFor]). Never the network (#757): a show opened for the first time, with no
+ * episodes stored, shows at once with Play standing in for its main episode over a skeleton Episode List.
  */
 private fun showButtonsKnown(
     read: ShowEpisodes?,
-    noneStored: Boolean,
     hasAction: Boolean,
     versionsFor: MediaKey?,
     versionKey: MediaKey?,
 ): Boolean = when {
     read == null -> false
-    read.all.isEmpty() -> noneStored
+    read.all.isEmpty() -> true
     else -> hasAction && versionsFor == versionKey
 }

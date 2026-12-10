@@ -213,7 +213,6 @@
     <string name="vod_no_shows">Dizi yok</string>
     <string name="vod_no_shows_provider">Sağlayıcınız henüz hiç dizi göndermedi.</string>
     <string name="vod_no_shows_add">Sağlayıcınızın dizileri burada görünür. Başlamak için bir sağlayıcı ekleyin.</string>
-    <string name="vod_loading_episodes">Bölümler yükleniyor…</string>
     <string name="vod_episodes_failed">Bu dizinin bölümleri yüklenemedi. Birazdan tekrar deneyin.</string>
     <string name="vod_no_episodes">Sağlayıcınız bu dizinin hiçbir bölümünü eklemedi.</string>
     <string name="vod_no_episodes_addons">Bu dizinin henüz listelenen bölümü yok.</string>
