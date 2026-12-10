@@ -6,8 +6,10 @@
 package app.opentv.ui.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -16,8 +18,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import app.opentv.R
+import app.opentv.core.AppSettings
+import app.opentv.core.PinCheck
 import app.opentv.core.ServiceLocator
 import app.opentv.ui.design.ListRow
+import kotlinx.coroutines.delay
 
 /**
  * Parental lock (GLOSSARY: Parental Lock). With a PIN set, the pane shows only "Enter your PIN"
@@ -25,7 +30,8 @@ import app.opentv.ui.design.ListRow
  * settings and a row to set one.
  *
  * The PIN is a family lock, not a vault: four digits stored as a salted hash, enough to stop casual
- * access, not a serious attacker.
+ * access, not a serious attacker. Five wrong PINs in a row start a wait, so it can't be found by
+ * trying them all (#503).
  */
 @Composable
 internal fun ParentalPane(onOpenLockedCategories: () -> Unit) {
@@ -34,7 +40,6 @@ internal fun ParentalPane(onOpenLockedCategories: () -> Unit) {
     val pinIsSet by settings.pinIsSet.collectAsState()
     val pinEntered by settings.pinEntered.collectAsState()
     var step by remember { mutableStateOf<PinStep?>(null) }
-    val wrongPin = stringResource(R.string.settings_parental_wrong_pin)
     val mismatch = stringResource(R.string.settings_parental_pin_mismatch)
 
     if (pinIsSet && !pinEntered) {
@@ -44,12 +49,7 @@ internal fun ParentalPane(onOpenLockedCategories: () -> Unit) {
     }
 
     when (val current = step) {
-        PinStep.Enter -> PinEntry(
-            title = stringResource(R.string.settings_parental_enter_pin),
-            refusal = { if (it.length == PIN_LENGTH && !settings.verifyPin(it)) wrongPin else null },
-            onPin = { if (settings.enterPin(it)) step = null },
-            onCancel = { step = null },
-        )
+        PinStep.Enter -> EnterPin(settings, onDone = { step = null })
         PinStep.Choose -> PinEntry(
             title = stringResource(R.string.settings_parental_choose_pin),
             onPin = { step = PinStep.Confirm(it) },
@@ -62,7 +62,7 @@ internal fun ParentalPane(onOpenLockedCategories: () -> Unit) {
                 if (it == current.pin) {
                     settings.setPin(it)
                     // Whoever just chose the PIN knows it, so the settings stay open.
-                    settings.enterPin(it)
+                    settings.markPinEntered()
                     step = null
                 }
             },
@@ -70,6 +70,37 @@ internal fun ParentalPane(onOpenLockedCategories: () -> Unit) {
         )
         null -> Unit
     }
+}
+
+/**
+ * Enter your PIN. Each entry is checked once through [AppSettings.checkPin]; during the wait after
+ * too many wrong PINs it says when to try again and checks nothing. [onDone] when it's right.
+ */
+@Composable
+private fun EnterPin(settings: AppSettings, onDone: () -> Unit) {
+    val check = rememberPinCheck(settings)
+    val waitMinutes = rememberPinWaitMinutes(settings)
+    val wait = waitMinutes?.let { pluralStringResource(R.plurals.settings_parental_pin_wait, it, it) }
+    val wrongPin = stringResource(R.string.settings_parental_wrong_pin)
+    PinEntry(
+        title = stringResource(R.string.settings_parental_enter_pin),
+        refusal = {
+            when {
+                wait != null -> wait
+                it.length < PIN_LENGTH -> null
+                check(it) == PinCheck.Right -> null
+                // A fifth wrong PIN says so; the wait's sentence follows as its wait starts.
+                else -> wrongPin
+            }
+        },
+        onPin = {
+            if (check(it) == PinCheck.Right) {
+                settings.markPinEntered()
+                onDone()
+            }
+        },
+        onCancel = onDone,
+    )
 }
 
 @Composable
@@ -114,6 +145,47 @@ private fun ParentalSettings(pinIsSet: Boolean, onSetPin: () -> Unit, onOpenLock
     )
 }
 
+/**
+ * Checks a typed PIN through [AppSettings.checkPin] once per entry. The entry screen asks as the last
+ * digit goes in, on every redraw after, and again on Save, and each of those checking afresh would
+ * count one wrong PIN several times. Typing a different entry checks again.
+ */
+@Composable
+private fun rememberPinCheck(settings: AppSettings): (String) -> PinCheck {
+    val last = remember { arrayOfNulls<Pair<String, PinCheck>>(1) }
+    return remember(settings) {
+        { entry ->
+            last[0]?.takeIf { (checked, result) -> checked == entry && result !is PinCheck.Waiting }?.second
+                ?: settings.checkPin(entry).also { last[0] = entry to it }
+        }
+    }
+}
+
+/**
+ * Minutes left of the wait after too many wrong PINs, rounded up, or null when there's none: redrawn
+ * as each minute passes, and turning to null as the wait ends, so the PIN can be typed again without
+ * leaving the screen.
+ */
+@Composable
+private fun rememberPinWaitMinutes(settings: AppSettings): Int? {
+    val ends by settings.pinWaitEnds.collectAsState()
+    var redraw by remember { mutableIntStateOf(0) }
+    val minutes = remember(ends, redraw) {
+        settings.pinWaitEndsAt()?.let {
+            ((it - System.currentTimeMillis() + MINUTE_MILLIS - 1) / MINUTE_MILLIS).toInt()
+        }
+    }
+    // Keyed on the minutes shown rather than looping, so it waits again only once the count has
+    // changed: a clock that skips delays (a test's) would otherwise spin with the count unchanged.
+    LaunchedEffect(ends, minutes) {
+        val left = (settings.pinWaitEndsAt() ?: return@LaunchedEffect) - System.currentTimeMillis()
+        // Until the rounded-up count drops by one, or the wait ends.
+        delay((left - 1) % MINUTE_MILLIS + 1)
+        redraw++
+    }
+    return minutes
+}
+
 /** Four digits on the number keyboard, hidden as they're typed. Fewer than four saves nothing. */
 @Composable
 private fun PinEntry(
@@ -140,3 +212,5 @@ private sealed interface PinStep {
 }
 
 private const val PIN_LENGTH = 4
+
+private const val MINUTE_MILLIS = 60_000L

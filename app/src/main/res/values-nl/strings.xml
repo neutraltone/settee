@@ -455,4 +455,9 @@
         <item quantity="one">%1$d persoon deelt</item>
         <item quantity="other">%1$d mensen delen</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Dat is niet de pincode. Probeer het opnieuw.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Te vaak een verkeerde pincode. Probeer het over %d minuut opnieuw.</item>
+        <item quantity="other">Te vaak een verkeerde pincode. Probeer het over %d minuten opnieuw.</item>
+    </plurals>
 </resources>

@@ -453,4 +453,8 @@
     <plurals name="vod_addon_sharers">
         <item quantity="other">%1$d人が共有中</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">PINが違います。もう一度お試しください。</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="other">PINの入力ミスが多すぎます。%d分後にもう一度お試しください。</item>
+    </plurals>
 </resources>
