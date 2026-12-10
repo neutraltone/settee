@@ -67,7 +67,7 @@ class LookedUpSaveTest {
 
         val saved = movies.saveLookedUp(id) { it.copy(plot = "A driver.", cast = "Ryan Gosling") }
 
-        val expected = refreshed.copy(plot = "A driver.", cast = "Ryan Gosling")
+        val expected = refreshed.copy(plot = "A driver.", cast = "Ryan Gosling").withSearchName()
         assertThat(movies.byId(id)).isEqualTo(expected)
         assertThat(saved).isEqualTo(expected)
     }
@@ -116,7 +116,7 @@ class LookedUpSaveTest {
 
         val saved = series.saveLookedUp(id) { it.copy(plot = "A show.", genre = "Drama") }
 
-        val expected = refreshed.copy(plot = "A show.", genre = "Drama")
+        val expected = refreshed.copy(plot = "A show.", genre = "Drama").withSearchName()
         assertThat(series.byId(id)).isEqualTo(expected)
         assertThat(saved).isEqualTo(expected)
     }
