@@ -13,6 +13,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.opentv.core.BackFromPlayer
 import app.opentv.data.repo.MediaKey
 import app.opentv.ui.Tab
 import app.opentv.ui.options.OptionsDestination
@@ -294,5 +295,38 @@ class PlayerNavigationTest {
         back()
 
         showing("Main: HOME")
+    }
+
+    @Test
+    fun `leaving the player says whether its page was already under it or was put in its place`() {
+        setApp()
+        val landings = mutableListOf<BackFromPlayer.Page?>()
+
+        act {
+            navigate(Routes.seriesDetail(3))
+            navigate(playMovie(MediaKey.Episode(5)))
+        }
+        act { landings += leaveVodPlayer(currentBackStackEntry!!, Routes.seriesDetail(3)) }
+        act { navigate(playMovie()) }
+        act { landings += leaveVodPlayer(currentBackStackEntry!!, Routes.movieDetail(9)) }
+        act { navigate(playMovie(MediaKey.Recording(1))) }
+        act { landings += leaveVodPlayer(currentBackStackEntry!!, titlePage = null) }
+
+        assertThat(landings).containsExactly(BackFromPlayer.Page.RETURNED, BackFromPlayer.Page.NEW, null).inOrder()
+    }
+
+    @Test
+    fun `a second tap of the player's Back lands nowhere`() {
+        setApp()
+        act { navigate(playMovie()) }
+        var second: BackFromPlayer.Page? = BackFromPlayer.Page.NEW
+
+        act {
+            val player = currentBackStackEntry!!
+            leaveVodPlayer(player, Routes.movieDetail(9))
+            second = leaveVodPlayer(player, Routes.movieDetail(9))
+        }
+
+        assertThat(second).isNull()
     }
 }

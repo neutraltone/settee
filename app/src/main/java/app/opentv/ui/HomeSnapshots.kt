@@ -23,10 +23,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Each Profile's last finished Home, kept so a cold start can draw it at once while the fresh rows
- * load (#595). A file per Profile in the app's own storage rather than a table: it's a cache that
- * nothing queries, a Room table would need a migration whenever its shape changed, and sync, which
- * collects only from its stores, never sees it.
+ * Each Profile's last finished Home, kept so Home can draw it at once while the fresh rows load: on a
+ * cold start (#595), and every time Home comes back (#762). A file per Profile in the app's own storage
+ * rather than a table: it's a cache that nothing queries, a Room table would need a migration whenever
+ * its shape changed, and sync, which collects only from its stores, never sees it. A copy in memory too,
+ * so Home coming back costs no file read.
  *
  * Only what the cards draw and the ids to open them by are kept: never a stream URL, which can hold a
  * provider's login (ADR 0004). Titles read back carry an empty one, so anything that plays looks the
@@ -40,6 +41,12 @@ class HomeSnapshots(
     private val dispatchers: AppDispatchers = AppDispatchers(),
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+
+    /**
+     * Each Profile's last finished Home as it was saved, so Home coming back costs no file read. With
+     * when it was saved, to be passed over at the same age as the file.
+     */
+    private val kept = ConcurrentHashMap<Long, Kept>()
 
     suspend fun save(profileId: Long, home: HomeState) = withContext(dispatchers.io) {
         dir.mkdirs()
@@ -59,6 +66,9 @@ class HomeSnapshots(
             trendingShows = home.trendingShows.map(::SavedCover),
             trendingMovies = home.trendingMovies.map(::SavedCover),
         )
+        // As read back from the file, a still Live Preview and no stream URLs, so a return draws what a
+        // cold start would.
+        kept[profileId] = Kept(saved.savedAt, saved.toHome())
         // Written aside and moved into place, so a cold start never reads half a file.
         val next = File(dir, "$profileId.json.tmp")
         next.writeText(json.encodeToString(SavedHome.serializer(), saved))
@@ -72,41 +82,37 @@ class HomeSnapshots(
         // Older than a week, it's more likely to mislead than help: Home holds places as it always did.
         val stale = saved.format != FORMAT || saved.schema != schemaVersion || clock() - saved.savedAt > MAX_AGE_MILLIS
         if (stale) return@withContext null
-        HomeState(
-            continueWatching = saved.continueWatching.mapNotNull(SavedResume::toItem),
-            favouriteShows = saved.favouriteShows.map(SavedCover::toCover),
-            favouriteMovies = saved.favouriteMovies.map(SavedCover::toCover),
-            favouriteChannels = saved.favouriteChannels.map(SavedChannel::toHomeChannel),
-            recentShows = saved.recentShows.map(SavedCover::toCover),
-            recentMovies = saved.recentMovies.map(SavedCover::toCover),
-            arrangement = HomeArrangement.decode(saved.arrangement),
-            live = saved.live?.toLive(),
-            liveStill = saved.live != null,
-            becauseYouWatched = saved.becauseYouWatched?.toBecause(),
-            trendingShows = saved.trendingShows.map(SavedCover::toCover),
-            trendingMovies = saved.trendingMovies.map(SavedCover::toCover),
-        )
+        saved.toHome()
     }
 
-    /** The Profiles whose saved Home has been read for a start since Settee started. */
+    /** The Profiles whose last Home has been read since Settee started. */
     private val started = ConcurrentHashMap.newKeySet<Long>()
 
     /**
-     * [profileId]'s saved Home for its first Home since Settee started; null every time after. Home
-     * coming back later, after a player or the background, waits for fresh rows rather than drawing old
-     * ones, where it would highlight a card that's about to move or go (#192).
+     * [profileId]'s last finished Home, every time its Home starts: the copy in memory, or else the file.
+     * Says whether this is its first Home since Settee started, which draws all of it; a later one, after
+     * a player, the background or another screen, leaves out the rows that may have just changed.
      */
-    suspend fun readOnStart(profileId: Long): HomeState? = if (started.add(profileId)) read(profileId) else null
+    suspend fun readLast(profileId: Long): LastHome? {
+        val firstOfRun = started.add(profileId)
+        val inMemory = kept[profileId]?.takeIf { clock() - it.savedAt <= MAX_AGE_MILLIS }?.home
+        val home = inMemory ?: read(profileId) ?: return null
+        return LastHome(home, firstOfRun)
+    }
 
     /** Forgets [profileId]'s saved Home, as when the Profile is removed: a new one can be given its id. */
     suspend fun forget(profileId: Long) {
+        kept.remove(profileId)
         withContext(dispatchers.io) { file(profileId).delete() }
     }
 
     /** Forgets every Profile's saved Home, as when a provider is removed: another can be given its row ids. */
     suspend fun forgetAll() {
+        kept.clear()
         withContext(dispatchers.io) { dir.listFiles()?.forEach { it.delete() } }
     }
+
+    private class Kept(val savedAt: Long, val home: HomeState)
 
     private fun file(profileId: Long) = File(dir, "$profileId.json")
 
@@ -135,6 +141,41 @@ private data class SavedHome(
     // Defaults, so a Home saved before Trending still reads: with none, as it was.
     val trendingShows: List<SavedCover> = emptyList(),
     val trendingMovies: List<SavedCover> = emptyList(),
+)
+
+/**
+ * A Profile's last finished Home, as [HomeSnapshots.readLast] gives it: [firstOfRun] when it's the
+ * Profile's first Home since Settee started.
+ */
+class LastHome(val home: HomeState, val firstOfRun: Boolean) {
+    /**
+     * What Home draws of it while the fresh rows come. All of it on a cold start (#595). Coming back,
+     * whether from a player, the background or another screen, everything but Continue Watching, Because
+     * you watched and the Live Preview: a player has probably just changed those (a title moved on or
+     * finished, another channel watched), and drawn from here they'd put the Highlight on a card about to
+     * move (#192). One rule for every return, rather than a flag for whether a player closed, which every
+     * way back to Home would have to set right.
+     */
+    fun toDraw(): HomeState = if (firstOfRun) {
+        home
+    } else {
+        home.copy(continueWatching = emptyList(), becauseYouWatched = null, live = null, liveStill = false)
+    }
+}
+
+private fun SavedHome.toHome() = HomeState(
+    continueWatching = continueWatching.mapNotNull(SavedResume::toItem),
+    favouriteShows = favouriteShows.map(SavedCover::toCover),
+    favouriteMovies = favouriteMovies.map(SavedCover::toCover),
+    favouriteChannels = favouriteChannels.map(SavedChannel::toHomeChannel),
+    recentShows = recentShows.map(SavedCover::toCover),
+    recentMovies = recentMovies.map(SavedCover::toCover),
+    arrangement = HomeArrangement.decode(arrangement),
+    live = live?.toLive(),
+    liveStill = live != null,
+    becauseYouWatched = becauseYouWatched?.toBecause(),
+    trendingShows = trendingShows.map(SavedCover::toCover),
+    trendingMovies = trendingMovies.map(SavedCover::toCover),
 )
 
 @Serializable

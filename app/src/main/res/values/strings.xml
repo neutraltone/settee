@@ -593,7 +593,6 @@
     <string name="vod_open_settings_button">Open Settings</string>
     <string name="vod_movies_load_failed">Couldn\'t load your movies</string>
     <string name="vod_shows_load_failed">Couldn\'t load your shows</string>
-    <string name="vod_loading_episodes">Loading episodes…</string>
     <string name="vod_episodes_failed">Couldn\'t load the episodes of this series. Try again in a moment.</string>
     <string name="vod_no_episodes">Your provider hasn\'t added any episodes of this series.</string>
     <string name="vod_no_episodes_addons">No episodes of this show are listed yet.</string>

@@ -12,6 +12,7 @@ import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.data.repo.HomeRowKind
 import app.opentv.data.repo.LivePreview
+import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.Profiles
 import app.opentv.data.repo.VodTitle
 import app.opentv.ui.BecauseYouWatched
@@ -19,6 +20,7 @@ import app.opentv.ui.Cover
 import app.opentv.ui.HomeState
 import app.opentv.ui.HomeViewModel
 import app.opentv.ui.LiveNow
+import app.opentv.ui.ResumeItem
 import app.opentv.ui.SourcesViewModel
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.filterNotNull
@@ -148,12 +150,12 @@ class HomeSnapshotOnStartTest {
     }
 
     @Test
-    fun `back on Home after its rows stopped, it waits for fresh ones rather than drawing saved ones again`() {
+    fun `back on Home after its rows stopped, it draws the rows it last finished while fresh ones come`() {
         runBlocking { graph.homeSnapshots.save(Profiles.BASE_PROFILE_ID, lastSeen(heat)) }
         val home = testGraph.viewModel { HomeViewModel(app, graph) }
         val shown = testGraph.launch { home.state.collect {} }
         home.whenDrawn { it.recentMovies.names() == listOf("Superbad") }
-        // Into a player, long enough for Home's rows to stop: what's saved could be a card about to go.
+        // Into a player, long enough for Home's rows to stop, and for Home to keep what it finished.
         shown.cancel()
         testGraph.advanceBy(15_000)
         testGraph.hold()
@@ -162,8 +164,50 @@ class HomeSnapshotOnStartTest {
         // the state keeps only the latest, and a later one would only show what came after.
         val again = home.whenDrawn { true }
 
-        assertThat(again.loading).contains(HomeRowKind.RECENT_MOVIES)
-        assertThat(again.recentMovies).isEmpty()
+        assertThat(again.recentMovies.names()).containsExactly("Superbad")
+        assertThat(again.loading).doesNotContain(HomeRowKind.RECENT_MOVIES)
+    }
+
+    @Test
+    fun `back on Home, Continue Watching, Because you watched and the Live Preview wait for fresh ones`() {
+        val home = testGraph.viewModel { HomeViewModel(app, graph) }
+        val shown = testGraph.launch { home.state.collect {} }
+        home.whenDrawn { it.loading.isEmpty() }
+        shown.cancel()
+        testGraph.advanceBy(15_000)
+        // What Home last finished had all three, as before a player that has probably just changed them.
+        runBlocking {
+            db.channels().replaceCatalogue(1, listOf(bbcOne), syncStamp = 1)
+            val watched = db.channels().everyRow().single()
+            graph.viewerLibrary.live.record(watched)
+            graph.viewerLibrary.recordProgress(
+                "movie:1",
+                positionMillis = FILM_MILLIS / 2,
+                durationMillis = FILM_MILLIS,
+            )
+            val live = LiveNow(LivePreview.Playable(watched.copy(streamUrl = "")), nowTitle = "News", nextTitle = null)
+            val because = BecauseYouWatched("Superbad", listOf(Cover(VodTitle.OfMovie(heat))))
+            val resume = ResumeItem(
+                key = MediaKey.Movie(2),
+                title = "Heat",
+                posterUrl = null,
+                progress = 0.5f,
+                titleId = 2,
+                titleKey = "movie:1:2",
+            )
+            val last = lastSeen(heat).copy(continueWatching = listOf(resume), live = live, becauseYouWatched = because)
+            graph.homeSnapshots.save(Profiles.BASE_PROFILE_ID, last)
+        }
+        testGraph.hold()
+
+        // Once the quick checks are back, which hold Continue Watching's and the Live Preview's places.
+        val again = home.whenDrawn { HomeRowKind.CONTINUE_WATCHING in it.loading }
+
+        assertThat(again.recentMovies.names()).containsExactly("Heat")
+        assertThat(again.continueWatching).isEmpty()
+        assertThat(again.becauseYouWatched).isNull()
+        assertThat(again.live).isNull()
+        assertThat(again.liveStill).isFalse()
     }
 
     @Test

@@ -49,7 +49,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -78,6 +77,7 @@ import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
+import app.opentv.ui.design.SkeletonRows
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberButtonRow
 import app.opentv.ui.options.OptionsSubject
@@ -155,8 +155,11 @@ internal fun SeriesDetailContent(
     val episodeList = rememberSaveable(shown.selected?.number, showingLikeThis, saver = LazyListState.Saver) {
         LazyListState()
     }
+    // A show opened for the first time, its episodes still on their way: Play stands in for the main episode
+    // from the first frame, with the Highlight on it, so it's already in place when they land (#757).
+    val awaitingEpisodes = episodes.isEmpty() && !episodeFetch.noEpisodes
     // The one rule for where "the hero's button" is, for the first highlight and every move back (#433).
-    val mainTakesHighlight = shown.mainAction != null && versions.plays
+    val mainTakesHighlight = (shown.mainAction != null || awaitingEpisodes) && versions.plays
     ShowPageFocusEffects(
         nav,
         shown,
@@ -177,7 +180,7 @@ internal fun SeriesDetailContent(
             Text(series.displayTitle, style = SetteeType.Hero, maxLines = 2)
             if (!nav.heroAway) {
                 val more = moreButtonLabels(versions.showsPill, cast.isNotEmpty())
-                val hero = ShowHeroState(series, shown, status, favourite, versions.cantPlay)
+                val hero = ShowHeroState(series, shown, status, favourite, versions.cantPlay, awaitingEpisodes)
                 ShowHero(hero, nav, spot, play, onSetFavourite, more) { row ->
                     ShowMoreButtons(
                         row,
@@ -248,6 +251,8 @@ private data class ShowHeroState(
     val status: CoverStatus?,
     val favourite: Boolean?,
     val cantPlay: String?,
+    /** No episodes stored yet, and the fetch still out: Play stands in, and OK on it does nothing. */
+    val awaitingEpisodes: Boolean = false,
 )
 
 /**
@@ -270,22 +275,10 @@ private fun ShowHero(
     val status = hero.status
     val favourite = hero.favourite
     val cantPlay = hero.cantPlay
-    Spacer(Modifier.height(8.dp))
-    val seasonCount = shown.all.count { it.number > 0 }
-    HeroMetaLine(
-        heroMeta(
-            firstGenre(series.genre),
-            seasonCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vod_season_count, it, it) },
-            series.year?.toString(),
-            heroStatusText(status),
-        ),
-    )
-    series.plot?.takeIf { it.isNotBlank() }?.let {
-        Spacer(Modifier.height(10.dp))
-        Text(it, style = SetteeType.Synopsis, maxLines = 3, modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH))
-    }
-    Spacer(Modifier.height(18.dp))
-    val main = shown.mainAction?.let { mainActionLabel(it) }
+    ShowHeroText(series, shown.all.count { it.number > 0 }, status)
+    val action = shown.mainAction
+    val main = action?.let { mainActionLabel(it) }
+        ?: stringResource(R.string.vod_play).takeIf { hero.awaitingEpisodes }
     val star = favouriteLabel(favourite)
     BoxWithConstraints {
         val row =
@@ -294,11 +287,13 @@ private fun ShowHero(
             Modifier.onPreviewKeyEvent { e -> e.isPress(Key.DirectionDown) && nav.goDownFromButtons(shown) },
             horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap),
         ) {
-            shown.mainAction?.let { action ->
+            // One button whether it stands in or plays the main episode, so the Highlight stays on it as
+            // the episodes land.
+            if (main != null) {
                 PillButton(
-                    label = main.orEmpty(),
+                    label = main,
                     icon = Icons.Filled.PlayArrow,
-                    onClick = { onPlayEpisode(MediaKey.Episode(action.episode.id)) },
+                    onClick = { action?.let { onPlayEpisode(MediaKey.Episode(it.episode.id)) } },
                     modifier = Modifier.focusRequester(
                         nav.focus.main,
                     ).returnSpot(spot, null).then(row.tracking("main")),
@@ -446,13 +441,16 @@ private fun NoEpisodes(nav: ShowPageNav, fetch: EpisodeFetch) {
         failure.sentence,
         report?.detail ?: failure.detailLine,
         textAlign = TextAlign.Start,
-        modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH),
+        modifier = Modifier.fillMaxWidth(SHOW_SYNOPSIS_WIDTH),
         help = { HelpButton(failure) },
         actions = buttons,
     )
 }
 
-/** The selected season's episodes, or a line saying they're on their way. */
+/**
+ * The selected season's episodes, or while they're on their way a skeleton of blank episode rows under
+ * the one slow pulse (docs/LOOK.md, Waiting).
+ */
 @Composable
 private fun EpisodeList(
     series: Series,
@@ -469,12 +467,12 @@ private fun EpisodeList(
     // A one-season show's wait for its suggestions too, rather than be pushed down a row when More like
     // this's pill row arrives.
     if (season == null || shown.waiting) {
-        Text(stringResource(R.string.vod_loading_episodes), style = SetteeType.Body, color = SetteeColors.QuietText)
+        SkeletonRows(rowHeight = EPISODE_ROW_HEIGHT, gap = EPISODE_GAP)
         return
     }
     LazyColumn(
         state = episodeList,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(EPISODE_GAP),
         modifier = Modifier
             .onFocusChanged { nav.listFocusChanged(it.hasFocus) }
             // The list itself takes the Highlight only while it changes season (see ShowPageNav.parking).
@@ -856,5 +854,11 @@ private const val PEEK_KEY = "next-season-peek"
 private const val LIKE_THIS_KEY = "more-like-this"
 
 private const val FIRST_HIGHLIGHT_DELAY_MILLIS = 60L
-private const val SYNOPSIS_WIDTH = 0.6f
+
+/** Between the Episode List's rows, and its skeleton's. */
+private val EPISODE_GAP = 6.dp
+
+/** An episode row's height, its thumbnail and padding, for the skeleton's blank rows (EpisodeRow). */
+private val EPISODE_ROW_HEIGHT = 88.dp
+internal const val SHOW_SYNOPSIS_WIDTH = 0.6f
 private val BUTTON_GAP = 12.dp

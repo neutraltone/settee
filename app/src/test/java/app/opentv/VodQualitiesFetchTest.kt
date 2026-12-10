@@ -16,6 +16,7 @@ import app.opentv.player.DecoderSize
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -91,6 +92,36 @@ class VodQualitiesFetchTest {
         val two = test.db.episodes().forSeries(PANEL_SOURCE.id, "2").single { it.episodeId == "b2" }
         assertThat(plan.start.key).isEqualTo(MediaKey.Episode(two.id))
         assertThat(plan.skipped).isEqualTo("4K")
+        assertThat(test.panel.asked).contains(copyAsked)
+    }
+
+    @Test
+    fun `a page's Versions come from what's stored, never waiting on the provider for a copy`() = runBlocking {
+        val opened = openedIn(1, "a")
+        // A panel that never answers: were the page to ask it, this would wait out the whole limit.
+        val stalled = test.panel.hold(copyAsked)
+        try {
+            val (plan, choices) = withTimeout(PROMPTLY_MILLIS) { qualities.pageFor(opened) }
+
+            assertThat(plan.start.key).isEqualTo(opened)
+            assertThat(choices.map { it.key }).containsExactly(opened)
+            assertThat(test.panel.asked).doesNotContain(copyAsked)
+        } finally {
+            stalled.release()
+        }
+        Unit
+    }
+
+    @Test
+    fun `a page's Versions include a copy whose episode is stored`() = runBlocking {
+        val opened = openedIn(1, "a")
+        val copy = openedIn(2, "b")
+
+        val (plan, choices) = qualities.pageFor(opened)
+
+        assertThat(plan.start.key).isEqualTo(copy)
+        assertThat(choices.map { it.key }).containsExactly(opened, copy)
+        Unit
     }
 
     @Test
@@ -130,5 +161,10 @@ class VodQualitiesFetchTest {
 
         assertThat(plan.start.key).isEqualTo(opened)
         assertThat(test.panel.asked).isEmpty()
+    }
+
+    private companion object {
+        // Well under the 10 s limit a fetch is given, so a page that waited on one fails here.
+        const val PROMPTLY_MILLIS = 3_000L
     }
 }

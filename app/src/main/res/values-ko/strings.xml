@@ -212,7 +212,6 @@
     <string name="vod_no_shows">시리즈 없음</string>
     <string name="vod_no_shows_provider">공급자가 아직 시리즈를 보내지 않았습니다.</string>
     <string name="vod_no_shows_add">공급자의 시리즈가 여기에 표시됩니다. 공급자를 추가하여 시작하세요.</string>
-    <string name="vod_loading_episodes">에피소드를 불러오는 중…</string>
     <string name="vod_episodes_failed">이 시리즈의 에피소드를 불러오지 못했습니다. 잠시 후 다시 시도하세요.</string>
     <string name="vod_no_episodes">공급자가 이 시리즈의 에피소드를 추가하지 않았습니다.</string>
     <string name="vod_no_episodes_addons">이 프로그램의 에피소드가 아직 없습니다.</string>

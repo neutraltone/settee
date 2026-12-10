@@ -200,7 +200,7 @@ _Avoid_: Series rule, season pass
 ## On screen
 
 **Highlight**:
-The one thing on screen the remote is currently on: what OK would press. There is always exactly one.
+The one thing on screen the remote is currently on: what OK would press. There is at most one, and nearly always exactly one. There is none only while a screen can't yet say what OK should press: Setup while the channels load, and Details while their buttons load. Back still works then.
 _Avoid_: Focus, selection, cursor
 
 **Rail**:

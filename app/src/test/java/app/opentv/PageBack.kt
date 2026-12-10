@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.navigation.NavHostController
@@ -43,7 +45,7 @@ internal class PageBack(private val compose: ComposeContentTestRule) {
             nav = rememberNavController()
             NavHost(nav, startDestination = PAGE) {
                 composable(PAGE) { page { nav.navigate(ELSEWHERE) } }
-                composable(ELSEWHERE) { Box(Modifier.fillMaxSize()) }
+                composable(ELSEWHERE) { Box(Modifier.fillMaxSize().testTag(ELSEWHERE)) }
             }
         }
         settle()
@@ -80,6 +82,33 @@ internal class PageBack(private val compose: ComposeContentTestRule) {
         settle()
     }
 
+    /**
+     * [back], checking every frame from the first, until the stand-in has gone, with [eachFrame]: for what
+     * Back finds being drawn from what the page kept (#758), not loaded again.
+     */
+    fun backChecking(eachFrame: () -> Unit) {
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.runOnUiThread { nav.popBackStack() }
+            var frames = 0
+            do {
+                compose.mainClock.advanceTimeByFrame()
+                eachFrame()
+                frames++
+            } while (compose.onAllNodesWithTag(ELSEWHERE).fetchSemanticsNodes().isNotEmpty() && frames < MAX_FRAMES)
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        settle()
+    }
+
+    /** Closes the page, as Back from it does, and opens the same one again as a new page. */
+    fun reopen() {
+        compose.runOnIdle { nav.navigate(PAGE) { popUpTo(PAGE) { inclusive = true } } }
+        settle()
+    }
+
     fun clickable(text: String): SemanticsNodeInteraction = compose.onNode(isClickable(text))
 
     /** The text of what's highlighted, for a cover the test reached by moving rather than by name. */
@@ -92,5 +121,6 @@ internal class PageBack(private val compose: ComposeContentTestRule) {
         private const val PAGE = "page"
         private const val ELSEWHERE = "elsewhere"
         private const val SETTLE_MILLIS = 500L
+        private const val MAX_FRAMES = 60
     }
 }
