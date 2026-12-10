@@ -87,9 +87,13 @@ class VodQualities(
     suspend fun choicesFor(opened: MediaKey): List<Choice> =
         versions.of(opened)?.let { choicesIn(it, plan(it)) }.orEmpty()
 
-    /** The Plan and the Quality pill's entries together, from one look at the title's Versions, for a page. */
+    /**
+     * The Plan and the Quality pill's entries together, from one look at the title's Versions, for a page.
+     * Only what's stored, so a page never waits on a provider for another Version's episodes (#769): opening
+     * a show's page fetches them anyway, and the page asks again once it has.
+     */
     suspend fun pageFor(opened: MediaKey): Pair<Plan, List<Choice>> {
-        val title = versions.of(opened) ?: return Plan(Quality(opened, "")) to emptyList()
+        val title = versions.of(opened, fetch = false) ?: return Plan(Quality(opened, "")) to emptyList()
         val plan = plan(title)
         return plan to choicesIn(title, plan)
     }
@@ -303,9 +307,13 @@ private class TitleVersionLookup(
         }
     }
 
-    suspend fun of(opened: MediaKey): Versions? = when (opened) {
+    /**
+     * [fetch] lets a show's episode wait on the provider for another Version's episodes where it must; a
+     * page passes false, as only what plays is worth that wait.
+     */
+    suspend fun of(opened: MediaKey, fetch: Boolean = true): Versions? = when (opened) {
         is MediaKey.Movie -> movie(opened)
-        is MediaKey.Episode -> episode(opened)
+        is MediaKey.Episode -> episode(opened, fetch)
         else -> null
     }
 
@@ -345,7 +353,7 @@ private class TitleVersionLookup(
         return Versions(candidates.first(), candidates, tmdbId?.let { "movie:$it" })
     }
 
-    private suspend fun episode(opened: MediaKey.Episode): Versions? {
+    private suspend fun episode(opened: MediaKey.Episode, fetch: Boolean): Versions? {
         val episode = db.episodes().byId(opened.episodeId)
         val series = episode?.let { db.series().bySeriesId(it.sourceId, it.seriesId) }
         if (episode == null || series == null) return null
@@ -355,7 +363,7 @@ private class TitleVersionLookup(
         val self = seriesVersion(series, played, addons).candidate(opened)
         return Versions(
             self,
-            listOf(self) + copiesOf(episode, series, played, addons),
+            listOf(self) + copiesOf(episode, series, played, addons, fetch),
             knownTmdbId(series.tmdbId)?.let {
                 "series:$it"
             },
@@ -394,10 +402,13 @@ private class TitleVersionLookup(
         series: Series,
         played: LastPlayed,
         addons: AddonsSourceId,
+        mayFetch: Boolean,
     ): List<Candidate> {
         // A series' episodes are fetched when its page is opened, so another Version's may never have
-        // been. Waiting on the provider is only worth it when this device won't try the one opened.
-        val fetch = !decoders.playsName(series.name)
+        // been. Waiting on the provider is only worth it when this device won't try the one opened, and
+        // only for what plays (the Plan, at Play): a page reads what's stored, as a blocking request can
+        // outlast any limit put on it, and opening the page is already fetching them (#769).
+        val fetch = mayFetch && !decoders.playsName(series.name)
         val copies = db.versionsOf(series, versionIds).filter { it.id != series.id }
         return copies.filter { decoders.playsName(it.name) }.mapNotNull { copy ->
             sameEpisodeIn(copy, episode, fetch)?.let {
@@ -423,6 +434,7 @@ private class TitleVersionLookup(
             byNumber[episode.season to episode.episodeNumber]?.let { MediaKey.Episode(it) }
     }
 
+    /** [copy]'s episode numbered as [episode], if stored; first asking the provider for its episodes if [fetch]. */
     private suspend fun sameEpisodeIn(copy: Series, episode: Episode, fetch: Boolean): Long? {
         suspend fun stored() = db.episodes().forSeries(copy.sourceId, copy.seriesId)
             .firstOrNull { it.season == episode.season && it.episodeNumber == episode.episodeNumber }?.id

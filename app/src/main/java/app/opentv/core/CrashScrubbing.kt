@@ -40,6 +40,14 @@ internal object CrashScrubbing {
     const val OWN_TIME_TAG = "own-ms"
     const val NETWORK_WAIT_TAG = "network-ms"
 
+    /**
+     * Back from a player's extra tags (#765): whether its page was `new` or `returned`, the background work
+     * running as it drew, and seconds since the process started, coarsely ([BackFromPlayer.Tags]).
+     */
+    const val PAGE_TAG = "page"
+    const val BUSY_TAG = "busy"
+    const val SINCE_START_TAG = "since-start-s"
+
     /** An Error Report's kind (ADR 0010): the detail's first part. */
     const val ERROR_KIND_TAG = "error-kind"
 
@@ -60,6 +68,9 @@ internal object CrashScrubbing {
         JOURNEY_TAG,
         OWN_TIME_TAG,
         NETWORK_WAIT_TAG,
+        PAGE_TAG,
+        BUSY_TAG,
+        SINCE_START_TAG,
         ERROR_KIND_TAG,
         ERROR_DETAIL_TAG,
         SENT_BY_TAG,

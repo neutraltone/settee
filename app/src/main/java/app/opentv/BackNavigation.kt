@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import app.opentv.core.BackFromPlayer
 import app.opentv.data.repo.MediaKey
 import app.opentv.ui.Tab
 
@@ -109,14 +110,24 @@ fun NavController.ifStillOn(from: NavBackStackEntry, action: NavController.() ->
  * that page is already under the player it goes back to it; otherwise the page takes the player's
  * place, so Back from the page goes to wherever the viewer started instead of into the player
  * again. Without a page it just goes back. Ignored once [from] is no longer on top, as for
- * [leaveLivePlayer].
+ * [leaveLivePlayer]. Returns how it reached the page, for [BackFromPlayer]; null without one, or ignored.
  */
-fun NavController.leaveVodPlayer(from: NavBackStackEntry, titlePage: String?) = ifStillOn(from) {
-    if (titlePage == null || previousBackStackEntry?.filledRoute() == titlePage) {
-        popBackStack()
-    } else {
-        navigate(titlePage) {
-            popUpTo(from.destination.id) { inclusive = true }
+fun NavController.leaveVodPlayer(from: NavBackStackEntry, titlePage: String?): BackFromPlayer.Page? {
+    if (currentBackStackEntry != from) return null
+    return when {
+        titlePage == null -> {
+            popBackStack()
+            null
+        }
+        previousBackStackEntry?.filledRoute() == titlePage -> {
+            popBackStack()
+            BackFromPlayer.Page.RETURNED
+        }
+        else -> {
+            navigate(titlePage) {
+                popUpTo(from.destination.id) { inclusive = true }
+            }
+            BackFromPlayer.Page.NEW
         }
     }
 }

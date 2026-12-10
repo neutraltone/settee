@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
+import app.opentv.TitlePageDrawn
 import app.opentv.data.model.Movie
 import app.opentv.data.model.StremioStream
 import app.opentv.data.parser.displayTitle
@@ -105,6 +106,7 @@ fun MovieDetailScreen(
         LoadingDetail()
         return
     }
+    TitlePageDrawn()
 
     MovieDetailContent(
         movie = m,

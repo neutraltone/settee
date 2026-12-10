@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
@@ -50,6 +51,8 @@ data class SeriesPage(
     val fromAddons: Boolean = false,
     /** The seasons the Provider lacks have been looked for (#683). */
     val addonSeasons: Boolean = false,
+    /** Every Version's fetch on opening has ended. */
+    val fetched: Boolean = false,
     /** The show's stored episodes across its Versions (#181); null until first read. */
     val episodes: ShowEpisodes? = null,
     val statuses: EpisodeStatuses = EpisodeStatuses(),
@@ -110,6 +113,7 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
                             failure = show.title.failure,
                             fromAddons = show.title.fromAddons,
                             addonSeasons = show.title.addonSeasons,
+                            fetched = show.title.fetched,
                         )
                     }
                 }
@@ -144,7 +148,10 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
                 vod.seriesStatus(show.all),
                 vod.episodeStatuses,
                 versionsChosen,
-            ) { action, status, played, _ ->
+                // The Versions are read from what's stored, so again once opening has fetched every
+                // Version's episodes (#769): the pill fills in where it is, without the page waiting again.
+                opened.map { it.fetched }.distinctUntilChanged(),
+            ) { action, status, played, _, _ ->
                 StoredRead(show, show.statusesFrom(played), action?.let(show::shownAs), status)
             }
         }

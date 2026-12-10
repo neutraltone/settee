@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.opentv.TitlePageDrawn
 import app.opentv.core.ReportedSource
 import app.opentv.data.model.Series
 import app.opentv.data.repo.MediaKey
@@ -66,6 +67,7 @@ private fun ShowPage(
         LoadingDetail()
         return
     }
+    TitlePageDrawn()
 
     SeriesDetailContent(
         series = series,

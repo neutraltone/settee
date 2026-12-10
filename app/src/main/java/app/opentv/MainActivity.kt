@@ -86,7 +86,6 @@ import app.opentv.update.UpdateViewModel
 import app.opentv.update.WhatsNewGate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -362,6 +361,7 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
         navController.addOnDestinationChangedListener(listener)
         onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
+    WatchBackFromPlayer(navController, ServiceLocator.get(LocalContext.current).backFromPlayer)
     // Before anything can return early, so it shows over whichever screen opens first, Who's watching?
     // and Setup included. What's new waits for it to be answered.
     CrashQuestion(crashReports)
@@ -596,12 +596,12 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                                 // The page is looked up when Back is pressed rather than as the player opens,
                                 // so an early press can't miss it and fall back to plain Back.
                                 onBack = {
-                                    leaveScope.launch {
-                                        val catalog = ServiceLocator.get(bootContext).catalogRepository
-                                        val titlePage = titlePageFor(mediaKey) { episodeId ->
+                                    val graph = ServiceLocator.get(bootContext)
+                                    navController.leaveVodPlayer(entry, graph.backFromPlayer, leaveScope) {
+                                        val catalog = graph.catalogRepository
+                                        titlePageFor(mediaKey) { episodeId ->
                                             catalog.episode(episodeId)?.let { catalog.seriesOf(it) }?.id
                                         }
-                                        navController.leaveVodPlayer(entry, titlePage)
                                     }
                                 },
                             )
