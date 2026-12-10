@@ -25,6 +25,7 @@ import app.opentv.data.model.GuideSpan
 import app.opentv.data.model.Programme
 import app.opentv.data.model.Source
 import app.opentv.data.parser.ChannelNameNormalizer
+import app.opentv.data.parser.GuideAddresses
 import app.opentv.data.parser.XmltvParser
 import app.opentv.data.remote.CountingInputStream
 import app.opentv.data.remote.GuideAddressException
@@ -838,16 +839,8 @@ class EpgRepository(
     companion object {
         private const val TAG = "EpgRepository"
 
-        /**
-         * [typed] as a guide's address, with `http://` in front when it has no scheme, since that's
-         * how most are typed on a remote; null when it still isn't a web address. One that won't
-         * parse would fail every download with nothing a viewer could make of it (#471).
-         */
-        fun guideAddress(typed: String): String? {
-            val trimmed = typed.trim()
-            val address = if ("://" in trimmed) trimmed else "http://$trimmed"
-            return address.takeIf { it.toHttpUrlOrNull() != null }
-        }
+        /** [typed] as a custom guide's address: see [GuideAddresses.typed]. */
+        fun guideAddress(typed: String): String? = GuideAddresses.typed(typed)
 
         /** Writes per transaction. Large enough to be fast, small enough not to hold WAL open. */
         const val BATCH_SIZE = 500

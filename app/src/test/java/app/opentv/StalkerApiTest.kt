@@ -106,6 +106,33 @@ class StalkerApiTest {
         assertThat(api.liveChannels(STALKER_SOURCE)).containsExactlyElementsIn(EXPECTED).inOrder()
     }
 
+    @Test
+    fun `every way of writing a MAC reaches the portal as one box`() = runTest {
+        val spellings = listOf("00:1a:79:00:00:01", "00-1A-79-00-00-01", "001A79000001", " 00 1A 79 00 00 01 ")
+
+        val seen = spellings.map { typed ->
+            val portal = FakePanel("handshake" to """{"js": {"token": "t", "random": "r"}}""")
+            StalkerApi(portal.http).handshakeTest(STALKER_SOURCE.copy(macAddress = typed))
+            val profile = portal.requests.single { it.url.queryParameter("action") == "get_profile" }
+            assertThat(profile.header("Cookie")).contains("mac=00%3A1A%3A79%3A00%3A00%3A01;")
+            assertThat(profile.url.queryParameter("metrics")).contains("\"mac\":\"00:1A:79:00:00:01\"")
+            listOf("sn", "device_id", "signature", "hw_version_2").map { profile.url.queryParameter(it) } +
+                profile.header("Cookie")
+        }
+
+        // Serial, device id, signature and cookie alike: every spelling is the same box to the portal (#505).
+        assertThat(seen.distinct()).hasSize(1)
+    }
+
+    @Test
+    fun `a MAC that isn't twelve hex digits goes as typed, for the portal to refuse`() = runTest {
+        val portal = FakePanel("handshake" to """{"js": {"token": "t"}}""")
+
+        StalkerApi(portal.http).handshakeTest(STALKER_SOURCE.copy(macAddress = " 00:1A:79:00:00 "))
+
+        assertThat(portal.requests.first().header("Cookie")).contains("mac=00%3A1A%3A79%3A00%3A00;")
+    }
+
     private companion object {
         /** The paths a portal's API is looked for at. */
         const val ADDRESSES = 5

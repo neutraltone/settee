@@ -59,6 +59,14 @@ object XmltvParser {
         var channelCount = 0
         var programmeCount = 0
         var skipped = 0
+        suspend fun emit(programme: Programme) {
+            programmeCount++
+            onProgramme(programme)
+        }
+
+        // A programme with no stop ends where the next on its channel starts (#505), so it waits for that
+        // one here: at most one per channel, never the guide, and only those that came without a stop.
+        val open = HashMap<String, Programme>()
 
         val parser = Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
@@ -80,17 +88,28 @@ object XmltvParser {
 
                     "programme" -> {
                         val programme = readProgramme(parser, feedId)
-                        if (programme != null) {
-                            programmeCount++
-                            onProgramme(programme)
-                        } else {
+                        if (programme == null) {
                             skipped++
+                        } else {
+                            // Waiting on the one before it, on its channel, that had no stop.
+                            val waiting = open[programme.epgChannelId]
+                            if (waiting != null && programme.startUtcMillis > waiting.startUtcMillis) {
+                                open.remove(programme.epgChannelId)
+                                emit(waiting.copy(endUtcMillis = programme.startUtcMillis))
+                            }
+                            if (programme.endUtcMillis != OPEN_END) {
+                                emit(programme)
+                            } else {
+                                // One out of order behind it keeps its slot: the earlier gets the default.
+                                open.put(programme.epgChannelId, programme)?.let { emit(it.withDefaultEnd()) }
+                            }
                         }
                     }
                 }
             }
             event = parser.next()
         }
+        open.values.forEach { emit(it.withDefaultEnd()) }
 
         return Stats(channelCount, programmeCount, skipped)
     }
@@ -192,10 +211,11 @@ object XmltvParser {
             }
         }
 
-        // A programme with no channel, no start, or a nonsensical span is not recoverable.
+        // A programme with no channel, no start, or a nonsensical span is not recoverable. One with no
+        // stop is [OPEN_END] until parse() finds where the next on its channel starts.
         if (channelId.isNullOrBlank() || start == null) return null
-        val end = stop ?: (start + DEFAULT_DURATION_MILLIS)
-        if (end <= start) return null
+        val end = stop ?: OPEN_END
+        if (stop != null && end <= start) return null
 
         return Programme(
             feedId = feedId,
@@ -210,6 +230,8 @@ object XmltvParser {
             iconUrl = iconUrl?.takeIf { it.isNotEmpty() },
         )
     }
+
+    private fun Programme.withDefaultEnd() = copy(endUtcMillis = startUtcMillis + DEFAULT_DURATION_MILLIS)
 
     /**
      * Parses an XMLTV timestamp to epoch millis (UTC).
@@ -256,8 +278,9 @@ object XmltvParser {
     }
 
     /**
-     * Minutes east of UTC from a `+0100` / `-0530` / `+01:00` offset starting at [at]. Anything else,
-     * `Z` and `UTC` included, or nothing at all, is zero.
+     * Minutes east of UTC from a `+0100` / `-0530` / `+01:00` offset starting at [at], or a `+01` / `-05`
+     * of whole hours, which some guides write (#505). Anything else, `Z` and `UTC` included, or nothing
+     * at all, is zero.
      */
     @Suppress("MagicNumber")
     private fun String.offsetAt(at: Int): Int {
@@ -280,7 +303,11 @@ object XmltvParser {
                 else -> i = length
             }
         }
-        return if (read == OFFSET_DIGITS) sign * (value / 100 * 60 + value % 100) else 0
+        return when (read) {
+            OFFSET_DIGITS -> sign * (value / 100 * 60 + value % 100)
+            HOUR_DIGITS -> sign * value * 60
+            else -> 0
+        }
     }
 
     /**
@@ -298,7 +325,11 @@ object XmltvParser {
     }
 
     private const val OFFSET_DIGITS = 4
+    private const val HOUR_DIGITS = 2
     private const val SECONDS_PER_DAY = 86_400L
     private const val DEFAULT_DURATION_MILLIS = 30 * 60 * 1000L
+
+    /** A programme's end while it has none: no real guide time is this far back. */
+    private const val OPEN_END = Long.MIN_VALUE
     private const val UNTITLED = "No information"
 }
