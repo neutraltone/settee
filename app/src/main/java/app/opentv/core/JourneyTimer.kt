@@ -65,13 +65,21 @@ class JourneyTimer(
 
         /** Asked to play to the first frame drawn, which waits on the stream. Provisional: none measured. */
         PLAYBACK_START("playback-start", thresholdMillis = 4_000, waitsOnStream = true),
+
+        /**
+         * Back pressed in the film or episode player to the title page it returns to drawn with its buttons
+         * ([BackFromPlayer], #765). Provisional: none measured.
+         */
+        BACK_FROM_PLAYER("back-from-player", thresholdMillis = 3_000),
     }
 
     /**
      * A journey that was too slow: Settee's own time [ownMillis] and [networkMillis] waiting, between
      * [startedAt] and [endedAt] on the timer's clock, for a Source of [source]'s kind, or null when it
-     * isn't one Source's. Reported as it is, with no error at all.
+     * isn't one Source's, and for [Journey.BACK_FROM_PLAYER] alone, its extra [backFromPlayer] tags.
+     * Reported as it is, with no error at all.
      */
+    @Suppress("LongParameterList") // What one report carries, each read by HandledEvents or CrashReports.
     class SlowJourney(
         val journey: Journey,
         val ownMillis: Long,
@@ -79,6 +87,7 @@ class JourneyTimer(
         val source: ReportedSource?,
         val startedAt: Long,
         val endedAt: Long,
+        val backFromPlayer: BackFromPlayer.Tags? = null,
     ) : HandledReport
 
     /**
@@ -145,11 +154,16 @@ class JourneyTimer(
     fun running(journey: Journey): Boolean = synchronized(lock) { startedAt[journey.ordinal] != NOT_RUNNING }
 
     /**
-     * [journey] has reached its end, for a Source of [source]'s kind. Does nothing unless it's running.
+     * [journey] has reached its end, for a Source of [source]'s kind, with [backFromPlayer]'s tags for
+     * [Journey.BACK_FROM_PLAYER]. Does nothing unless it's running.
      * Tells [slow] if Settee's own part of it passed the threshold, the first time this process.
      * Returns how long it took and waited, for a log to say; null when it wasn't running.
      */
-    fun end(journey: Journey, source: ReportedSource? = null): TimeTaken? {
+    fun end(
+        journey: Journey,
+        source: ReportedSource? = null,
+        backFromPlayer: BackFromPlayer.Tags? = null,
+    ): TimeTaken? {
         var done: FinishedJourney? = null
         var took: TimeTaken? = null
         val slowOne = synchronized(lock) {
@@ -169,7 +183,7 @@ class JourneyTimer(
                 null
             } else {
                 reported[i] = true
-                SlowJourney(journey, own, network, source, started, ended)
+                SlowJourney(journey, own, network, source, started, ended, backFromPlayer)
             }
         }
         done?.let { finished?.invoke(it) }

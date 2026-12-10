@@ -134,15 +134,18 @@ having expired are never reported.
 ### Slow journeys
 
 With crash reports on, Settee also times a few things it does: opening the app until Home has its
-first row, opening Movies or Shows until the first row shows, refreshing your catalogue, and starting
-something playing until its first picture. It sends a report only when Settee's own part took clearly
+first row, opening Movies or Shows until the first row shows, refreshing your catalogue, starting
+something playing until its first picture, and going Back from a film or episode until its page shows. It sends a report only when Settee's own part took clearly
 longer than it normally does on a Fire TV Stick, not counting time spent waiting for your provider or
 the internet (only the waiting each of these did itself, so something else downloading or playing at
 the same time doesn't hide it), and at most once for each of these each time Settee is opened. When things are fine,
 nothing is sent and nothing about the timing is kept. A report contains only which of these it was,
 how long Settee's own part took and how long was spent waiting on the network (each rounded to a
 tenth of a second), how much memory was free, the screen it was on, and what kind of provider it was
-(Xtream, M3U, Stalker or Stremio), with the version and device details listed above. It never
+(Xtream, M3U, Stalker or Stremio), with the version and device details listed above. A report about
+going Back from a film or episode also says whether its page was already open underneath or opened
+new, which of Settee's background jobs were running (a catalogue refresh, the guide, or looking up film
+details), and roughly how long Settee had been open (to the nearest 10 seconds, then minute). It never
 contains your provider's address, name or login, what was playing, or which channel or title.
 
 ### Error reports

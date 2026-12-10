@@ -198,7 +198,7 @@ fun SkeletonGuide(
  * This size, or [fallback] when there's no limit (a skeleton inside something that scrolls that way):
  * the cards and rows are counted to fill the space, which without a limit would never end.
  */
-private fun Dp.bounded(fallback: Dp): Dp = if (this != Dp.Infinity && !value.isNaN()) this else fallback
+internal fun Dp.bounded(fallback: Dp): Dp = if (this != Dp.Infinity && !value.isNaN()) this else fallback
 
 /** How many [cards] it takes to reach across [width]: the last may run past the edge, none wholly beyond it. */
 private fun cardsToFill(width: Dp, cards: SkeletonCards): Int {
@@ -212,7 +212,7 @@ private fun cardsToFill(width: Dp, cards: SkeletonCards): Int {
 }
 
 /** A blank card's fill, found by tests as [SKELETON_CARD]. */
-private fun Modifier.blank(shape: Shape) = testTag(SKELETON_CARD).background(SetteeColors.Surface, shape)
+internal fun Modifier.blank(shape: Shape) = testTag(SKELETON_CARD).background(SetteeColors.Surface, shape)
 
 /**
  * The blank card a screen opens on, which can take the Highlight in [style] and does nothing on OK.
@@ -239,7 +239,7 @@ private fun OpeningBlank(style: HighlightStyle, shape: Shape, modifier: Modifier
  * sign the screen isn't frozen, which WCAG counts as essential (docs/LOOK.md, Waiting).
  */
 @Composable
-private fun rememberSkeletonPulse(): Modifier {
+internal fun rememberSkeletonPulse(): Modifier {
     val millis = rememberFrameMillis()
     return remember(millis) {
         Modifier.graphicsLayer {
@@ -275,7 +275,7 @@ private const val PULSE_LOW = 0.65f
 
 /** The space a skeleton fills when it has no limit: a 1080p TV screen's. */
 private val FALLBACK_WIDTH = 960.dp
-private val FALLBACK_HEIGHT = 540.dp
+internal val FALLBACK_HEIGHT = 540.dp
 
 /** A guide skeleton's programmes, in half hours, in turn. */
 private val PROGRAMME_HALF_HOURS = listOf(2, 1, 3, 2, 1, 4)

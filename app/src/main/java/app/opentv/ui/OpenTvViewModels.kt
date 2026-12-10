@@ -18,6 +18,7 @@ import app.opentv.core.ServiceLocator
 import app.opentv.core.StatusBus
 import app.opentv.core.ViewerError
 import app.opentv.core.ViewerTime
+import app.opentv.core.outliving
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
 import app.opentv.data.model.EpgFeed
@@ -80,11 +81,10 @@ import app.opentv.sync.SyncServer
 import app.opentv.ui.vod.AddonSearch
 import app.opentv.ui.vod.AddonSearches
 import app.opentv.ui.vod.PageVersions
+import app.opentv.ui.vod.TitleHandover
 import java.net.HttpURLConnection
-import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -121,7 +121,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * View models for the whole app.
@@ -888,6 +887,9 @@ data class ResumeItem(
     val titleKey: String,
 )
 
+/** One of a show's More like this: the [cover] its page draws, and the [series] it opens. */
+data class SuggestedShow(val cover: TitleCover, val series: Series)
+
 /**
  * A show on its page: [series] as far as it's filled in, and whether its episodes have been [fetched].
  * Once they have, whether it has [noEpisodes] stored for any Version, and if so why, when every
@@ -937,6 +939,13 @@ class VodViewModel @JvmOverloads constructor(
     private val graph: ServiceLocator.Graph = ServiceLocator.get(app),
 ) : AndroidViewModel(app) {
     private val settings = graph.settings
+
+    /**
+     * The titles handed to Movie Details and Series Details by whatever opened them, so they draw their
+     * Hero on the first frame (#766). On this activity-wide view model so every opener and the player
+     * share one.
+     */
+    val handover = TitleHandover()
 
     init {
         // Asked here, off the main thread: the grid collapses its movies while composing, and listing a
@@ -1540,66 +1549,54 @@ class VodViewModel @JvmOverloads constructor(
      * once they all have been. Episodes are fetched here rather than during catalogue sync: pulling
      * every episode of every series up front is what makes a first sync take twenty minutes on a
      * large provider, and most of it is never looked at. Collected again for the page's Try again.
-     * [Opened.Gone] if the show isn't stored. [CatalogRepository.OPENING_LIMIT] covers all of it, the
-     * other Versions too (#495): once it passes, the show is sent fetched, and with no episodes stored
-     * yet, the page says the provider stopped responding, with Try again; episodes still on their way
-     * replace that as they're stored. A page that leaves before then cancels the fetches.
+     * [Opened.Gone] if the show isn't stored. Nothing here waits on a clock (#757): Series Details draw
+     * from the stored row at once, and with no episodes stored show a skeleton Episode List until the
+     * fetches end, by answer or by the client's own timeout. Leaving doesn't cancel any of it ([outliving]):
+     * the other Versions' fetches, those TMDB's answer adds and the add-on seasons carry on and store what
+     * they find, for the next visit (#757).
      */
-    fun openShow(id: Long): Flow<Opened<OpenedShow>> = channelFlow {
-        val opening = TimeSource.Monotonic.markNow()
+    // Try again never re-asks for episodes a first opening is still fetching: it's only offered once every
+    // fetch has failed, so all that can still be running is the add-on seasons' look-up, which is TMDB's.
+    fun openShow(id: Long): Flow<Opened<OpenedShow>> = openingShow(id).outliving(viewModelScope)
+
+    private fun openingShow(id: Long): Flow<Opened<OpenedShow>> = channelFlow {
         // A set the fetches share, as they run side by side: each Version is asked for once.
         val asked: MutableSet<Long> = ConcurrentHashMap.newKeySet<Long>().apply { add(id) }
         // Set on the repository's thread, read here once the series has stopped coming.
         val own = AtomicReference<Result<Unit>?>(null)
         val fetching = mutableListOf<Deferred<List<Result<Unit>>>>()
         var opened: Series? = null
-        var outlived = false
-        try {
-            graph.catalogRepository.openSeriesPage(id, onFetched = own::set).collect { page ->
-                when (page) {
-                    Opened.Gone -> send(Opened.Gone)
-                    is Opened.Found -> {
-                        val shown = page.title
-                        if (fetching.isEmpty()) fetching += fetchVersions(shown, asked)
-                        opened = shown
-                        send(Opened.Found(OpenedShow(shown, fetched = false)))
-                    }
+        graph.catalogRepository.openSeriesPage(id, onFetched = own::set).collect { page ->
+            when (page) {
+                Opened.Gone -> send(Opened.Gone)
+                is Opened.Found -> {
+                    val shown = page.title
+                    if (fetching.isEmpty()) fetching += fetchVersions(shown, asked)
+                    opened = shown
+                    send(Opened.Found(OpenedShow(shown, fetched = false)))
                 }
             }
-            val series = opened ?: return@channelFlow
-            // Again once TMDB has answered, for any Version its TMDB id newly matches.
-            fetching += fetchVersions(series, asked)
-            val left = CatalogRepository.OPENING_LIMIT - opening.elapsedNow()
-            val others = withTimeoutOrNull(left) { fetching.awaitAll().flatten() }
-            outlived = others == null
-            // The show's own fetch unheard of once its flow has ended at the limit, too.
-            val timedOut = outlived || (own.get() == null && opening.elapsedNow() >= CatalogRepository.OPENING_LIMIT)
-            val outcomes = listOfNotNull(own.get()) + others.orEmpty()
-            // Read here, after the fetches stored them, rather than left to the page's live read, which can
-            // come a moment later and would have the page say there are none just before they show.
-            val none = showEpisodes(series).first().all.isEmpty()
-            // A show kept from an add-on asks TMDB, not a Provider: no sentence may blame "your provider".
-            val fromAddons = graph.database.sources().addonsSourceId().keeps(series.sourceId)
-            val failure = when {
-                !none -> null
-                timedOut -> episodesFailure(listOf(Result.failure(SocketTimeoutException())), fromAddons)
-                else -> episodesFailure(outcomes, fromAddons)
-            }
-            val shown =
-                OpenedShow(series, fetched = true, noEpisodes = none, failure = failure, fromAddons = fromAddons)
-            send(Opened.Found(shown))
-            // Last, once the Provider's episodes are stored, as they're what TMDB's seasons are compared with
-            // (#683). A failure changes nothing: the Provider's seasons are all there.
-            if (graph.addonSeasons.fill(series).isSuccess) send(Opened.Found(shown.copy(addonSeasons = true)))
-        } finally {
-            // Nothing's waiting for them any more; past the limit they carry on, and store what they find.
-            if (!outlived) fetching.forEach { it.cancel() }
         }
+        val series = opened ?: return@channelFlow
+        // Again once TMDB has answered, for any Version its TMDB id newly matches.
+        fetching += fetchVersions(series, asked)
+        val outcomes = listOfNotNull(own.get()) + fetching.awaitAll().flatten()
+        // Read here, after the fetches stored them, rather than left to the page's live read, which can
+        // come a moment later and would have the page say there are none just before they show.
+        val none = showEpisodes(series).first().all.isEmpty()
+        // A show kept from an add-on asks TMDB, not a Provider: no sentence may blame "your provider".
+        val fromAddons = graph.database.sources().addonsSourceId().keeps(series.sourceId)
+        val failure = if (none) episodesFailure(outcomes, fromAddons) else null
+        val shown = OpenedShow(series, fetched = true, noEpisodes = none, failure = failure, fromAddons = fromAddons)
+        send(Opened.Found(shown))
+        // Last, once the Provider's episodes are stored, as they're what TMDB's seasons are compared with
+        // (#683). A failure changes nothing: the Provider's seasons are all there.
+        if (graph.addonSeasons.fill(series).isSuccess) send(Opened.Found(shown.copy(addonSeasons = true)))
     }
 
     /**
      * Episodes for each of [series]' Versions not [asked] for yet, all at once, and how each fetch went;
-     * on [viewModelScope], so that past the limit they outlive the page that asked.
+     * on [viewModelScope], so that they outlive Series Details if the viewer leaves before they end.
      */
     private fun fetchVersions(series: Series, asked: MutableSet<Long>): Deferred<List<Result<Unit>>> =
         viewModelScope.async {
@@ -1663,15 +1660,15 @@ class VodViewModel @JvmOverloads constructor(
     suspend fun movieById(id: Long): Movie? = graph.catalogRepository.movie(id)
 
     // ---- Detail screens -------------------------------------------------------------------------
-    // Thin wrappers over the repository's detail feeds. The screens drive them from `produceState`
-    // keyed on the id, so each detail instance owns its own state and a "More like this" hop to
-    // another title loads cleanly without two screens fighting over one shared StateFlow.
+    // Thin wrappers over the repository's detail feeds. Each page's own view model (SeriesPageViewModel,
+    // MoviePageViewModel), owned by its back stack entry, drives them (#758), so a "More like this" hop
+    // to another title loads cleanly without two pages fighting over one shared StateFlow.
 
     /**
-     * A film opened on its page, lazily enriching backdrop/cast/genre on first open, or [Opened.Gone].
-     * See [CatalogRepository.openMoviePage].
+     * A film opened on Movie Details: its stored row at once, then again as the provider and TMDB fill it
+     * in, or [Opened.Gone]. See [CatalogRepository.openMoviePage].
      */
-    suspend fun openMovie(id: Long): Opened<Movie> = graph.catalogRepository.openMoviePage(id)
+    fun openMovie(id: Long): Flow<Opened<Movie>> = graph.catalogRepository.openMoviePage(id)
 
     /** A film's More like this. */
     suspend fun moreLikeThis(movie: Movie): List<Movie> = graph.catalogRepository.moreLikeThis(movie)
@@ -1680,12 +1677,20 @@ class VodViewModel @JvmOverloads constructor(
      * A show's More like this, as the covers its page's grid draws: one per title, badged as a category's
      * are, and never another Version of the show itself, even one TMDB doesn't know (ADR 0007).
      */
-    suspend fun moreLikeThis(series: Series): List<TitleCover> {
+    suspend fun moreLikeThis(series: Series): List<TitleCover> = suggestedShows(series).map { it.cover }
+
+    /** [moreLikeThis] with each cover's row, so Series Details can hand over the show opened from one (#766). */
+    suspend fun suggestedShows(series: Series): List<SuggestedShow> {
         val titles = graph.titleIndex.series.filterNotNull().first()
         val own = titles.of(series.id)
         return titles.distinct(graph.catalogRepository.moreLikeThis(series)) { it.id }
             .filter { own == null || titles.of(it.id) !== own }
-            .map { TitleCover(it.id, it.name, it.displayTitle, it.posterUrl, titles.badgeFor(it.id, it.name)) }
+            .map {
+                SuggestedShow(
+                    TitleCover(it.id, it.name, it.displayTitle, it.posterUrl, titles.badgeFor(it.id, it.name)),
+                    it,
+                )
+            }
     }
 
     /** Everything in the library with this person in it, for their page. */
@@ -2260,10 +2265,9 @@ class HomeViewModel @JvmOverloads constructor(
     /**
      * Home's rows, kept updating while Home is drawn and while a screen covers it ([app.opentv.KeepHomeLive]), so
      * Back finds current rows and draws them at once (#192). Otherwise they stop a few seconds after
-     * Home goes, and nothing is replayed: back from a player or the background, Home waits for fresh
-     * rows rather than drawing old ones, where it would highlight a card that's about to move or go
-     * (a title just finished, a Favourite just removed). Dropped as soon as the Profile changes, so
-     * Back from Profiles never draws the last Profile's rows.
+     * Home goes, and nothing is replayed: back from a player or the background, [homeOf] starts again
+     * from the rows Home last finished, all but those a player may have just changed. Dropped as soon
+     * as the Profile changes, so Back from Profiles never draws the last Profile's rows.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<HomeState?> = settings.activeProfileId
@@ -2272,9 +2276,11 @@ class HomeViewModel @JvmOverloads constructor(
 
     /**
      * [profileId]'s Home: the rows it last finished seeing, drawn in the places of rows still on their
-     * way, so a cold start shows cards at once rather than skeletons for seconds (#595). Each fresh row
-     * replaces its saved one as it comes. Once every row has come and Home has settled, it's kept for
-     * next time; never before, or the next cold start would bring back half a Home.
+     * way, so Home shows cards at once rather than skeletons for seconds, on a cold start (#595) and
+     * every time it comes back (#762, [LastHome.toDraw] says which rows). Each fresh row replaces its
+     * saved one as it comes, under the same card keys, so the Highlight stays on its title. Once every
+     * row has come and Home has settled, it's kept for next time; never before, or the next cold start
+     * would bring back half a Home.
      */
     @OptIn(FlowPreview::class)
     private fun homeOf(profileId: Long): Flow<HomeState?> = channelFlow {
@@ -2282,7 +2288,7 @@ class HomeViewModel @JvmOverloads constructor(
         send(null)
         // Drawn only with the fresh rows' quick checks, which say which rows to hold places for: a row the
         // saved Home lacks would otherwise come in a moment later and move every row below it.
-        val saved = graph.homeSnapshots.readOnStart(profileId)
+        val saved = graph.homeSnapshots.readLast(profileId)?.toDraw()
         // At most once a day, so each time Home opens costs nothing more than a look at when it last did,
         // and again each day for as long as Home's rows are kept, as on a Stick left on Home.
         launch { graph.trending.keepFresh() }

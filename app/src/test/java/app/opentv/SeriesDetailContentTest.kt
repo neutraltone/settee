@@ -25,6 +25,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -38,6 +39,7 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.SeriesMainAction
 import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.WatchStatus
+import app.opentv.ui.design.SKELETON_CARD
 import app.opentv.ui.options.LocalOpenOptions
 import app.opentv.ui.options.OptionsFor
 import app.opentv.ui.options.OptionsPanel
@@ -544,11 +546,12 @@ class SeriesDetailContentTest {
     }
 
     @Test
-    fun `while episodes load the list says so`() {
+    fun `while episodes load the list is a skeleton, under Play`() {
         episodes = emptyList()
         show(initial = null)
 
-        compose.onNodeWithText("Loading episodes…").assertIsDisplayed()
+        assertThat(compose.onAllNodesWithTag(SKELETON_CARD).fetchSemanticsNodes()).isNotEmpty()
+        compose.onNodeWithText("Play").assertIsDisplayed()
     }
 
     @Test

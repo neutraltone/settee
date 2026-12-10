@@ -213,7 +213,6 @@
     <string name="vod_no_shows">Δεν υπάρχουν σειρές</string>
     <string name="vod_no_shows_provider">Ο πάροχός σας δεν έχει στείλει ακόμη σειρές.</string>
     <string name="vod_no_shows_add">Οι σειρές του παρόχου σας θα εμφανίζονται εδώ. Προσθέστε έναν πάροχο για να ξεκινήσετε.</string>
-    <string name="vod_loading_episodes">Φόρτωση επεισοδίων…</string>
     <string name="vod_episodes_failed">Δεν ήταν δυνατή η φόρτωση των επεισοδίων αυτής της σειράς. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="vod_no_episodes">Ο πάροχός σας δεν έχει προσθέσει επεισόδια αυτής της σειράς.</string>
     <string name="vod_no_episodes_addons">Δεν υπάρχουν ακόμα επεισόδια αυτής της σειράς.</string>

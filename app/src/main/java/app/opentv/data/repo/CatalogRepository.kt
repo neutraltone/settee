@@ -6,12 +6,14 @@
 package app.opentv.data.repo
 
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.room.withTransaction
 import app.opentv.R
 import app.opentv.core.AppDispatchers
 import app.opentv.core.AppSettings
 import app.opentv.core.ErrorWording
 import app.opentv.core.ViewerError
+import app.opentv.core.outliving
 import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.ChannelCleaned
 import app.opentv.data.db.ChannelDao
@@ -38,30 +40,21 @@ import app.opentv.data.remote.XtreamApi
 import app.opentv.player.DecoderList
 import app.opentv.player.playsQualityRanked
 import java.io.File
-import kotlin.coroutines.CoroutineContext
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.channels.ChannelResult
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.lastOrNull
-import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -354,68 +347,73 @@ class CatalogRepository(
 
     /**
      * Loads a movie and, if its detail fields are still bare, back-fills them from the provider's
-     * `get_vod_info` and persists the merged row before returning it. Safe to call whenever a detail
-     * screen opens: it runs off the main thread, only touches the network when something is missing,
-     * tolerates any failure (returning the row unchanged), and saves what it found onto the row as
-     * it's stored then, so a refresh while it asked isn't undone. Non-Xtream sources are returned as-is.
-     * Null if the film isn't stored; one a refresh deletes while it asks is returned as it was, unsaved,
-     * so its page shows rather than waiting for ever.
+     * `get_vod_info` and TMDB, persisting what it found before returning it: [movieDetails], as one
+     * answer. Safe to call whenever a backdrop wants a film's details: it runs off the main thread, only
+     * touches the network when something is missing, tolerates any failure (returning the row
+     * unchanged), and cancels with its caller. Null if the film isn't stored; one a refresh deletes
+     * while it asks is returned as it was, unsaved. For a highlighted card's backdrop, which wants the
+     * request to stop when the highlight moves on; Movie Details use [openMoviePage], which shows the
+     * stored row first and outlives them (#757).
      */
     suspend fun movieDetail(id: Long, now: Long = System.currentTimeMillis()): Movie? = withContext(dispatchers.io) {
         val movie = movieDao.byId(id) ?: return@withContext null
+        movieDetails(movie, now).lastOrNull() ?: movieDao.byId(id) ?: movie
+    }
+
+    /**
+     * What the provider and then TMDB fill in on [movie], each saved onto the row as it's stored then
+     * (so a refresh while it asked isn't undone, nor a film it deleted brought back) and emitted once
+     * saved. Nothing for a film already filled in, a source that isn't Xtream, or a failure.
+     */
+    private fun movieDetails(movie: Movie, now: Long): Flow<Movie> = flow {
+        val id = movie.id
         val source = sourceDao.byId(movie.sourceId)
 
         // 1) Provider back-fill from get_vod_info, for a still-bare row on an Xtream source.
         val info = if (!movie.isEnriched && source?.kind == SourceKind.XTREAM) {
-            // Not swallowing a cancel: a page left, or a highlight moved on, while the panel was slow
-            // would otherwise go on to a TMDB look-up whose answer nobody waits for.
+            // Not swallowing a cancel: a highlight moved on while the panel was slow would otherwise go
+            // on to a TMDB look-up whose answer nobody waits for.
             runCatching { api.movieInfo(source, movie.streamId) }.rethrowCancel().getOrNull()
         } else {
             null
         }
-        val filled = if (info != null) movie.filledFrom(info) else movie
+        // Saved and shown before TMDB is asked, so a slow TMDB doesn't hold up the provider's synopsis.
+        val filled = if (info != null) movieDao.saveLookedUp(id) { it.filledFrom(info) } ?: return@flow else movie
+        if (info != null) emit(filled)
 
         // 2) TMDB, in a build with a key, once per film and again six months on: for what the
         //    provider left blank and for the directors, writers and studios. Usually the background
         //    pass has asked already; this is for a film opened before the pass reached it.
         val answer = if (tmdb.isConfigured() && tmdbDue(filled.tmdbAnsweredAt, now)) tmdbMetaOf(filled) else null
-        val answered = answer?.takeIf { it.isSuccess }
-
-        // Found nothing: read, not saved, as saving waits for SQLite's writer, which a refresh may hold
-        // for a whole batch.
-        if (info == null && answered == null) return@withContext movieDao.byId(id) ?: movie
+        val answered = answer?.takeIf { it.isSuccess } ?: return@flow
         movieDao.saveLookedUp(id) { stored ->
-            var merged = if (info != null) stored.filledFrom(info) else stored
             // Not over an answer the background pass saved while this one was out.
-            if (answered != null && stored.tmdbAnsweredAt == movie.tmdbAnsweredAt) {
-                merged = merged.withTmdb(answered.getOrNull(), now)
-            }
-            merged
-        } ?: movie
-    }
+            if (stored.tmdbAnsweredAt == filled.tmdbAnsweredAt) stored.withTmdb(answered.getOrNull(), now) else stored
+        }?.let { emit(it) }
+    }.flowOn(dispatchers.io)
 
     /**
-     * A film opened on its page: [movieDetail] if it answers within [OPENING_LIMIT], else the row as
-     * it's stored then; [Opened.Gone] if the film isn't stored. The request is left running past the
-     * limit rather than cancelled, so what it finds is saved for the next visit; the open page doesn't
-     * redraw for it, as it draws once, with everything in place. A page that leaves before the limit
-     * cancels it. [timer] keeps the limit's time: real time, whatever the caller's dispatcher, unless a
-     * test passes its scheduler.
+     * A film opened on Movie Details: the row as it's stored, at once, then again each time the provider
+     * or TMDB fills something in ([movieDetails]); only [Opened.Gone] if the film isn't stored. Details
+     * never wait on the network to draw (#757).
      */
-    // On [background], not the caller's coroutine: XtreamApi blocks a thread on OkHttp's execute(),
-    // which cancelling can't interrupt, so a timeout around the call itself would wait for it anyway.
-    suspend fun openMoviePage(id: Long, timer: CoroutineContext = dispatchers.default): Opened<Movie> {
-        val asking = background.async { movieDetail(id) }
-        val answered = try {
-            withContext(timer) { withTimeoutOrNull(OPENING_LIMIT) { asking.await() } }
-        } catch (e: CancellationException) {
-            // Nothing's waiting for what it finds: its TMDB look-up and save needn't run.
-            asking.cancel()
-            throw e
+    fun openMoviePage(id: Long, now: Long = System.currentTimeMillis()): Flow<Opened<Movie>> = flow {
+        val movie = movieDao.byId(id)
+        if (movie == null) {
+            emit(Opened.Gone)
+            return@flow
         }
-        val movie = answered ?: movieDao.byId(id)
-        return if (movie != null) Opened.Found(movie) else Opened.Gone
-    }
+        emit(Opened.Found(movie))
+        emitAll(outliving(movieDetails(movie, now)).map { Opened.Found(it) })
+    }.flowOn(dispatchers.io)
+
+    /**
+     * [source]'s values, collected on [background] rather than by the caller ([outliving]): leaving Details
+     * doesn't cancel the provider's or TMDB's request. Collected by the caller, leaving would stop it:
+     * XtreamApi cancels a cancelled request's HTTP call (#760). Left running, an Xtream page-open request is
+     * still bounded by its client's 30 s call timeout.
+     */
+    private fun <T> outliving(source: Flow<T>): Flow<T> = source.outliving(background)
 
     /**
      * Loads a series and lazily back-fills a still-bare row from `get_series_info`. See [movieDetail].
@@ -434,80 +432,42 @@ class CatalogRepository(
      * A row whose details are already in is emitted before that request instead. [onFetched] hears
      * how that request went, once it has, so the page can say why no episodes came: reported beside
      * the series rather than with it, as a failure changes nothing about the row to show again.
+     * Only a step of [openSeriesPage], which Series Details use: it cancels with its caller. Internal for
+     * the tests of what the request stores and in what order.
      */
-    fun openSeries(
+    @VisibleForTesting
+    internal fun openSeries(
         id: Long,
         now: Long = System.currentTimeMillis(),
         onFetched: (Result<Unit>) -> Unit = {},
     ): Flow<Series> = seriesDetails(id, now, opening = true, onFetched)
 
     /**
-     * A show opened on its page: [openSeries]' series as they come within [OPENING_LIMIT], the details
-     * and the episode fetch alike, so a show whose details are already in doesn't wait out a slow panel
-     * either. If none has come when the limit passes, the row as it's stored then; [Opened.Gone] if the
-     * show isn't stored, or a refresh removed it meanwhile. The flow ends at the limit, and [openSeries]
-     * carries on, so the episodes and details it finds are saved; the page reads the episodes from the
-     * database, so they still appear. A page that leaves before the limit cancels it. [timer] as for
-     * [openMoviePage]; [onFetched] as for [openSeries], unheard of if the limit passes first.
+     * A show opened on Series Details: the row as it's stored, at once, then again each time [openSeries]
+     * fills something in; only [Opened.Gone] if the show isn't stored. Details never wait on the network
+     * to draw (#757), and leaving them doesn't cancel the request ([outliving]), so the episodes and
+     * details it finds are saved; Details read the episodes from the database, so they appear as stored.
+     * [onFetched] as for [openSeries].
      */
-    // On [background] and passed through a channel, for the reason [openMoviePage] runs its request
-    // there. The limit is a timer raced with each series rather than a timeout around the collection,
-    // as a flow can't emit from inside another coroutine context.
     fun openSeriesPage(
         id: Long,
         now: Long = System.currentTimeMillis(),
-        timer: CoroutineContext = dispatchers.default,
         onFetched: (Result<Unit>) -> Unit = {},
     ): Flow<Opened<Series>> = flow {
-        if (seriesDao.byId(id) == null) {
+        val series = seriesDao.byId(id)
+        if (series == null) {
             emit(Opened.Gone)
             return@flow
         }
-        val shown = kotlinx.coroutines.channels.Channel<Series>(kotlinx.coroutines.channels.Channel.UNLIMITED)
-        val asking = background.launch {
-            openSeries(id, now, onFetched)
-                .onCompletion { shown.close(it) }
-                // Reaches the page through the channel instead.
-                .catch { }
-                .collect { shown.send(it) }
+        emit(Opened.Found(series))
+        // openSeries shows a filled-in row first, and a bare one as stored when the panel adds nothing:
+        // the same row again, which would only redraw Details.
+        var last = series
+        outliving(openSeries(id, now, onFetched)).collect {
+            if (it != last) emit(Opened.Found(it))
+            last = it
         }
-        val passed = CompletableDeferred<Unit>()
-        val clock = background.launch(timer) {
-            delay(OPENING_LIMIT)
-            passed.complete(Unit)
-        }
-        var outlived = false
-        try {
-            var emitted = false
-            var open = true
-            while (open) {
-                val next = select<ChannelResult<Series>?> {
-                    shown.onReceiveCatching { it }
-                    passed.onAwait { null }
-                }
-                when {
-                    next == null -> {
-                        outlived = true
-                        open = false
-                        if (!emitted) emit(seriesDao.byId(id)?.let { Opened.Found(it) } ?: Opened.Gone)
-                    }
-                    next.isClosed -> {
-                        next.exceptionOrNull()?.let { throw it }
-                        open = false
-                        // Removed since it was read: openSeries had nothing to show.
-                        if (!emitted) emit(Opened.Gone)
-                    }
-                    else -> {
-                        emit(Opened.Found(next.getOrThrow()))
-                        emitted = true
-                    }
-                }
-            }
-        } finally {
-            clock.cancel()
-            if (!outlived) asking.cancel()
-        }
-    }
+    }.flowOn(dispatchers.io)
 
     /** [seriesDetail], or with [opening] [openSeries]: the panel always asked, and its episodes stored. */
     private fun seriesDetails(id: Long, now: Long, opening: Boolean, onFetched: (Result<Unit>) -> Unit): Flow<Series> =
@@ -880,6 +840,9 @@ class CatalogRepository(
         .onFailure { Log.w(TAG, "A movie or show list failed", it) }
         .exceptionOrNull()
 
+    /** Whether [fillGenresInBackground]'s film-details pass is running for any provider. */
+    val fillingDetails: Boolean get() = sourcesGettingGenres.isNotEmpty()
+
     /** [fillGenresInBackground] for every provider that has films: Xtream's. */
     suspend fun fillEveryProvidersGenres() =
         enabledSources().filter { it.kind.carriesMoviesAndShows }.forEach(::fillGenresInBackground)
@@ -1090,13 +1053,6 @@ class CatalogRepository(
 
     companion object {
         private const val TAG = "CatalogRepository"
-
-        /**
-         * How long a film's or show's page waits on its details before drawing from the row as stored
-         * (#495): long enough for a panel that's merely slow, where the catalogue client's own limit
-         * is its 5-minute call timeout.
-         */
-        val OPENING_LIMIT: Duration = 10.seconds
 
         /** The detail line's code for a provider that answered with no channels at all. */
         private const val NO_CHANNELS = "NoChannels"

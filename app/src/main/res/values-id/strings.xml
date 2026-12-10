@@ -212,7 +212,6 @@
     <string name="vod_no_shows">Tidak ada acara TV</string>
     <string name="vod_no_shows_provider">Penyedia Anda belum mengirim acara TV apa pun.</string>
     <string name="vod_no_shows_add">Acara TV dari penyedia Anda akan muncul di sini. Tambahkan penyedia untuk memulai.</string>
-    <string name="vod_loading_episodes">Memuat episode…</string>
     <string name="vod_episodes_failed">Tidak dapat memuat episode serial ini. Coba lagi sebentar lagi.</string>
     <string name="vod_no_episodes">Penyedia Anda belum menambahkan episode apa pun dari serial ini.</string>
     <string name="vod_no_episodes_addons">Belum ada episode acara ini yang terdaftar.</string>

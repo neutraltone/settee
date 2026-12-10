@@ -369,16 +369,20 @@ Even so, a cold start on a Stick takes seconds to build Home's rows, most of it 
 starting. So each Profile's last finished Home is kept (`HomeSnapshots`, #595) and drawn with the
 quick checks' first answer: each row still on its way shows the saved cards in place of its
 skeleton, and the fresh row replaces them when it comes. The saved Live Preview is a still tile and
-the saved Because you watched stands in until theirs come. Only a Profile's first Home since Settee
-started draws it: back from a player or the background, Home waits for fresh rows (#192).
+the saved Because you watched stands in until theirs come. A Profile's first Home since Settee
+started draws all of it. Every later return (a player, the background, any other screen) draws it
+too, from a copy kept in memory, but leaves out Continue Watching, Because you watched and the Live
+Preview, which wait for their fresh value: a player has probably just changed them, and drawn old
+they'd put the Highlight on a card about to move (#192, #762). One rule for every return, with no
+flag for whether a player closed.
 
 - A file per Profile in app storage, not a table: nothing queries it, it would need a migration
   whenever its shape changed, and sync never sees it. It keeps only what cards draw and their row
   ids, never a stream URL (ADR 0004); anything that plays reads the row again by id, which a
   refresh keeps.
 - Saved only once every row has come and Home has stayed put for 2 s, never while rows are still
-  loading. Passed over after a week, under another schema version or file format. Removing a
-  Profile forgets its file and removing a provider forgets them all, since Room can give a new
+  loading. Passed over after a week, under another schema version or file format; the copy in
+  memory too. Removing a Profile forgets its file and copy and removing a provider forgets them all, since Room can give a new
   Profile or provider's rows the ids a saved card holds.
 - The Highlight stays on its title when fresh rows replace saved ones because shelves follow the
   card's key (source and provider id), which saved cards share with fresh ones.
