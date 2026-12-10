@@ -453,4 +453,8 @@
     <plurals name="vod_addon_sharers">
         <item quantity="other">%1$d orang berbagi</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Itu bukan PIN-nya. Coba lagi.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="other">Terlalu banyak PIN yang salah. Coba lagi dalam %d menit.</item>
+    </plurals>
 </resources>

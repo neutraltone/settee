@@ -453,4 +453,8 @@
     <plurals name="vod_addon_sharers">
         <item quantity="other">%1$d 人在分享</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">PIN 不正确。请重试。</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="other">错误的 PIN 次数过多。请在 %d 分钟后重试。</item>
+    </plurals>
 </resources>

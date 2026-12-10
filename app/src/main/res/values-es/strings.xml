@@ -456,4 +456,9 @@
         <item quantity="one">%1$d persona compartiendo</item>
         <item quantity="other">%1$d personas compartiendo</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Ese no es el PIN. Inténtalo de nuevo.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Demasiados PIN incorrectos. Inténtalo de nuevo en %d minuto.</item>
+        <item quantity="other">Demasiados PIN incorrectos. Inténtalo de nuevo en %d minutos.</item>
+    </plurals>
 </resources>

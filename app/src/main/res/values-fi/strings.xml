@@ -455,4 +455,9 @@
         <item quantity="one">%1$d jakaja</item>
         <item quantity="other">%1$d jakajaa</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Tämä ei ole PIN-koodi. Yritä uudelleen.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Liian monta väärää PIN-koodia. Yritä uudelleen %d minuutin kuluttua.</item>
+        <item quantity="other">Liian monta väärää PIN-koodia. Yritä uudelleen %d minuutin kuluttua.</item>
+    </plurals>
 </resources>
