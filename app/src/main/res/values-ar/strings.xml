@@ -463,4 +463,13 @@
         <item quantity="many">%1$d مشاركًا</item>
         <item quantity="other">%1$d مشارك</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">هذا ليس رمز PIN. حاول مرة أخرى.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="zero">محاولات خاطئة كثيرة لرمز PIN. حاول مرة أخرى بعد %d دقيقة.</item>
+        <item quantity="one">محاولات خاطئة كثيرة لرمز PIN. حاول مرة أخرى بعد %d دقيقة.</item>
+        <item quantity="two">محاولات خاطئة كثيرة لرمز PIN. حاول مرة أخرى بعد %d دقيقة.</item>
+        <item quantity="few">محاولات خاطئة كثيرة لرمز PIN. حاول مرة أخرى بعد %d دقيقة.</item>
+        <item quantity="many">محاولات خاطئة كثيرة لرمز PIN. حاول مرة أخرى بعد %d دقيقة.</item>
+        <item quantity="other">محاولات خاطئة كثيرة لرمز PIN. حاول مرة أخرى بعد %d دقيقة.</item>
+    </plurals>
 </resources>

@@ -453,4 +453,8 @@
     <plurals name="vod_addon_sharers">
         <item quantity="other">%1$d người đang chia sẻ</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Đó không phải là mã PIN. Hãy thử lại.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="other">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %d phút.</item>
+    </plurals>
 </resources>

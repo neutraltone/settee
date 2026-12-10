@@ -305,6 +305,8 @@ class SourcesViewModel @JvmOverloads constructor(
      * A provider kept other than through Setup becomes [UiState.storedSourceId], so a form left open
      * after a failed load saves that row again rather than adding another. So [adds] says whether
      * this came from adding a provider, which a draft's id alone no longer tells.
+     * Details the repository won't save, such as a guide address that isn't one (#505), go back to the
+     * form with why, as [UiState.addFailure] and to [onChannels], rather than loading anything.
      */
     fun saveAndSync(
         draft: Source,
@@ -331,8 +333,13 @@ class SourcesViewModel @JvmOverloads constructor(
             if (first && existing.any { it.id == leftover && it.lastCatalogSyncMillis == 0L }) {
                 graph.catalogRepository.deleteSource(leftover)
             }
-            val id = graph.sourceRepository.save(draft)
-            val saved = graph.sourceRepository.byId(id)
+            val saved = try {
+                graph.sourceRepository.byId(graph.sourceRepository.save(draft))
+            } catch (e: ProviderException) {
+                val failure = graph.errorWording.ofProvider(e, R.string.refresh_save_failed)
+                _ui.update { it.copy(adding = false, addFailure = failure, syncMessage = null) }
+                return@launch onChannels(failure)
+            }
             if (saved == null) {
                 val failed = messages.of(RefreshMessages.Step.SaveFailed)
                 _ui.update { it.copy(adding = false, syncMessage = failed) }

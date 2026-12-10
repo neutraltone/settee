@@ -25,6 +25,9 @@ open class ProviderException(
         ACCOUNT_INACTIVE(viewersToFix = true),
         BAD_ADDRESS(viewersToFix = true),
 
+        /** A guide address typed for a provider that isn't a web address, even with `http://` in front. */
+        BAD_GUIDE_ADDRESS(viewersToFix = true),
+
         /** A portal that took none of its addresses' handshakes, or has no MAC to give one. */
         DEVICE_REFUSED,
         HTTP_STATUS,

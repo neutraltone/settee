@@ -35,6 +35,7 @@ internal fun EntryWindow(
     allowBlank: Boolean = false,
     refusal: (String) -> String? = { null },
     error: EntryError? = null,
+    onTyped: (String) -> Unit = {},
     beside: (@Composable () -> Unit)? = null,
 ) {
     Dialog(
@@ -57,6 +58,7 @@ internal fun EntryWindow(
             allowBlank = allowBlank,
             refusal = refusal,
             error = error,
+            onTyped = onTyped,
             beside = beside,
         )
     }

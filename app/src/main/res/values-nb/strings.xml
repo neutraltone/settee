@@ -455,4 +455,9 @@
         <item quantity="one">%1$d person deler</item>
         <item quantity="other">%1$d personer deler</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Det er ikke PIN-koden. Prøv igjen.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">For mange feil PIN-koder. Prøv igjen om %d minutt.</item>
+        <item quantity="other">For mange feil PIN-koder. Prøv igjen om %d minutter.</item>
+    </plurals>
 </resources>

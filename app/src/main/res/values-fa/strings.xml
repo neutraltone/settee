@@ -455,4 +455,9 @@
         <item quantity="one">%1$d نفر در حال اشتراک‌گذاری</item>
         <item quantity="other">%1$d نفر در حال اشتراک‌گذاری</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">این PIN درست نیست. دوباره امتحان کنید.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">PIN اشتباه بیش از حد. %d دقیقه دیگر دوباره امتحان کنید.</item>
+        <item quantity="other">PIN اشتباه بیش از حد. %d دقیقه دیگر دوباره امتحان کنید.</item>
+    </plurals>
 </resources>

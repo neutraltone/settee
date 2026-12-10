@@ -120,6 +120,7 @@ enum class ErrorCode(@AnyRes vararg val sentences: Int) {
     G1(R.string.error_guide, R.string.setup_failed_guide),
     G2(R.string.error_not_a_guide),
     G3(R.string.error_guide_empty),
+    G4(R.string.settings_guide_bad_address),
 
     // Other devices: sync, setting up from a phone, and the channel manager.
     D1(R.string.sync_wrong_code, R.plurals.pairing_phone_wrong_code),

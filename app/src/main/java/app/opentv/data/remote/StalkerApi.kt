@@ -183,7 +183,7 @@ class StalkerApi(
     private fun session(source: Source, force: Boolean = false): Session {
         val now = System.currentTimeMillis()
         if (!force) sessions[source.id]?.let { if (it.expiresAt > now) return it }
-        val mac = source.macAddress?.trim().orEmpty()
+        val mac = macOf(source)
         if (mac.isEmpty()) {
             throw StalkerException("This portal needs a MAC address.", problem = Problem.DEVICE_REFUSED)
         }
@@ -262,7 +262,7 @@ class StalkerApi(
      * stable across sessions, and portals that don't check any of it simply ignore it.
      */
     private fun getProfile(source: Source, endpoint: HttpUrl, token: String, random: String) {
-        val mac = source.macAddress?.trim().orEmpty()
+        val mac = macOf(source)
         val id = stbIdentity(mac)
         val metrics = "{\"mac\":\"$mac\",\"sn\":\"${id.sn}\",\"model\":\"MAG250\",\"type\":\"STB\"," +
             "\"uid\":\"${id.deviceId}\",\"random\":\"$random\"}"
@@ -291,6 +291,19 @@ class StalkerApi(
             .addQueryParameter("JsHttpRequest", "1-xml")
             .build()
         execute(source, url, token, read = ::whole)
+    }
+
+    /**
+     * [source]'s MAC as a MAG box writes it, `00:1A:79:00:00:01`, however it was typed (#505): lower
+     * case, dashes, spaces or no separators reach the portal as the box it was meant to be, and the
+     * serial, device id and signature are worked out from that, not from the typing. Every read of the
+     * MAC goes through here. One that isn't twelve hex digits goes as typed, for the portal to refuse.
+     */
+    private fun macOf(source: Source): String {
+        val typed = source.macAddress?.trim().orEmpty()
+        val digits = typed.filterNot { it == ':' || it == '-' || it.isWhitespace() }
+        val isMac = digits.length == MAC_DIGITS && digits.all { it in HEX_DIGITS }
+        return if (isMac) digits.uppercase().chunked(2).joinToString(":") else typed
     }
 
     private data class StbIdentity(val sn: String, val deviceId: String, val deviceId2: String)
@@ -353,7 +366,7 @@ class StalkerApi(
      * [StalkerException] saying which; an [Error] such as [OutOfMemoryError] is thrown on.
      */
     private fun <T : Any> execute(source: Source, url: HttpUrl, token: String?, read: (BufferedSource) -> T?): T? {
-        val mac = source.macAddress?.trim().orEmpty()
+        val mac = macOf(source)
         // adid (the lower-case device id) rides in the cookie the way a real box sends it; some
         // portals key off it alongside the MAC.
         val cookie = buildString {
@@ -443,6 +456,8 @@ class StalkerApi(
         const val TAG = "StalkerApi"
         const val TOKEN_TTL_MILLIS = 4 * 60 * 1000L // handshake tokens are short-lived; re-mint often
         const val TOO_MANY_REQUESTS = 429
+        const val MAC_DIGITS = 12
+        const val HEX_DIGITS = "0123456789abcdefABCDEF"
         val SERVER_ERRORS = 500..599
         const val DEFAULT_STB_UA =
             "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) " +
