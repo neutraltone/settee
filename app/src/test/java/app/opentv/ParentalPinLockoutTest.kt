@@ -42,12 +42,12 @@ class ParentalPinLockoutTest {
         settings.wrong(5, start)
         val second = start + minute
         settings.wrong(5, second)
-        assertThat(settings.pinWaitEndsAt(second)).isEqualTo(second + 2 * minute)
+        assertThat(settings.pinWaitRunningUntil(second)).isEqualTo(second + 2 * minute)
 
         var now = second + 2 * minute
         val waits = (1..20).map {
             settings.wrong(5, now)
-            val ends = settings.pinWaitEndsAt(now)!!
+            val ends = settings.pinWaitRunningUntil(now)!!
             (ends - now).also { now = ends }
         }
         assertThat(waits.take(5)).containsExactly(4 * minute, 8 * minute, 16 * minute, 32 * minute, 60 * minute)
@@ -60,7 +60,7 @@ class ParentalPinLockoutTest {
         settings().checkPin("0000", start)
 
         val restarted = settings()
-        assertThat(restarted.pinWaitEndsAt(start)).isEqualTo(start + minute)
+        assertThat(restarted.pinWaitRunningUntil(start)).isEqualTo(start + minute)
         assertThat(restarted.checkPin("1234", start + 1)).isEqualTo(PinCheck.Waiting(start + minute))
     }
 
@@ -70,7 +70,7 @@ class ParentalPinLockoutTest {
 
         val restarted = settings()
         assertThat(restarted.checkPin("0000", start)).isEqualTo(PinCheck.Wrong)
-        assertThat(restarted.pinWaitEndsAt(start)).isEqualTo(start + minute)
+        assertThat(restarted.pinWaitRunningUntil(start)).isEqualTo(start + minute)
     }
 
     @Test
@@ -87,7 +87,7 @@ class ParentalPinLockoutTest {
         val settings = settings().apply { setPin("1234") }
         settings.wrong(5, start)
         settings.clearPin()
-        assertThat(settings.pinWaitEndsAt(start)).isNull()
+        assertThat(settings.pinWaitRunningUntil(start)).isNull()
         settings.setPin("1234")
 
         assertFreshCount(settings, start)
@@ -100,8 +100,18 @@ class ParentalPinLockoutTest {
         settings.wrong(4, start + minute)
         settings.setPin("5678")
 
-        assertThat(settings.pinWaitEndsAt(start + minute)).isNull()
+        assertThat(settings.pinWaitRunningUntil(start + minute)).isNull()
         assertFreshCount(settings, start + minute, right = "5678")
+    }
+
+    @Test
+    fun `setting a new PIN during a wait ends it at once`() {
+        val settings = settings().apply { setPin("1234") }
+        settings.wrong(5, start)
+        settings.setPin("5678")
+
+        assertThat(settings.pinWaitRunningUntil(start + 1)).isNull()
+        assertThat(settings.checkPin("5678", start + 1)).isEqualTo(PinCheck.Right)
     }
 
     @Test
@@ -112,15 +122,15 @@ class ParentalPinLockoutTest {
 
         // Had those counted, two more waits would have started; four wrong PINs now start none.
         settings.wrong(4, start + minute)
-        assertThat(settings.pinWaitEndsAt(start + minute)).isNull()
+        assertThat(settings.pinWaitRunningUntil(start + minute)).isNull()
     }
 
     /** Four wrong PINs start no wait, and a fifth starts one of a minute, not a doubled one. */
     private fun assertFreshCount(settings: AppSettings, now: Long, right: String = "1234") {
         settings.wrong(4, now)
-        assertThat(settings.pinWaitEndsAt(now)).isNull()
+        assertThat(settings.pinWaitRunningUntil(now)).isNull()
         assertThat(settings.checkPin(right, now)).isEqualTo(PinCheck.Right)
         settings.wrong(5, now)
-        assertThat(settings.pinWaitEndsAt(now)).isEqualTo(now + minute)
+        assertThat(settings.pinWaitRunningUntil(now)).isEqualTo(now + minute)
     }
 }

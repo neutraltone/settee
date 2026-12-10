@@ -137,21 +137,16 @@ class AppSettings private constructor(context: Context, fileName: String = "open
     val hiddenUnlocked: StateFlow<Boolean> = _hiddenUnlocked.asStateFlow()
 
     fun setPin(pin: String) {
-        prefs.edit {
-            putString(KEY_PIN_HASH, hashPin(pin))
-            forgetWrongPins()
-        }
+        prefs.edit { putString(KEY_PIN_HASH, hashPin(pin)) }
         _pinIsSet.value = true
+        resetPinLockout()
     }
 
     fun clearPin() {
-        prefs.edit {
-            remove(KEY_PIN_HASH)
-            forgetWrongPins()
-        }
+        prefs.edit { remove(KEY_PIN_HASH) }
         _pinIsSet.value = false
         _hiddenUnlocked.value = true
-        _pinWaitEnds.value = null
+        resetPinLockout()
     }
 
     fun verifyPin(pin: String): Boolean {
@@ -160,56 +155,50 @@ class AppSettings private constructor(context: Context, fileName: String = "open
     }
 
     /**
-     * When the wait after too many wrong PINs ends, or null if there isn't one. Kept in prefs, as the
-     * count of wrong PINs is, so leaving the screen or restarting the app doesn't cut a wait short.
-     * Can be in the past: [pinWaitEndsAt] says whether it's still running.
+     * The wrong PINs so far and any wait they started (#503). Kept in prefs, so leaving the screen or
+     * restarting the app doesn't cut a wait short. Its wait can be over: ask [pinWaitRunningUntil].
      */
-    private val _pinWaitEnds = MutableStateFlow(prefs.getLong(KEY_PIN_WAIT_ENDS, 0L).takeIf { it > 0L })
-    val pinWaitEnds: StateFlow<Long?> = _pinWaitEnds.asStateFlow()
+    private val _pinLockout = MutableStateFlow(
+        PinLockout(
+            wrongPins = prefs.getInt(KEY_WRONG_PINS, 0),
+            waits = prefs.getInt(KEY_PIN_WAITS, 0),
+            waitEndsAt = prefs.getLong(KEY_PIN_WAIT_ENDS, 0L),
+        ),
+    )
+    val pinLockout: StateFlow<PinLockout> = _pinLockout.asStateFlow()
 
-    /** When the wait for another PIN ends, if it's still running at [now]. */
-    fun pinWaitEndsAt(now: Long = System.currentTimeMillis()): Long? = _pinWaitEnds.value?.takeIf { it > now }
+    /** When the wait after too many wrong PINs ends, if it's still running at [now]. */
+    fun pinWaitRunningUntil(now: Long = System.currentTimeMillis()): Long? = _pinLockout.value.waitRunningUntil(now)
 
-    // The pane checks a typed PIN as the last digit goes in and again on Save, so the count can't go
-    // in verifyPin: one entry would count twice. Entering goes through here, once per entry.
+    // The PIN entry may ask from more than one place; a check and its record go together.
     private val pinChecks = Any()
 
     /**
-     * Checks [pin] and records the result: every [WRONG_PINS_PER_WAIT]th wrong PIN in a row starts a
-     * wait, a minute and then double the last, up to [MAX_PIN_WAIT_MILLIS]. During it nothing is
-     * checked or counted, so even the right PIN is turned away. The right PIN forgets the count.
+     * Checks [pin] and records the result. The one way to try a PIN: [verifyPin] counts nothing, so
+     * the pane, which may ask about one entry more than once, comes here once per try. During a wait
+     * nothing is checked or counted, so even the right PIN is turned away. The right PIN forgets the
+     * wrong ones.
      */
     fun checkPin(pin: String, now: Long = System.currentTimeMillis()): PinCheck = synchronized(pinChecks) {
-        pinWaitEndsAt(now)?.let { return PinCheck.Waiting(it) }
+        val lockout = _pinLockout.value
+        lockout.waitRunningUntil(now)?.let { return PinCheck.Waiting(it) }
         if (verifyPin(pin)) {
-            if (prefs.getInt(KEY_WRONG_PINS, 0) > 0 || prefs.getInt(KEY_PIN_WAITS, 0) > 0) {
-                prefs.edit { forgetWrongPins() }
-                _pinWaitEnds.value = null
-            }
+            if (lockout != PinLockout.NONE) resetPinLockout()
             return PinCheck.Right
         }
-        val wrong = prefs.getInt(KEY_WRONG_PINS, 0) + 1
-        if (wrong < WRONG_PINS_PER_WAIT) {
-            prefs.edit { putInt(KEY_WRONG_PINS, wrong) }
-            return PinCheck.Wrong
-        }
-        val waits = prefs.getInt(KEY_PIN_WAITS, 0)
-        // Shifted no further than an hour's worth needs, so a long run of waits can't overflow.
-        val wait = minOf(FIRST_PIN_WAIT_MILLIS shl minOf(waits, MAX_PIN_WAIT_DOUBLINGS), MAX_PIN_WAIT_MILLIS)
-        val ends = now + wait
-        prefs.edit {
-            putInt(KEY_WRONG_PINS, 0)
-            putInt(KEY_PIN_WAITS, waits + 1)
-            putLong(KEY_PIN_WAIT_ENDS, ends)
-        }
-        _pinWaitEnds.value = ends
+        storePinLockout(lockout.afterWrongPin(now))
         PinCheck.Wrong
     }
 
-    private fun android.content.SharedPreferences.Editor.forgetWrongPins() {
-        remove(KEY_WRONG_PINS)
-        remove(KEY_PIN_WAITS)
-        remove(KEY_PIN_WAIT_ENDS)
+    private fun resetPinLockout() = storePinLockout(PinLockout.NONE)
+
+    private fun storePinLockout(lockout: PinLockout) {
+        prefs.edit {
+            putInt(KEY_WRONG_PINS, lockout.wrongPins)
+            putInt(KEY_PIN_WAITS, lockout.waits)
+            putLong(KEY_PIN_WAIT_ENDS, lockout.waitEndsAt)
+        }
+        _pinLockout.value = lockout
     }
 
     /**
@@ -877,10 +866,6 @@ class AppSettings private constructor(context: Context, fileName: String = "open
         private const val KEY_WRONG_PINS = "parental_wrong_pins"
         private const val KEY_PIN_WAITS = "parental_pin_waits"
         private const val KEY_PIN_WAIT_ENDS = "parental_pin_wait_ends"
-        private const val WRONG_PINS_PER_WAIT = 5
-        private const val FIRST_PIN_WAIT_MILLIS = 60_000L
-        private const val MAX_PIN_WAIT_MILLIS = 60 * 60_000L
-        private const val MAX_PIN_WAIT_DOUBLINGS = 6
         private const val KEY_HIDDEN_CATS = "hidden_categories"
         private const val KEY_CATEGORY_LOCK_TIMES = "category_lock_times"
         private const val KEY_LOCK_NAMES_SEARCHED = "lock_names_searched"
@@ -960,13 +945,4 @@ class AppSettings private constructor(context: Context, fileName: String = "open
         /** Settings of their own, for a test standing up several devices in one process. */
         internal fun separate(context: Context, fileName: String) = AppSettings(context, fileName)
     }
-}
-
-/** What [AppSettings.checkPin] made of a PIN. */
-sealed interface PinCheck {
-    data object Right : PinCheck
-    data object Wrong : PinCheck
-
-    /** Too many wrong PINs: none is checked until [untilMillis]. */
-    data class Waiting(val untilMillis: Long) : PinCheck
 }

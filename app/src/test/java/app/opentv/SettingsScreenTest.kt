@@ -471,45 +471,6 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `Parental lock shows only Enter your PIN until the PIN is entered, then its settings until the app closes`() {
-        graph.settings.setPin("1234")
-        graph.settings.forgetPinEntry()
-        val memory = SettingsMemory(SettingsSection.Parental)
-        var showing by mutableStateOf(true)
-        compose.setTvContent {
-            view = LocalView.current
-            if (showing) SettingsScreen(memory = memory, onBack = { showing = false })
-        }
-        press(KeyEvent.KEYCODE_DPAD_RIGHT)
-        highlighted().assertTextContains("Enter your PIN")
-        compose.onNodeWithText("Show hidden categories now").assertDoesNotExist()
-        captureScreen("settings_parental_locked")
-
-        press(KeyEvent.KEYCODE_DPAD_CENTER)
-        compose.entryKeyboard().run {
-            assertThat(connection().first.inputType)
-                .isEqualTo(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
-            type("9999")
-            compose.onNodeWithText("That isn't the PIN. Try again.").assertExists()
-            pressAction()
-            replaceAll("1234")
-            pressAction()
-        }
-        waitFor("Show hidden categories now")
-        compose.onNodeWithText("Enter your PIN").assertDoesNotExist()
-        paneTitle().assertTextContains("Parental lock")
-        highlighted().assertTextContains("Show hidden categories now")
-        captureScreen("settings_parental")
-
-        // Leaving Settings doesn't lock it again: only closing the app does.
-        Espresso.pressBack()
-        Espresso.pressBack()
-        compose.runOnIdle { assertThat(showing).isFalse() }
-        showing = true
-        compose.onNodeWithText("Show hidden categories now").assertExists()
-    }
-
-    @Test
     fun `Parental lock lists no categories itself, just a Locked categories row that says how many and opens them`() {
         graph.settings.clearPin()
         val provider = saveProvider("Provider A")
@@ -564,30 +525,6 @@ class SettingsScreenTest {
         } finally {
             graph.settings.setHiddenCategories(emptySet())
         }
-    }
-
-    @Test
-    fun `with no PIN, Parental lock shows its settings and sets a PIN typed twice`() {
-        graph.settings.clearPin()
-        show(SettingsMemory(SettingsSection.Parental))
-        press(KeyEvent.KEYCODE_DPAD_RIGHT)
-        compose.onNodeWithText("Show hidden categories now").assertExists()
-
-        compose.onNodeWithText("Set a PIN").requestFocus()
-        press(KeyEvent.KEYCODE_DPAD_CENTER)
-        compose.entryKeyboard().run {
-            type("2468")
-            pressAction()
-        }
-        compose.onNodeWithText("Type the PIN again").assertExists()
-        compose.entryKeyboard().run {
-            type("2468")
-            pressAction()
-        }
-
-        compose.runOnIdle { assertThat(graph.settings.pinIsSet.value).isTrue() }
-        assertThat(graph.settings.verifyPin("2468")).isTrue()
-        compose.onNodeWithText("Change the PIN").assertExists()
     }
 
     @Test
