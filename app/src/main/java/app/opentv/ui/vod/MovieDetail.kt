@@ -74,9 +74,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /**
- * A film's page. Opening it enriches the row from the provider (backdrop, genre and so on) if those
- * fields are still bare, so a title that was plain in a grid fills out here. A film no longer stored
- * says so, with a Back that calls [onBack].
+ * Movie Details. They draw from the row as stored, and opening them enriches it from the provider and
+ * TMDB (backdrop, synopsis, cast and so on) if those fields are still bare, so a title that was plain in
+ * a grid fills out here, in place: the Hero's text grows upwards from the buttons, and the Cast row
+ * appears under them. A film no longer stored says so, with a Back that calls [onBack].
  */
 @Composable
 fun MovieDetailScreen(
@@ -97,24 +98,33 @@ fun MovieDetailScreen(
     val hasAddons by viewModel.hasAddons.collectAsState()
     val scope = rememberCoroutineScope()
 
-    // The page waits for everything its buttons depend on, read side by side, so they're all there when it
-    // shows rather than arriving one by one: Resume replacing Play, the Quality pill pushing the star along.
+    // Movie Details draw from the stored row at once, and the provider and TMDB fill in behind them (#757).
+    // The first showing waits only for what the buttons depend on that's stored, read side by side, so
+    // they're all there when it shows rather than arriving one by one: Resume replacing Play.
     LaunchedEffect(movieId) {
-        val opened = viewModel.openMovie(movieId)
-        if (opened !is Opened.Found) {
-            gone = true
-            return@LaunchedEffect
+        viewModel.openMovie(movieId).collect { opened ->
+            if (opened !is Opened.Found) {
+                gone = true
+                return@collect
+            }
+            val loaded = opened.title
+            if (movie == null) {
+                coroutineScope {
+                    val resuming = async { viewModel.resumesPartway(loaded) }
+                    val versionsOf = async { viewModel.pageVersions(MediaKey.Movie(loaded.id)) }
+                    resumes = resuming.await()
+                    versions = versionsOf.await()
+                }
+            } else {
+                // A bare film that gains a TMDB id may join other Versions (ADR 0007): the Quality pill,
+                // after Play, may appear or change late. Nothing else in the row does.
+                versions = viewModel.pageVersions(MediaKey.Movie(loaded.id))
+            }
+            movie = loaded
         }
-        val loaded = opened.title
-        coroutineScope {
-            val resuming = async { viewModel.resumesPartway(loaded) }
-            val versionsOf = async { viewModel.pageVersions(MediaKey.Movie(loaded.id)) }
-            resumes = resuming.await()
-            versions = versionsOf.await()
-        }
-        movie = loaded
     }
-    // Apart from the film's own load, so the hero never waits on the row.
+    // Apart from the film's own load, so the Hero never waits on the row; once per visit, so it doesn't
+    // change under the viewer when TMDB's recommendations arrive: they're used next time.
     LaunchedEffect(movie?.id) { movie?.let { similar = viewModel.moreLikeThis(it) } }
 
     if (gone) {

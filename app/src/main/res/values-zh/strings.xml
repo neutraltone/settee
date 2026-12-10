@@ -212,7 +212,6 @@
     <string name="vod_no_shows">没有剧集</string>
     <string name="vod_no_shows_provider">你的提供商还没有发送任何剧集。</string>
     <string name="vod_no_shows_add">你的提供商的剧集会显示在这里。添加提供商以开始使用。</string>
-    <string name="vod_loading_episodes">正在加载分集…</string>
     <string name="vod_episodes_failed">无法加载这部剧集的分集。请稍后重试。</string>
     <string name="vod_no_episodes">你的提供商还没有添加这部剧集的任何分集。</string>
     <string name="vod_no_episodes_addons">此节目尚未列出任何剧集。</string>
