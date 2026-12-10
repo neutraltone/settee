@@ -5,13 +5,17 @@
  */
 package app.opentv
 
+import androidx.media3.common.MimeTypes
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.repo.MediaKey
+import app.opentv.player.DecoderSize
 import app.opentv.ui.vod.TitleHandover
 import app.opentv.ui.vod.VodPlayerViewModel
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,8 +32,12 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], application = android.app.Application::class)
 class VodPlayerHandoverTest {
 
+    private val panel = FakePanel()
+
+    // A 1080p device, so a 4K Version's episode waits on the provider for a Version it can play.
     @get:Rule
-    val testGraph = TestGraph()
+    val testGraph =
+        TestGraph(http = panel.http, decoders = FakeDecoders(MimeTypes.VIDEO_H265 to DecoderSize(1920, 1088)))
 
     private val app = testGraph.app
     private val graph = testGraph.graph
@@ -77,6 +85,41 @@ class VodPlayerHandoverTest {
         val seriesId = graph.database.series().byId(1)?.id ?: error("stored")
         assertThat(handover.series(seriesId)?.name).isEqualTo(show.name)
         assertThat(handover.series(seriesId)?.posterUrl).isEqualTo(show.posterUrl)
+    }
+
+    @Test
+    fun `an episode's series is handed over while the player still waits on the provider for another Version`() {
+        val fourK = show.copy(
+            id = 7,
+            sourceId = PANEL_SOURCE.id,
+            seriesId = "7",
+            name = "4K - The Long Way Round",
+            tmdbId = "5",
+        )
+        val episode = testEpisode(1, 1).copy(sourceId = PANEL_SOURCE.id, seriesId = "7")
+        runBlocking {
+            graph.database.sources().insert(PANEL_SOURCE)
+            graph.database.series().upsertAll(
+                listOf(fourK, fourK.copy(id = 8, seriesId = "8", name = "The Long Way Round 1080p")),
+            )
+            graph.database.episodes().upsertAll(listOf(episode))
+        }
+        testGraph.firstWhenIdle(graph.titleIndex.series.filterNotNull()) { it.of(8) != null }
+        val copy = panel.hold("get_series_info:8")
+        val vm = testGraph.track(VodPlayerViewModel(app, graph))
+        val handover = TitleHandover()
+        try {
+            testGraph.launch { vm.attach(episode.key, playback) }
+            testGraph.awaitIdle()
+            assertThat(copy.reached.count).isEqualTo(0L)
+
+            vm.handOverTitle(handover)
+        } finally {
+            copy.release()
+        }
+        testGraph.awaitIdle()
+
+        assertThat(handover.series(fourK.id)?.name).isEqualTo(fourK.name)
     }
 
     @Test

@@ -216,6 +216,21 @@ class DetailPageBackInAppTest {
     }
 
     @Test
+    fun `a show opened from More like this is handed over, so its page can draw its Hero at once`() {
+        showShowPage()
+        compose.onAllNodes(isClickable("More like this")).onFirst().assertExists()
+        page.press(Key.DirectionDown)
+        page.press(Key.DirectionUp)
+        page.press(Key.DirectionRight)
+        page.press(Key.DirectionDown)
+        val picked = page.highlightedText()
+        page.openHighlighted()
+
+        val handover = testGraph.viewModel { VodViewModel(app, graph) }.handover
+        assertThat(otherShows.mapNotNull { handover.series(it.id)?.name }).containsExactly(picked)
+    }
+
+    @Test
     fun `Back from an episode played shows the show's page as it was at once, without asking the panel again`() {
         showShowPage()
         testGraph.awaitIdle()

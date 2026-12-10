@@ -95,7 +95,10 @@ private fun ShowPage(
         versions = page.versions?.second ?: PageVersions(),
         onChooseVersion = pageViewModel::chooseVersion,
         suggestions = page.suggestions.orEmpty(),
-        onOpenSeries = onOpenSeries,
+        onOpenSeries = { id ->
+            pageViewModel.handOverSuggestion(id)
+            onOpenSeries(id)
+        },
         suggestionsKnown = page.suggestions != null,
         episodeFetch = episodes,
         findAddonStreams = if (hasAddons) ({ episode -> viewModel.addonStreams(series, episode) }) else null,

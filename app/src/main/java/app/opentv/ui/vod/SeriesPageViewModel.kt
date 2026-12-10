@@ -83,6 +83,9 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
     private val first = SeriesPage(handedOver = vod.handover.series(seriesId))
     private val opened = MutableStateFlow(first)
     private val suggestions = MutableStateFlow<List<TitleCover>?>(null)
+
+    // More like this's rows by cover, so the show opened from one is handed over (#766).
+    private var suggested: Map<Long, Series> = emptyMap()
     private val versionsChosen = MutableStateFlow(0)
     private var opening: Job? = null
 
@@ -101,7 +104,13 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
         viewModelScope.launch {
             opened.mapNotNull { it.series }
                 .distinctUntilChanged { a, b -> a.id == b.id && a.tmdbRecommendations == b.tmdbRecommendations }
-                .collect { if (suggestions.value.isNullOrEmpty()) suggestions.value = vod.moreLikeThis(it) }
+                .collect { series ->
+                    if (suggestions.value.isNullOrEmpty()) {
+                        val shows = vod.suggestedShows(series)
+                        suggested = shows.associate { it.cover.id to it.series }
+                        suggestions.value = shows.map { it.cover }
+                    }
+                }
         }
     }
 
@@ -133,6 +142,14 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
     fun tryAgain() {
         opened.update { it.copy(noEpisodes = false, failure = null, fetched = false) }
         open()
+    }
+
+    /**
+     * The viewer opened [seriesId] from More like this: its row is handed over, so its Series Details draw
+     * the Hero on the first frame rather than a blank one while they read it (#766).
+     */
+    fun handOverSuggestion(seriesId: Long) {
+        suggested[seriesId]?.let(vod.handover::put)
     }
 
     /** The viewer chose [chosen] in the Quality pill. */

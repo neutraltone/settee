@@ -887,6 +887,9 @@ data class ResumeItem(
     val titleKey: String,
 )
 
+/** One of a show's More like this: the [cover] its page draws, and the [series] it opens. */
+data class SuggestedShow(val cover: TitleCover, val series: Series)
+
 /**
  * A show on its page: [series] as far as it's filled in, and whether its episodes have been [fetched].
  * Once they have, whether it has [noEpisodes] stored for any Version, and if so why, when every
@@ -1674,12 +1677,20 @@ class VodViewModel @JvmOverloads constructor(
      * A show's More like this, as the covers its page's grid draws: one per title, badged as a category's
      * are, and never another Version of the show itself, even one TMDB doesn't know (ADR 0007).
      */
-    suspend fun moreLikeThis(series: Series): List<TitleCover> {
+    suspend fun moreLikeThis(series: Series): List<TitleCover> = suggestedShows(series).map { it.cover }
+
+    /** [moreLikeThis] with each cover's row, so Series Details can hand over the show opened from one (#766). */
+    suspend fun suggestedShows(series: Series): List<SuggestedShow> {
         val titles = graph.titleIndex.series.filterNotNull().first()
         val own = titles.of(series.id)
         return titles.distinct(graph.catalogRepository.moreLikeThis(series)) { it.id }
             .filter { own == null || titles.of(it.id) !== own }
-            .map { TitleCover(it.id, it.name, it.displayTitle, it.posterUrl, titles.badgeFor(it.id, it.name)) }
+            .map {
+                SuggestedShow(
+                    TitleCover(it.id, it.name, it.displayTitle, it.posterUrl, titles.badgeFor(it.id, it.name)),
+                    it,
+                )
+            }
     }
 
     /** Everything in the library with this person in it, for their page. */

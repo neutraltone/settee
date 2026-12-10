@@ -255,11 +255,15 @@ class VodPlayerViewModel(
         }
     }
 
-    /** [key]'s film, or the series of [episode], the episode it plays. */
-    private suspend fun titleOf(key: MediaKey, episode: Episode?): Any? =
+    /** [key]'s film, or the series of the episode it plays: [episode], when that's been read already. */
+    private suspend fun titleOf(key: MediaKey, episode: Episode? = null): Any? =
         when (val title = (key as? MediaKey.AddonStream)?.title ?: key) {
             is MediaKey.Movie -> graph.catalogRepository.movie(title.movieId)
-            else -> episode?.let { graph.catalogRepository.seriesOf(it) }
+            is MediaKey.Episode -> {
+                val playing = episode ?: graph.catalogRepository.episode(title.episodeId)
+                playing?.let { graph.catalogRepository.seriesOf(it) }
+            }
+            else -> null
         }
 
     /** Polled while the screen shows: moves on when the countdown says so. */
@@ -361,6 +365,9 @@ class VodPlayerViewModel(
         }
 
         fetchingNext?.cancel()
+        // Read before planning, which can wait on the provider for another Version's episodes, so Back
+        // hands Details the title with no read of its own even then (#766): two stored rows, read at once.
+        playingTitle = titleOf(opened)
         val planned = if (alreadyPlaying) null else graph.playRequestFor(opened, fromMillis)
         val key = planned?.request?.key ?: opened
         // Whatever opened it (Continue Watching, the Next Episode card, Play from start), a title kept
@@ -379,7 +386,7 @@ class VodPlayerViewModel(
         _qualityChoices.value = graph.vodQualities.choicesFor(key)
         _canMarkWatched.value = graph.canMarkWatched(key)
         val episode = key.episode?.let { graph.catalogRepository.episode(it.episodeId) }
-        // Read once playback has started, so Back can hand Details the title with no read of its own (#766).
+        // Again for what the Plan plays, which may be another Version, whose page Back opens.
         playingTitle = titleOf(key, episode)
         val (before, after) = graph.viewerLibrary.nextEpisodes.around(episode)
         previous = before
