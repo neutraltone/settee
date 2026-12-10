@@ -182,6 +182,21 @@ class XmltvParserTest {
     }
 
     @Test
+    fun `programmes with no stop out of order on a channel don't overlap`() = runTest {
+        val result = parse(
+            "<tv>" +
+                at("20260101200000 +0000", "one", "Eight") +
+                at("20260101190000 +0000", "one", "Seven") +
+                at("20260101210000 +0000", "one", "Nine", stop = "20260101220000 +0000") +
+                "</tv>",
+        )
+
+        val (seven, eight, nine) = result.programmes.sortedBy { it.startUtcMillis }
+        assertThat(seven.endUtcMillis).isEqualTo(eight.startUtcMillis)
+        assertThat(eight.endUtcMillis).isEqualTo(nine.startUtcMillis)
+    }
+
+    @Test
     fun `a programme with a stop keeps it`() = runTest {
         val result = parse(
             "<tv>" +

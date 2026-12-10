@@ -190,7 +190,7 @@ class EpgRepository(
      */
     suspend fun addCustomFeed(name: String, url: String) {
         require(name.isNotBlank()) { "a custom guide needs a name" }
-        val address = guideAddress(url) ?: return
+        val address = GuideAddresses.normalise(url) ?: return
         if (feedDao.byUrl(address) != null) return
         feedDao.insert(EpgFeed(name = name.trim(), url = address, enabled = true))
     }
@@ -838,9 +838,6 @@ class EpgRepository(
 
     companion object {
         private const val TAG = "EpgRepository"
-
-        /** [typed] as a custom guide's address: see [GuideAddresses.typed]. */
-        fun guideAddress(typed: String): String? = GuideAddresses.typed(typed)
 
         /** Writes per transaction. Large enough to be fast, small enough not to hold WAL open. */
         const val BATCH_SIZE = 500

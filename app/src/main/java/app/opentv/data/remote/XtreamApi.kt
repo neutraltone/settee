@@ -349,7 +349,7 @@ class XtreamApi(
         val listed = when (source.kind) {
             SourceKind.M3U -> GuideAddresses.split(source.epgUrl)
             // Read as a custom guide's is, so one saved before that rule (#505) is still fetched.
-            else -> listOfNotNull(source.epgUrl?.let(GuideAddresses::typed))
+            else -> listOfNotNull(source.epgUrl?.let(GuideAddresses::normalise))
         }
         return listed.mapNotNull { it.toHttpUrlOrNull() }.ifEmpty { listOf(xmltvUrl(source)) }
     }

@@ -31,7 +31,7 @@ object GuideAddresses {
      * every download with nothing a viewer could make of it (#471), or, as an Xtream provider's, be
      * passed over for the panel's own guide without a word (#505).
      */
-    fun typed(typed: String): String? {
+    fun normalise(typed: String): String? {
         val trimmed = typed.trim()
         val address = if ("://" in trimmed) trimmed else "http://$trimmed"
         return address.takeIf { it.toHttpUrlOrNull() != null }

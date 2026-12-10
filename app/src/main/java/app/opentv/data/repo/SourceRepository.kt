@@ -43,11 +43,11 @@ class SourceRepository(
     /**
      * Saves a provider, its name trimmed and made unique. A new name for an existing one takes along
      * everything kept by its name, and is recorded so the other devices rename theirs (ADR 0004).
-     * Throws a [ProviderException] for details that can't be saved: see [typed].
+     * Throws a [ProviderException] for details that can't be saved: see [cleaned].
      */
     suspend fun save(source: Source): Long = withContext(dispatchers.io) {
         renames.naming {
-            val normalised = typed(source).copy(url = normaliseUrl(source.url, source.kind), name = uniqueName(source))
+            val normalised = cleaned(source).copy(name = uniqueName(source))
             if (source.id == 0L) {
                 dao.insert(normalised).also { renames.added() }
             } else {
@@ -73,7 +73,7 @@ class SourceRepository(
     /** Checks the details work before the user is committed to them. */
     suspend fun test(source: Source): Result<TestOutcome> = withContext(dispatchers.io) {
         runCatching {
-            val normalised = typed(source).copy(url = normaliseUrl(source.url, source.kind))
+            val normalised = cleaned(source)
             when (source.kind) {
                 SourceKind.XTREAM -> api.authenticate(normalised).let {
                     TestOutcome.Xtream(it.username, it.maxConnections, it.expiryMillis)
@@ -93,21 +93,23 @@ class SourceRepository(
     }
 
     /**
-     * [source]'s details as a viewer meant them, from the TV's form or a phone's page alike (#505): a
-     * login without the spaces a keyboard suggestion leaves round it (inside a password they're kept),
-     * and an Xtream provider's guide address read as a custom guide's is. One that still isn't a web
+     * [source]'s details as a viewer meant them, from the TV's form or a phone's page alike (#505): its
+     * address as [normaliseUrl] reads it, a login without the spaces a keyboard suggestion leaves round
+     * it (inside a password they're kept), and an Xtream provider's guide address read as a custom
+     * guide's is. One that still isn't a web
      * address is refused rather than saved, as the panel's own guide would quietly be used instead.
      * A playlist's guide addresses are its own `url-tvg`'s, kept as it lists them.
      */
-    private fun typed(source: Source): Source {
+    private fun cleaned(source: Source): Source {
         val guide = source.epgUrl?.takeIf { it.isNotBlank() }
         return source.copy(
+            url = normaliseUrl(source.url, source.kind),
             username = source.username?.trim()?.ifEmpty { null },
             password = source.password?.trim()?.ifEmpty { null },
             epgUrl = when {
                 guide == null -> null
                 source.kind != SourceKind.XTREAM -> guide
-                else -> GuideAddresses.typed(guide) ?: throw ProviderException(
+                else -> GuideAddresses.normalise(guide) ?: throw ProviderException(
                     "Not a web address",
                     problem = ProviderException.Problem.BAD_GUIDE_ADDRESS,
                 )

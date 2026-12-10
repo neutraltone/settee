@@ -59,14 +59,10 @@ object XmltvParser {
         var channelCount = 0
         var programmeCount = 0
         var skipped = 0
-        suspend fun emit(programme: Programme) {
+        val openEnds = OpenEnds { programme ->
             programmeCount++
             onProgramme(programme)
         }
-
-        // A programme with no stop ends where the next on its channel starts (#505), so it waits for that
-        // one here: at most one per channel, never the guide, and only those that came without a stop.
-        val open = HashMap<String, Programme>()
 
         val parser = Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
@@ -88,28 +84,13 @@ object XmltvParser {
 
                     "programme" -> {
                         val programme = readProgramme(parser, feedId)
-                        if (programme == null) {
-                            skipped++
-                        } else {
-                            // Waiting on the one before it, on its channel, that had no stop.
-                            val waiting = open[programme.epgChannelId]
-                            if (waiting != null && programme.startUtcMillis > waiting.startUtcMillis) {
-                                open.remove(programme.epgChannelId)
-                                emit(waiting.copy(endUtcMillis = programme.startUtcMillis))
-                            }
-                            if (programme.endUtcMillis != OPEN_END) {
-                                emit(programme)
-                            } else {
-                                // One out of order behind it keeps its slot: the earlier gets the default.
-                                open.put(programme.epgChannelId, programme)?.let { emit(it.withDefaultEnd()) }
-                            }
-                        }
+                        if (programme == null) skipped++ else openEnds.add(programme)
                     }
                 }
             }
             event = parser.next()
         }
-        open.values.forEach { emit(it.withDefaultEnd()) }
+        openEnds.flush()
 
         return Stats(channelCount, programmeCount, skipped)
     }
@@ -229,6 +210,37 @@ object XmltvParser {
             episode = episode,
             iconUrl = iconUrl?.takeIf { it.isNotEmpty() },
         )
+    }
+
+    /**
+     * Hands each programme to [emit], except that one with no stop ends where the next on its channel
+     * starts (#505), so it waits here for that one: at most one per channel, never the guide, and only
+     * those that came without a stop. [flush] gives the rest the default once the guide ends.
+     */
+    private class OpenEnds(private val emit: suspend (Programme) -> Unit) {
+        private val open = HashMap<String, Programme>()
+
+        suspend fun add(programme: Programme) {
+            val channel = programme.epgChannelId
+            val waiting = open[channel]
+            if (waiting != null && programme.startUtcMillis > waiting.startUtcMillis) {
+                open.remove(channel)
+                emit(waiting.copy(endUtcMillis = programme.startUtcMillis))
+            }
+            // Still waiting, it starts no earlier than this one: a guide out of order.
+            val later = open[channel]
+            when {
+                programme.endUtcMillis != OPEN_END -> emit(programme)
+                later == null -> open[channel] = programme
+                // Ended where the later one starts, so the two can't overlap.
+                later.startUtcMillis > programme.startUtcMillis ->
+                    emit(programme.copy(endUtcMillis = later.startUtcMillis))
+                // The same start twice: nothing to end it by.
+                else -> emit(programme.withDefaultEnd())
+            }
+        }
+
+        suspend fun flush() = open.values.forEach { emit(it.withDefaultEnd()) }
     }
 
     private fun Programme.withDefaultEnd() = copy(endUtcMillis = startUtcMillis + DEFAULT_DURATION_MILLIS)
