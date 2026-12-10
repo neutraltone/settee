@@ -217,7 +217,6 @@
     <string name="vod_no_shows">لا توجد مسلسلات</string>
     <string name="vod_no_shows_provider">لم يرسل مزوّدك أي مسلسلات بعد.</string>
     <string name="vod_no_shows_add">ستظهر مسلسلات مزوّدك هنا. أضف مزوّد خدمة للبدء.</string>
-    <string name="vod_loading_episodes">جارٍ تحميل الحلقات…</string>
     <string name="vod_episodes_failed">تعذّر تحميل حلقات هذا المسلسل. أعد المحاولة بعد قليل.</string>
     <string name="vod_no_episodes">لم يُضف مزوّدك أي حلقات من هذا المسلسل.</string>
     <string name="vod_no_episodes_addons">لا توجد حلقات مدرجة لهذا المسلسل بعد.</string>

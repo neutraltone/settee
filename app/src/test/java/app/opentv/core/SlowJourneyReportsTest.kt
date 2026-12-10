@@ -224,6 +224,86 @@ class SlowJourneyReportsTest {
     }
 
     @Test
+    fun `a slow return from a player says whether its page was new, what was busy and how long Settee had run`() {
+        reports.setOn(true)
+
+        // 3 s threshold, provisional: 3.6 s of Settee's own back to a page pushed on leaving, 2 min 34 s
+        // after the process started, with the guide and the film-details pass running.
+        timer.start(Journey.BACK_FROM_PLAYER)
+        clock += 3_600
+        timer.end(
+            Journey.BACK_FROM_PLAYER,
+            backFromPlayer = BackFromPlayer.Tags(
+                BackFromPlayer.Page.NEW,
+                listOf(BackFromPlayer.Busy.DETAILS, BackFromPlayer.Busy.GUIDE),
+                BackFromPlayer.SinceStart.of(millis = 154_000),
+            ),
+        )
+
+        val event = sentEvents().single()
+        assertThat(event).contains("SLOW_JOURNEY: back-from-player")
+        assertThat(event).contains("\"page\":\"new\"")
+        assertThat(event).contains("\"busy\":\"guide,details\"")
+        assertThat(event).contains("\"since-start-s\":\"150\"")
+    }
+
+    @Test
+    fun `a slow return with nothing busy says none`() {
+        reports.setOn(true)
+
+        timer.start(Journey.BACK_FROM_PLAYER)
+        clock += 4_000
+        val tags = BackFromPlayer.Tags(BackFromPlayer.Page.RETURNED, emptyList(), BackFromPlayer.SinceStart.of(1_000))
+        timer.end(Journey.BACK_FROM_PLAYER, backFromPlayer = tags)
+
+        val event = sentEvents().single()
+        assertThat(event).contains("\"page\":\"returned\"")
+        assertThat(event).contains("\"busy\":\"none\"")
+        assertThat(event).contains("\"since-start-s\":\"0\"")
+    }
+
+    @Test
+    fun `a return slow only because it waited on the network sends nothing`() {
+        reports.setOn(true)
+
+        val tags = BackFromPlayer.Tags(BackFromPlayer.Page.NEW, emptyList(), BackFromPlayer.SinceStart.of(1_000))
+        timer.start(Journey.BACK_FROM_PLAYER)
+        val call = timer.network.create(CALL)
+        call.callStart(CALL)
+        clock += 40_000
+        call.callEnd(CALL)
+        clock += 1_000
+        timer.end(Journey.BACK_FROM_PLAYER, backFromPlayer = tags)
+
+        assertThat(sentEvents()).isEmpty()
+    }
+
+    @Test
+    fun `time since start is to the nearest 10 s for five minutes, then the nearest minute, up to an hour`() {
+        fun bucket(seconds: Long) = BackFromPlayer.SinceStart.of(seconds * 1_000).seconds
+
+        assertThat(bucket(4)).isEqualTo(0)
+        assertThat(bucket(5)).isEqualTo(10)
+        assertThat(bucket(297)).isEqualTo(300)
+        assertThat(bucket(329)).isEqualTo(300)
+        assertThat(bucket(331)).isEqualTo(360)
+        assertThat(bucket(3_500)).isEqualTo(3_480)
+        assertThat(bucket(50_000)).isEqualTo(3_600)
+    }
+
+    @Test
+    fun `other journeys' reports carry none of a return's tags`() {
+        reports.setOn(true)
+
+        run(Journey.OPEN_SHOWS, millis = 9_000)
+
+        val event = sentEvents().single()
+        assertThat(event).doesNotContain("\"page\"")
+        assertThat(event).doesNotContain("\"busy\"")
+        assertThat(event).doesNotContain("since-start-s")
+    }
+
+    @Test
     fun `nothing is sent while crash reports are off`() {
         run(Journey.COLD_START, millis = 30_000)
 

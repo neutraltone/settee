@@ -239,6 +239,28 @@ class VodPlayerViewModel(
         }
     }
 
+    // The film, or the episode's series, of what's playing; null until read, and for what has no Details.
+    private var playingTitle: HandedTitle? = null
+
+    /**
+     * Hands what's playing (the film, or the episode's series) to [handover], for the Details that Back
+     * opens to draw its Hero on the first frame (#766). Nothing, before it's read or for what has no Details.
+     */
+    fun handOverTitle(handover: TitleHandover) {
+        playingTitle?.let(handover::put)
+    }
+
+    /** [key]'s film, or the series of the episode it plays: [episode], when that's been read already. */
+    private suspend fun titleOf(key: MediaKey, episode: Episode? = null): HandedTitle? =
+        when (val title = (key as? MediaKey.AddonStream)?.title ?: key) {
+            is MediaKey.Movie -> graph.catalogRepository.movie(title.movieId)?.let(HandedTitle::Film)
+            is MediaKey.Episode -> {
+                val playing = episode ?: graph.catalogRepository.episode(title.episodeId)
+                playing?.let { graph.catalogRepository.seriesOf(it) }?.let(HandedTitle::Show)
+            }
+            else -> null
+        }
+
     /** Polled while the screen shows: moves on when the countdown says so. */
     suspend fun poll() {
         // Nothing plays while a stream is being picked, and what the last one left mustn't move on or close.
@@ -338,6 +360,9 @@ class VodPlayerViewModel(
         }
 
         fetchingNext?.cancel()
+        // Read before planning, which can wait on the provider for another Version's episodes, so Back
+        // hands Details the title with no read of its own even then (#766): two stored rows, read at once.
+        playingTitle = titleOf(opened)
         val planned = if (alreadyPlaying) null else graph.playRequestFor(opened, fromMillis)
         val key = planned?.request?.key ?: opened
         // Whatever opened it (Continue Watching, the Next Episode card, Play from start), a title kept
@@ -356,6 +381,8 @@ class VodPlayerViewModel(
         _qualityChoices.value = graph.vodQualities.choicesFor(key)
         _canMarkWatched.value = graph.canMarkWatched(key)
         val episode = key.episode?.let { graph.catalogRepository.episode(it.episodeId) }
+        // Again for what the Plan plays, which may be another Version, whose page Back opens.
+        playingTitle = titleOf(key, episode)
         val (before, after) = graph.viewerLibrary.nextEpisodes.around(episode)
         previous = before
         timings.lookUp(viewModelScope, episode, stillPlaying = { _current.value == key }) { countdown.cue = it }

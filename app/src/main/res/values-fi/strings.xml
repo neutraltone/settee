@@ -213,7 +213,6 @@
     <string name="vod_no_shows">Ei sarjoja</string>
     <string name="vod_no_shows_provider">Palveluntarjoajasi ei ole vielä lähettänyt sarjoja.</string>
     <string name="vod_no_shows_add">Palveluntarjoajasi sarjat näkyvät täällä. Aloita lisäämällä palveluntarjoaja.</string>
-    <string name="vod_loading_episodes">Ladataan jaksoja…</string>
     <string name="vod_episodes_failed">Tämän sarjan jaksoja ei voitu ladata. Yritä hetken päästä uudelleen.</string>
     <string name="vod_no_episodes">Palveluntarjoajasi ei ole lisännyt tämän sarjan jaksoja.</string>
     <string name="vod_no_episodes_addons">Tästä sarjasta ei ole vielä listattu jaksoja.</string>

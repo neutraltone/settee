@@ -43,12 +43,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
+import app.opentv.TitlePageDrawn
 import app.opentv.data.model.Movie
 import app.opentv.data.model.StremioStream
 import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.CoverStatus
 import app.opentv.data.repo.MediaKey
-import app.opentv.data.repo.Opened
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
@@ -67,16 +67,15 @@ import app.opentv.ui.design.rememberShelfMemory
 import app.opentv.ui.design.shelfCard
 import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.openOptionsOn
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /**
- * A film's page. Opening it enriches the row from the provider (backdrop, genre and so on) if those
- * fields are still bare, so a title that was plain in a grid fills out here. A film no longer stored
- * says so, with a Back that calls [onBack].
+ * Movie Details. They draw from the row as stored, and opening them enriches it from the provider and
+ * TMDB (backdrop, synopsis, cast and so on) if those fields are still bare, so a title that was plain in
+ * a grid fills out here, in place: the Hero's text grows upwards from the buttons, and the Cast row
+ * appears under them. A film no longer stored says so, with a Back that calls [onBack].
  */
 @Composable
 fun MovieDetailScreen(
@@ -88,77 +87,45 @@ fun MovieDetailScreen(
     onOpenPerson: (String) -> Unit,
     onBack: () -> Unit,
     viewModel: VodViewModel = viewModel(),
+    pageViewModel: MoviePageViewModel = moviePageViewModel(movieId, viewModel),
 ) {
-    var movie by remember(movieId) { mutableStateOf<Movie?>(null) }
-    var gone by remember(movieId) { mutableStateOf(false) }
-    var similar by remember(movieId) { mutableStateOf<List<Movie>?>(null) }
-    var resumes by remember(movieId) { mutableStateOf(false) }
-    var versions by remember(movieId) { mutableStateOf(PageVersions()) }
+    // Drawn from the stored row at once, with the provider and TMDB filling in behind (#757), and kept
+    // while a player covers the page (#758).
+    val page by pageViewModel.page.collectAsState()
     val hasAddons by viewModel.hasAddons.collectAsState()
-    val scope = rememberCoroutineScope()
 
-    // The page waits for everything its buttons depend on, read side by side, so they're all there when it
-    // shows rather than arriving one by one: Resume replacing Play, the Quality pill pushing the star along.
-    LaunchedEffect(movieId) {
-        val opened = viewModel.openMovie(movieId)
-        if (opened !is Opened.Found) {
-            gone = true
-            return@LaunchedEffect
-        }
-        val loaded = opened.title
-        coroutineScope {
-            val resuming = async { viewModel.resumesPartway(loaded) }
-            val versionsOf = async { viewModel.pageVersions(MediaKey.Movie(loaded.id)) }
-            resumes = resuming.await()
-            versions = versionsOf.await()
-        }
-        movie = loaded
-    }
-    // Apart from the film's own load, so the hero never waits on the row.
-    LaunchedEffect(movie?.id) { movie?.let { similar = viewModel.moreLikeThis(it) } }
-
-    if (gone) {
+    if (page.gone) {
         GoneDetail(onBack)
         return
     }
 
-    val m = movie
-    // Waited for as well: the line it adds to the hero would push the buttons up.
-    val status = remember(movieId) { viewModel.movieStatus(movieId).loaded() }.collectAsState(initial = null).value
+    val m = page.movie
     // Null until the Profile's Favourites have loaded, which the page waits for too, so the star doesn't change.
     val favourites = viewModel.favouriteMovies.collectAsState().value
-    if (m == null || favourites == null || status == null) {
-        LoadingDetail()
+    if (m == null || favourites == null || !page.ready) {
+        // A film handed over by its opener draws its Hero at once (#766); one opened by id waits as before.
+        val hero = m ?: page.handedOver
+        if (page.handedOver != null && hero != null) MovieDetailWaiting(hero) else LoadingDetail()
         return
     }
+    TitlePageDrawn()
 
     MovieDetailContent(
         movie = m,
-        resumes = resumes,
-        status = status.value,
+        resumes = page.resumes,
+        status = page.status,
         favourite = viewModel.isFavourite(m, favourites),
         findAddonStreams = if (hasAddons) ({ viewModel.addonStreams(m) }) else null,
-        similar = similar,
+        similar = page.similar,
         onOpenMovie = onOpenMovie,
         onOpenPerson = onOpenPerson,
         onPlay = { onPlay(m) },
         onPlayFromStart = { onPlayFromStart(m) },
         onPlayAddonStream = { stream -> stream.keyFor(MediaKey.Movie(m.id))?.let(onPlayAddonStream) },
         onSetFavourite = { viewModel.setMovieFavourite(m, it) },
-        onSetWatched = { watched ->
-            scope.launch {
-                viewModel.markMovie(m, watched).join()
-                resumes = viewModel.resumesPartway(m)
-            }
-        },
-        versions = versions,
-        onChooseVersion = { chosen ->
-            scope.launch {
-                viewModel.chooseVersion(chosen)
-                versions = viewModel.pageVersions(MediaKey.Movie(m.id))
-                resumes = viewModel.resumesPartway(m)
-            }
-        },
+        onSetWatched = pageViewModel::setWatched,
+        versions = page.versions,
+        onChooseVersion = pageViewModel::chooseVersion,
     )
 }
 
@@ -267,6 +234,29 @@ internal fun MovieDetailContent(
     MoviePromptPanels(prompts, versions, onChooseVersion, playOrAsk, play)
 
     if (findAddonStreams != null) AddonStreamPicker(picker, findAddonStreams) { onPlayAddonStream(it.stream) }
+}
+
+/**
+ * Movie Details while their buttons wait, for a film whose opener handed it over ([MoviePage.handedOver]):
+ * the Hero laid out as [MovieDetailContent] lays it out, with the buttons' space held blank and More like
+ * this as its placeholder row, so the Hero is already where it stays. Nothing here takes the Highlight.
+ */
+@Composable
+private fun MovieDetailWaiting(movie: Movie) {
+    ScreenFrame(backdrop = { HeroBackdrop(movie.backdropUrl, movie.posterUrl) }) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val heroHeight = maxHeight - ROW_PEEK
+            Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxWidth().height(heroHeight), verticalArrangement = Arrangement.Bottom) {
+                    MovieHero(movie, status = null)
+                    Spacer(Modifier.height(18.dp))
+                    HeldButtonRow()
+                }
+                Spacer(Modifier.height(SetteeSpace.RowGap))
+                SkeletonShelf(stringResource(R.string.vod_more_like_this))
+            }
+        }
+    }
 }
 
 /** Which of a film's page's questions is open over it. */

@@ -214,7 +214,6 @@
     <string name="vod_no_shows">Nessuna serie</string>
     <string name="vod_no_shows_provider">Il tuo provider non ha ancora inviato nessuna serie.</string>
     <string name="vod_no_shows_add">Le serie del tuo provider compariranno qui. Aggiungi un provider per iniziare.</string>
-    <string name="vod_loading_episodes">Caricamento episodi…</string>
     <string name="vod_episodes_failed">Impossibile caricare gli episodi di questa serie. Riprova tra un momento.</string>
     <string name="vod_no_episodes">Il tuo provider non ha aggiunto nessun episodio di questa serie.</string>
     <string name="vod_no_episodes_addons">Non ci sono ancora episodi elencati per questa serie.</string>

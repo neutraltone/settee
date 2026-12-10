@@ -5,25 +5,31 @@
  */
 package app.opentv.ui.vod
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.data.repo.CoverStatus
 import app.opentv.ui.coverStatusText
-import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.SetteeColors
+import app.opentv.ui.design.SetteeMotion
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import coil.compose.AsyncImage
@@ -32,26 +38,52 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * A details page's artwork across the whole screen, behind the hero: the backdrop, else the poster,
- * else nothing over the plain background, so the hero is never blank.
+ * A details page's artwork across the whole screen, behind the Hero: the backdrop, else the poster,
+ * else nothing over the plain background, so the Hero is never blank.
  *
  * Coil draws nothing for a URL that fails, and providers do ship dead backdrop URLs beside good
  * posters, so the fallback follows load errors rather than trusting a non-null URL.
+ *
+ * Details draw before the provider has answered (#757), so a bare title's cover often stands in for a
+ * backdrop that arrives a few seconds later. Once that backdrop has loaded it cross-fades in over the
+ * cover ([BACKDROP_FADE_MILLIS] on [SetteeMotion.Arrive]). The first picture pops in, as does any with
+ * the system's animations removed, since Compose's animations follow the animation scale.
  */
 @Composable
 internal fun BoxScope.HeroBackdrop(backdropUrl: String?, posterUrl: String?, fade: HeroFade = HeroFade.UnderHero) {
     val candidates = remember(backdropUrl, posterUrl) { listOfNotNull(backdropUrl, posterUrl).distinct() }
     var index by remember(candidates) { mutableIntStateOf(0) }
-    candidates.getOrNull(index)?.let { url ->
+    val url = candidates.getOrNull(index)
+    // The last picture fully drawn, and whether [url] has loaded, so the fade starts only once there's
+    // something to fade to: started at once, the cover would fade over the plain background instead.
+    var drawn by remember { mutableStateOf<String?>(null) }
+    var loaded by remember { mutableStateOf<String?>(null) }
+    // Worked out while composing rather than in an effect, so a backdrop Coil has in memory, drawn in
+    // this very frame, starts clear instead of showing at full strength for a frame.
+    val crossing = remember(url) { BackdropCrossing.to(url, from = drawn) }
+    crossing.under?.takeUnless { crossing.done }?.let { cover ->
         AsyncImage(
-            // Pops in: docs/LOOK.md wants a fade only once it's measured within the budget on a Stick,
-            // and a full-screen crossfade hasn't been yet.
-            model = url,
+            model = cover,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),
+        )
+    }
+    url?.let { picture ->
+        AsyncImage(
+            model = picture,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize().graphicsLayer { alpha = crossing.alpha.value },
+            onSuccess = { loaded = picture },
             onError = { if (index < candidates.lastIndex) index++ },
         )
+    }
+    LaunchedEffect(crossing, loaded == url) {
+        if (url == null || loaded != url) return@LaunchedEffect
+        crossing.alpha.animateTo(1f, tween(BACKDROP_FADE_MILLIS, easing = SetteeMotion.Arrive))
+        crossing.done = true
+        drawn = url
     }
     // Text sits at the left and the rows below, so the art fades into the background towards both.
     Box(Modifier.fillMaxSize().background(AcrossHero))
@@ -61,6 +93,33 @@ internal fun BoxScope.HeroBackdrop(backdropUrl: String?, posterUrl: String?, fad
         ),
     )
 }
+
+/**
+ * The Hero's art changing to a new picture: what stays [under] it while it fades in, if anything, and
+ * how far in it is ([alpha]); [done] once it has, when [under] needn't be drawn any more.
+ */
+@Stable
+private class BackdropCrossing(val under: String?, initial: Float) {
+    val alpha = Animatable(initial)
+    var done by mutableStateOf(under == null)
+
+    companion object {
+        /** To [url], from the picture [from] that's drawn now: a fade only from one picture to another. */
+        fun to(url: String?, from: String?): BackdropCrossing =
+            if (BACKDROP_FADE_MILLIS > 0 && url != null && from?.takeIf { it != url } != null) {
+                BackdropCrossing(under = from, initial = 0f)
+            } else {
+                BackdropCrossing(under = null, initial = 1f)
+            }
+    }
+}
+
+/**
+ * How long the backdrop takes to cross-fade in over the cover standing in for it (docs/LOOK.md, Details).
+ * Frame-timed on the Fire TV Stick and kept (docs/LOOK.md, Details). Set to 0, the backdrop pops in, as it
+ * did before, and nothing else changes.
+ */
+private const val BACKDROP_FADE_MILLIS = 250
 
 /**
  * Where a details page's art fades into the background going down, as fractions of the screen's
@@ -140,16 +199,6 @@ internal fun runtimeText(seconds: Int): String = seconds.seconds.toComponents { 
 @Composable
 internal fun HeroMetaLine(text: String) {
     Text(text, style = SetteeType.Body, color = SetteeColors.QuietText, maxLines = 1)
-}
-
-/** A details page while its title loads: one quiet line on the plain background. */
-@Composable
-internal fun LoadingDetail() {
-    ScreenFrame {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.vod_detail_loading), style = SetteeType.Body, color = SetteeColors.QuietText)
-        }
-    }
 }
 
 /** A value a page has read, which may itself be null: a page waiting on it waits for this, not for non-null. */

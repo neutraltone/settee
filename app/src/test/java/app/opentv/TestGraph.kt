@@ -21,6 +21,7 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.test.core.app.ApplicationProvider
 import app.opentv.core.AppDispatchers
 import app.opentv.core.CrashReports
+import app.opentv.core.JourneyTimer
 import app.opentv.core.ServiceLocator
 import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.OpenTvDatabase
@@ -87,7 +88,8 @@ import org.robolectric.Shadows.shadowOf
  * [captureReconnectMillis] are the graph's own, for a recording's storage and its reconnects.
  * [crashReportsTo] too: no Crash Reports, as in a debug build, unless a test gives them somewhere to go.
  * [cataloguePageSize] is the graph's own, and [openHelperFactory] wraps the database's connections, such
- * as a [CursorRecorder] counting the rows each query returns.
+ * as a [CursorRecorder] counting the rows each query returns. [journeyFinished] hears of every journey
+ * that reaches its end.
  */
 // Each parameter is a Graph setting a test may need, and each function one of the ways a test waits;
 // the counting behind them is in TestGraphWork.kt.
@@ -108,6 +110,7 @@ class TestGraph(
     private val crashReportsTo: CrashReports.Destination = CrashReports.Destination(dsn = ""),
     private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
     private val openHelperFactory: SupportSQLiteOpenHelper.Factory? = null,
+    private val journeyFinished: ((JourneyTimer.FinishedJourney) -> Unit)? = null,
 ) : TestRule,
     IdlingResource {
     init {
@@ -150,6 +153,7 @@ class TestGraph(
             captureReconnectMillis = captureReconnectMillis,
             crashReportsTo = crashReportsTo,
             cataloguePageSize = cataloguePageSize,
+            journeyFinished = journeyFinished,
         ) { openDatabase().also { opened = true } }
     }
 

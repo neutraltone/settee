@@ -214,7 +214,6 @@
     <string name="vod_no_shows">Nema serija</string>
     <string name="vod_no_shows_provider">Vaš pružatelj usluge još nije poslao nijednu seriju.</string>
     <string name="vod_no_shows_add">Serije vašeg pružatelja usluge pojavit će se ovdje. Dodajte pružatelja usluge za početak.</string>
-    <string name="vod_loading_episodes">Učitavanje epizoda…</string>
     <string name="vod_episodes_failed">Epizode ove serije nije bilo moguće učitati. Pokušajte ponovno za trenutak.</string>
     <string name="vod_no_episodes">Vaš pružatelj usluge nije dodao nijednu epizodu ove serije.</string>
     <string name="vod_no_episodes_addons">Za ovu seriju još nisu navedene epizode.</string>

@@ -215,7 +215,6 @@
     <string name="vod_no_shows">Brak seriali</string>
     <string name="vod_no_shows_provider">Twój dostawca nie przesłał jeszcze żadnych seriali.</string>
     <string name="vod_no_shows_add">Tutaj pojawią się seriale Twojego dostawcy. Dodaj dostawcę, aby rozpocząć.</string>
-    <string name="vod_loading_episodes">Wczytywanie odcinków…</string>
     <string name="vod_episodes_failed">Nie udało się wczytać odcinków tego serialu. Spróbuj ponownie za chwilę.</string>
     <string name="vod_no_episodes">Twój dostawca nie dodał żadnych odcinków tego serialu.</string>
     <string name="vod_no_episodes_addons">Nie ma jeszcze żadnych odcinków tego serialu.</string>

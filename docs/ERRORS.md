@@ -245,9 +245,9 @@ for it, as the Quality picker shows it.
 ## Film and show pages
 
 Drawn by `GoneDetail` (`ui/vod`) in place of the page, with Back highlighted (#495). A panel that's slow
-with a title's details isn't an error: past `CatalogRepository.OPENING_LIMIT` the page draws from the
-row as stored. A show with no episodes stored by then reads as a timeout in
-[Show page episodes](#show-page-episodes).
+with a title's details isn't an error: Details always draw from the row as stored, and fill in when it
+answers (#757). A show with no episodes stored waits on a skeleton Episode List until its fetch ends; a
+fetch that times out reads as one in [Show page episodes](#show-page-episodes).
 
 | Trigger | Code | String key | Sentence | Detail | Whose end, likely cause |
 |---|---|---|---|---|---|
@@ -316,7 +316,7 @@ sentence about "your provider" fits a show that has none.
 | Trigger | Code | String key | Sentence | Detail | Whose end, likely cause |
 |---|---|---|---|---|---|
 | Every fetch failed with nothing more specific (an empty or broken reply, any other HTTP status) | C15 | `vod_episodes_failed` | Couldn't load the episodes of this series. Try again in a moment. | exception type, or HTTP status | Provider's |
-| No episodes stored once `CatalogRepository.OPENING_LIMIT` has passed, fetches still out (#495); episodes they store later replace it | C3 | `error_timed_out` | Your provider stopped responding. It may be busy, so try again in a moment. | SocketTimeout | Provider's: slow |
+| Every fetch failed, the opened Version's by timing out (`SocketTimeoutException`, the client's own limit), with no episodes stored (#757) | C3 | `error_timed_out` | Your provider stopped responding. It may be busy, so try again in a moment. | SocketTimeout | Provider's: slow |
 | A fetch answered, but no Version has episodes (a plain line, not an error, and no Try again) | none | `vod_no_episodes` | Your provider hasn't added any episodes of this series. | none | Provider's: none listed yet |
 | The same, for a show kept from an add-on, whose episodes TMDB lists (#672) | none | `vod_no_episodes_addons` | No episodes of this show are listed yet. | none | TMDB's: none aired or listed yet |
 
