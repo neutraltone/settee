@@ -25,6 +25,12 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.DecodeSequenceMode
 import kotlinx.serialization.json.Json
@@ -35,6 +41,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeToSequence
 import kotlinx.serialization.json.jsonObject
+import okhttp3.Call
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -76,6 +83,12 @@ class XtreamApi(
      * error: those are the Provider's, and never leave the device.
      */
     private val reportParseFailure: (Throwable) -> Unit = {},
+    /**
+     * For the requests a page waits on as it opens, [movieInfo] and [seriesInfo]: [http] with tighter
+     * limits, so one the page stopped waiting for still finishes for an ordinary slow panel, and is
+     * saved for the next visit, but a stalled one can't hold a connection for the catalogue's minutes.
+     */
+    private val pageHttp: OkHttpClient = pageOpening(http),
 ) {
 
     class XtreamException(
@@ -95,6 +108,19 @@ class XtreamApi(
         private const val HTTP_NOT_FOUND = 404
 
         private val CATCHUP_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd:HH-mm", Locale.US)
+
+        private const val PAGE_CALL_SECONDS = 30L
+        private const val PAGE_READ_SECONDS = 15L
+
+        /**
+         * [catalogue] with a page-open request's limits, its connect timeout and event listener kept. The
+         * whole-call limit is the one that matters: a read timeout is per read, so a panel trickling its
+         * reply never trips it.
+         */
+        fun pageOpening(catalogue: OkHttpClient): OkHttpClient = catalogue.newBuilder()
+            .callTimeout(PAGE_CALL_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(PAGE_READ_SECONDS, TimeUnit.SECONDS)
+            .build()
     }
 
     /** Verifies credentials and returns the account's expiry, if the panel reports one. */
@@ -244,9 +270,16 @@ class XtreamApi(
      * all nulls. Null means the panel didn't answer at all, so callers can tell the two apart.
      */
     suspend fun movieInfo(source: Source, streamId: String): VodInfo? = withContext(dispatchers.io) {
-        val body = runCatching {
-            getJson(source, "get_vod_info", oneTitle = true) { it.addQueryParameter("vod_id", streamId) }
-        }.getOrNull() ?: return@withContext null
+        val body = try {
+            getJson(source, "get_vod_info", oneTitle = true) {
+                it.addQueryParameter("vod_id", streamId)
+            }
+        } catch (e: CancellationException) {
+            // A page that left isn't a panel that didn't answer.
+            throw e
+        } catch (_: Exception) {
+            null
+        } ?: return@withContext null
         val info = body.jsonObjectOrNull?.get("info").jsonObjectOrNull ?: JsonObject(emptyMap())
         VodInfo(
             backdropUrl = info.asBackdropUrl("movie_image", "cover_big"),
@@ -406,14 +439,14 @@ class XtreamApi(
      * [action]'s reply as JSON. A [oneTitle] request is to a panel whose login and lists already worked,
      * so a web page or a 404 from it is about that title, never [Problem.NOT_A_PANEL].
      */
-    private fun getJson(
+    private suspend fun getJson(
         source: Source,
         action: String?,
         oneTitle: Boolean = false,
         extra: (HttpUrl.Builder) -> Unit = {},
-    ): JsonElement = open(source, action, oneTitle, extra).use { response ->
-        val text = response.body.string()
-        reportingSettees({ text.reader() }) { parsed(json, text, oneTitle) }
+    ): JsonElement {
+        val text = open(source, action, oneTitle, extra) { it.body.string() }
+        return reportingSettees({ text.reader() }) { parsed(json, text, oneTitle) }
     }
 
     /**
@@ -428,12 +461,17 @@ class XtreamApi(
         throw e
     }
 
-    private fun open(
+    /**
+     * [action]'s successful reply, handed to [read] and closed after; cancelling the caller stops it. A
+     * [oneTitle] request is one a page waits on as it opens, so it goes through [pageHttp].
+     */
+    private suspend fun <T> open(
         source: Source,
         action: String?,
         oneTitle: Boolean = false,
         extra: (HttpUrl.Builder) -> Unit = {},
-    ): Response {
+        read: (Response) -> T,
+    ): T {
         val builder = baseUrl(source).newBuilder()
             .encodedPath("/player_api.php")
             .addQueryParameter("username", source.username.orEmpty())
@@ -441,18 +479,49 @@ class XtreamApi(
         if (action != null) builder.addQueryParameter("action", action)
         extra(builder)
 
-        val response = http.newCall(request(source, builder.build())).execute()
-        if (!response.isSuccessful) {
-            response.close()
-            // No player_api.php at all: a website, or the wrong port, rather than a panel in trouble.
-            val notAPanel = response.code == HTTP_NOT_FOUND && !oneTitle
-            throw XtreamException(
-                "The panel answered HTTP ${response.code}.",
-                problem = if (notAPanel) Problem.NOT_A_PANEL else Problem.HTTP_STATUS,
-                status = response.code,
-            )
+        val client = if (oneTitle) pageHttp else http
+        return client.newCall(request(source, builder.build())).readCancellably { response ->
+            if (!response.isSuccessful) {
+                // No player_api.php at all: a website, or the wrong port, rather than a panel in trouble.
+                val notAPanel = response.code == HTTP_NOT_FOUND && !oneTitle
+                throw XtreamException(
+                    "The panel answered HTTP ${response.code}.",
+                    problem = if (notAPanel) Problem.NOT_A_PANEL else Problem.HTTP_STATUS,
+                    status = response.code,
+                )
+            }
+            read(response)
         }
-        return response
+    }
+
+    /**
+     * Runs this call and [read]s its reply on [AppDispatchers.io], cancelling the call if the caller is
+     * cancelled, headers and body alike. Cancelling a coroutine can't interrupt OkHttp's blocking
+     * execute() or a socket read, and okhttp-coroutines' executeAsync() stops covering the call once the
+     * headers are in; [Call.cancel] closes the socket from any thread, so the blocked read throws at once.
+     * That failure comes out as the cancel it was, never as a panel that failed. Only Settee's own
+     * cancel counts: the call timeout cancels the call too, and that stays a timeout.
+     */
+    private suspend fun <T> Call.readCancellably(read: (Response) -> T): T = coroutineScope {
+        val left = AtomicBoolean(false)
+        val reply = async(dispatchers.io) {
+            try {
+                execute().use(read)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Not active: cancelled, and the call with it, even if the cancel hasn't been marked yet.
+                if (left.get() || !isActive) throw CancellationException("Left").apply { initCause(e) }
+                throw e
+            }
+        }
+        try {
+            reply.await()
+        } catch (e: CancellationException) {
+            left.set(true)
+            cancel()
+            throw e
+        }
     }
 
     /**
@@ -464,10 +533,14 @@ class XtreamApi(
      * without holding the database through the download. Decoded as the reply's charset says, as
      * [okhttp3.ResponseBody.string] would, and written back as UTF-8, which is all the reader takes.
      */
-    private fun <T : Any> download(source: Source, action: String, parse: (JsonObject) -> T?): CatalogueList<T> {
+    private suspend fun <T : Any> download(
+        source: Source,
+        action: String,
+        parse: (JsonObject) -> T?,
+    ): CatalogueList<T> {
         val file = File.createTempFile("xtream-$action-", ".json", downloads)
         try {
-            open(source, action).use { it.saveTo(file) }
+            open(source, action) { it.saveTo(file) }
         } catch (e: Exception) {
             file.delete()
             throw e

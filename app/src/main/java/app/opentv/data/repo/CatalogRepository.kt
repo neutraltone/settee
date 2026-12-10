@@ -402,8 +402,10 @@ class CatalogRepository(
      * cancels it. [timer] keeps the limit's time: real time, whatever the caller's dispatcher, unless a
      * test passes its scheduler.
      */
-    // On [background], not the caller's coroutine: XtreamApi blocks a thread on OkHttp's execute(),
-    // which cancelling can't interrupt, so a timeout around the call itself would wait for it anyway.
+    // On [background], not the caller's coroutine, so the request can outlive the limit and the page:
+    // a timeout around the call itself would cancel it, and XtreamApi stops a cancelled request's
+    // OkHttp call at once (#760), so nothing it found would be saved. Left running, the page-open
+    // client's 30 s call timeout still bounds it.
     suspend fun openMoviePage(id: Long, timer: CoroutineContext = dispatchers.default): Opened<Movie> {
         val asking = background.async { movieDetail(id) }
         val answered = try {
