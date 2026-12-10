@@ -315,11 +315,20 @@ class RoomMigrationTest {
                     "VALUES (1, 'Home', 'XTREAM', 'http://example.com', 'ua', 'HLS', 1, 0)",
             )
             db.insertChannel(1, "Матрица HD")
-            db.insertChannel(2, "Quokka News", customName = "Télé Wombat")
+            db.insertChannel(2, "Quokka News", customName = "Télé Wombat", epgOverrideId = "wombat.uk")
             db.insertChannel(3, "Élan Sport", hidden = true)
+            // More than a page of films, so the migration reads past its first.
+            for (id in 1..MIGRATION_ROWS) {
+                db.execSQL(
+                    "INSERT INTO movies (id, sourceId, streamId, name, streamUrl, addedMillis) " +
+                        "VALUES (?, 1, ?, ?, 'http://example.com/m.mp4', 0)",
+                    arrayOf<Any?>(id, "m$id", if (id == MIGRATION_ROWS) "Amélie" else "Film $id"),
+                )
+            }
             db.execSQL(
-                "INSERT INTO movies (id, sourceId, streamId, name, streamUrl, addedMillis) " +
-                    "VALUES (1, 1, 'm1', 'Amélie', 'http://example.com/1.mp4', 0)",
+                "INSERT INTO playback_positions " +
+                    "(profileId, mediaKey, positionMillis, durationMillis, updatedAtMillis) " +
+                    "VALUES (1, 'movie:$MIGRATION_ROWS', 60000, 6000000, 9)",
             )
             db.execSQL(
                 "INSERT INTO series (id, sourceId, seriesId, name, addedMillis) " +
@@ -350,10 +359,13 @@ class RoomMigrationTest {
                 assertThat(catalog.searchSeries("grey's").first().map { it.name }).containsExactly("Grey’s Anatomy")
 
                 assertThat(database.channels().byId(2)?.customName).isEqualTo("Télé Wombat")
+                assertThat(database.channels().byId(2)?.epgOverrideId).isEqualTo("wombat.uk")
                 assertThat(database.channels().byId(3)?.hidden).isTrue()
             }
             assertThat(database.openHelper.readableDatabase.first("SELECT source || ':' || itemId FROM favourites"))
                 .isEqualTo("Home:2")
+            assertThat(database.openHelper.readableDatabase.first("SELECT positionMillis FROM playback_positions"))
+                .isEqualTo("60000")
         } finally {
             test.close()
         }
@@ -365,11 +377,13 @@ class RoomMigrationTest {
         name: String,
         customName: String? = null,
         hidden: Boolean = false,
+        epgOverrideId: String? = null,
     ) = execSQL(
         "INSERT INTO channels (id, sourceId, streamId, name, displayName, groupKey, nameKey, qualityRank, " +
-            "qualityLabel, tvArchive, tvArchiveDays, streamUrl, hidden, sortIndex, customName, lastSeenMillis) " +
-            "VALUES (?, 1, ?, ?, ?, '', '', 0, '', 0, 0, 'http://example.com/c', ?, 0, ?, 0)",
-        arrayOf<Any?>(id, "$id", name, name, if (hidden) 1 else 0, customName),
+            "qualityLabel, tvArchive, tvArchiveDays, streamUrl, hidden, sortIndex, customName, epgOverrideId, " +
+            "lastSeenMillis) " +
+            "VALUES (?, 1, ?, ?, ?, '', '', 0, '', 0, 0, 'http://example.com/c', ?, 0, ?, ?, 0)",
+        arrayOf<Any?>(id, "$id", name, name, if (hidden) 1 else 0, customName, epgOverrideId),
     )
 
     private suspend fun Flow<List<Channel>>.names(): List<String> = first().map { it.name }
@@ -392,3 +406,6 @@ class RoomMigrationTest {
         }
     }
 }
+
+// More rows than the migration reads at a time.
+private const val MIGRATION_ROWS = 501

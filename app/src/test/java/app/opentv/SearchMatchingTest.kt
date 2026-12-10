@@ -44,6 +44,7 @@ class SearchMatchingTest {
             "Матрица HD",
             "Ελληνική TV",
             "İstanbul TV",
+            "Kırmızı Film",
             "Straße Kanal",
             "Spider–Man Channel",
             "100% Hits",
@@ -114,6 +115,19 @@ class SearchMatchingTest {
 
         Locale.setDefault(Locale.UK)
         assertThat(channels("istanbul")).containsExactly("İstanbul TV")
+    }
+
+    @Test
+    fun `a dotless ı is found by a plain i`() {
+        assertThat(channels("kirmizi")).containsExactly("Kırmızı Film")
+    }
+
+    @Test
+    fun `matches keep the order the viewer gave the Channels`(): Unit = runBlocking {
+        val rows = test.db.channels().everyRow().associateBy { it.name }
+        catalog.setChannelOrder(listOf("Sow News", "Quokka News", "s_w news").map { rows.getValue(it).id })
+
+        assertThat(channels("news")).containsExactly("Sow News", "Quokka News", "s_w news").inOrder()
     }
 
     @Test

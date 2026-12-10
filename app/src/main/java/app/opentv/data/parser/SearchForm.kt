@@ -54,8 +54,9 @@ object SearchForm {
     private const val ASCII_END = 0x80
     private val COMBINING_MARKS = Regex("\\p{M}+")
 
-    // ‘ ’ ‚ ‛ ′ ‵ and the fullwidth apostrophe; NFKD would make a double prime two primes, so it goes first.
-    private val SINGLE_QUOTES = Regex("[‘’‚‛′‵＇]")
+    // ‘ ’ ‚ ‛ ′ ‵, the fullwidth apostrophe and the modifier letter apostrophe ʼ. Replaced before NFKD,
+    // which would make a double prime two primes.
+    private val SINGLE_QUOTES = Regex("[‘’‚‛′‵＇ʼ]")
     private val DOUBLE_QUOTES = Regex("[“”„‟″‶＂]")
 
     // Hyphen, non-breaking hyphen, figure dash, en and em dashes, horizontal bar, minus sign.

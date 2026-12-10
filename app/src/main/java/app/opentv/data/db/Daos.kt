@@ -449,6 +449,7 @@ interface ChannelDao {
     /** Saves [channels], each with its search forms made from its names: a copied row can carry stale ones. */
     suspend fun upsertAll(channels: List<Channel>) = upsertRows(channels.map { it.withSearchForms() })
 
+    /** Saves these rows as they are, search forms and all. Use [upsertAll], which makes them from the names. */
     @Upsert
     suspend fun upsertRows(channels: List<Channel>)
 
@@ -464,12 +465,14 @@ interface ChannelDao {
     /** Adds [channels], each with its search forms made from its names, as [upsertAll]. */
     suspend fun insertAll(channels: List<Channel>): List<Long> = insertRows(channels.map { it.withSearchForms() })
 
+    /** Adds these rows as they are. Use [insertAll], which makes their search forms from the names. */
     @Insert
     suspend fun insertRows(channels: List<Channel>): List<Long>
 
     /** Saves stored [channels], each with its search forms made from its names, as [upsertAll]. */
     suspend fun updateAll(channels: List<Channel>) = updateRows(channels.map { it.withSearchForms() })
 
+    /** Saves these stored rows as they are. Use [updateAll], which makes their search forms from the names. */
     @Update
     suspend fun updateRows(channels: List<Channel>)
 
