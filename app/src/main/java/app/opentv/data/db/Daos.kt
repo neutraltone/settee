@@ -59,6 +59,7 @@ import app.opentv.data.model.movieCredits
 import app.opentv.data.model.seriesCredits
 import app.opentv.data.model.userState
 import app.opentv.data.parser.ChannelNameNormalizer
+import app.opentv.data.parser.SearchForm
 import app.opentv.sync.SyncHiddenChannel
 import kotlinx.coroutines.flow.Flow
 
@@ -271,23 +272,23 @@ interface ChannelDao {
         """
         SELECT * FROM channels
         WHERE hidden = 0
-          AND (displayName LIKE '%' || :query || '%' OR name LIKE '%' || :query || '%')
+          AND (searchName LIKE '%' || :pattern || '%' ESCAPE '\' OR searchCustomName LIKE '%' || :pattern || '%' ESCAPE '\')
         ORDER BY sortIndex, displayName
         LIMIT :limit
         """,
     )
-    fun search(query: String, limit: Int = 200): Flow<List<Channel>>
+    fun search(pattern: String, limit: Int = 200): Flow<List<Channel>>
 
     /** Like [search] but keeps hidden channels in — the channel manager needs them to unhide. */
     @Query(
         """
         SELECT * FROM channels
-        WHERE (displayName LIKE '%' || :query || '%' OR name LIKE '%' || :query || '%')
+        WHERE (searchName LIKE '%' || :pattern || '%' ESCAPE '\' OR searchCustomName LIKE '%' || :pattern || '%' ESCAPE '\')
         ORDER BY hidden, sortIndex, displayName
         LIMIT :limit
         """,
     )
-    fun searchIncludingHidden(query: String, limit: Int = 200): Flow<List<Channel>>
+    fun searchIncludingHidden(pattern: String, limit: Int = 200): Flow<List<Channel>>
 
     @Query("SELECT * FROM channels WHERE id = :id")
     suspend fun byId(id: Long): Channel?
@@ -330,8 +331,11 @@ interface ChannelDao {
     )
     suspend fun recordHiddenChange(id: Long, hidden: Boolean, changedAtMillis: Long)
 
-    @Query("UPDATE channels SET customName = :name WHERE id = :id")
-    suspend fun setCustomName(id: Long, name: String?)
+    /** Renames channel [id], or clears its rename with null; Search finds the new name at once. */
+    suspend fun setCustomName(id: Long, name: String?) = setCustomName(id, name, name?.let(SearchForm::of))
+
+    @Query("UPDATE channels SET customName = :name, searchCustomName = :searchName WHERE id = :id")
+    suspend fun setCustomName(id: Long, name: String?, searchName: String?)
 
     @Query("UPDATE channels SET sortIndex = :sortIndex WHERE id = :id")
     suspend fun setSortIndex(id: Long, sortIndex: Int)
@@ -442,8 +446,11 @@ interface ChannelDao {
     @Query("SELECT name FROM channels")
     suspend fun providerNames(): List<String>
 
+    /** Saves [channels], each with its search forms made from its names: a copied row can carry stale ones. */
+    suspend fun upsertAll(channels: List<Channel>) = upsertRows(channels.map { it.withSearchForms() })
+
     @Upsert
-    suspend fun upsertAll(channels: List<Channel>)
+    suspend fun upsertRows(channels: List<Channel>)
 
     /**
      * Writes what the normaliser makes of each row, and only that, for the re-normalise pass. Not the
@@ -454,11 +461,17 @@ interface ChannelDao {
     @Update(entity = Channel::class)
     suspend fun setCleaned(rows: List<ChannelCleaned>)
 
+    /** Adds [channels], each with its search forms made from its names, as [upsertAll]. */
+    suspend fun insertAll(channels: List<Channel>): List<Long> = insertRows(channels.map { it.withSearchForms() })
+
     @Insert
-    suspend fun insertAll(channels: List<Channel>): List<Long>
+    suspend fun insertRows(channels: List<Channel>): List<Long>
+
+    /** Saves stored [channels], each with its search forms made from its names, as [upsertAll]. */
+    suspend fun updateAll(channels: List<Channel>) = updateRows(channels.map { it.withSearchForms() })
 
     @Update
-    suspend fun updateAll(channels: List<Channel>)
+    suspend fun updateRows(channels: List<Channel>)
 
     /**
      * Saves a refresh's merged rows by [updateOrInsert], not [upsertAll]. Stored are the rows the
@@ -735,8 +748,20 @@ private fun mergedOver(
     edits: Map<String, ChannelEdits>,
     syncStamp: Long,
 ): List<Channel> = incoming.map { channel ->
+    mergedOver(channel, existing, hiddenChanges, edits, syncStamp).withSearchForms()
+}
+
+// Search forms made after, from the names the merge settled on, so a row the refresh left as it was
+// compares equal to the stored one and isn't rewritten (#751).
+private fun mergedOver(
+    channel: Channel,
+    existing: Map<String, ChannelUserState>,
+    hiddenChanges: Map<String, ChannelHiddenChange>,
+    edits: Map<String, ChannelEdits>,
+    syncStamp: Long,
+): Channel {
     val previous = existing[channel.streamId]
-    if (previous == null) {
+    return if (previous == null) {
         // New, or back after a refresh that left it out and deleted its row: a new row id, with the
         // viewer's last hide or show and what they had set on it when it went ([deleteStaleKeepingEdits]).
         val kept = edits[channel.streamId]
@@ -826,6 +851,8 @@ data class ChannelCleaned(
     val groupKey: String,
     val qualityLabel: String,
     val qualityRank: Int,
+    /** The row's [Channel.searchName] with the new [displayName]. */
+    val searchName: String,
     /** [groupKey]'s name part, which the lineup looks Channels up by (see [Channel.nameKey]). */
     val nameKey: String = ChannelNameNormalizer.nameKeyOf(groupKey),
 )
@@ -1100,8 +1127,9 @@ interface MovieDao : LikeThisPicks {
     )
     fun observeCovers(sourceId: Long, categoryId: String): Flow<List<CoverRow>>
 
-    @Query("SELECT * FROM movies WHERE name LIKE '%' || :query || '%' ORDER BY name LIMIT :limit")
-    fun search(query: String, limit: Int = 200): Flow<List<Movie>>
+    /** Films whose [Movie.searchName] holds [pattern], a [SearchForm.likePatternOf]. */
+    @Query("SELECT * FROM movies WHERE searchName LIKE '%' || :pattern || '%' ESCAPE '\\' ORDER BY name LIMIT :limit")
+    fun search(pattern: String, limit: Int = 200): Flow<List<Movie>>
 
     /** Whether any movie is stored, from any provider. */
     @Query("SELECT EXISTS(SELECT 1 FROM movies)")
@@ -1264,7 +1292,7 @@ interface MovieDao : LikeThisPicks {
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies
-        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%'
+        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%' ESCAPE '\'
         ORDER BY id LIMIT :pageSize
         """,
     )
@@ -1318,7 +1346,7 @@ interface MovieDao : LikeThisPicks {
      */
     @Transaction
     suspend fun upsertAll(movies: List<Movie>) {
-        val rows = lastOfEach(movies) { it.sourceId to it.streamId }
+        val rows = lastOfEach(movies) { it.sourceId to it.streamId }.map { it.withSearchName() }
         val before = credited(rows.map { it.id }.filter { it > 0 }).associateBy { it.id }
         val saved = updateOrInsert(
             rows,
@@ -1470,8 +1498,9 @@ interface SeriesDao : LikeThisPicks {
     )
     fun observeCovers(sourceId: Long, categoryId: String): Flow<List<CoverRow>>
 
-    @Query("SELECT * FROM series WHERE name LIKE '%' || :query || '%' ORDER BY name LIMIT :limit")
-    fun search(query: String, limit: Int = 200): Flow<List<Series>>
+    /** Series whose [Series.searchName] holds [pattern], a [SearchForm.likePatternOf]. */
+    @Query("SELECT * FROM series WHERE searchName LIKE '%' || :pattern || '%' ESCAPE '\\' ORDER BY name LIMIT :limit")
+    fun search(pattern: String, limit: Int = 200): Flow<List<Series>>
 
     /** Whether any show is stored, from any provider. */
     @Query("SELECT EXISTS(SELECT 1 FROM series)")
@@ -1515,7 +1544,7 @@ interface SeriesDao : LikeThisPicks {
     @Query(
         """
         SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series
-        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%'
+        WHERE id > :after AND id != :excludeId AND genre LIKE '%' || :genre || '%' ESCAPE '\'
         ORDER BY id LIMIT :pageSize
         """,
     )
@@ -1582,7 +1611,7 @@ interface SeriesDao : LikeThisPicks {
     /** Saves these series, rewriting the [SeriesCredit]s of those whose cast changed. See [MovieDao.upsertAll]. */
     @Transaction
     suspend fun upsertAll(items: List<Series>) {
-        val rows = lastOfEach(items) { it.sourceId to it.seriesId }
+        val rows = lastOfEach(items) { it.sourceId to it.seriesId }.map { it.withSearchName() }
         val before = credited(rows.map { it.id }.filter { it > 0 }).associateBy { it.id }
         val saved = updateOrInsert(
             rows,

@@ -33,6 +33,7 @@ import app.opentv.data.model.personKey
 import app.opentv.data.parser.ChannelNameNormalizer
 import app.opentv.data.parser.GuideAddresses
 import app.opentv.data.parser.M3uParser
+import app.opentv.data.parser.SearchForm
 import app.opentv.data.parser.VodTitleCleaner
 import app.opentv.data.remote.StalkerApi
 import app.opentv.data.remote.TmdbClient
@@ -264,13 +265,16 @@ class CatalogRepository(
     fun observeEpisodes(sourceId: Long, seriesId: String): Flow<List<Episode>> =
         episodeDao.observeForSeries(sourceId, seriesId)
 
-    fun searchChannels(query: String): Flow<List<Channel>> = channelDao.search(query)
+    // Each folds the viewer's words as the stored names were folded (SearchForm), so accents, case
+    // and curly quotes don't decide what's found, and a % or _ typed means itself.
+    fun searchChannels(query: String): Flow<List<Channel>> = channelDao.search(SearchForm.likePatternOf(query))
 
-    fun searchChannelsIncludingHidden(query: String): Flow<List<Channel>> = channelDao.searchIncludingHidden(query)
+    fun searchChannelsIncludingHidden(query: String): Flow<List<Channel>> =
+        channelDao.searchIncludingHidden(SearchForm.likePatternOf(query))
 
-    fun searchMovies(query: String): Flow<List<Movie>> = movieDao.search(query)
+    fun searchMovies(query: String): Flow<List<Movie>> = movieDao.search(SearchForm.likePatternOf(query))
 
-    fun searchSeries(query: String): Flow<List<Series>> = seriesDao.search(query)
+    fun searchSeries(query: String): Flow<List<Series>> = seriesDao.search(SearchForm.likePatternOf(query))
 
     suspend fun channel(id: Long): Channel? = channelDao.byId(id)
 
@@ -1012,7 +1016,14 @@ class CatalogRepository(
                 channelDao.inTransaction {
                     channelDao.setCleaned(
                         diff.map { (c, _) ->
-                            ChannelCleaned(c.id, c.displayName, c.groupKey, c.qualityLabel, c.qualityRank)
+                            ChannelCleaned(
+                                c.id,
+                                c.displayName,
+                                c.groupKey,
+                                c.qualityLabel,
+                                c.qualityRank,
+                                searchName = SearchForm.ofChannel(c.name, c.displayName),
+                            )
                         },
                     )
                     // Separator rows are hidden as they're found. Never un-hides: that's the viewer's.

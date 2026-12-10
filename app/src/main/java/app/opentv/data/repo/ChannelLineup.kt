@@ -13,6 +13,7 @@ import app.opentv.data.model.Channel
 import app.opentv.data.model.Source
 import app.opentv.data.model.StreamKind
 import app.opentv.data.parser.ChannelNameNormalizer
+import app.opentv.data.parser.SearchForm
 import app.opentv.player.DecoderList
 import app.opentv.player.playsQualityRanked
 import kotlinx.coroutines.CoroutineScope
@@ -503,8 +504,8 @@ private fun rowsIn(scope: LineupScope, channelDao: ChannelDao, categories: Flow<
         is LineupScope.All -> error("All is listed from the catalogue's rows: see ChannelLineup.channels")
         // Folded from their names' rows instead: see ChannelLineup.channels.
         is LineupScope.Favourites -> flowOf(emptyList())
-        is LineupScope.Search -> channelDao.search(scope.query)
-        is LineupScope.ManageSearch -> channelDao.searchIncludingHidden(scope.query)
+        is LineupScope.Search -> channelDao.search(SearchForm.likePatternOf(scope.query))
+        is LineupScope.ManageSearch -> channelDao.searchIncludingHidden(SearchForm.likePatternOf(scope.query))
         is LineupScope.Group -> categories.rowsInGroup(scope.key, scope.sourceId, channelDao::observeInCategories)
         is LineupScope.ManageGroup -> categories.rowsInGroup(scope.key, scope.sourceId) { ids ->
             channelDao.observeInCategoriesIncludingHidden(scope.sourceId, ids)
