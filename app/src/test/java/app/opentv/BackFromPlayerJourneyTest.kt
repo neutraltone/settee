@@ -13,6 +13,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,6 +23,7 @@ import app.opentv.core.JourneyTimer.Journey
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.ui.VodViewModel
+import app.opentv.ui.vod.LOADING_DETAIL_TAG
 import app.opentv.ui.vod.MovieDetailScreen
 import app.opentv.ui.vod.SeriesDetailScreen
 import com.google.common.truth.Truth.assertThat
@@ -60,6 +63,7 @@ class BackFromPlayerJourneyTest {
     private val graph = testGraph.graph
     private lateinit var nav: NavHostController
     private lateinit var scope: CoroutineScope
+    private val viewModel by lazy { testGraph.viewModel { VodViewModel(testGraph.app, graph) } }
 
     private val film = Movie(
         id = 7,
@@ -103,7 +107,6 @@ class BackFromPlayerJourneyTest {
             {"episodes": {"1": [{"id": "1-1", "episode_num": 1, "title": "Episode 1"},
                                 {"id": "1-2", "episode_num": 2, "title": "Episode 2"}]}}
         """.trimIndent()
-        val viewModel = testGraph.viewModel { VodViewModel(testGraph.app, graph) }
         compose.setTvContent {
             nav = rememberNavController()
             scope = rememberCoroutineScope()
@@ -184,6 +187,29 @@ class BackFromPlayerJourneyTest {
 
         assertThat(finished).containsExactly(Journey.BACK_FROM_PLAYER)
         compose.runOnIdle { assertThat(nav.currentDestination?.route).isEqualTo(Routes.SERIES_DETAIL) }
+    }
+
+    @Test
+    fun `Back to a new series page draws the series' Hero at once, and the journey ends when its buttons come`() {
+        setApp()
+        go(PLAYER)
+        // As the player leaving for Details hands over the episode's series.
+        viewModel.handover.put(show)
+        testGraph.hold()
+        try {
+            pressBack(Routes.seriesDetail(show.id))
+            compose.waitForIdle()
+
+            compose.onNodeWithText(show.name).assertExists()
+            compose.onNodeWithTag(LOADING_DETAIL_TAG).assertDoesNotExist()
+            // The Hero isn't Details drawing their content: the journey runs on until the buttons do.
+            assertThat(finished).isEmpty()
+        } finally {
+            testGraph.release()
+        }
+        waitForButton("Play S1 E1")
+
+        assertThat(finished).containsExactly(Journey.BACK_FROM_PLAYER)
     }
 
     @Test

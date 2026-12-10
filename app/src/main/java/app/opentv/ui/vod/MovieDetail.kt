@@ -103,7 +103,9 @@ fun MovieDetailScreen(
     // Null until the Profile's Favourites have loaded, which the page waits for too, so the star doesn't change.
     val favourites = viewModel.favouriteMovies.collectAsState().value
     if (m == null || favourites == null || !page.ready) {
-        LoadingDetail()
+        // A film handed over by its opener draws its Hero at once (#766); one opened by id waits as before.
+        val hero = m ?: page.handedOver
+        if (page.handedOver != null && hero != null) MovieDetailWaiting(hero) else LoadingDetail()
         return
     }
     TitlePageDrawn()
@@ -232,6 +234,29 @@ internal fun MovieDetailContent(
     MoviePromptPanels(prompts, versions, onChooseVersion, playOrAsk, play)
 
     if (findAddonStreams != null) AddonStreamPicker(picker, findAddonStreams) { onPlayAddonStream(it.stream) }
+}
+
+/**
+ * Movie Details while their buttons wait, for a film whose opener handed it over ([MoviePage.handedOver]):
+ * the Hero laid out as [MovieDetailContent] lays it out, with the buttons' space held blank and More like
+ * this as its placeholder row, so the Hero is already where it stays. Nothing here takes the Highlight.
+ */
+@Composable
+private fun MovieDetailWaiting(movie: Movie) {
+    ScreenFrame(backdrop = { HeroBackdrop(movie.backdropUrl, movie.posterUrl) }) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val heroHeight = maxHeight - ROW_PEEK
+            Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxWidth().height(heroHeight), verticalArrangement = Arrangement.Bottom) {
+                    MovieHero(movie, status = null)
+                    Spacer(Modifier.height(18.dp))
+                    HeldButtonRow()
+                }
+                Spacer(Modifier.height(SetteeSpace.RowGap))
+                SkeletonShelf(stringResource(R.string.vod_more_like_this))
+            }
+        }
+    }
 }
 
 /** Which of a film's page's questions is open over it. */

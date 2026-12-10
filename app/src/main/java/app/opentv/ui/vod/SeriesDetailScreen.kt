@@ -5,16 +5,29 @@
  */
 package app.opentv.ui.vod
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.opentv.R
 import app.opentv.TitlePageDrawn
 import app.opentv.core.ReportedSource
 import app.opentv.data.model.Series
+import app.opentv.data.parser.displayTitle
+import app.opentv.data.repo.CoverStatus
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.ShowEpisodes
 import app.opentv.ui.VodViewModel
+import app.opentv.ui.design.ScreenFrame
+import app.opentv.ui.design.SetteeType
+import app.opentv.ui.design.Text
 
 /**
  * A show's page. Episodes are fetched when it opens rather than during catalogue sync: pulling every
@@ -39,7 +52,7 @@ fun SeriesDetailScreen(
     if (page.gone) {
         GoneDetail(onBack)
     } else if (s == null) {
-        LoadingDetail()
+        Waiting(page, page.handedOver)
     } else {
         val source = ReportedSource.of(sources.find { it.id == s.sourceId }?.kind)
         // Try again opens the show once more, which asks every Version's panel again.
@@ -64,7 +77,7 @@ private fun ShowPage(
     val favourites = viewModel.favouriteSeries.collectAsState().value
     val hasAddons by viewModel.hasAddons.collectAsState()
     if (favourites == null || !page.ready) {
-        LoadingDetail()
+        Waiting(page, series)
         return
     }
     TitlePageDrawn()
@@ -89,4 +102,49 @@ private fun ShowPage(
         onPlayAddonStream = { episode, stream -> stream.keyFor(MediaKey.Episode(episode.id))?.let(onPlayEpisode) },
         keptFromAddons = show.addons,
     )
+}
+
+/**
+ * Series Details before their buttons are known: the Hero of [series] when whatever opened them handed the
+ * show over (#766), else only the background, as a show opened by id has always waited.
+ */
+@Composable
+private fun Waiting(page: SeriesPage, series: Series?) {
+    if (page.handedOver != null && series != null) SeriesDetailWaiting(series) else LoadingDetail()
+}
+
+/**
+ * Series Details while their buttons wait, for a show whose opener handed it over ([SeriesPage.handedOver]):
+ * the title and Hero laid out as [SeriesDetailContent] lays them out, with the buttons' space held blank and
+ * nothing below until the stored episodes are read. Nothing here takes the Highlight.
+ */
+@Composable
+internal fun SeriesDetailWaiting(series: Series) {
+    ScreenFrame(backdrop = { HeroBackdrop(series.backdropUrl, series.posterUrl, HeroFade.AboveRows) }) {
+        Column(Modifier.fillMaxWidth()) {
+            Text(series.displayTitle, style = SetteeType.Hero, maxLines = 2)
+            // No season count yet: the seasons come with the stored episodes.
+            ShowHeroText(series, seasonCount = 0, status = null)
+            HeldButtonRow()
+        }
+    }
+}
+
+/** The Hero's meta line and synopsis under the title, and the gap down to the buttons. */
+@Composable
+internal fun ShowHeroText(series: Series, seasonCount: Int, status: CoverStatus?) {
+    Spacer(Modifier.height(8.dp))
+    HeroMetaLine(
+        heroMeta(
+            firstGenre(series.genre),
+            seasonCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vod_season_count, it, it) },
+            series.year?.toString(),
+            heroStatusText(status),
+        ),
+    )
+    series.plot?.takeIf { it.isNotBlank() }?.let {
+        Spacer(Modifier.height(10.dp))
+        Text(it, style = SetteeType.Synopsis, maxLines = 3, modifier = Modifier.fillMaxWidth(SHOW_SYNOPSIS_WIDTH))
+    }
+    Spacer(Modifier.height(18.dp))
 }

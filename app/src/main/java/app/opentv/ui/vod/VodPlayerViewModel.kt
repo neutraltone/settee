@@ -12,6 +12,8 @@ import androidx.lifecycle.viewModelScope
 import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Episode
 import app.opentv.data.model.EpisodeTimings
+import app.opentv.data.model.Movie
+import app.opentv.data.model.Series
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.VodQualities
 import app.opentv.data.repo.WatchStatus
@@ -239,6 +241,27 @@ class VodPlayerViewModel(
         }
     }
 
+    // The film, or the episode's series, of what's playing; null until read, and for what has no Details.
+    private var playingTitle: Any? = null
+
+    /**
+     * Hands what's playing (the film, or the episode's series) to [handover], for the Details that Back
+     * opens to draw its Hero on the first frame (#766). Nothing, before it's read or for what has no Details.
+     */
+    fun handOverTitle(handover: TitleHandover) {
+        when (val title = playingTitle) {
+            is Movie -> handover.put(title)
+            is Series -> handover.put(title)
+        }
+    }
+
+    /** [key]'s film, or the series of [episode], the episode it plays. */
+    private suspend fun titleOf(key: MediaKey, episode: Episode?): Any? =
+        when (val title = (key as? MediaKey.AddonStream)?.title ?: key) {
+            is MediaKey.Movie -> graph.catalogRepository.movie(title.movieId)
+            else -> episode?.let { graph.catalogRepository.seriesOf(it) }
+        }
+
     /** Polled while the screen shows: moves on when the countdown says so. */
     suspend fun poll() {
         // Nothing plays while a stream is being picked, and what the last one left mustn't move on or close.
@@ -356,6 +379,8 @@ class VodPlayerViewModel(
         _qualityChoices.value = graph.vodQualities.choicesFor(key)
         _canMarkWatched.value = graph.canMarkWatched(key)
         val episode = key.episode?.let { graph.catalogRepository.episode(it.episodeId) }
+        // Read once playback has started, so Back can hand Details the title with no read of its own (#766).
+        playingTitle = titleOf(key, episode)
         val (before, after) = graph.viewerLibrary.nextEpisodes.around(episode)
         previous = before
         timings.lookUp(viewModelScope, episode, stillPlaying = { _current.value == key }) { countdown.cue = it }

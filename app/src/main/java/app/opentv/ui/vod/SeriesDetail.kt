@@ -49,7 +49,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -276,21 +275,7 @@ private fun ShowHero(
     val status = hero.status
     val favourite = hero.favourite
     val cantPlay = hero.cantPlay
-    Spacer(Modifier.height(8.dp))
-    val seasonCount = shown.all.count { it.number > 0 }
-    HeroMetaLine(
-        heroMeta(
-            firstGenre(series.genre),
-            seasonCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vod_season_count, it, it) },
-            series.year?.toString(),
-            heroStatusText(status),
-        ),
-    )
-    series.plot?.takeIf { it.isNotBlank() }?.let {
-        Spacer(Modifier.height(10.dp))
-        Text(it, style = SetteeType.Synopsis, maxLines = 3, modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH))
-    }
-    Spacer(Modifier.height(18.dp))
+    ShowHeroText(series, shown.all.count { it.number > 0 }, status)
     val action = shown.mainAction
     val main = action?.let { mainActionLabel(it) }
         ?: stringResource(R.string.vod_play).takeIf { hero.awaitingEpisodes }
@@ -456,7 +441,7 @@ private fun NoEpisodes(nav: ShowPageNav, fetch: EpisodeFetch) {
         failure.sentence,
         report?.detail ?: failure.detailLine,
         textAlign = TextAlign.Start,
-        modifier = Modifier.fillMaxWidth(SYNOPSIS_WIDTH),
+        modifier = Modifier.fillMaxWidth(SHOW_SYNOPSIS_WIDTH),
         help = { HelpButton(failure) },
         actions = buttons,
     )
@@ -875,5 +860,5 @@ private val EPISODE_GAP = 6.dp
 
 /** An episode row's height, its thumbnail and padding, for the skeleton's blank rows (EpisodeRow). */
 private val EPISODE_ROW_HEIGHT = 88.dp
-private const val SYNOPSIS_WIDTH = 0.6f
+internal const val SHOW_SYNOPSIS_WIDTH = 0.6f
 private val BUTTON_GAP = 12.dp

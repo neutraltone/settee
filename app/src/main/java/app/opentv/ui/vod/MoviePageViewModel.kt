@@ -35,7 +35,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Everything Movie Details draw, as one value. [ready] is the first showing's gate: until it passes the
- * page shows [LoadingDetail], and once it has it stays passed, so the page then only updates in place.
+ * page shows [LoadingDetail], or the Hero of [handedOver] when whatever opened it handed one over (#766),
+ * and once it has it stays passed, so the page then only updates in place.
  */
 data class MoviePage(
     val movie: Movie? = null,
@@ -47,6 +48,8 @@ data class MoviePage(
     /** More like this; null while it's being picked. */
     val similar: List<Movie>? = null,
     val ready: Boolean = false,
+    /** The film as whatever opened the page had it ([TitleHandover]), to draw the Hero from until [movie] is read. */
+    val handedOver: Movie? = null,
 )
 
 /**
@@ -57,7 +60,9 @@ data class MoviePage(
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MoviePageViewModel(private val vod: VodViewModel, private val movieId: Long) : ViewModel() {
-    private val opened = MutableStateFlow(MoviePage())
+    // Taken once, as the entry is made: the Hero draws from it on the first frame, before any read is back.
+    private val first = MoviePage(handedOver = vod.handover.movie(movieId))
+    private val opened = MutableStateFlow(first)
     private val similar = MutableStateFlow<List<Movie>?>(null)
 
     // Bumped after a choice or a mark, which change what's stored without changing the film's status.
@@ -140,7 +145,7 @@ class MoviePageViewModel(private val vod: VodViewModel, private val movieId: Lon
             )
         }
     }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), MoviePage())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), first)
 
     private data class StoredRead(val resumes: Boolean, val versions: PageVersions, val status: CoverStatus?)
 

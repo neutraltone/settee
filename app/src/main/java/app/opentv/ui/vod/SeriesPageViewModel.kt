@@ -39,7 +39,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Everything Series Details draws, as one value. [ready] is the first showing's gate: until it passes the
- * page shows [LoadingDetail], and once it has it stays passed, so the page then only updates in place.
+ * page shows [LoadingDetail], or the Hero of [handedOver] when whatever opened it handed one over (#766),
+ * and once it has it stays passed, so the page then only updates in place.
  */
 data class SeriesPage(
     val series: Series? = null,
@@ -63,6 +64,8 @@ data class SeriesPage(
     /** More like this; null while it's being picked. */
     val suggestions: List<TitleCover>? = null,
     val ready: Boolean = false,
+    /** The show as whatever opened the page had it ([TitleHandover]), to draw the Hero from until [series] is read. */
+    val handedOver: Series? = null,
 )
 
 /**
@@ -76,7 +79,9 @@ data class SeriesPage(
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: Long) : ViewModel() {
-    private val opened = MutableStateFlow(SeriesPage())
+    // Taken once, as the entry is made: the Hero draws from it on the first frame, before any read is back.
+    private val first = SeriesPage(handedOver = vod.handover.series(seriesId))
+    private val opened = MutableStateFlow(first)
     private val suggestions = MutableStateFlow<List<TitleCover>?>(null)
     private val versionsChosen = MutableStateFlow(0)
     private var opening: Job? = null
@@ -180,7 +185,7 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
             ready = shown,
         )
     }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), SeriesPage())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), first)
 
     /**
      * Whether Series Details' buttons are all known from stored data, so they're there when Details show

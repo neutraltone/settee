@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -21,15 +23,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.opentv.R
 import app.opentv.data.repo.CoverStatus
 import app.opentv.ui.coverStatusText
 import app.opentv.ui.design.AerialTv
+import app.opentv.ui.design.AerialTvSize
+import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeMotion
@@ -229,6 +235,33 @@ internal fun LoadingDetail() {
 }
 
 private const val AERIAL_TV_AFTER_MILLIS = 500L
+
+/**
+ * Where Details' buttons will be, while a Hero drawn from a handed-over title waits for them (#766): blank
+ * and exactly as tall as the row, so nothing moves when the buttons take it, with the small aerial TV in it
+ * once the wait passes [AERIAL_TV_AFTER_MILLIS]. Nothing in it can take the Highlight: until the stored
+ * reads are back, the main button may yet change from Play to Resume under it.
+ */
+@Composable
+internal fun HeldButtonRow() {
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(AERIAL_TV_AFTER_MILLIS)
+        slow = true
+    }
+    Box(contentAlignment = Alignment.CenterStart) {
+        // A button that can't be seen, reached or heard sets the height, so it matches the real row at any
+        // font size, where a fixed height would drift from it.
+        PillButton(
+            label = " ",
+            onClick = {},
+            icon = Icons.Filled.PlayArrow,
+            enabled = false,
+            modifier = Modifier.alpha(0f).clearAndSetSemantics {},
+        )
+        if (slow) AerialTv(stringResource(R.string.vod_detail_loading), size = AerialTvSize.Small)
+    }
+}
 
 /** [LoadingDetail]'s, for tests that Details came back without it (#758). */
 internal const val LOADING_DETAIL_TAG = "loading_detail"

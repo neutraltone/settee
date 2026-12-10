@@ -80,6 +80,7 @@ import app.opentv.sync.SyncServer
 import app.opentv.ui.vod.AddonSearch
 import app.opentv.ui.vod.AddonSearches
 import app.opentv.ui.vod.PageVersions
+import app.opentv.ui.vod.TitleHandover
 import java.net.HttpURLConnection
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
@@ -934,6 +935,13 @@ class VodViewModel @JvmOverloads constructor(
     private val graph: ServiceLocator.Graph = ServiceLocator.get(app),
 ) : AndroidViewModel(app) {
     private val settings = graph.settings
+
+    /**
+     * The titles handed to Movie Details and Series Details by whatever opened them, so they draw their
+     * Hero on the first frame (#766). On this activity-wide view model so every opener and the player
+     * share one.
+     */
+    val handover = TitleHandover()
 
     init {
         // Asked here, off the main thread: the grid collapses its movies while composing, and listing a
