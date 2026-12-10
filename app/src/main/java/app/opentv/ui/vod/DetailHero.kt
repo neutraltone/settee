@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.data.repo.CoverStatus
@@ -218,7 +219,7 @@ internal fun LoadingDetail() {
         delay(AERIAL_TV_AFTER_MILLIS)
         slow = true
     }
-    ScreenFrame {
+    ScreenFrame(Modifier.testTag(LOADING_DETAIL_TAG)) {
         if (slow) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AerialTv(stringResource(R.string.vod_detail_loading))
@@ -228,6 +229,9 @@ internal fun LoadingDetail() {
 }
 
 private const val AERIAL_TV_AFTER_MILLIS = 500L
+
+/** [LoadingDetail]'s, for tests that Details came back without it (#758). */
+internal const val LOADING_DETAIL_TAG = "loading_detail"
 
 /** A value a page has read, which may itself be null: a page waiting on it waits for this, not for non-null. */
 internal class Loaded<T>(val value: T)
