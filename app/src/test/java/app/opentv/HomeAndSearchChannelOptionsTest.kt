@@ -127,9 +127,9 @@ class HomeAndSearchChannelOptionsTest {
     private fun SearchBody() {
         SearchContent(
             query = androidx.compose.runtime.remember { TextFieldState("bbc") },
-            channelResults = results,
-            movieResults = emptyList(),
-            seriesResults = emptyList(),
+            channelResults = app.opentv.ui.SearchAnswer("bbc", results),
+            movieResults = app.opentv.ui.SearchAnswer("bbc", emptyList()),
+            seriesResults = app.opentv.ui.SearchAnswer("bbc", emptyList()),
             onPlayChannel = { events += "play ${it.name}" },
             onPlayMovie = {},
             onOpenSeries = {},

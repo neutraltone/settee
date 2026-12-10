@@ -152,7 +152,7 @@ class RecentSearchesScreenTest {
         act { popBackStack() }
         // Before Search is back, so its first frame can't have them.
         compose.waitForIdle()
-        assertThat(vod.movieResults.value).isEmpty()
+        assertThat(vod.movieResults.value.rows).isEmpty()
         act { navigate(Routes.SEARCH) }
         compose.waitForIdle()
 
@@ -169,7 +169,7 @@ class RecentSearchesScreenTest {
         act { navigate(Routes.movieDetail(1)) }
         compose.onNodeWithText("Title").assertExists()
         // Covered, not left: the results Search comes back to are still there.
-        assertThat(vod.movieResults.value.map { it.name }).containsExactly("Zebra Crossing")
+        assertThat(vod.movieResults.value.rows.map { it.name }).containsExactly("Zebra Crossing")
 
         act { popBackStack() }
 
@@ -230,8 +230,23 @@ class RecentSearchesScreenTest {
             compose.mainClock.autoAdvance = true
             testGraph.advanceBy(SEARCH_SETTLED_MILLIS)
 
-            assertThat(vod.movieResults.value.map { it.name }).containsExactly("Zebra Crossing")
+            assertThat(vod.movieResults.value.rows.map { it.name }).containsExactly("Zebra Crossing")
         }
+
+    // The bug (#476): "Nothing matches" showed as the second letter landed, before the pause was up.
+    @Test
+    fun `Search says nothing matches only once it has searched what was typed`() = withVod { vod ->
+        showSearchInApp(vod)
+
+        device.type("qq")
+        testGraph.advanceBy(SEARCH_PAUSE_PART_MILLIS)
+
+        compose.onNodeWithText("Nothing matches", substring = true).assertDoesNotExist()
+
+        testGraph.advanceBy(SEARCH_SETTLED_MILLIS)
+
+        compose.onNodeWithText("Nothing matches “qq”", substring = true).assertExists()
+    }
 
     private lateinit var nav: NavHostController
 
@@ -342,3 +357,6 @@ class RecentSearchesScreenTest {
 
 /** Longer than Search waits for typing to stop (SEARCH_PAUSE_MILLIS). */
 private const val SEARCH_SETTLED_MILLIS = 500L
+
+// Less than the pause Search waits for typing to stop.
+private const val SEARCH_PAUSE_PART_MILLIS = 100L

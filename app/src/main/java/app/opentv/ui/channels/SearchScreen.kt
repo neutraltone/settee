@@ -63,6 +63,7 @@ import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.AddonTitle
 import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.RecentSearchesViewModel
+import app.opentv.ui.SearchAnswer
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.activityViewModelStoreOwner
 import app.opentv.ui.clockTime
@@ -72,6 +73,7 @@ import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.TextField
+import app.opentv.ui.keptUntilDecided
 import app.opentv.ui.options.LeaveScreen
 import app.opentv.ui.options.LocalConfirmLive
 import app.opentv.ui.options.OptionsSubject
@@ -155,9 +157,9 @@ private const val RESULTS_SETTLE_MILLIS = 150L
 @Composable
 internal fun SearchContent(
     query: TextFieldState,
-    channelResults: List<ChannelsViewModel.Row>,
-    movieResults: List<Movie>,
-    seriesResults: List<Series>,
+    channelResults: SearchAnswer<ChannelsViewModel.Row>,
+    movieResults: SearchAnswer<Movie>,
+    seriesResults: SearchAnswer<Series>,
     onPlayChannel: (Channel) -> Unit,
     onPlayMovie: (Movie) -> Unit,
     onOpenSeries: (Series) -> Unit,
@@ -165,14 +167,18 @@ internal fun SearchContent(
     recentSearches: List<String>? = emptyList(),
     onResultOpened: (String) -> Unit = {},
     onClearRecentSearches: () -> Unit = {},
-    addonResults: List<AddonTitle> = emptyList(),
+    // Null where Search has no Not from your provider section to wait for.
+    addonResults: SearchAnswer<AddonTitle>? = null,
     onOpenAddonTitle: (AddonTitle) -> Unit = {},
 ) {
-    val anyResults = listOf(channelResults, movieResults, seriesResults, addonResults).any { it.isNotEmpty() }
+    val typed = query.text.toString()
+    val decided = searchShows(typed, channelResults, movieResults, seriesResults, addonResults)
+    // Until every search has answered what's typed, what was there stays: "Nothing matches" on the
+    // last words' empty answers told the viewer nothing was there before Search had looked (#476).
+    val shown = keptUntilDecided(decided, initial = SearchShows.KeepTyping)
     val searchBox = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val confirmLive = LocalConfirmLive.current
-    val typed = query.text.toString()
     // A chosen Recent Search whose results haven't arrived. They take a moment (the view models
     // debounce), so the highlight waits in the box, and stays there if the viewer does anything else.
     var awaitingResultsOf by remember { mutableStateOf<String?>(null) }
@@ -184,7 +190,7 @@ internal fun SearchContent(
     // highlight out of the box.
     var returnTo by remember {
         mutableStateOf(
-            openedResult?.takeIf { itemIndexOf(it, channelResults, movieResults, seriesResults, addonResults) != null },
+            openedResult?.takeIf { key -> (decided as? SearchShows.Found)?.let { itemIndexOf(key, it) } != null },
         )
     }
 
@@ -193,11 +199,11 @@ internal fun SearchContent(
     LaunchedEffect(recentSearches?.isEmpty()) {
         if (recentSearches?.isEmpty() == true && typed.isBlank()) runCatching { searchBox.requestFocus() }
     }
-    LaunchedEffect(typed, channelResults, movieResults, seriesResults, addonResults) {
+    LaunchedEffect(typed, decided) {
         val awaited = awaitingResultsOf ?: return@LaunchedEffect
-        if (typed != awaited) {
+        if (typed != awaited || decided is SearchShows.NoMatch) {
             awaitingResultsOf = null
-        } else if (anyResults) {
+        } else if (decided is SearchShows.Found) {
             // Channels, movies and shows arrive separately: moving on the first to land could leave
             // the highlight on a movie with channels about to appear above it.
             delay(RESULTS_SETTLE_MILLIS)
@@ -235,8 +241,8 @@ internal fun SearchContent(
         Spacer(Modifier.height(20.dp))
 
         Column(Modifier.fillMaxSize()) {
-            when {
-                typed.isBlank() -> EmptySearchBox(
+            when (shown) {
+                SearchShows.EmptyBox -> EmptySearchBox(
                     recentSearches = recentSearches,
                     onChoose = { text ->
                         query.setTextAndPlaceCursorAtEnd(text)
@@ -245,13 +251,13 @@ internal fun SearchContent(
                     },
                     onClear = onClearRecentSearches,
                 )
-                typed.trim().length < 2 -> SearchHint(stringResource(R.string.common_keep_typing))
-                !anyResults -> SearchHint(stringResource(R.string.search_no_results, typed))
-                else -> SearchResults(
-                    channelResults = channelResults,
-                    movieResults = movieResults,
-                    seriesResults = seriesResults,
-                    addonResults = addonResults,
+                SearchShows.KeepTyping -> SearchHint(stringResource(R.string.common_keep_typing))
+                is SearchShows.NoMatch -> SearchHint(stringResource(R.string.search_no_results, shown.words))
+                is SearchShows.Found -> SearchResults(
+                    channelResults = shown.channels,
+                    movieResults = shown.movies,
+                    seriesResults = shown.series,
+                    addonResults = shown.addons,
                     returnTo = returnTo,
                     returnFallback = searchBox,
                     onReturned = { returnTo = null },
@@ -295,22 +301,57 @@ private val Movie.resultKey get() = "m$id"
 private val Series.resultKey get() = "s$id"
 private val AddonTitle.resultKey get() = "a$imdbId"
 
+/** What Search shows under its box. */
+private sealed interface SearchShows {
+    /** The Recent Searches, or the hint where there are none. */
+    data object EmptyBox : SearchShows
+
+    data object KeepTyping : SearchShows
+
+    data class NoMatch(val words: String) : SearchShows
+
+    /** The sections that have answered: one still searching is empty here until it has. */
+    data class Found(
+        val channels: List<ChannelsViewModel.Row>,
+        val movies: List<Movie>,
+        val series: List<Series>,
+        val addons: List<AddonTitle>,
+    ) : SearchShows
+}
+
+/**
+ * What Search shows for [typed], or null while no section has found anything for it and some
+ * haven't answered yet: the screen then keeps what it showed before.
+ */
+private fun searchShows(
+    typed: String,
+    channels: SearchAnswer<ChannelsViewModel.Row>,
+    movies: SearchAnswer<Movie>,
+    series: SearchAnswer<Series>,
+    addons: SearchAnswer<AddonTitle>?,
+): SearchShows? {
+    val sections = listOfNotNull(channels, movies, series, addons)
+    fun <T> SearchAnswer<T>?.found(): List<T> = this?.takeIf { it.answers(typed) }?.rows.orEmpty()
+    return when {
+        typed.isBlank() -> SearchShows.EmptyBox
+        typed.trim().length < 2 -> SearchShows.KeepTyping
+        sections.any { it.answers(typed) && it.rows.isNotEmpty() } ->
+            SearchShows.Found(channels.found(), movies.found(), series.found(), addons.found())
+        sections.all { it.answers(typed) } -> SearchShows.NoMatch(typed.trim())
+        else -> null
+    }
+}
+
 /**
  * Where the result keyed [key] stands in [SearchResults]' list, headers counted; null if it isn't
  * there. Kept in step with that list's sections, each a header and then its rows.
  */
-private fun itemIndexOf(
-    key: String,
-    channelResults: List<ChannelsViewModel.Row>,
-    movieResults: List<Movie>,
-    seriesResults: List<Series>,
-    addonResults: List<AddonTitle>,
-): Int? {
+private fun itemIndexOf(key: String, found: SearchShows.Found): Int? {
     val sections = listOf(
-        channelResults.map { it.resultKey },
-        movieResults.map { it.resultKey },
-        seriesResults.map { it.resultKey },
-        addonResults.map { it.resultKey },
+        found.channels.map { it.resultKey },
+        found.movies.map { it.resultKey },
+        found.series.map { it.resultKey },
+        found.addons.map { it.resultKey },
     )
     var start = 0
     for (section in sections) {
@@ -347,8 +388,11 @@ private fun SearchResults(
     val highlight = rememberRowHighlight(channelResults, listState, itemIndex = { 1 + it }) { it.key }
     val returnRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
-        val index = returnTo?.let { itemIndexOf(it, channelResults, movieResults, seriesResults, addonResults) }
-            ?: return@LaunchedEffect
+        val index =
+            returnTo?.let {
+                itemIndexOf(it, SearchShows.Found(channelResults, movieResults, seriesResults, addonResults))
+            }
+                ?: return@LaunchedEffect
         // A frame for the list to be laid out where its saved scroll left it.
         withFrameNanos {}
         if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {

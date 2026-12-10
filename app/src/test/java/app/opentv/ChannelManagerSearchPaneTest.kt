@@ -9,14 +9,19 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import app.opentv.data.model.Channel
 import app.opentv.data.repo.LineupChannel
 import app.opentv.ui.ChannelsViewModel
+import app.opentv.ui.SearchAnswer
 import app.opentv.ui.channels.ChannelManagerSearchPane
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -44,12 +49,15 @@ class ChannelManagerSearchPaneTest {
     private lateinit var view: View
     private val device = DeviceKeyboard(compose) { view }
 
+    /** What the search has answered; null answers whatever is typed, at once. */
+    private var answer by mutableStateOf<SearchAnswer<ChannelsViewModel.Row>?>(null)
+
     private fun show(results: List<ChannelsViewModel.Row> = emptyList()) {
         compose.setTvContent {
             view = LocalView.current
             ChannelManagerSearchPane(
                 query = query,
-                results = results,
+                results = answer ?: SearchAnswer(query.text.trim().toString(), results),
                 onToggle = {},
                 onOptions = {},
                 onExitLeft = {
@@ -115,6 +123,44 @@ class ChannelManagerSearchPaneTest {
         assertThat(device.highlighted()).isTrue()
     }
 
+    @Test
+    fun `"No channels match" waits until the search has answered what's typed`() {
+        query.setTextAndPlaceCursorAtEnd("b")
+        answer = SearchAnswer("b", emptyList())
+        show()
+
+        query.setTextAndPlaceCursorAtEnd("bb")
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Keep typing…").assertExists()
+        compose.onNodeWithText(NO_MATCH, substring = true).assertDoesNotExist()
+
+        answer = SearchAnswer("bb", emptyList())
+        compose.waitForIdle()
+
+        compose.onNodeWithText("No channels match “bb”", substring = true).assertExists()
+        captureScreen("channel_manager_search_no_match")
+    }
+
+    @Test
+    fun `the last matches stay while the next letter is searched`() {
+        query.setTextAndPlaceCursorAtEnd("news")
+        answer = SearchAnswer("news", listOf(channelRow("Sky News")))
+        show()
+
+        query.setTextAndPlaceCursorAtEnd("newsx")
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Sky News", substring = true).assertExists()
+        compose.onNodeWithText(NO_MATCH, substring = true).assertDoesNotExist()
+
+        answer = SearchAnswer("newsx", emptyList())
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Sky News", substring = true).assertDoesNotExist()
+        compose.onNodeWithText(NO_MATCH, substring = true).assertExists()
+    }
+
     private fun channelRow(name: String): ChannelsViewModel.Row {
         val channel = Channel(
             id = name.hashCode().toLong(),
@@ -130,3 +176,5 @@ class ChannelManagerSearchPaneTest {
         return ChannelsViewModel.Row(LineupChannel(channel, listOf(channel)))
     }
 }
+
+private const val NO_MATCH = "No channels match"
