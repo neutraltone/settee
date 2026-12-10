@@ -1643,9 +1643,9 @@ class VodViewModel @JvmOverloads constructor(
     suspend fun movieById(id: Long): Movie? = graph.catalogRepository.movie(id)
 
     // ---- Detail screens -------------------------------------------------------------------------
-    // Thin wrappers over the repository's detail feeds. The screens drive them from `produceState`
-    // keyed on the id, so each detail instance owns its own state and a "More like this" hop to
-    // another title loads cleanly without two screens fighting over one shared StateFlow.
+    // Thin wrappers over the repository's detail feeds. Each page's own view model (SeriesPageViewModel,
+    // MoviePageViewModel), owned by its back stack entry, drives them (#758), so a "More like this" hop
+    // to another title loads cleanly without two pages fighting over one shared StateFlow.
 
     /**
      * A film opened on Movie Details: its stored row at once, then again as the provider and TMDB fill it

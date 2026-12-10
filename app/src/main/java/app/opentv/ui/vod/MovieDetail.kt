@@ -48,7 +48,6 @@ import app.opentv.data.model.StremioStream
 import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.CoverStatus
 import app.opentv.data.repo.MediaKey
-import app.opentv.data.repo.Opened
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
@@ -67,8 +66,6 @@ import app.opentv.ui.design.rememberShelfMemory
 import app.opentv.ui.design.shelfCard
 import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.openOptionsOn
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -89,86 +86,42 @@ fun MovieDetailScreen(
     onOpenPerson: (String) -> Unit,
     onBack: () -> Unit,
     viewModel: VodViewModel = viewModel(),
+    pageViewModel: MoviePageViewModel = moviePageViewModel(movieId, viewModel),
 ) {
-    var movie by remember(movieId) { mutableStateOf<Movie?>(null) }
-    var gone by remember(movieId) { mutableStateOf(false) }
-    var similar by remember(movieId) { mutableStateOf<List<Movie>?>(null) }
-    var resumes by remember(movieId) { mutableStateOf(false) }
-    var versions by remember(movieId) { mutableStateOf(PageVersions()) }
+    // Drawn from the stored row at once, with the provider and TMDB filling in behind (#757), and kept
+    // while a player covers the page (#758).
+    val page by pageViewModel.page.collectAsState()
     val hasAddons by viewModel.hasAddons.collectAsState()
-    val scope = rememberCoroutineScope()
 
-    // Movie Details draw from the stored row at once, and the provider and TMDB fill in behind them (#757).
-    // The first showing waits only for what the buttons depend on that's stored, read side by side, so
-    // they're all there when it shows rather than arriving one by one: Resume replacing Play.
-    LaunchedEffect(movieId) {
-        viewModel.openMovie(movieId).collect { opened ->
-            if (opened !is Opened.Found) {
-                gone = true
-                return@collect
-            }
-            val loaded = opened.title
-            if (movie == null) {
-                coroutineScope {
-                    val resuming = async { viewModel.resumesPartway(loaded) }
-                    val versionsOf = async { viewModel.pageVersions(MediaKey.Movie(loaded.id)) }
-                    resumes = resuming.await()
-                    versions = versionsOf.await()
-                }
-            } else {
-                // A bare film that gains a TMDB id may join other Versions (ADR 0007): the Quality pill,
-                // after Play, may appear or change late. Nothing else in the row does.
-                versions = viewModel.pageVersions(MediaKey.Movie(loaded.id))
-            }
-            movie = loaded
-        }
-    }
-    // Apart from the film's own load, so the Hero never waits on the row; once per visit, so it doesn't
-    // change under the viewer when TMDB's recommendations arrive: they're used next time.
-    LaunchedEffect(movie?.id) { movie?.let { similar = viewModel.moreLikeThis(it) } }
-
-    if (gone) {
+    if (page.gone) {
         GoneDetail(onBack)
         return
     }
 
-    val m = movie
-    // Waited for as well: the line it adds to the hero would push the buttons up.
-    val status = remember(movieId) { viewModel.movieStatus(movieId).loaded() }.collectAsState(initial = null).value
+    val m = page.movie
     // Null until the Profile's Favourites have loaded, which the page waits for too, so the star doesn't change.
     val favourites = viewModel.favouriteMovies.collectAsState().value
-    if (m == null || favourites == null || status == null) {
+    if (m == null || favourites == null || !page.ready) {
         LoadingDetail()
         return
     }
 
     MovieDetailContent(
         movie = m,
-        resumes = resumes,
-        status = status.value,
+        resumes = page.resumes,
+        status = page.status,
         favourite = viewModel.isFavourite(m, favourites),
         findAddonStreams = if (hasAddons) ({ viewModel.addonStreams(m) }) else null,
-        similar = similar,
+        similar = page.similar,
         onOpenMovie = onOpenMovie,
         onOpenPerson = onOpenPerson,
         onPlay = { onPlay(m) },
         onPlayFromStart = { onPlayFromStart(m) },
         onPlayAddonStream = { stream -> stream.keyFor(MediaKey.Movie(m.id))?.let(onPlayAddonStream) },
         onSetFavourite = { viewModel.setMovieFavourite(m, it) },
-        onSetWatched = { watched ->
-            scope.launch {
-                viewModel.markMovie(m, watched).join()
-                resumes = viewModel.resumesPartway(m)
-            }
-        },
-        versions = versions,
-        onChooseVersion = { chosen ->
-            scope.launch {
-                viewModel.chooseVersion(chosen)
-                versions = viewModel.pageVersions(MediaKey.Movie(m.id))
-                resumes = viewModel.resumesPartway(m)
-            }
-        },
+        onSetWatched = pageViewModel::setWatched,
+        versions = page.versions,
+        onChooseVersion = pageViewModel::chooseVersion,
     )
 }
 

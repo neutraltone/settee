@@ -76,6 +76,7 @@ import app.opentv.ui.vod.MovieDetailScreen
 import app.opentv.ui.vod.PersonScreen
 import app.opentv.ui.vod.SeriesDetailScreen
 import app.opentv.ui.vod.VodPlayerScreen
+import app.opentv.ui.vod.moviePageViewModel
 import app.opentv.ui.vod.providersCarry
 import app.opentv.ui.vod.rememberCoverBadges
 import app.opentv.ui.vod.seriesPageViewModel
@@ -549,6 +550,8 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                             MovieDetailScreen(
                                 movieId = movieId,
                                 viewModel = vodViewModel,
+                                // Owned by this entry, so the page is kept while a player covers it (#758).
+                                pageViewModel = moviePageViewModel(movieId, vodViewModel),
                                 onPlay = { movie ->
                                     navController.navigate(Routes.vodPlayer(MediaKey.Movie(movie.id)))
                                 },
