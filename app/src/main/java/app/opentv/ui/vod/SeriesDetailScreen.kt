@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.opentv.TitlePageDrawn
 import app.opentv.core.ReportedSource
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Series
@@ -140,6 +141,7 @@ private fun ShowPage(
         LoadingDetail()
         return
     }
+    TitlePageDrawn()
 
     SeriesDetailContent(
         series = series,

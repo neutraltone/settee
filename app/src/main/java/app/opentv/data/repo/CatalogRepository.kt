@@ -846,6 +846,9 @@ class CatalogRepository(
         .onFailure { Log.w(TAG, "A movie or show list failed", it) }
         .exceptionOrNull()
 
+    /** Whether [fillGenresInBackground]'s film-details pass is running for any provider. */
+    val fillingDetails: Boolean get() = sourcesGettingGenres.isNotEmpty()
+
     /** [fillGenresInBackground] for every provider that has films: Xtream's. */
     suspend fun fillEveryProvidersGenres() =
         enabledSources().filter { it.kind.carriesMoviesAndShows }.forEach(::fillGenresInBackground)

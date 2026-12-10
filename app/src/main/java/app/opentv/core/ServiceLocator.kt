@@ -6,6 +6,8 @@
 package app.opentv.core
 
 import android.content.Context
+import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import app.opentv.APP_PREFS
@@ -131,7 +133,8 @@ object ServiceLocator {
      * Sentry project by default (none, in a build without its DSN), or a test's own outbox.
      * [makeTorrentEngine] replaces the torrent library, so a test can play a torrent from a fake.
      * [cataloguePageSize] is how many titles For you, More like this and grouping into titles read at a
-     * time; small in a test, to see them page.
+     * time; small in a test, to see them page. [journeyFinished] hears of every journey that reaches its
+     * end, as [JourneyTimer]'s `finished` does, for a test that drives one through the app.
      */
     @Suppress("LongParameterList") // All but context are only passed by tests.
     class Graph(
@@ -147,6 +150,7 @@ object ServiceLocator {
         private val crashReportsTo: CrashReports.Destination = CrashReports.Destination(BuildConfig.SENTRY_DSN),
         private val makeTorrentEngine: (() -> TorrentEngine)? = null,
         private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
+        private val journeyFinished: ((JourneyTimer.FinishedJourney) -> Unit)? = null,
         // Last, so a test can pass it as a trailing lambda.
         openDatabase: (() -> OpenTvDatabase)? = null,
     ) {
@@ -477,7 +481,7 @@ object ServiceLocator {
          * which never sends one, a line in logcat instead.
          */
         val journeys: JourneyTimer by lazy {
-            JourneyTimer(finished = torrentStartLog()) { slow ->
+            JourneyTimer(finished = journeyFinished ?: torrentStartLog()) { slow ->
                 if (BuildConfig.DEBUG) {
                     val waited = "${slow.networkMillis} ms on the network"
                     Log.w("SlowJourney", "${slow.journey.tag} took ${slow.ownMillis} ms of Settee's own, and $waited")
@@ -485,6 +489,24 @@ object ServiceLocator {
                     crashReports.report(slow)
                 }
             }
+        }
+
+        /** Times Back from the film and episode player to its title page (#765). */
+        val backFromPlayer: BackFromPlayer by lazy {
+            BackFromPlayer(
+                journeys,
+                sinceProcessStart = { SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() },
+                busy = {
+                    val refresh = catalogueRefresh.state.value
+                    listOfNotNull(
+                        BackFromPlayer.Busy.REFRESH.takeIf {
+                            refresh.refreshing || refresh.refreshingChannels || refresh.refreshingMoviesAndShows
+                        },
+                        BackFromPlayer.Busy.GUIDE.takeIf { refresh.refreshingGuide },
+                        BackFromPlayer.Busy.DETAILS.takeIf { catalogRepository.fillingDetails },
+                    )
+                },
+            )
         }
 
         /** GitHub's latest release, for About's check and the automatic one. */
