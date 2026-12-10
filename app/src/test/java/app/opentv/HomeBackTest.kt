@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.navigation.NavHostController
@@ -21,11 +22,14 @@ import androidx.navigation.compose.rememberNavController
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
+import app.opentv.data.repo.HomeArrangement
 import app.opentv.data.repo.MediaKey
 import app.opentv.ui.HomeScreen
 import app.opentv.ui.HomeViewModel
+import app.opentv.ui.design.SKELETON_CARD
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -36,8 +40,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Back to Home draws its rows in its first frame, however long the screen over it was open, except
- * from a player, where it is built again and waits for rows that know what was just watched (#192).
+ * Back to Home draws its rows in its first frame, however long the screen over it was open. From a
+ * player it is built again, and draws the rows it last had but Continue Watching, which waits for
+ * rows that know what was just watched (#192, #762).
  * Through the real [KeptShell].
  */
 @RunWith(RobolectricTestRunner::class)
@@ -104,6 +109,10 @@ class HomeBackTest {
     // Displayed rather than present: under Settings, Home is still built (KeptShell), just not placed.
     private fun homeShown() = runCatching { compose.onNodeWithTag(HOME).assertIsDisplayed() }.isSuccess
 
+    private fun skeletons() = compose.onAllNodesWithTag(SKELETON_CARD).fetchSemanticsNodes().size
+
+    private fun superbads() = compose.onAllNodes(hasText("Superbad", substring = true)).fetchSemanticsNodes().size
+
     /** Opens [route] over Home and stays there for longer than Home once kept its rows. */
     private fun awayAt(route: String, until: String) {
         assertShown("Superbad")
@@ -131,22 +140,35 @@ class HomeBackTest {
 
         backToHomesFirstFrame()
 
-        compose.onNode(hasText("Superbad", substring = true)).assertExists()
+        assertShown("Superbad")
     }
 
     @Test
-    fun `back from a player after a long time there, Home waits for fresh rows rather than drawing old ones`() {
+    fun `back from a player after a long time there, Home draws its last rows at once but not Continue Watching`() {
+        // Recently added movies straight under Continue Watching, so both are on screen together.
+        runBlocking { graph.profileSettings.arrangeHome(HomeArrangement.USUAL.moved(from = 5, to = 1)) }
         setApp()
+        assertShown("Superbad")
+        // Long enough on Home for it to keep the rows it finished, as a viewer choosing what to watch is.
+        testGraph.advanceBy(3_000)
         awayAt(Routes.vodPlayer(MediaKey.Movie(1)), until = "Player")
-        // The fresh rows are held until Home's first frame has been checked: read quickly, they'd
-        // already be in it, and the frame couldn't show whether Home waited for them.
+        // The fresh rows are held until Home's rows have been checked: read quickly, they'd already be
+        // in, and Home couldn't show which rows came from the last ones.
         testGraph.hold()
 
         backToHomesFirstFrame()
-
-        compose.onNode(hasText("Superbad", substring = true)).assertDoesNotExist()
+        // On to Home's rows, once the quick checks that say which rows to hold places for are back: they
+        // aren't held, but take a moment on Room's threads, and until then Home draws only skeletons.
         compose.mainClock.autoAdvance = true
+        compose.waitUntil(TIMEOUT_MILLIS) { superbads() > 0 }
+
+        // Recently Added from the rows Home last finished, the catalogue's own still held; Continue
+        // Watching, which the player has probably just changed, holds its place until its fresh cards come.
+        assertThat(superbads()).isEqualTo(1)
+        assertThat(skeletons()).isGreaterThan(0)
+        captureScreen("home_back_from_player")
         testGraph.release()
+        compose.waitUntil(TIMEOUT_MILLIS) { skeletons() == 0 }
         assertShown("Superbad")
     }
 
@@ -163,10 +185,13 @@ class HomeBackTest {
         durationSeconds = null,
         containerExtension = "mkv",
         streamUrl = "https://example.com/1",
+        // So it's Recently Added as well as in Continue Watching.
+        addedMillis = 1,
     )
 
     private companion object {
         const val HOME = "home"
         const val MAX_FRAMES = 10
+        const val TIMEOUT_MILLIS = 10_000L
     }
 }

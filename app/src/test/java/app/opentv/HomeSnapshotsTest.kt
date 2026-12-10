@@ -172,4 +172,78 @@ class HomeSnapshotsTest {
         assertThat(store().read(profileId = 1)).isNull()
         assertThat(store().read(profileId = 2)).isNull()
     }
+
+    @Test
+    fun `the first Home of a run is the one saved, and says it's the first`() = runTest {
+        store().save(profileId = 1, home)
+
+        val last = store().readLast(profileId = 1)!!
+
+        assertThat(last.firstOfRun).isTrue()
+        assertThat(last.home).isEqualTo(home.copy(liveStill = true))
+    }
+
+    @Test
+    fun `every Home after the first has the last rows too, and says it isn't the first`() = runTest {
+        val snapshots = store()
+        snapshots.save(profileId = 1, home)
+        snapshots.readLast(profileId = 1)
+
+        val again = snapshots.readLast(profileId = 1)!!
+
+        assertThat(again.firstOfRun).isFalse()
+        assertThat(again.home.recentMovies).isEqualTo(home.recentMovies)
+    }
+
+    @Test
+    fun `a Home coming back has what was last saved without reading the file`() = runTest {
+        val snapshots = store()
+        snapshots.readLast(profileId = 1)
+        snapshots.save(profileId = 1, home)
+        folder.root.listFiles()!!.forEach { it.delete() }
+
+        assertThat(snapshots.readLast(profileId = 1)!!.home.recentMovies).isEqualTo(home.recentMovies)
+    }
+
+    @Test
+    fun `last rows kept in memory for more than a week aren't drawn`() = runTest {
+        val snapshots = store()
+        snapshots.save(profileId = 1, home)
+
+        now += 7L * 24 * 60 * 60 * 1000 + 1
+
+        assertThat(snapshots.readLast(profileId = 1)).isNull()
+    }
+
+    @Test
+    fun `last rows kept in memory are forgotten with their Profile, and only its`() = runTest {
+        val snapshots = store()
+        snapshots.save(profileId = 1, home)
+        snapshots.save(profileId = 2, home)
+
+        snapshots.forget(profileId = 2)
+
+        assertThat(snapshots.readLast(profileId = 2)).isNull()
+        assertThat(snapshots.readLast(profileId = 1)).isNotNull()
+    }
+
+    @Test
+    fun `forgetting every Profile's Home leaves no last rows in memory`() = runTest {
+        val snapshots = store()
+        snapshots.save(profileId = 1, home)
+        snapshots.save(profileId = 2, home)
+
+        snapshots.forgetAll()
+
+        assertThat(snapshots.readLast(profileId = 1)).isNull()
+        assertThat(snapshots.readLast(profileId = 2)).isNull()
+    }
+
+    @Test
+    fun `another Profile never comes back to one Profile's last rows`() = runTest {
+        val snapshots = store()
+        snapshots.save(profileId = 1, home)
+
+        assertThat(snapshots.readLast(profileId = 2)).isNull()
+    }
 }

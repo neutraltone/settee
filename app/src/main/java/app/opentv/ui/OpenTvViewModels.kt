@@ -2260,10 +2260,9 @@ class HomeViewModel @JvmOverloads constructor(
     /**
      * Home's rows, kept updating while Home is drawn and while a screen covers it ([app.opentv.KeepHomeLive]), so
      * Back finds current rows and draws them at once (#192). Otherwise they stop a few seconds after
-     * Home goes, and nothing is replayed: back from a player or the background, Home waits for fresh
-     * rows rather than drawing old ones, where it would highlight a card that's about to move or go
-     * (a title just finished, a Favourite just removed). Dropped as soon as the Profile changes, so
-     * Back from Profiles never draws the last Profile's rows.
+     * Home goes, and nothing is replayed: back from a player or the background, [homeOf] starts again
+     * from the rows Home last finished, all but those a player may have just changed. Dropped as soon
+     * as the Profile changes, so Back from Profiles never draws the last Profile's rows.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<HomeState?> = settings.activeProfileId
@@ -2272,9 +2271,11 @@ class HomeViewModel @JvmOverloads constructor(
 
     /**
      * [profileId]'s Home: the rows it last finished seeing, drawn in the places of rows still on their
-     * way, so a cold start shows cards at once rather than skeletons for seconds (#595). Each fresh row
-     * replaces its saved one as it comes. Once every row has come and Home has settled, it's kept for
-     * next time; never before, or the next cold start would bring back half a Home.
+     * way, so Home shows cards at once rather than skeletons for seconds, on a cold start (#595) and
+     * every time it comes back (#762, [LastHome.toDraw] says which rows). Each fresh row replaces its
+     * saved one as it comes, under the same card keys, so the Highlight stays on its title. Once every
+     * row has come and Home has settled, it's kept for next time; never before, or the next cold start
+     * would bring back half a Home.
      */
     @OptIn(FlowPreview::class)
     private fun homeOf(profileId: Long): Flow<HomeState?> = channelFlow {
@@ -2282,7 +2283,7 @@ class HomeViewModel @JvmOverloads constructor(
         send(null)
         // Drawn only with the fresh rows' quick checks, which say which rows to hold places for: a row the
         // saved Home lacks would otherwise come in a moment later and move every row below it.
-        val saved = graph.homeSnapshots.readOnStart(profileId)
+        val saved = graph.homeSnapshots.readLast(profileId)?.toDraw()
         // At most once a day, so each time Home opens costs nothing more than a look at when it last did,
         // and again each day for as long as Home's rows are kept, as on a Stick left on Home.
         launch { graph.trending.keepFresh() }
