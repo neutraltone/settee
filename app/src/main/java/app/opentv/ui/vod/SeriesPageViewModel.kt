@@ -126,9 +126,12 @@ class SeriesPageViewModel(private val vod: VodViewModel, private val seriesId: L
         }
     }
 
-    /** Try again: back to waiting at once, so the page shows the skeleton Episode List while it asks again. */
+    /**
+     * Try again: back to waiting at once, so the page shows the skeleton Episode List while it asks again,
+     * and not [SeriesPage.fetched], so the Versions are read again once this retry's fetches end (#769).
+     */
     fun tryAgain() {
-        opened.update { it.copy(noEpisodes = false, failure = null) }
+        opened.update { it.copy(noEpisodes = false, failure = null, fetched = false) }
         open()
     }
 

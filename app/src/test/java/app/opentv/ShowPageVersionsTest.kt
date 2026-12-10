@@ -15,6 +15,8 @@ import app.opentv.data.model.Series
 import app.opentv.player.DecoderSize
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.vod.SeriesDetailScreen
+import app.opentv.ui.vod.SeriesPageViewModel
+import app.opentv.ui.vod.seriesPageViewModel
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -145,6 +147,34 @@ class ShowPageVersionsTest {
             copy.release()
         }
         compose.waitForIdle()
+    }
+
+    @Test
+    fun `Try again waits for every Version's fetch again, so the Versions are read once more when it ends`() {
+        val vod = testGraph.viewModel { VodViewModel(app, graph) }
+        lateinit var page: SeriesPageViewModel
+        compose.setTvContent {
+            SeriesDetailScreen(seriesId = 7, onPlayEpisode = {}, onOpenPerson = {}, onBack = {}, viewModel = vod)
+            page = seriesPageViewModel(7, vod)
+        }
+        compose.waitUntil(WAIT_MILLIS) { page.page.value.fetched }
+
+        val copy = panel.hold("get_series_info:8")
+        try {
+            // At once, before asking again: the Versions read after a retry waits for this retry's fetches.
+            compose.runOnIdle {
+                page.tryAgain()
+                assertThat(page.page.value.fetched).isFalse()
+            }
+            compose.waitForIdle()
+            assertThat(copy.reached.count).isEqualTo(0L)
+            assertThat(page.page.value.fetched).isFalse()
+        } finally {
+            copy.release()
+        }
+        testGraph.awaitIdle()
+        compose.waitForIdle()
+        assertThat(page.page.value.fetched).isTrue()
     }
 
     private companion object {
