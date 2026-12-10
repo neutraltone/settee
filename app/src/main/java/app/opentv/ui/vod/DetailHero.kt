@@ -116,8 +116,7 @@ private class BackdropCrossing(val under: String?, initial: Float) {
 
 /**
  * How long the backdrop takes to cross-fade in over the cover standing in for it (docs/LOOK.md, Details).
- * TODO(#757): frame-time it on the Fire TV Stick by gaps between vsyncs (docs/LOOK.md, Motion and cost),
- * and record the result in LOOK.md. If any frame misses, set this to 0: the backdrop then pops in, as it
+ * Frame-timed on the Fire TV Stick and kept (docs/LOOK.md, Details). Set to 0, the backdrop pops in, as it
  * did before, and nothing else changes.
  */
 private const val BACKDROP_FADE_MILLIS = 250
