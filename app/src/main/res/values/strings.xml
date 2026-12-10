@@ -262,6 +262,10 @@
     <string name="settings_rec_background_note">Android may stop a recording when the TV sleeps or you leave Settee. Press OK to let it keep going.</string>
     <string name="settings_parental_enter_pin">Enter your PIN</string>
     <string name="settings_parental_wrong_pin">That isn\'t the PIN. Try again.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Too many wrong PINs. Try again in %d minute.</item>
+        <item quantity="other">Too many wrong PINs. Try again in %d minutes.</item>
+    </plurals>
     <string name="settings_parental_set_pin">Set a PIN</string>
     <string name="settings_parental_change_pin">Change the PIN</string>
     <string name="settings_parental_choose_pin">Choose a 4-digit PIN</string>

@@ -453,4 +453,8 @@
     <plurals name="vod_addon_sharers">
         <item quantity="other">มีคนแชร์ %1$d คน</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">PIN ไม่ถูกต้อง ลองอีกครั้ง</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="other">ใส่ PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %d นาที</item>
+    </plurals>
 </resources>
