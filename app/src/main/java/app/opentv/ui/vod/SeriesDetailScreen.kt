@@ -46,6 +46,7 @@ fun SeriesDetailScreen(
     var failure by remember(seriesId) { mutableStateOf<ViewerError?>(null) }
     var fromAddons by remember(seriesId) { mutableStateOf(false) }
     var addonSeasons by remember(seriesId) { mutableStateOf(false) }
+    var fetched by remember(seriesId) { mutableStateOf(false) }
     var gone by remember(seriesId) { mutableStateOf(false) }
     // Try again opens the show once more, which asks every Version's panel again.
     var attempt by remember(seriesId) { mutableIntStateOf(0) }
@@ -62,6 +63,7 @@ fun SeriesDetailScreen(
                     failure = it.title.failure
                     fromAddons = it.title.fromAddons
                     addonSeasons = it.title.addonSeasons
+                    fetched = it.title.fetched
                 }
             }
         }
@@ -80,18 +82,20 @@ fun SeriesDetailScreen(
             failure = null
             attempt++
         }
-        ShowPage(s, episodes, addonSeasons, onPlayEpisode, onOpenPerson, onOpenSeries, viewModel)
+        ShowPage(s, episodes, fetched, addonSeasons, onPlayEpisode, onOpenPerson, onOpenSeries, viewModel)
     }
 }
 
 /**
- * [series]' page once its row is read, with how the fetch of its episodes on opening went ([episodes]), and
- * whether the seasons its Provider lacks have been looked for since ([addonSeasons]).
+ * [series]' page once its row is read, with how the fetch of its episodes on opening went ([episodes]), whether
+ * every Version's fetch has ended ([fetched]), and whether the seasons its Provider lacks have been looked for
+ * since ([addonSeasons]).
  */
 @Composable
 private fun ShowPage(
     series: Series,
     episodes: EpisodeFetch,
+    fetched: Boolean,
     addonSeasons: Boolean,
     onPlayEpisode: (MediaKey) -> Unit,
     onOpenPerson: (String) -> Unit,
@@ -123,7 +127,9 @@ private fun ShowPage(
     val hasAddons by viewModel.hasAddons.collectAsState()
     // The whole show's Versions, as its main episode has them.
     val versionKey = (mainAction?.episode ?: show.shown.firstOrNull())?.let { MediaKey.Episode(it.id) }
-    LaunchedEffect(versionKey) { versionKey?.let { versions = it to viewModel.pageVersions(it) } }
+    // Read from what's stored, so again once opening has fetched every Version's episodes (#769): the pill
+    // fills in where it is, without the page going back to waiting.
+    LaunchedEffect(versionKey, fetched) { versionKey?.let { versions = it to viewModel.pageVersions(it) } }
 
     // Only the first showing waits: a choice or a finished episode then updates the page in place.
     var ready by remember(series.id) { mutableStateOf(false) }
