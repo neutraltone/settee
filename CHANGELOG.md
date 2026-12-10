@@ -2,6 +2,25 @@
 
 Settee is based on OpenTV 0.11.8; everything before this is in [OpenTV's changelog](https://github.com/opentvproject/opentv/blob/v0.11.8/CHANGELOG.md).
 
+## [1.10.0](https://github.com/neutraltone/settee/compare/v1.9.0...v1.10.0) (2026-12-10)
+
+
+### Features
+
+* **#739:** Home, Movies and Shows show what's trending this week ([#744](https://github.com/neutraltone/settee/issues/744)) ([49e89f6](https://github.com/neutraltone/settee/commit/49e89f65a928aca5d6019d1b25f7b48df06247b3))
+
+
+### Bug fixes
+
+* **#756:** back from a film or episode, its page is there straight away and fills in as the provider answers ([#775](https://github.com/neutraltone/settee/issues/775)) ([46e47ed](https://github.com/neutraltone/settee/commit/46e47ede577a44158af1e3b047d21356b291a2db))
+
+
+### Performance
+
+* **#506:** Shows' suggestions fill in without waiting for a big provider's films to be ranked ([#753](https://github.com/neutraltone/settee/issues/753)) ([7b79425](https://github.com/neutraltone/settee/commit/7b7942571540c92e4ded79364ed64e38dcf94575))
+* **#675:** a big provider's catalogue and guide refresh sooner on the Fire TV Stick ([#752](https://github.com/neutraltone/settee/issues/752)) ([1bcabfe](https://github.com/neutraltone/settee/commit/1bcabfeebc737497b9a057bad16b9a5a521adfb6))
+* **#754:** after a restart, Movies and Shows show their suggestions straight away ([#755](https://github.com/neutraltone/settee/issues/755)) ([c0dcdff](https://github.com/neutraltone/settee/commit/c0dcdffbac0638a0de6d37f686a116e39cf6348b))
+
 ## [1.9.0](https://github.com/neutraltone/settee/compare/v1.8.0...v1.9.0) (2026-12-06)
 
 
