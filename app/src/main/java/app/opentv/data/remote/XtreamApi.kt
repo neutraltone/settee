@@ -348,7 +348,8 @@ class XtreamApi(
     fun epgAddresses(source: Source): List<HttpUrl> {
         val listed = when (source.kind) {
             SourceKind.M3U -> GuideAddresses.split(source.epgUrl)
-            else -> listOfNotNull(source.epgUrl)
+            // Read as a custom guide's is, so one saved before that rule (#505) is still fetched.
+            else -> listOfNotNull(source.epgUrl?.let(GuideAddresses::normalise))
         }
         return listed.mapNotNull { it.toHttpUrlOrNull() }.ifEmpty { listOf(xmltvUrl(source)) }
     }
@@ -424,11 +425,18 @@ class XtreamApi(
         TIMESHIFT("timeshift"),
     }
 
-    private fun xmltvUrl(source: Source): HttpUrl = baseUrl(source).newBuilder()
-        .encodedPath("/xmltv.php")
+    private fun xmltvUrl(source: Source): HttpUrl = panelFile(source, "xmltv.php")
         .addQueryParameter("username", source.username.orEmpty())
         .addQueryParameter("password", source.password.orEmpty())
         .build()
+
+    /**
+     * [name], one of the panel's own scripts, under [source]'s address with any path it has: a panel
+     * behind a reverse proxy at `example.com/xtream` serves its login there as well as its streams
+     * (#505). Added as a segment, so a trailing slash on the address doesn't double up.
+     */
+    private fun panelFile(source: Source, name: String): HttpUrl.Builder = baseUrl(source).newBuilder()
+        .addPathSegment(name)
 
     private fun baseUrl(source: Source): HttpUrl = source.url.toHttpUrlOrNull()
         ?: throw XtreamException("Not a valid server address.", problem = Problem.BAD_ADDRESS)
@@ -473,8 +481,7 @@ class XtreamApi(
         extra: (HttpUrl.Builder) -> Unit = {},
         read: (Response) -> T,
     ): T {
-        val builder = baseUrl(source).newBuilder()
-            .encodedPath("/player_api.php")
+        val builder = panelFile(source, "player_api.php")
             .addQueryParameter("username", source.username.orEmpty())
             .addQueryParameter("password", source.password.orEmpty())
         if (action != null) builder.addQueryParameter("action", action)

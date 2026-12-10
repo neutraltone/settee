@@ -198,6 +198,23 @@ class AddSourceScreenTest {
     }
 
     @Test
+    fun `an Xtream guide address that isn't a web address is refused on the form, not passed over`() {
+        // Stored before it was checked, so the form opens with it in Advanced.
+        val id = runBlocking {
+            testGraph.graph.database.sources().insert(PANEL_SOURCE.copy(id = 0, epgUrl = "example .com/epg.xml"))
+        }
+        show(editing = id)
+
+        compose.onNodeWithText("Test connection").requestFocus()
+        device.remote(KeyEvent.KEYCODE_DPAD_CENTER)
+        compose.waitForIdle()
+
+        compose.onNodeWithText(app.getString(R.string.settings_guide_bad_address)).assertExists()
+        compose.onNodeWithText("BadGuideAddress", substring = true).assertExists()
+        captureScreen("add_source_bad_guide_address")
+    }
+
+    @Test
     fun `a test that could have failed through Settee keeps Test connection lit, with Report after Save and load`() {
         panel.replies[""] = "!503"
         show(on = panelGraph)
