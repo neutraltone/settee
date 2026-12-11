@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +45,9 @@ import androidx.compose.ui.unit.dp
  * [error] is why a save that had to be checked elsewhere was turned down: the screen stays, with what
  * was typed, so the viewer can fix it rather than type it all again.
  *
+ * [onTyped] hears the text each time it changes, after the change rather than while drawing, for a
+ * check with a cost or a record of its own that [refusal], asked on every redraw, mustn't make.
+ *
  * [beside] is another way to give the same thing, drawn to the right of the box, such as a QR code
  * for a phone.
  */
@@ -59,9 +65,12 @@ fun EntryScreen(
     allowBlank: Boolean = false,
     refusal: (String) -> String? = { null },
     error: EntryError? = null,
+    onTyped: (String) -> Unit = {},
     beside: (@Composable () -> Unit)? = null,
 ) {
     val text = rememberTextFieldState(initial)
+    val typedTo by rememberUpdatedState(onTyped)
+    LaunchedEffect(text) { snapshotFlow { text.text.toString() }.collect { typedTo(it) } }
     val box = remember { FocusRequester() }
     BackHandler(onBack = onCancel)
     LaunchedEffect(Unit) {

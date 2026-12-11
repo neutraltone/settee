@@ -12,6 +12,7 @@ import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.knownTmdbId
 import app.opentv.data.model.recommendedTmdbIds
+import app.opentv.data.parser.SearchForm
 
 /** What a title's More like this is chosen for: a film or a show, as far as choosing reads it. */
 internal data class LikeThis(
@@ -117,7 +118,9 @@ internal class MoreLikeThis(
                 forEachPage(
                     pageSize,
                     TitlePick::id,
-                    { after, size -> candidates.picksSharingGenre(genre, title.id, after, size) },
+                    { after, size ->
+                        candidates.picksSharingGenre(SearchForm.escapedForLike(genre), title.id, after, size)
+                    },
                 ) { pick ->
                     val shared = splitGenres(pick.genre).count(genres::contains)
                     if (shared > 0) offer(Candidate(pick, shared, index))

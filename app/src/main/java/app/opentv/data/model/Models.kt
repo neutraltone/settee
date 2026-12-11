@@ -11,6 +11,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import app.opentv.core.ViewerError
 import app.opentv.data.parser.ChannelNameNormalizer
+import app.opentv.data.parser.SearchForm
 import kotlinx.serialization.Serializable
 
 /**
@@ -230,7 +231,18 @@ data class Channel(
      * has 40,000 channels. A stamp comparison has no such limit.
      */
     val lastSeenMillis: Long = 0,
+    /**
+     * [name] and [displayName] as Search matches them ([SearchForm.ofChannel]). Written with them:
+     * change either, or [customName], with [withSearchForms].
+     */
+    @ColumnInfo(defaultValue = "''") val searchName: String = SearchForm.ofChannel(name, displayName),
+    /** [customName] as Search matches it, null without one. */
+    val searchCustomName: String? = customName?.let(SearchForm::of),
 ) {
+    /** This row with its search forms made from its names as they are now. */
+    fun withSearchForms(): Channel =
+        copy(searchName = SearchForm.ofChannel(name, displayName), searchCustomName = customName?.let(SearchForm::of))
+
     /** This row with [key] as its [groupKey], and [nameKey] to match. */
     fun withGroupKey(key: String): Channel = copy(groupKey = key, nameKey = ChannelNameNormalizer.nameKeyOf(key))
 
@@ -510,7 +522,12 @@ data class Movie(
      */
     @ColumnInfo(defaultValue = "0")
     val lastSeenMillis: Long = 0,
-)
+    /** [name] as Search matches it ([SearchForm]); `MovieDao.upsertAll` writes it from the name. */
+    @ColumnInfo(defaultValue = "''") val searchName: String = SearchForm.of(name),
+) {
+    /** This row with its [searchName] made from its name as it is now. */
+    fun withSearchName(): Movie = copy(searchName = SearchForm.of(name))
+}
 
 @Entity(
     tableName = "series",
@@ -552,7 +569,12 @@ data class Series(
     /** The catalogue refresh that last listed this series, as [Movie.lastSeenMillis]. */
     @ColumnInfo(defaultValue = "0")
     val lastSeenMillis: Long = 0,
-)
+    /** [name] as Search matches it, as [Movie.searchName]. */
+    @ColumnInfo(defaultValue = "''") val searchName: String = SearchForm.of(name),
+) {
+    /** This row with its [searchName] made from its name as it is now. */
+    fun withSearchName(): Series = copy(searchName = SearchForm.of(name))
+}
 
 /** The TMDB ids TMDB recommends for this film, in its order; empty when it hasn't said. */
 val Movie.recommendedTmdbIds: List<String> get() = splitRecommendations(tmdbRecommendations)

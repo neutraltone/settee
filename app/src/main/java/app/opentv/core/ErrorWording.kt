@@ -100,6 +100,7 @@ class ErrorWording(
             Problem.LOGIN_REJECTED -> R.string.error_login
             Problem.ACCOUNT_INACTIVE -> R.string.error_account_inactive
             Problem.BAD_ADDRESS -> R.string.error_bad_address
+            Problem.BAD_GUIDE_ADDRESS -> R.string.settings_guide_bad_address
             Problem.DEVICE_REFUSED -> R.string.error_device_refused
             Problem.NOT_A_PLAYLIST -> R.string.error_playlist_empty
             Problem.NOT_A_PANEL -> R.string.error_not_a_panel
