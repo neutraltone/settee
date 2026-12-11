@@ -29,6 +29,9 @@ internal fun Series.withTmdb(meta: TmdbMeta?, at: Long): Series = if (meta == nu
         year = year ?: meta.year,
         tmdbAnsweredAt = at,
         tmdbRecommendations = joinRecommendations(meta.recommendations),
+        // TMDB's latest logos, as its recommendations; the Hero's choice stands only among the same ones.
+        titleLogos = joinTitleLogos(meta.logos),
+        titleLogo = titleLogo.takeIf { titleLogos == joinTitleLogos(meta.logos) },
     )
 }
 

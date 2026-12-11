@@ -48,7 +48,16 @@ data class TmdbMeta(
     val releaseDate: Long? = null,
     /** TMDB ids of the titles TMDB recommends for this one, in its order; same kind as this title. */
     val recommendations: List<String> = emptyList(),
+    /**
+     * Up to [MAX_TITLE_LOGOS] of its Title Logos' TMDB file paths (`/abc.svg`, `/def.png`) in the language
+     * in use, in TMDB's order. Logos in other languages and those with none (often a symbol with no name in
+     * it) are left out: the Hero shows the written title rather than a name in the wrong language.
+     */
+    val logos: List<String> = emptyList(),
 )
+
+/** How many of a title's Title Logos are kept for the Hero to choose from. */
+const val MAX_TITLE_LOGOS = 3
 
 /**
  * A thin, read-only TMDB v3 client used to enrich VOD detail pages when the provider's own
@@ -77,6 +86,11 @@ class TmdbClient(
     },
     /** Hears TMDB turning down Settee's own request, for a Crash Report (ADR 0010). */
     private val reportFailure: (ServiceFailure) -> Unit = {},
+    /**
+     * The language in use, as TMDB's two-letter `iso_639_1`, read at each request: the only language whose
+     * Title Logos are asked for and kept ([TmdbMeta.logos]).
+     */
+    private val imageLanguage: () -> String = { "en" },
 ) {
 
     private val credential: Credential? = Credential.of(apiKey)
@@ -153,11 +167,13 @@ class TmdbClient(
     }
 
     private fun details(isMovie: Boolean, id: String, read: (HttpUrl, Operation) -> JsonElement?): TmdbMeta? {
+        val language = imageLanguage()
         val url = TMDB_BASE.newBuilder()
             .addPathSegment(if (isMovie) "movie" else "tv")
             .addPathSegment(id)
-            // Recommendations ride on the details request, so suggestions cost no request of their own.
-            .addQueryParameter("append_to_response", "credits,recommendations")
+            // Recommendations and logos ride on the details request, so they cost no request of their own.
+            .addQueryParameter("append_to_response", "credits,recommendations,images")
+            .addQueryParameter("include_image_language", language)
             .build()
         val o = read(url, Operation.DETAILS)?.jsonObject ?: return null
 
@@ -192,6 +208,16 @@ class TmdbClient(
             ?.distinct()
             .orEmpty()
 
+        // Checked again rather than trusting include_image_language, so a reply that ignores it never puts
+        // another language's name, or a nameless symbol, in the Hero.
+        val logos = o["images"]?.jsonObject?.get("logos")?.jsonArray
+            ?.map { it.jsonObject }
+            ?.filter { it["iso_639_1"]?.jsonPrimitive?.contentOrNull == language }
+            ?.mapNotNull { it["file_path"]?.jsonPrimitive?.contentOrNull?.takeIf { path -> path.startsWith("/") } }
+            ?.distinct()
+            ?.take(MAX_TITLE_LOGOS)
+            .orEmpty()
+
         val rating = o["vote_average"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
         val dateStr = (o["release_date"] ?: o["first_air_date"])?.jsonPrimitive?.contentOrNull
         val year = dateStr?.take(4)?.toIntOrNull()
@@ -210,6 +236,7 @@ class TmdbClient(
             year = year,
             releaseDate = parseReleaseDate(dateStr),
             recommendations = recommendations,
+            logos = logos,
         )
     }
 

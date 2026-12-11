@@ -151,6 +151,8 @@ private fun Movie.keepingLookUpsOf(old: Movie): Movie = copy(
     detailsLookedUp = detailsLookedUp || old.detailsLookedUp,
     tmdbAnsweredAt = newer(tmdbAnsweredAt, old.tmdbAnsweredAt),
     tmdbRecommendations = tmdbRecommendations ?: old.tmdbRecommendations,
+    titleLogos = titleLogos ?: old.titleLogos,
+    titleLogo = titleLogo ?: old.titleLogo,
 )
 
 /** The later of two times, either of which may be missing. */
@@ -172,6 +174,8 @@ internal fun Series.over(old: Series?): Series = if (old == null) {
         tmdbId = tmdbIdOr(tmdbId, old.tmdbId),
         tmdbAnsweredAt = newer(tmdbAnsweredAt, old.tmdbAnsweredAt),
         tmdbRecommendations = tmdbRecommendations ?: old.tmdbRecommendations,
+        titleLogos = titleLogos ?: old.titleLogos,
+        titleLogo = titleLogo ?: old.titleLogo,
     )
 }
 
@@ -216,6 +220,8 @@ internal fun Movie.withTmdb(meta: TmdbMeta?, at: Long): Movie = if (meta == null
         tmdbAnsweredAt = at,
         // TMDB's latest answer, unlike the fields above: nothing else says what's like a title.
         tmdbRecommendations = joinRecommendations(meta.recommendations),
+        titleLogos = joinTitleLogos(meta.logos),
+        titleLogo = titleLogo.takeIf { titleLogos == joinTitleLogos(meta.logos) },
     ).withPeopleFrom(meta)
 }
 

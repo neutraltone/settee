@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -95,7 +97,7 @@ class SeriesDetailContentTest {
 
     private var openedSeries: Long? = null
 
-    private fun show(initial: SeriesMainAction?) {
+    private fun show(initial: SeriesMainAction?, titleLogo: ImageBitmap? = null) {
         mainAction.value = initial
         compose.setTvContent {
             // Stands in for the NavHost: whatever Back the page doesn't take leaves it.
@@ -113,6 +115,7 @@ class SeriesDetailContentTest {
                 suggestions = suggestions,
                 onOpenSeries = { openedSeries = it },
                 suggestionsKnown = suggestionsKnown.value,
+                titleLogo = titleLogo,
             )
         }
         settle()
@@ -363,6 +366,30 @@ class SeriesDetailContentTest {
 
         compose.onNodeWithText("Resume S2 E1").assertIsFocused()
         compose.onNodeWithText("Two friends and a lot of road.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a show's Title Logo heads its Hero in place of its written title, labelled with it`() {
+        show(SeriesMainAction.Resume(testEpisode(2, 1)), titleLogo = TEST_TITLE_LOGO)
+
+        compose.onNodeWithContentDescription("The Long Way Round").assertIsDisplayed()
+        compose.onNodeWithText("The Long Way Round").assertDoesNotExist()
+        captureScreen("series_detail_title_logo")
+    }
+
+    @Test
+    fun `with the episodes highlighted the compact title is the written one, even for a show with a logo`() {
+        show(SeriesMainAction.Resume(testEpisode(2, 1)), titleLogo = TEST_TITLE_LOGO)
+
+        press(Key.DirectionDown)
+
+        compose.onNodeWithText("The Long Way Round").assertIsDisplayed()
+        compose.onNodeWithContentDescription("The Long Way Round").assertDoesNotExist()
+
+        press(Key.DirectionUp)
+        press(Key.DirectionUp)
+
+        compose.onNodeWithContentDescription("The Long Way Round").assertIsDisplayed()
     }
 
     @Test

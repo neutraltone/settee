@@ -386,6 +386,51 @@ class RoomMigrationTest {
         arrayOf<Any?>(id, "$id", name, name, if (hidden) 1 else 0, customName, epgOverrideId),
     )
 
+    @Test
+    fun `24 gives titles room for Title Logos, asks TMDB again about those it matched, and keeps the rest`() {
+        val name = "title-logos.db"
+        val now = System.currentTimeMillis()
+        val lastWeek = now - 7 * 24 * 60 * 60 * 1000L
+        helper.createDatabase(name, 23).use { db ->
+            db.execSQL(
+                "INSERT INTO movies (id, sourceId, streamId, name, posterUrl, plot, director, streamUrl, " +
+                    "addedMillis, tmdbAnsweredAt, tmdbRecommendations) VALUES " +
+                    "(1, 1, 'matched', 'Matched', 'http://example.com/1.jpg', 'One.', 'TMDB', " +
+                    "'http://example.com/1.mp4', 5, $lastWeek, '9,4'), " +
+                    "(2, 1, 'unmatched', 'Unmatched', NULL, 'Two.', NULL, 'http://example.com/2.mp4', 6, " +
+                    "$lastWeek, NULL)",
+            )
+            db.execSQL(
+                "INSERT INTO series (id, sourceId, seriesId, name, plot, addedMillis, tmdbAnsweredAt, " +
+                    "tmdbRecommendations) VALUES (1, 1, 's1', 'Show', 'A show.', 7, $lastWeek, '')",
+            )
+            db.execSQL(
+                "INSERT INTO favourites (profileId, kind, source, itemId, changedAtMillis, removed) " +
+                    "VALUES (1, 'MOVIE', 'Home', 'matched', 9, 0)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(name, 24, true, *OpenTvDatabase.MIGRATIONS).use { db ->
+            fun answeredAt(table: String, id: Int): Long? =
+                db.query("SELECT tmdbAnsweredAt FROM $table WHERE id = $id").use {
+                    it.moveToFirst()
+                    if (it.isNull(0)) null else it.getLong(0)
+                }
+            val kept = "SELECT name || '|' || posterUrl || '|' || plot || '|' || director FROM movies WHERE id = 1"
+            assertThat(db.first(kept)).isEqualTo("Matched|http://example.com/1.jpg|One.|TMDB")
+            assertThat(db.first("SELECT IFNULL(titleLogos, '-') || IFNULL(titleLogo, '-') FROM movies WHERE id = 1"))
+                .isEqualTo("--")
+            // Matched titles are due again, to fetch their logos, but still marked answered.
+            assertThat(tmdbDue(answeredAt("movies", 1), now)).isTrue()
+            assertThat(answeredAt("movies", 1)).isNotNull()
+            assertThat(tmdbDue(answeredAt("series", 1), now)).isTrue()
+            // A title TMDB didn't match has no logos to fetch: it isn't asked again yet.
+            assertThat(answeredAt("movies", 2)).isEqualTo(lastWeek)
+            assertThat(db.first("SELECT source || ':' || itemId FROM favourites WHERE profileId = 1"))
+                .isEqualTo("Home:matched")
+        }
+    }
+
     private suspend fun Flow<List<Channel>>.names(): List<String> = first().map { it.name }
 
     /** The first column of [sql]'s first row. */

@@ -43,6 +43,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -122,6 +123,7 @@ internal fun SeriesDetailContent(
     findAddonStreams: ((Episode) -> Flow<AddonSearch>)? = null,
     onPlayAddonStream: (Episode, StremioStream) -> Unit = { _, _ -> },
     keptFromAddons: AddonsSourceId = AddonsSourceId(null),
+    titleLogo: ImageBitmap? = null,
 ) {
     val cast = remember(series.cast) { personNames(series.cast) }
     var castShown by remember(series.id) { mutableStateOf(false) }
@@ -177,7 +179,8 @@ internal fun SeriesDetailContent(
         if (nav.heroAway) null else ({ HeroBackdrop(series.backdropUrl, series.posterUrl, HeroFade.AboveRows) })
     ScreenFrame(backdrop = backdrop) {
         Column(Modifier.fillMaxWidth().onFocusChanged { nav.pageHasFocus = it.hasFocus }) {
-            Text(series.displayTitle, style = SetteeType.Hero, maxLines = 2)
+            // The compact title, while the Episode List has the Highlight, is always the written one.
+            HeroTitle(HeroHeading(series.displayTitle, titleLogo.takeUnless { nav.heroAway }), lines = 2)
             if (!nav.heroAway) {
                 val more = moreButtonLabels(versions.showsPill, cast.isNotEmpty())
                 val hero = ShowHeroState(series, shown, status, favourite, versions.cantPlay, awaitingEpisodes)

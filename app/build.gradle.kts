@@ -466,6 +466,8 @@ dependencies {
     // drive via a user-granted tree URI, with no storage permission.
     implementation(libs.androidx.documentfile)
     implementation(libs.coil.compose)
+    // Title Logos: TMDB serves them as SVG, smaller than its PNGs and sharp at any size (#659).
+    implementation(libs.coil.svg)
     implementation(libs.sentry.android.core)
     implementation(libs.zxing.core)
     // The torrent engine (ADR 0014, player/torrent), ARM only.

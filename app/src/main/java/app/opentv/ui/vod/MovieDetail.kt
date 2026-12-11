@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,6 +50,7 @@ import app.opentv.data.model.StremioStream
 import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.CoverStatus
 import app.opentv.data.repo.MediaKey
+import app.opentv.data.repo.titleLogoSubject
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
@@ -100,12 +102,15 @@ fun MovieDetailScreen(
     }
 
     val m = page.movie
+    // Decided once for the whole visit, the waiting Hero included, so the content taking over from it
+    // doesn't swap the written title for a logo that has loaded since (#766).
+    val titleLogo = rememberTitleLogo((m ?: page.handedOver)?.titleLogoSubject)
     // Null until the Profile's Favourites have loaded, which the page waits for too, so the star doesn't change.
     val favourites = viewModel.favouriteMovies.collectAsState().value
     if (m == null || favourites == null || !page.ready) {
         // A film handed over by its opener draws its Hero at once (#766); one opened by id waits as before.
         val hero = m ?: page.handedOver
-        if (page.handedOver != null && hero != null) MovieDetailWaiting(hero) else LoadingDetail()
+        if (page.handedOver != null && hero != null) MovieDetailWaiting(hero, titleLogo) else LoadingDetail()
         return
     }
     TitlePageDrawn()
@@ -126,6 +131,7 @@ fun MovieDetailScreen(
         onSetWatched = pageViewModel::setWatched,
         versions = page.versions,
         onChooseVersion = pageViewModel::chooseVersion,
+        titleLogo = titleLogo,
     )
 }
 
@@ -160,6 +166,7 @@ internal fun MovieDetailContent(
     onSetWatched: (Boolean) -> Unit,
     versions: PageVersions = PageVersions(),
     onChooseVersion: (MediaKey) -> Unit = {},
+    titleLogo: ImageBitmap? = null,
 ) {
     val playFocus = remember { FocusRequester() }
     val spot = rememberReturnSpot(movie.id)
@@ -185,7 +192,7 @@ internal fun MovieDetailContent(
             val heroHeight = maxHeight - ROW_PEEK
             Column(Modifier.fillMaxSize().verticalScroll(page)) {
                 Column(Modifier.fillMaxWidth().height(heroHeight), verticalArrangement = Arrangement.Bottom) {
-                    MovieHero(movie, status)
+                    MovieHero(movie, status, titleLogo)
                     Spacer(Modifier.height(18.dp))
                     MovieButtons(
                         resumes = resumes,
@@ -242,13 +249,13 @@ internal fun MovieDetailContent(
  * this as its placeholder row, so the Hero is already where it stays. Nothing here takes the Highlight.
  */
 @Composable
-private fun MovieDetailWaiting(movie: Movie) {
+private fun MovieDetailWaiting(movie: Movie, titleLogo: ImageBitmap?) {
     ScreenFrame(backdrop = { HeroBackdrop(movie.backdropUrl, movie.posterUrl) }) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val heroHeight = maxHeight - ROW_PEEK
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxWidth().height(heroHeight), verticalArrangement = Arrangement.Bottom) {
-                    MovieHero(movie, status = null)
+                    MovieHero(movie, status = null, titleLogo)
                     Spacer(Modifier.height(18.dp))
                     HeldButtonRow()
                 }
@@ -473,10 +480,10 @@ private fun FirstHighlight(
     }
 }
 
-/** The film's title, meta line, synopsis and credits. */
+/** The film's title, or its Title Logo ([titleLogo]), meta line, synopsis and credits. */
 @Composable
-private fun MovieHero(movie: Movie, status: CoverStatus?) {
-    Text(movie.displayTitle, style = SetteeType.Hero, maxLines = 2)
+private fun MovieHero(movie: Movie, status: CoverStatus?, titleLogo: ImageBitmap?) {
+    HeroTitle(HeroHeading(movie.displayTitle, titleLogo), lines = 2)
     Spacer(Modifier.height(8.dp))
     HeroMetaLine(
         heroMeta(

@@ -1196,7 +1196,9 @@ interface MovieDao : LikeThisPicks {
             releaseDate = COALESCE(releaseDate, :releaseDate),
             detailsLookedUp = MAX(detailsLookedUp, :detailsLookedUp),
             tmdbAnsweredAt = COALESCE(MAX(tmdbAnsweredAt, :tmdbAnsweredAt), tmdbAnsweredAt, :tmdbAnsweredAt),
-            tmdbRecommendations = COALESCE(:tmdbRecommendations, tmdbRecommendations)
+            tmdbRecommendations = COALESCE(:tmdbRecommendations, tmdbRecommendations),
+            titleLogo = CASE WHEN :titleLogos IS NULL OR :titleLogos IS titleLogos THEN titleLogo END,
+            titleLogos = COALESCE(:titleLogos, titleLogos)
         WHERE id = :id
         """,
     )
@@ -1219,6 +1221,7 @@ interface MovieDao : LikeThisPicks {
         detailsLookedUp: Boolean,
         tmdbAnsweredAt: Long?,
         tmdbRecommendations: String?,
+        titleLogos: String?,
     )
 
     /**
@@ -1247,6 +1250,7 @@ interface MovieDao : LikeThisPicks {
                 detailsLookedUp = it.detailsLookedUp,
                 tmdbAnsweredAt = it.tmdbAnsweredAt,
                 tmdbRecommendations = it.tmdbRecommendations,
+                titleLogos = it.titleLogos,
             )
         }
         recreditChanged(before.associateBy { it.id }, credited(found.map { it.id }))
@@ -1395,6 +1399,14 @@ interface MovieDao : LikeThisPicks {
     @Transaction
     suspend fun saveLookedUp(id: Long, lookedUp: (Movie) -> Movie): Movie? =
         saveOnto(byId(id), lookedUp) { upsertAll(it) }
+
+    /** Remembers [choice] as the Title Logo film [id]'s Hero draws, unless its logos are no longer [logos]. */
+    @Query("UPDATE movies SET titleLogo = :choice WHERE id = :id AND titleLogos = :logos")
+    suspend fun rememberTitleLogo(id: Long, logos: String, choice: String)
+
+    /** See [FORGET_LOGOS_SET]. */
+    @Query(FORGET_MOVIE_LOGOS)
+    suspend fun forgetTitleLogos()
 }
 
 /**
@@ -1659,6 +1671,14 @@ interface SeriesDao : LikeThisPicks {
     suspend fun lastSeenOf(sourceId: Long): Long?
 
     /** Saves what a look-up found for series [id] onto the row as it's stored now, as [MovieDao.saveLookedUp]. */
+    /** As [MovieDao.rememberTitleLogo]. */
+    @Query("UPDATE series SET titleLogo = :choice WHERE id = :id AND titleLogos = :logos")
+    suspend fun rememberTitleLogo(id: Long, logos: String, choice: String)
+
+    /** As [MovieDao.forgetTitleLogos]. */
+    @Query(FORGET_SERIES_LOGOS)
+    suspend fun forgetTitleLogos()
+
     @Transaction
     suspend fun saveLookedUp(id: Long, lookedUp: (Series) -> Series): Series? =
         saveOnto(byId(id), lookedUp) { upsertAll(it) }
@@ -2323,3 +2343,13 @@ interface EpisodeTimingsDao {
     @Upsert
     suspend fun upsert(timings: EpisodeTimings)
 }
+
+/**
+ * Clears every title's Title Logos and the Hero's choice of them, for a new language in use, and dates
+ * those TMDB matched (they have recommendations) the epoch, so the pass asks again and fetches logos in the
+ * new language. The epoch rather than null keeps them marked answered, as the 16 → 17 migration explains.
+ */
+private const val FORGET_LOGOS_SET = "SET titleLogos = NULL, titleLogo = NULL, " +
+    "tmdbAnsweredAt = CASE WHEN tmdbRecommendations IS NOT NULL THEN 0 ELSE tmdbAnsweredAt END"
+private const val FORGET_MOVIE_LOGOS = "UPDATE movies $FORGET_LOGOS_SET"
+private const val FORGET_SERIES_LOGOS = "UPDATE series $FORGET_LOGOS_SET"

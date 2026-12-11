@@ -130,8 +130,11 @@ private fun factsOf(backdrop: Backdrop): List<String> = listOfNotNull(
 @Composable
 internal fun BackdropText(backdrop: Backdrop?) {
     val height = rememberHighlightTextHeight(SetteeType.Hero, 1, FACTS_GAP, atLeast = BACKDROP_TEXT_HEIGHT)
+    // Decided as the backdrop changes to a new title, and so changing with it (docs/LOOK.md, Title Logos).
+    val logo = rememberTitleLogo(backdrop?.logo)
+    val heading = remember(backdrop?.title, logo) { backdrop?.title?.let { HeroHeading(it, logo) } }
     Column(Modifier.fillMaxWidth(BACKDROP_TEXT_WIDTH).height(height)) {
-        Fading(backdrop?.title) { Text(it, SetteeType.Hero, maxLines = 1) }
+        Fading(heading) { HeroTitle(it, lines = 1) }
         // One line, always there even when empty, so the synopsis starts in the same place for every
         // title: a status line only some titles had moved it down and back up as the Highlight moved.
         // Home's words for the status first, then the facts: `S4 E3 · 22 min left · 2010 · Drama`.
@@ -152,7 +155,7 @@ internal fun BackdropText(backdrop: Backdrop?) {
  * recomposes nothing.
  */
 @Composable
-private fun Fading(value: String?, content: @Composable (String) -> Unit) {
+private fun <T : Any> Fading(value: T?, content: @Composable (T) -> Unit) {
     var drawn by remember { mutableStateOf(value) }
     val alpha = remember { Animatable(0f) }
     LaunchedEffect(value) {

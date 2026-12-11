@@ -23,6 +23,7 @@ import app.opentv.player.torrent.TorrentEngineConfig
 import app.opentv.recording.RecordingEngine
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import coil.decode.SvgDecoder
 import coil.disk.DiskCache
 import coil.imageLoader
 import coil.memory.MemoryCache
@@ -73,6 +74,8 @@ open class OpenTvApp :
         }
         .crossfade(false)
         .allowRgb565(true)
+        // Title Logos come as SVG (#659).
+        .components { add(SvgDecoder.Factory()) }
         .build()
 
     /**
@@ -146,9 +149,12 @@ open class OpenTvApp :
 
     /**
      * A screen has opened. The first call in the process starts [onFirstOpen]; later ones, from
-     * coming back to the app, a rotation or the activity being made again, do nothing.
+     * coming back to the app, a rotation or the activity being made again, only check the Title Logos'
+     * language.
      */
     fun opened() {
+        // Every time: changing the app's language, or the device's, makes the activity again.
+        appScope.launch { runCatching { ServiceLocator.get(this@OpenTvApp).titleLogoLanguage.check() } }
         if (launchWorkStarted.compareAndSet(false, true)) onFirstOpen()
     }
 

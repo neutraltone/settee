@@ -101,6 +101,7 @@ androidx-documentfile = { group = "androidx.documentfile", name = "documentfile"
 
 sentry-android-core = { group = "io.sentry", name = "sentry-android-core", version.ref = "sentry" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
 
 # QR encoding for phone pairing. The core artifact is pure Java with no Android
 # dependency, so the bitmap rendering stays under our control.

@@ -6,6 +6,7 @@
 package app.opentv.core
 
 import android.content.Context
+import android.content.res.Resources
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -50,12 +51,14 @@ import app.opentv.data.repo.SourceRepository
 import app.opentv.data.repo.SyncedCategoryLocks
 import app.opentv.data.repo.SyncedHiddenChannels
 import app.opentv.data.repo.TitleIndex
+import app.opentv.data.repo.TitleLogoLanguage
 import app.opentv.data.repo.TmdbTrending
 import app.opentv.data.repo.Trending
 import app.opentv.data.repo.TrendingStore
 import app.opentv.data.repo.ViewerLibrary
 import app.opentv.data.repo.VodQualities
 import app.opentv.data.repo.WaitingProgress
+import app.opentv.data.repo.titleLogoLanguage
 import app.opentv.data.repo.trendingPick
 import app.opentv.diagnostics.DiagnosticsExport
 import app.opentv.diagnostics.DiagnosticsLog
@@ -293,7 +296,25 @@ object ServiceLocator {
 
         /** TMDB, with Settee's own key: unconfigured in a build without one, so never asked. */
         private val tmdb: TmdbClient by lazy {
-            TmdbClient(httpClient, tmdbKey, reportFailure = reportServiceFailure)
+            TmdbClient(httpClient, tmdbKey, reportFailure = reportServiceFailure, imageLanguage = ::logoLanguage)
+        }
+
+        /**
+         * The language in use for Title Logos: the app's, or the device's while it follows the device, read
+         * from the system's resources, which the app's own language override doesn't touch.
+         */
+        private fun logoLanguage(): String =
+            titleLogoLanguage(settings.languageTag.value, Resources.getSystem().configuration.locales[0])
+
+        /** Clears the stored Title Logos when the language in use changes; checked as each screen opens. */
+        val titleLogoLanguage: TitleLogoLanguage by lazy {
+            TitleLogoLanguage(
+                movieDao = database.movies(),
+                seriesDao = database.series(),
+                current = ::logoLanguage,
+                stored = { settings.titleLogoLanguage },
+                store = { settings.titleLogoLanguage = it },
+            )
         }
 
         /** Where episodes' intros and credits fall, for the Next Episode card (#517). */

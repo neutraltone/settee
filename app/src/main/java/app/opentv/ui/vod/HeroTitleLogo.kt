@@ -1,0 +1,181 @@
+/*
+ * This file is part of OpenTV.
+ * Copyright (C) 2026 The OpenTV Contributors
+ * Licensed under the GNU General Public License v3.0 or later.
+ */
+package app.opentv.ui.vod
+
+import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import app.opentv.data.repo.LogoLook
+import app.opentv.data.repo.TitleLogoChoice
+import app.opentv.data.repo.TitleLogoSubject
+import app.opentv.data.repo.chooseTitleLogo
+import app.opentv.data.repo.isLightLogo
+import app.opentv.data.repo.splitTitleLogos
+import app.opentv.data.repo.titleLogoUrl
+import app.opentv.ui.design.SetteeType
+import app.opentv.ui.design.Text
+import coil.ImageLoader
+import coil.memory.MemoryCache
+import coil.request.CachePolicy
+import coil.request.ImageRequest
+import coil.request.SuccessResult
+import coil.size.Precision
+import coil.size.Scale
+
+/**
+ * Title Logos as the Heroes get them: whether one is ready to draw at this moment, and getting one ready
+ * for the next time its title's Hero shows.
+ */
+interface TitleLogos {
+    /** [subject]'s chosen logo, if it's in memory to draw in this very frame; null otherwise. */
+    fun ready(subject: TitleLogoSubject): ImageBitmap?
+
+    /** Chooses [subject]'s logo if no Hero has yet, remembering the choice, and loads it into memory. */
+    suspend fun prepare(subject: TitleLogoSubject)
+
+    /** No logos: every Hero shows the written title. What a screen has outside the app, as in most tests. */
+    object None : TitleLogos {
+        override fun ready(subject: TitleLogoSubject): ImageBitmap? = null
+
+        override suspend fun prepare(subject: TitleLogoSubject) = Unit
+    }
+}
+
+/** The Heroes' [TitleLogos]; the app provides [CoilTitleLogos]. */
+val LocalTitleLogos = staticCompositionLocalOf<TitleLogos> { TitleLogos.None }
+
+/**
+ * [TitleLogos] through the app's Coil loader, so logos share its disk cache and its memory cache rather
+ * than having caches of their own. A logo counts as ready when Coil has it in memory under its address
+ * ([MemoryCache.Key]), the one thing that can be read without waiting.
+ */
+class CoilTitleLogos(
+    private val context: Context,
+    private val loader: () -> ImageLoader,
+    /** Saves a Hero's choice on the title's row ([app.opentv.data.repo.CatalogRepository.rememberTitleLogo]). */
+    private val remember: suspend (TitleLogoSubject, TitleLogoChoice) -> Unit,
+) : TitleLogos {
+
+    override fun ready(subject: TitleLogoSubject): ImageBitmap? = subject.chosen?.takeIf { it.isNotEmpty() }
+        ?.let { loader().memoryCache?.get(MemoryCache.Key(titleLogoUrl(it)))?.bitmap?.asImageBitmap() }
+
+    override suspend fun prepare(subject: TitleLogoSubject) {
+        val chosen = subject.chosen ?: choose(subject) ?: return
+        if (chosen.isEmpty() || ready(subject.copy(chosen = chosen)) != null) return
+        loader().execute(drawn(titleLogoUrl(chosen)))
+    }
+
+    /** Looks at [subject]'s candidates and remembers what it found: the path to draw, or null for the written title. */
+    private suspend fun choose(subject: TitleLogoSubject): String? {
+        val candidates = splitTitleLogos(subject.logos)
+        if (candidates.isEmpty()) return null
+        val choice = chooseTitleLogo(candidates, ::look)
+        remember(subject, choice)
+        return (choice as? TitleLogoChoice.Chosen)?.path
+    }
+
+    /**
+     * How the logo at [url] looks, from a small copy decoded for the purpose: its pixels have to be readable,
+     * which a hardware bitmap's aren't, and it's kept out of the memory cache so it never stands in for the
+     * logo drawn full size. The download lands in the disk cache, so drawing it costs no second one.
+     */
+    private suspend fun look(url: String): LogoLook {
+        val request = ImageRequest.Builder(context)
+            .data(url)
+            .size(LOOK_SIZE_PX)
+            .allowHardware(false)
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .build()
+        val drawable = (loader().execute(request) as? SuccessResult)?.drawable ?: return LogoLook.UNAVAILABLE
+        val bitmap = drawable.toBitmap(
+            width = drawable.intrinsicWidth.takeIf { it > 0 } ?: LOOK_SIZE_PX,
+            height = drawable.intrinsicHeight.takeIf { it > 0 } ?: LOOK_SIZE_PX,
+        )
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        return if (isLightLogo(pixels)) LogoLook.LIGHT else LogoLook.DARK
+    }
+
+    /**
+     * The logo at [url] as the Heroes draw it: fitted inside the largest box a Hero gives it, Details' two
+     * lines, so it's never drawn larger than it was decoded. Exact, so a PNG smaller than the box is scaled
+     * up to it rather than left small; an SVG is drawn at that size in the first place.
+     */
+    private fun drawn(url: String): ImageRequest {
+        val density = context.resources.displayMetrics.density
+        return ImageRequest.Builder(context)
+            .data(url)
+            .memoryCacheKey(url)
+            .size((TITLE_LOGO_MAX_WIDTH.value * density).toInt(), (DETAILS_LOGO_HEIGHT.value * density).toInt())
+            .scale(Scale.FIT)
+            .precision(Precision.EXACT)
+            .build()
+    }
+
+    private companion object {
+        /** Enough pixels to tell light lettering from dark, few enough to decode in a moment. */
+        const val LOOK_SIZE_PX = 160
+    }
+}
+
+/**
+ * The Title Logo a Hero shows for [subject] on this visit, or null for the written title. Decided once per
+ * title, when its Hero first draws its title: a logo still loading then stays away until the next visit,
+ * so it never replaces a written title the viewer may be reading. Meanwhile it's chosen and loaded
+ * ([TitleLogos.prepare]) for that next visit.
+ */
+@Composable
+internal fun rememberTitleLogo(subject: TitleLogoSubject?): ImageBitmap? {
+    val logos = LocalTitleLogos.current
+    val shown = remember(logos, subject?.isMovie, subject?.id) { subject?.let(logos::ready) }
+    LaunchedEffect(logos, subject) { subject?.let { logos.prepare(it) } }
+    return shown
+}
+
+/** A title as a Hero heads it: its written name, and the Title Logo shown in its place, if any. */
+@Immutable
+internal data class HeroHeading(val title: String, val logo: ImageBitmap?)
+
+/**
+ * A Hero's title: [heading]'s Title Logo, fitted inside the box its written title takes ([lines] lines of
+ * Hero type, no wider than [TITLE_LOGO_MAX_WIDTH]) whatever its shape, and labelled with the title for
+ * TalkBack and VoiceView; else the written title.
+ */
+@Composable
+internal fun HeroTitle(heading: HeroHeading, lines: Int, modifier: Modifier = Modifier) {
+    val logo = heading.logo
+    if (logo == null) {
+        Text(heading.title, SetteeType.Hero, modifier, maxLines = lines)
+        return
+    }
+    val lineHeight = with(LocalDensity.current) { SetteeType.Hero.lineHeight.toDp() }
+    Image(
+        bitmap = logo,
+        contentDescription = heading.title,
+        modifier = modifier.sizeIn(maxWidth = TITLE_LOGO_MAX_WIDTH, maxHeight = lineHeight * lines),
+        alignment = Alignment.CenterStart,
+        contentScale = ContentScale.Fit,
+    )
+}
+
+/** As wide as a Title Logo gets: about half a 1080p TV's width, as far as the written title usually runs. */
+private val TITLE_LOGO_MAX_WIDTH = 480.dp
+
+/** Two lines of Hero type, the most a Details title takes. */
+private val DETAILS_LOGO_HEIGHT = 78.dp
