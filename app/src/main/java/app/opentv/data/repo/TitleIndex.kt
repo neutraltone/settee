@@ -125,6 +125,16 @@ class TitleIndex(
 
     private fun titlesFor(kind: StreamKind) = if (kind == StreamKind.SERIES) series else movies
 
+    /**
+     * The films' titles once grouped, every film its own title should the first grouping take longer
+     * than a lookup waits, then each grouping: for a category's grid, which waiting on [movies] left
+     * empty for as long as a refresh held the grouping up (#767).
+     */
+    val moviesOrUngrouped: Flow<Titles> get() = movies.groupedOrNone()
+
+    /** As [moviesOrUngrouped], for shows. */
+    val seriesOrUngrouped: Flow<Titles> get() = series.groupedOrNone()
+
     /** [items], a list of films, with each title once: the first of its Versions there. */
     fun <T> distinctMovies(items: Flow<List<T>>, idOf: (T) -> Long): Flow<List<T>> =
         items.combine(movies.groupedOrNone()) { list, titles -> titles.distinct(list, idOf) }
