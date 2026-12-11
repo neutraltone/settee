@@ -165,6 +165,8 @@ fun MainScreen(
                     takeFocus = takeFocus,
                     onNothingToShow = onNothingToShow,
                     onOpenProviders = onOpenProviders,
+                    hasProvider = providers.hasProvider,
+                    onAddProvider = onAddSource,
                 )
                 Tab.LIVE -> LiveScreen(
                     isTelevision = isTelevision,
