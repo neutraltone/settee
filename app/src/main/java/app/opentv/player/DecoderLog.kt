@@ -33,8 +33,7 @@ object DecoderLog {
      */
     fun logFailure(error: PlaybackException) {
         if (error.errorCode !in DECODER_FAILURES) {
-            val causes = generateSequence(error.cause) { it.cause }.take(MAX_CAUSES)
-            Log.w(TAG, "${error.errorCodeName}: ${causes.joinToString(" < ") { it.javaClass.simpleName }}")
+            Log.w(TAG, "${error.errorCodeName}: ${classesOf(error.cause)}")
             return
         }
         val failure = error as? ExoPlaybackException
@@ -133,10 +132,18 @@ object DecoderLog {
         return "${format?.sampleMimeType} codecs=${format?.codecs} $details"
     }
 
+    /**
+     * The classes of [first] and what caused it, outermost first, for a log line: never a message, which can
+     * hold the stream's address.
+     */
+    internal fun classesOf(first: Throwable?): String =
+        generateSequence(first) { it.cause }.take(MAX_CAUSES).joinToString(" < ") { it.javaClass.simpleName }
+
     private fun decoderNameOf(error: Throwable?): String? =
         (error as? MediaCodecRenderer.DecoderInitializationException)?.codecInfo?.name
 
-    private const val TAG = "OpenTV"
+    /** The tag every playback diagnostic is logged under, so `adb logcat -s OpenTV:*` collects them all. */
+    internal const val TAG = "OpenTV"
     private const val MAX_CAUSES = 4
 
     private val DECODER_FAILURES = PlaybackRecovery.UNPLAYABLE_FORMATS + PlaybackException.ERROR_CODE_DECODING_FAILED

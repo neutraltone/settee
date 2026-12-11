@@ -205,6 +205,11 @@ class PlayerController(
      */
     private val limitStartUp = options.limitStartUp && !options.liveRecording
 
+    private val playbackLog = if (options.preview) null else PlaybackLog()
+
+    /** Whether the stream on the player is live, for [playbackLog]. */
+    private val onAir: Boolean get() = onPlayer?.isLive == true
+
     private val guard: StreamGuard = StreamGuard(
         strings,
         scope,
@@ -212,6 +217,7 @@ class PlayerController(
         moveDown = { forSound ->
             val playing = current?.takeIf { !forSound || it.stepsForSound }
             playing?.lower?.firstOrNull()?.let { next ->
+                playbackLog?.steppingDown(forSound, live = onAir)
                 gaveUp = true
                 player.stop()
                 play(
@@ -342,9 +348,6 @@ class PlayerController(
     // Fallback is for the full-screen players: a muted preview that can't start says so on its tile
     // rather than spend a cheap box's time trying every decoder for each channel passed over. FFmpeg's sound
     // is only for them too, since the preview is muted.
-    /** Stalls, load errors and jumps, for a device log; none for the preview, which tunes to channel after channel. */
-    private val playbackLog = if (options.preview) null else PlaybackLog()
-
     val player: ExoPlayer = ExoPlayer.Builder(
         context,
         if (options.preview) {
@@ -448,7 +451,10 @@ class PlayerController(
                     } else {
                         states.publish(failed(start = null))
                     }
-                    if (recovery.canRestart && request != null) restartLater(request, after = error.errorCodeName)
+                    if (recovery.canRestart && request != null) {
+                        playbackLog?.restartingAfter(error, live = onAir)
+                        restartLater(request)
+                    }
                 }
 
                 /**
@@ -462,7 +468,8 @@ class PlayerController(
                     return when {
                         recovery == null -> null
                         recovery.canRestart -> {
-                            restartLater(request, after = "stream ended")
+                            playbackLog?.restartingAfterEnd(live = onAir)
+                            restartLater(request)
                             State.Buffering(_title.value)
                         }
                         else -> State.Error(
@@ -473,8 +480,7 @@ class PlayerController(
                     }
                 }
 
-                private fun restartLater(request: Request, after: String) {
-                    playbackLog?.restarting(after, live = onPlayer?.isLive == true)
+                private fun restartLater(request: Request) {
                     scope.launch {
                         delay(AUTO_RESTART_DELAY_MILLIS)
                         if (current == request) play(request, debounce = false, restart = true)

@@ -247,10 +247,10 @@ screen=<home|movies|shows> drawn=<first-row|suggestions>
 The full-screen players log what their stream did after it started under the `OpenTV` tag, beside `DecoderLog`'s formats and failures, in release builds too, so `adb logcat -s OpenTV:*` taken while live TV rebuffers says why (#129). The guide and Home previews don't, since they tune to channel after channel in passing. `PlaybackLog` writes:
 
 - `Stream: <HLS|MPEG-TS|DASH|…|other> live=<bool>` once each stream's tracks are known.
-- `Stall began: buffered=<ms>ms live=<bool>` when a stream that has played starts buffering, then `Stall over: lasted <ms>ms` when it plays again, or `Stall over: <stopped|stream ended> after <ms>ms without playing`. Buffering before a stream first plays is starting up, not a stall.
-- `Load error: <playlist|media|…> <HTTP status, or the exception's classes>, <retrying|giving up>`.
-- `Position jump: <reason> from <ms>ms to <ms>ms`.
-- `Restarting automatically after <error code|stream ended> live=<bool>`, when the player asks for its stream again by itself.
+- `Stall began: buffered=<ms>ms live=<bool>` when a stream that has played starts buffering, then `Stall over: lasted <ms>ms` when it plays again, or `Stall over: <stopped|stream ended> after <ms>ms without playing`. Buffering before a stream first plays is starting up, not a stall, and buffering straight after a seek is logged the same way but as `Buffering after a seek began:` and `… over:`.
+- `Load error: <playlist|media|…> <HTTP status, or the exception's classes>, <retrying|not retried>`. HLS can carry on with another variant after one that's not retried.
+- `Position jump: <reason> from <ms>ms to <ms>ms`, but not for clearing the last stream off the player, which every tune does.
+- `Restarting automatically after <error code|stream ended> live=<bool>`, when the player asks for its stream again by itself, or `Restarting automatically on a lower quality[, for sound] live=<bool>` when it steps down to another Quality.
 
 A line never holds the stream's address, which for Xtream carries the account's username and password: only status codes, class names and Media3's reasons.
 

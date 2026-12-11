@@ -120,7 +120,7 @@ class PlaybackLogTest {
 
         assertThat(lines).containsExactly(
             "Load error: media HTTP 403, retrying",
-            "Load error: playlist HttpDataSourceException < IOException, giving up",
+            "Load error: playlist HttpDataSourceException < IOException, not retried",
         ).inOrder()
         assertThat(lines.joinToString()).doesNotContain("example.com")
         assertThat(lines.joinToString()).doesNotContain("/u/p")
@@ -157,13 +157,55 @@ class PlaybackLogTest {
 
     @Test
     fun `an automatic restart says what it followed and whether the stream is live`() {
-        log.restarting(after = "ERROR_CODE_IO_NETWORK_CONNECTION_FAILED", live = true)
-        log.restarting(after = "stream ended", live = false)
+        log.restartingAfter(
+            PlaybackException("for $ADDRESS", null, PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW),
+            live = true,
+        )
+        log.restartingAfterEnd(live = false)
+        log.steppingDown(forSound = true, live = true)
 
         assertThat(lines).containsExactly(
-            "Restarting automatically after ERROR_CODE_IO_NETWORK_CONNECTION_FAILED live=true",
+            "Restarting automatically after ERROR_CODE_BEHIND_LIVE_WINDOW live=true",
             "Restarting automatically after stream ended live=false",
+            "Restarting automatically on a lower quality, for sound live=true",
         ).inOrder()
+    }
+
+    @Test
+    fun `buffering after a seek is named as that, not as a stall`() {
+        log.onPlaybackStateChanged(at(0), Player.STATE_READY)
+        log.onPositionDiscontinuity(at(1_000), positionAt(60_000), positionAt(30_000), Player.DISCONTINUITY_REASON_SEEK)
+        log.onPlaybackStateChanged(at(1_000), Player.STATE_BUFFERING)
+        log.onPlaybackStateChanged(at(1_500), Player.STATE_READY)
+        log.onPlaybackStateChanged(at(5_000), Player.STATE_BUFFERING)
+        log.onPlaybackStateChanged(at(6_000), Player.STATE_READY)
+
+        assertThat(lines).containsExactly(
+            "Position jump: seek from 60000ms to 30000ms",
+            "Buffering after a seek began: buffered=0ms live=true",
+            "Buffering after a seek over: lasted 500ms",
+            "Stall began: buffered=0ms live=true",
+            "Stall over: lasted 1000ms",
+        ).inOrder()
+    }
+
+    @Test
+    fun `tuning away from a stream isn't a position jump`() {
+        log.onPositionDiscontinuity(at(0), positionAt(60_000), positionAt(0), Player.DISCONTINUITY_REASON_REMOVE)
+
+        assertThat(lines).isEmpty()
+    }
+
+    @Test
+    fun `HLS at an address with no extension is still HLS`() {
+        val variant = Format.Builder().setContainerMimeType(MimeTypes.APPLICATION_M3U8)
+            .setSampleMimeType(MimeTypes.VIDEO_H264).build()
+        val item = MediaItem.Builder().setUri("http://example.com/live/u/p/1").build()
+        val timeline = SinglePeriodTimeline(60_000_000L, true, false, false, null, item)
+
+        log.onTracksChanged(at(0, timeline = timeline), tracksOf(variant))
+
+        assertThat(lines).containsExactly("Stream: HLS live=false")
     }
 
     private fun tracksOf(format: Format) = Tracks(

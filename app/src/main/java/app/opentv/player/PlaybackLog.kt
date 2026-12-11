@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.Tracks
@@ -36,7 +37,9 @@ import java.io.IOException
  */
 @OptIn(UnstableApi::class)
 class PlaybackLog(
-    private val write: (priority: Int, line: String) -> Unit = { priority, line -> Log.println(priority, TAG, line) },
+    private val write: (priority: Int, line: String) -> Unit = { priority, line ->
+        Log.println(priority, DecoderLog.TAG, line)
+    },
 ) : AnalyticsListener {
 
     /** Whether this stream has played, since buffering before then is starting up, not a stall. */
@@ -45,6 +48,15 @@ class PlaybackLog(
     /** When the stall under way began, or null between stalls. */
     private var stalledAtMs: Long? = null
 
+    /**
+     * What the stall under way is called. A seek buffers too, from ready, but it's the viewer's doing, and a
+     * capture that called it a stall would send #129 after the wrong thing.
+     */
+    private var stallName = STALL
+
+    /** Whether the player has just seeked; Media3 reports the seek before the buffering it causes. */
+    private var seeked = false
+
     /** Whether this stream's kind has been logged; its tracks are reported again whenever a track changes. */
     private var kindLogged = false
 
@@ -52,7 +64,7 @@ class PlaybackLog(
         // Clearing the last stream reports no tracks at all, which says nothing about the next one.
         if (kindLogged || tracks.groups.isEmpty()) return
         kindLogged = true
-        write(Log.INFO, "Stream: ${kindOf(eventTime, tracks)} live=${eventTime.isLive}")
+        write(Log.INFO, "Stream: ${kindOf(eventTime, tracks)} live=${eventTime.isLive()}")
     }
 
     override fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, state: Int) {
@@ -60,24 +72,31 @@ class PlaybackLog(
         when (state) {
             Player.STATE_READY -> {
                 played = true
-                if (stalledAt != null) write(Log.INFO, "Stall over: lasted ${eventTime.realtimeMs - stalledAt}ms")
+                if (stalledAt != null) write(Log.INFO, "$stallName over: lasted ${eventTime.realtimeMs - stalledAt}ms")
                 stalledAtMs = null
+                seeked = false
             }
             Player.STATE_BUFFERING -> if (played && stalledAt == null) {
                 stalledAtMs = eventTime.realtimeMs
+                stallName = if (seeked) SEEK_BUFFERING else STALL
+                seeked = false
                 write(
                     Log.WARN,
-                    "Stall began: buffered=${eventTime.totalBufferedDurationMs}ms live=${eventTime.isLive}",
+                    "$stallName began: buffered=${eventTime.totalBufferedDurationMs}ms live=${eventTime.isLive()}",
                 )
             }
             // Stopped or failed: the next time it buffers is a new start, not a stall.
             Player.STATE_IDLE, Player.STATE_ENDED -> {
                 if (stalledAt != null) {
                     val ended = if (state == Player.STATE_IDLE) "stopped" else "stream ended"
-                    write(Log.WARN, "Stall over: $ended after ${eventTime.realtimeMs - stalledAt}ms without playing")
+                    write(
+                        Log.WARN,
+                        "$stallName over: $ended after ${eventTime.realtimeMs - stalledAt}ms without playing",
+                    )
                 }
                 played = false
                 stalledAtMs = null
+                seeked = false
                 if (state == Player.STATE_IDLE) kindLogged = false
             }
         }
@@ -90,9 +109,10 @@ class PlaybackLog(
         error: IOException,
         wasCanceled: Boolean,
     ) {
-        // Media3 cancels a load exactly when the policy won't retry it.
-        val next = if (wasCanceled) "giving up" else "retrying"
-        write(Log.WARN, "Load error: ${dataTypeOf(mediaLoadData.dataType)} ${causeOf(error)}, $next")
+        // Media3 cancels a load exactly when the policy won't retry it. Not "giving up": HLS can drop one
+        // variant and carry on with another.
+        val next = if (wasCanceled) "not retried" else "retrying"
+        write(Log.WARN, "Load error: ${DATA_TYPES[mediaLoadData.dataType] ?: "data"} ${causeOf(error)}, $next")
     }
 
     override fun onPositionDiscontinuity(
@@ -101,68 +121,83 @@ class PlaybackLog(
         newPosition: Player.PositionInfo,
         reason: Int,
     ) {
+        // Every tune clears the last stream off the player, which Media3 reports as a jump to the start.
+        if (reason == Player.DISCONTINUITY_REASON_REMOVE) return
+        if (reason == Player.DISCONTINUITY_REASON_SEEK) seeked = true
         write(
             Log.INFO,
-            "Position jump: ${discontinuityOf(reason)} from ${oldPosition.positionMs}ms to ${newPosition.positionMs}ms",
+            "Position jump: ${JUMPS[reason] ?: "internal"} " +
+                "from ${oldPosition.positionMs}ms to ${newPosition.positionMs}ms",
         )
     }
 
-    /** Logs that the player is about to ask for its stream again by itself, after [after]. */
-    fun restarting(after: String, live: Boolean) {
-        write(Log.WARN, "Restarting automatically after $after live=$live")
-    }
+    /** The player is about to ask for its stream again by itself, after [error]. */
+    fun restartingAfter(error: PlaybackException, live: Boolean) = restarting("after ${error.errorCodeName}", live)
 
-    private fun kindOf(eventTime: AnalyticsListener.EventTime, tracks: Tracks): String {
-        val uri = eventTime.window()?.mediaItem?.localConfiguration?.uri
-        return when (uri?.let(Util::inferContentType)) {
-            C.CONTENT_TYPE_HLS -> "HLS"
-            C.CONTENT_TYPE_DASH -> "DASH"
-            C.CONTENT_TYPE_SS -> "SmoothStreaming"
-            C.CONTENT_TYPE_RTSP -> "RTSP"
-            else -> {
-                val containers = tracks.groups.flatMap { group ->
-                    (0 until group.length).mapNotNull { group.getTrackFormat(it).containerMimeType }
-                }.toSet()
-                when {
-                    MimeTypes.VIDEO_MP2T in containers -> "MPEG-TS"
-                    containers.isEmpty() -> "other"
-                    else -> "other (${containers.joinToString()})"
-                }
-            }
-        }
+    /** The player is about to ask for its stream again by itself, after it ended without an error. */
+    fun restartingAfterEnd(live: Boolean) = restarting("after stream ended", live)
+
+    /** The player is about to play a lower Quality in place of this one, because of its picture or [forSound]. */
+    fun steppingDown(forSound: Boolean, live: Boolean) =
+        restarting(if (forSound) "on a lower quality, for sound" else "on a lower quality", live)
+
+    private fun restarting(why: String, live: Boolean) {
+        write(Log.WARN, "Restarting automatically $why live=$live")
     }
 
     private fun causeOf(error: IOException): String {
         (error as? HttpDataSource.InvalidResponseCodeException)?.let { return "HTTP ${it.responseCode}" }
-        val causes = generateSequence<Throwable>(error) { it.cause }.take(MAX_CAUSES)
-        return causes.joinToString(" < ") { it.javaClass.simpleName }
+        return DecoderLog.classesOf(error)
     }
-
-    private fun dataTypeOf(dataType: Int) = when (dataType) {
-        C.DATA_TYPE_MANIFEST -> "playlist"
-        C.DATA_TYPE_MEDIA -> "media"
-        C.DATA_TYPE_MEDIA_INITIALIZATION -> "media start"
-        C.DATA_TYPE_DRM -> "licence"
-        else -> "data"
-    }
-
-    private fun discontinuityOf(reason: Int) = when (reason) {
-        Player.DISCONTINUITY_REASON_AUTO_TRANSITION -> "next item"
-        Player.DISCONTINUITY_REASON_SEEK -> "seek"
-        Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT -> "seek adjusted"
-        Player.DISCONTINUITY_REASON_SKIP -> "skip"
-        Player.DISCONTINUITY_REASON_REMOVE -> "item removed"
-        Player.DISCONTINUITY_REASON_SILENCE_SKIP -> "silence skipped"
-        else -> "internal"
-    }
-
-    private val AnalyticsListener.EventTime.isLive: Boolean get() = window()?.isLive == true
-
-    private fun AnalyticsListener.EventTime.window(): Timeline.Window? =
-        timeline.takeIf { windowIndex < it.windowCount }?.getWindow(windowIndex, Timeline.Window())
 
     private companion object {
-        const val TAG = "OpenTV"
-        const val MAX_CAUSES = 4
+        const val STALL = "Stall"
+        const val SEEK_BUFFERING = "Buffering after a seek"
+
+        val DATA_TYPES = mapOf(
+            C.DATA_TYPE_MANIFEST to "playlist",
+            C.DATA_TYPE_MEDIA to "media",
+            C.DATA_TYPE_MEDIA_INITIALIZATION to "media start",
+            C.DATA_TYPE_DRM to "licence",
+        )
+
+        val JUMPS = mapOf(
+            Player.DISCONTINUITY_REASON_AUTO_TRANSITION to "next item",
+            Player.DISCONTINUITY_REASON_SEEK to "seek",
+            Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT to "seek adjusted",
+            Player.DISCONTINUITY_REASON_SKIP to "skip",
+            Player.DISCONTINUITY_REASON_SILENCE_SKIP to "silence skipped",
+        )
     }
 }
+
+/** What kind of stream the player chose to load, from its address the way Media3 decided, or its tracks. */
+@OptIn(UnstableApi::class)
+private fun kindOf(eventTime: AnalyticsListener.EventTime, tracks: Tracks): String {
+    val uri = eventTime.window()?.mediaItem?.localConfiguration?.uri
+    return when (uri?.let(Util::inferContentType)) {
+        C.CONTENT_TYPE_HLS -> "HLS"
+        C.CONTENT_TYPE_DASH -> "DASH"
+        C.CONTENT_TYPE_SS -> "SmoothStreaming"
+        C.CONTENT_TYPE_RTSP -> "RTSP"
+        else -> {
+            val containers = tracks.groups.flatMap { group ->
+                (0 until group.length).mapNotNull { group.getTrackFormat(it).containerMimeType }
+            }.toSet()
+            when {
+                // Formats from an HLS source carry the playlist's type, whatever the address looked like.
+                MimeTypes.APPLICATION_M3U8 in containers -> "HLS"
+                MimeTypes.VIDEO_MP2T in containers -> "MPEG-TS"
+                containers.isEmpty() -> "other"
+                else -> "other (${containers.joinToString()})"
+            }
+        }
+    }
+}
+
+@OptIn(UnstableApi::class)
+private fun AnalyticsListener.EventTime.isLive(): Boolean = window()?.isLive == true
+
+@OptIn(UnstableApi::class)
+private fun AnalyticsListener.EventTime.window(): Timeline.Window? =
+    timeline.takeIf { windowIndex < it.windowCount }?.getWindow(windowIndex, Timeline.Window())
