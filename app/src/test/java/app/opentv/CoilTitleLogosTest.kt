@@ -13,6 +13,7 @@ import app.opentv.data.repo.TitleKind
 import app.opentv.data.repo.TitleLogoChoice
 import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.ui.vod.CoilTitleLogos
+import app.opentv.ui.vod.TitleLogoMemory
 import coil.ImageLoader
 import coil.decode.DataSource
 import coil.memory.MemoryCache
@@ -63,7 +64,9 @@ class CoilTitleLogosTest {
 
     private val remembered = mutableListOf<TitleLogoChoice>()
 
-    private val logos = CoilTitleLogos(context, { loader }) { _, choice -> remembered += choice }
+    private val memory = TitleLogoMemory(maxBytes = 4 * 1024 * 1024)
+
+    private val logos = CoilTitleLogos(context, { loader }, memory) { _, choice -> remembered += choice }
 
     private fun film(logos: String?, chosen: String? = null) = TitleLogoSubject(TitleKind.MOVIE, 7, logos, chosen)
 
@@ -110,6 +113,24 @@ class CoilTitleLogosTest {
             assertThat(logos.ready(film(logos = null))).isNotNull()
             assertThat(logos.ready(film(logos = null).copy(id = 8))).isNull()
         }
+
+    @Test
+    fun `a logo got ready stays ready after Coil's memory cache has let it go`() = runBlocking<Unit> {
+        // The fake engine never puts what it loads in Coil's memory cache, as backdrops crowding it would.
+        logos.prepare(film("/a.svg", chosen = "/a.svg"))
+        loader.memoryCache?.clear()
+
+        assertThat(logos.ready(film("/a.svg", chosen = "/a.svg"))).isNotNull()
+    }
+
+    @Test
+    fun `logos are let go when Settee is told to free memory`() = runBlocking<Unit> {
+        logos.prepare(film("/a.svg", chosen = "/a.svg"))
+
+        memory.clear()
+
+        assertThat(logos.ready(film("/a.svg", chosen = "/a.svg"))).isNull()
+    }
 
     @Test
     fun `a title already decided isn't looked at again, and one with no light logo loads nothing`() =

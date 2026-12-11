@@ -21,6 +21,7 @@ import app.opentv.data.work.SyncWorker
 import app.opentv.player.torrent.TorrentCache
 import app.opentv.player.torrent.TorrentEngineConfig
 import app.opentv.recording.RecordingEngine
+import app.opentv.ui.vod.TitleLogoMemory
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
@@ -79,14 +80,18 @@ open class OpenTvApp :
         .build()
 
     /**
-     * Empties Coil's memory cache once Settee's UI is hidden. Coil on its own only trims at
-     * TRIM_MEMORY_BACKGROUND, so decoded posters stayed in memory after the viewer left, and on a
-     * 1 GB Stick lmkd stops a backgrounded app sooner the more it holds. The levels below UI_HIDDEN
-     * arrive while Settee is still on screen and are left to Coil, which only halves the cache.
+     * Empties Coil's memory cache, and the Title Logos kept beside it, once Settee's UI is hidden.
+     * Coil on its own only trims at TRIM_MEMORY_BACKGROUND, so decoded posters stayed in memory after
+     * the viewer left, and on a 1 GB Stick lmkd stops a backgrounded app sooner the more it holds. The
+     * levels below UI_HIDDEN arrive while Settee is still on screen and are left to Coil, which only
+     * halves the cache.
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) imageLoader.memoryCache?.clear()
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            imageLoader.memoryCache?.clear()
+            TitleLogoMemory.shared.clear()
+        }
     }
 
     // So notifications and any app-context resources use the chosen language too, not just the UI.

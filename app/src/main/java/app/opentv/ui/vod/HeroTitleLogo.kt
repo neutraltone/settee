@@ -6,6 +6,7 @@
 package app.opentv.ui.vod
 
 import android.content.Context
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -17,6 +18,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -62,13 +64,43 @@ interface TitleLogos {
 val LocalTitleLogos = staticCompositionLocalOf<TitleLogos> { TitleLogos.None }
 
 /**
- * [TitleLogos] through the app's Coil loader, so logos share its disk cache and its memory cache rather
- * than having caches of their own. A logo counts as ready when Coil has it in memory under its address
- * ([MemoryCache.Key]), the one thing that can be read without waiting.
+ * The Title Logos got ready lately, as drawn, by address: at most [maxBytes] of them, the least recently
+ * used let go first. Coil's own memory cache is about 19 MB on a 1 GB Stick, and a dozen backdrops pushed a
+ * logo out of it between two visits to its title, so the Listings showed written titles nearly every time.
+ * The logos themselves are small, and here they outlast the backdrops. One for the process, emptied with
+ * Coil's when Settee goes out of sight ([app.opentv.OpenTvApp.onTrimMemory]).
+ */
+class TitleLogoMemory(maxBytes: Int) {
+    private val logos = object : LruCache<String, ImageBitmap>(maxBytes) {
+        override fun sizeOf(key: String, value: ImageBitmap) = value.asAndroidBitmap().allocationByteCount
+    }
+
+    operator fun get(url: String): ImageBitmap? = logos.get(url)
+
+    operator fun set(url: String, logo: ImageBitmap) {
+        logos.put(url, logo)
+    }
+
+    fun clear() = logos.evictAll()
+
+    companion object {
+        /**
+         * Settee's. 6 MB holds the last 15 or so logos: a 6:1 wordmark decoded for Details' box is about
+         * 600 KB, a stacked logo nearer 170 KB.
+         */
+        val shared = TitleLogoMemory(maxBytes = 6 * 1024 * 1024)
+    }
+}
+
+/**
+ * [TitleLogos] through the app's Coil loader, so logos share its disk cache rather than having one of their
+ * own. A logo counts as ready when it's in [memory], or Coil's memory cache, under its address
+ * ([MemoryCache.Key]): the things that can be read without waiting.
  */
 class CoilTitleLogos(
     private val context: Context,
     private val loader: () -> ImageLoader,
+    private val memory: TitleLogoMemory = TitleLogoMemory.shared,
     /** Saves a Hero's choice on the title's row ([app.opentv.data.repo.CatalogRepository.saveTitleLogoChoice]). */
     private val save: suspend (TitleLogoSubject, TitleLogoChoice) -> Unit,
 ) : TitleLogos {
@@ -83,13 +115,20 @@ class CoilTitleLogos(
 
     override fun ready(subject: TitleLogoSubject): ImageBitmap? =
         (subject.chosen ?: known[subject.kind to subject.id])?.takeIf { it.isNotEmpty() }
-            ?.let { loader().memoryCache?.get(MemoryCache.Key(titleLogoUrl(it)))?.bitmap?.asImageBitmap() }
+            ?.let { inMemory(titleLogoUrl(it)) }
 
     override suspend fun prepare(subject: TitleLogoSubject) {
         val chosen = (subject.chosen ?: choose(subject))?.takeIf { it.isNotEmpty() } ?: return
         known[subject.kind to subject.id] = chosen
-        if (ready(subject.copy(chosen = chosen)) == null) loader().execute(drawn(titleLogoUrl(chosen)))
+        val url = titleLogoUrl(chosen)
+        val logo = inMemory(url)
+            ?: (loader().execute(drawn(url)) as? SuccessResult)?.drawable?.toBitmap()?.asImageBitmap()
+            ?: return
+        memory[url] = logo
     }
+
+    private fun inMemory(url: String): ImageBitmap? =
+        memory[url] ?: loader().memoryCache?.get(MemoryCache.Key(url))?.bitmap?.asImageBitmap()
 
     /** Looks at [subject]'s candidates and remembers what it found: the path to draw, or null for the written title. */
     private suspend fun choose(subject: TitleLogoSubject): String? {
