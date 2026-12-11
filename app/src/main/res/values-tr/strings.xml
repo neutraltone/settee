@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Kanallarınız yükleniyor</string>
     <string name="guide_fetching_desc">Sağlayıcınızdan kanal listesi ve rehber alınıyor. Büyük sağlayıcılarda ilk seferde bu birkaç dakika sürebilir.</string>
     <string name="guide_no_favourites_title">Henüz favori yok</string>
-    <string name="guide_no_channels_title">Henüz kanal yok</string>
-    <string name="guide_add_provider_desc">Sağlayıcınızın kanalları burada görünür. Başlamak için sağlayıcınızı ekleyin.</string>
-    <string name="guide_add_provider_button">Sağlayıcı ekle</string>
+    <string name="no_provider_title">Henüz kanal yok</string>
+    <string name="no_provider_desc">Sağlayıcınızın kanalları burada görünür. Başlamak için sağlayıcınızı ekleyin.</string>
+    <string name="add_provider_button">Sağlayıcı ekle</string>
     <string name="guide_load_failed_title">Kanallarınız yüklenemedi</string>
     <string name="guide_load_failed_title_named">%1$s kanallarınız yüklenemedi</string>
     <string name="guide_load_failed_desc">Birazdan tekrar deneyin veya Ayarlar\'dan sağlayıcı bilgilerinizi kontrol edin.</string>

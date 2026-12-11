@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Завантаження ваших каналів</string>
     <string name="guide_fetching_desc">Отримання списку каналів і програми передач від вашого провайдера. У великого провайдера це може зайняти кілька хвилин першого разу.</string>
     <string name="guide_no_favourites_title">Поки що немає улюблених</string>
-    <string name="guide_no_channels_title">Поки що немає каналів</string>
-    <string name="guide_add_provider_desc">Тут з\'являться канали вашого провайдера. Додайте провайдера, щоб почати.</string>
-    <string name="guide_add_provider_button">Додати провайдера</string>
+    <string name="no_provider_title">Поки що немає каналів</string>
+    <string name="no_provider_desc">Тут з\'являться канали вашого провайдера. Додайте провайдера, щоб почати.</string>
+    <string name="add_provider_button">Додати провайдера</string>
     <string name="guide_load_failed_title">Не вдалося завантажити ваші канали</string>
     <string name="guide_load_failed_title_named">Не вдалося завантажити ваші канали з %1$s</string>
     <string name="guide_load_failed_desc">Спробуйте ще раз трохи згодом або перевірте дані провайдера в налаштуваннях.</string>

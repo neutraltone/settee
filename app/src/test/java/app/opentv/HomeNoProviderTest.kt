@@ -13,6 +13,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import app.opentv.data.repo.HomeArrangement
+import app.opentv.data.repo.HomeRowKind
 import app.opentv.data.repo.MediaKey
 import app.opentv.ui.HomeContent
 import app.opentv.ui.ResumeItem
@@ -55,6 +57,7 @@ class HomeNoProviderTest {
         hasProvider: Boolean,
         takeFocus: Boolean = true,
         continueWatching: List<ResumeItem> = emptyList(),
+        arrangement: HomeArrangement = HomeArrangement.USUAL,
     ) = compose.setTvContent {
         HomeContent(
             continueWatching = continueWatching,
@@ -67,8 +70,8 @@ class HomeNoProviderTest {
             onPlayChannel = {},
             takeFocus = takeFocus,
             onNothingToShow = { events += "side menu" },
-            hasProvider = hasProvider,
-            onAddProvider = { events += "add provider" },
+            arrangement = arrangement,
+            onAddProvider = { events += "add provider" }.takeUnless { hasProvider },
         )
     }
 
@@ -103,6 +106,21 @@ class HomeNoProviderTest {
         setHome(hasProvider = true)
 
         compose.onNodeWithText("What you watch and favourite will show up here.").assertExists()
+        compose.onNodeWithText("Add a provider").assertDoesNotExist()
+        assertThat(events).containsExactly("side menu")
+    }
+
+    @Test
+    fun `with a provider and its full rows hidden, Home says so and hands the highlight to the side menu`() {
+        setHome(
+            hasProvider = true,
+            continueWatching = resume,
+            arrangement = HomeArrangement.USUAL.withShown(HomeRowKind.CONTINUE_WATCHING, false),
+        )
+
+        compose.onNodeWithText(
+            "You've hidden Home's rows. Turn them back on in Settings → Display → Home rows.",
+        ).assertExists()
         compose.onNodeWithText("Add a provider").assertDoesNotExist()
         assertThat(events).containsExactly("side menu")
     }

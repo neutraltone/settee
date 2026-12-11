@@ -19,7 +19,7 @@ import app.opentv.ui.design.Message
 @Composable
 internal fun NoProvider(onAddProvider: () -> Unit, buttonModifier: Modifier = Modifier) {
     Message(
-        stringResource(R.string.guide_add_provider_desc),
-        title = stringResource(R.string.guide_no_channels_title),
-    ) { ActionButton(stringResource(R.string.guide_add_provider_button), onAddProvider, buttonModifier) }
+        stringResource(R.string.no_provider_desc),
+        title = stringResource(R.string.no_provider_title),
+    ) { ActionButton(stringResource(R.string.add_provider_button), onAddProvider, buttonModifier) }
 }

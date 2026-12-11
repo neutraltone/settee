@@ -89,6 +89,7 @@ class HomeBackTest {
                             onOpenLive = {},
                             takeFocus = true,
                             onNothingToShow = {},
+                            onAddProvider = null,
                             viewModel = home,
                         )
                     }

@@ -147,7 +147,7 @@ class VodWithoutXtreamTest {
         awaitText(app.getString(R.string.vod_no_movies_add))
         captureScreen("movies_no_provider")
 
-        compose.onNode(hasText(app.getString(R.string.guide_add_provider_button))).performClick()
+        compose.onNode(hasText(app.getString(R.string.add_provider_button))).performClick()
 
         assertThat(addProviderOpened).isEqualTo(1)
     }
@@ -228,7 +228,7 @@ class VodWithoutXtreamTest {
     }
 
     private val openSettings get() = app.getString(R.string.vod_open_settings_button)
-    private val addProvider get() = app.getString(R.string.guide_add_provider_button)
+    private val addProvider get() = app.getString(R.string.add_provider_button)
 
     private fun press(key: Key) {
         compose.onRoot().performKeyInput { pressKey(key) }

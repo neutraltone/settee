@@ -83,11 +83,13 @@ internal fun HomeScreen(
     onOpenLive: () -> Unit,
     takeFocus: Boolean,
     onNothingToShow: () -> Unit,
+    /**
+     * Add a provider, given only while there's no provider (the same check Live is given, so the two
+     * agree): with no rows to show, Home then offers it. No default, so the shell can't leave it out.
+     */
+    onAddProvider: (() -> Unit)?,
     /** Settings › Providers, on the given provider's row. */
     onOpenProviders: (sourceId: Long) -> Unit = {},
-    /** The same check Live is given, so the two agree on whether there's a provider. */
-    hasProvider: Boolean = true,
-    onAddProvider: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
 ) {
     val journeys = ServiceLocator.get(LocalContext.current).journeys
@@ -131,7 +133,6 @@ internal fun HomeScreen(
         loading = state.loading,
         liveLoading = state.liveLoading,
         onFirstRowDrawn = { journeys.end(JourneyTimer.Journey.COLD_START) },
-        hasProvider = hasProvider,
         onAddProvider = onAddProvider,
     )
 }
@@ -174,9 +175,8 @@ internal fun HomeContent(
     liveLoading: Boolean = false,
     /** Once a row has drawn with its cards, or Home has drawn with none to show: the end of a cold start. */
     onFirstRowDrawn: () -> Unit = {},
-    /** False once the last provider has gone: with no rows to show, Home then offers to add one, as Live does. */
-    hasProvider: Boolean = true,
-    onAddProvider: () -> Unit = {},
+    /** Given once the last provider has gone: with no rows to show, Home then offers it, as Live does. */
+    onAddProvider: (() -> Unit)? = null,
 ) {
     val all =
         remember(
@@ -227,7 +227,12 @@ internal fun HomeContent(
                 Spacer(Modifier.height(SetteeSpace.RowGap))
             }
             if (shelves.isEmpty()) {
-                EmptyHome(takeFocus, hasProvider, all.anyHidden, onAddProvider, onNothingToShow)
+                EmptyHome(
+                    takeFocus = takeFocus,
+                    anyHidden = all.anyHidden,
+                    onAddProvider = onAddProvider,
+                    onNothingToShow = onNothingToShow,
+                )
                 return@Column
             }
             HomeRows(

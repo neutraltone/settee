@@ -29,18 +29,19 @@ import app.opentv.ui.design.Text
 @Composable
 internal fun EmptyHome(
     takeFocus: Boolean,
-    hasProvider: Boolean,
     anyHidden: Boolean,
-    onAddProvider: () -> Unit,
+    /** Null while there's a provider. */
+    onAddProvider: (() -> Unit)?,
     onNothingToShow: () -> Unit,
 ) {
     val addProvider = remember { FocusRequester() }
-    LaunchedEffect(hasProvider) {
+    val noProvider = onAddProvider != null
+    LaunchedEffect(noProvider) {
         if (!takeFocus) return@LaunchedEffect
         withFrameNanos {}
-        if (hasProvider) onNothingToShow() else runCatching { addProvider.requestFocus() }
+        if (noProvider) runCatching { addProvider.requestFocus() } else onNothingToShow()
     }
-    if (!hasProvider) {
+    if (onAddProvider != null) {
         NoProvider(onAddProvider, Modifier.focusRequester(addProvider))
         return
     }
