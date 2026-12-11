@@ -305,7 +305,7 @@ class JourneyTimer(
 
         override fun callFailed(call: Call, ioe: IOException) = over()
 
-        private fun over() = synchronized(lock) {
+        private fun over(): Unit = synchronized(lock) {
             if (number == NOT_STARTED) return
             ended(number, streaming)
             number = NOT_STARTED
