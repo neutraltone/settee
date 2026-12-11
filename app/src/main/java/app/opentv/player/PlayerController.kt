@@ -342,6 +342,9 @@ class PlayerController(
     // Fallback is for the full-screen players: a muted preview that can't start says so on its tile
     // rather than spend a cheap box's time trying every decoder for each channel passed over. FFmpeg's sound
     // is only for them too, since the preview is muted.
+    /** Stalls, load errors and jumps, for a device log; none for the preview, which tunes to channel after channel. */
+    private val playbackLog = if (options.preview) null else PlaybackLog()
+
     val player: ExoPlayer = ExoPlayer.Builder(
         context,
         if (options.preview) {
@@ -363,6 +366,7 @@ class PlayerController(
             val handleAudioFocus = !options.preview
             setAudioAttributes(MEDIA_AUDIO, handleAudioFocus)
             addAnalyticsListener(DecoderLog.listener)
+            playbackLog?.let(::addAnalyticsListener)
             addAnalyticsListener(guard.firstFrameListener { isWaitingForData(bufferPlan.forPlaybackMillis) })
             addAnalyticsListener(opens)
             addListener(object : Player.Listener {
@@ -444,7 +448,7 @@ class PlayerController(
                     } else {
                         states.publish(failed(start = null))
                     }
-                    if (recovery.canRestart && request != null) restartLater(request)
+                    if (recovery.canRestart && request != null) restartLater(request, after = error.errorCodeName)
                 }
 
                 /**
@@ -458,7 +462,7 @@ class PlayerController(
                     return when {
                         recovery == null -> null
                         recovery.canRestart -> {
-                            restartLater(request)
+                            restartLater(request, after = "stream ended")
                             State.Buffering(_title.value)
                         }
                         else -> State.Error(
@@ -469,7 +473,8 @@ class PlayerController(
                     }
                 }
 
-                private fun restartLater(request: Request) {
+                private fun restartLater(request: Request, after: String) {
+                    playbackLog?.restarting(after, live = onPlayer?.isLive == true)
                     scope.launch {
                         delay(AUTO_RESTART_DELAY_MILLIS)
                         if (current == request) play(request, debounce = false, restart = true)
