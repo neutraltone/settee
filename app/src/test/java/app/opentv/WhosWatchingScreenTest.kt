@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import app.opentv.core.JourneyTimer
+import app.opentv.core.JourneyTimer.Journey
 import app.opentv.data.model.Profile
 import app.opentv.ui.WhosWatchingScreen
 import com.google.common.truth.Truth.assertThat
@@ -48,8 +50,20 @@ class WhosWatchingScreenTest {
     // Kids has played nothing yet, so their card shows the letter alone.
     private val stills = mapOf(1L to "https://example.com/tony.jpg", 2L to "https://example.com/sam.jpg")
 
+    private var clock = 0L
+    private val slow = mutableListOf<JourneyTimer.SlowJourney>()
+
+    // Started as the process starts, as the app does.
+    private val journeys = JourneyTimer(now = { clock }, slow = { slow += it }).apply { start(Journey.COLD_START) }
+
     private fun setScreen(lastActive: Long) = compose.setTvContent {
-        WhosWatchingScreen(profiles = profiles, lastActiveId = lastActive, stills = stills, onChoose = { chosen += it })
+        WhosWatchingScreen(
+            profiles = profiles,
+            lastActiveId = lastActive,
+            stills = stills,
+            journeys = journeys,
+            onChoose = { chosen += it },
+        )
     }
 
     @Test
@@ -73,6 +87,21 @@ class WhosWatchingScreenTest {
 
         compose.onNodeWithContentDescription("Kids").assertIsFocused()
         assertThat(chosen).containsExactly(3L)
+    }
+
+    @Test
+    fun `a launch that asks who's watching doesn't time a cold start, so choosing slowly isn't a slow start`() {
+        setScreen(lastActive = 2)
+        assertThat(journeys.running(Journey.COLD_START)).isFalse()
+
+        clock += 30_000
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
+
+        assertThat(chosen).containsExactly(2L)
+        assertThat(journeys.running(Journey.COLD_START)).isFalse()
+        // What Home does when its first row has drawn.
+        journeys.end(Journey.COLD_START)
+        assertThat(slow).isEmpty()
     }
 
     @Test

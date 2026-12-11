@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.opentv.R
+import app.opentv.core.JourneyTimer
+import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Profile
 import app.opentv.data.model.Source
 import app.opentv.ui.design.HighlightStyle
@@ -91,14 +95,20 @@ object WhosWatchingAsked {
  * Who's watching?: one card per Profile, starting on [lastActiveId]. There's no Back handling of
  * its own; nothing sits behind it, so Back leaves the app as it does from Home. [stills] holds a frame
  * from what each Profile last played, by Profile id, to sit behind their initial.
+ *
+ * Showing it stops [journeys] timing the cold start: the time a viewer spends choosing isn't
+ * Settee's, and choosing opens Home in a new navigation that nothing else would cancel it in (#684).
  */
 @Composable
 fun WhosWatchingScreen(
     profiles: List<Profile>,
     lastActiveId: Long,
     stills: Map<Long, String> = emptyMap(),
+    journeys: JourneyTimer = ServiceLocator.get(LocalContext.current).journeys,
     onChoose: (Long) -> Unit,
 ) {
+    // Once it's on screen, before the remote can answer: a LaunchedEffect would wait for a frame.
+    SideEffect { journeys.cancel(JourneyTimer.Journey.COLD_START) }
     val start = profiles.indexOfFirst { it.id == lastActiveId }.coerceAtLeast(0)
     val row = rememberLazyListState(initialFirstVisibleItemIndex = start)
     val highlight = remember { FocusRequester() }

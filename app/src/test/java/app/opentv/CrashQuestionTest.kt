@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import app.opentv.core.CrashReports
+import app.opentv.core.JourneyTimer.Journey
 import app.opentv.ui.CrashQuestion
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
@@ -92,6 +93,29 @@ class CrashQuestionTest {
         compose.onNodeWithText("Don't send").assertExists()
         compose.onNodeWithText("Always send").assertExists()
         captureScreen("crash_question")
+    }
+
+    @Test
+    fun `a launch that asks about a crash doesn't time a cold start, answered or not`() {
+        val journeys = testGraph.graph.journeys
+        // Started as the process starts, as the app does.
+        journeys.start(Journey.COLD_START)
+
+        show(launchAfterCrash())
+        assertThat(journeys.running(Journey.COLD_START)).isFalse()
+
+        compose.pressBackOnPanel()
+        assertThat(journeys.running(Journey.COLD_START)).isFalse()
+    }
+
+    @Test
+    fun `with nothing to ask, a cold start is still timed`() {
+        val journeys = testGraph.graph.journeys
+        journeys.start(Journey.COLD_START)
+
+        show(launch())
+
+        assertThat(journeys.running(Journey.COLD_START)).isTrue()
     }
 
     @Test
