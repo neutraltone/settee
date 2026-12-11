@@ -484,7 +484,7 @@ private fun vodEmpty(
     ProvidersCarry.NO_PROVIDER -> VodEmpty.WayForward(
         stringResource(words.none),
         stringResource(words.addProvider),
-        stringResource(R.string.guide_add_provider_button),
+        stringResource(R.string.add_provider_button),
         onAddProvider,
     )
     ProvidersCarry.LIVE_ONLY -> VodEmpty.WayForward(

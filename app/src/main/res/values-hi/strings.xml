@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">आपके चैनल लोड हो रहे हैं</string>
     <string name="guide_fetching_desc">आपके प्रदाता से चैनल सूची और गाइड लाई जा रही है। बड़े प्रदाता के लिए पहली बार में कुछ मिनट लग सकते हैं।</string>
     <string name="guide_no_favourites_title">अभी तक कोई पसंदीदा नहीं</string>
-    <string name="guide_no_channels_title">अभी तक कोई चैनल नहीं</string>
-    <string name="guide_add_provider_desc">आपके प्रदाता के चैनल यहां दिखेंगे। शुरू करने के लिए अपना प्रदाता जोड़ें।</string>
-    <string name="guide_add_provider_button">प्रदाता जोड़ें</string>
+    <string name="no_provider_title">अभी तक कोई चैनल नहीं</string>
+    <string name="no_provider_desc">आपके प्रदाता के चैनल यहां दिखेंगे। शुरू करने के लिए अपना प्रदाता जोड़ें।</string>
+    <string name="add_provider_button">प्रदाता जोड़ें</string>
     <string name="guide_load_failed_title">आपके चैनल लोड नहीं हो सके</string>
     <string name="guide_load_failed_title_named">%1$s से आपके चैनल लोड नहीं हो सके</string>
     <string name="guide_load_failed_desc">थोड़ी देर में फिर कोशिश करें, या सेटिंग्स में अपने प्रदाता का विवरण जांचें।</string>

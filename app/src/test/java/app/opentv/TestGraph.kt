@@ -236,7 +236,9 @@ class TestGraph(
     // view model checked before its screen is drawn (or without one) is waited for directly.
     private fun showsScreen(): Boolean = when (val rule = compose) {
         null -> false
-        is AndroidComposeTestRule<*, *> -> rule.activity.findViewById<ViewGroup>(android.R.id.content).childCount > 0
+        // createEmptyComposeRule()'s has no activity of its own to ask: its test launches the real ones.
+        is AndroidComposeTestRule<*, *> -> runCatching { rule.activity }.getOrNull()
+            ?.let { it.findViewById<ViewGroup>(android.R.id.content).childCount > 0 } ?: true
         else -> true
     }
 

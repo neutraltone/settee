@@ -62,9 +62,9 @@
     <string name="guide_choose_category">Choose a category</string>
     <string name="guide_empty_category_title">Nothing to show here</string>
     <string name="guide_empty_category_hint">Every channel here is hidden. You can show them again in the Channel manager, in Settings.</string>
-    <string name="guide_no_channels_title">No channels yet</string>
-    <string name="guide_add_provider_desc">Your provider\'s channels will show up here. Add your provider to get started.</string>
-    <string name="guide_add_provider_button">Add a provider</string>
+    <string name="no_provider_title">No channels yet</string>
+    <string name="no_provider_desc">Your provider\'s channels will show up here. Add your provider to get started.</string>
+    <string name="add_provider_button">Add a provider</string>
     <string name="guide_load_failed_title">Couldn\'t load your channels</string>
     <string name="guide_load_failed_title_named">Couldn\'t load your channels from %1$s</string>
     <string name="guide_load_failed_desc">Try again in a moment, or check your provider\'s details in Settings.</string>

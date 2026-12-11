@@ -64,6 +64,7 @@ import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.HelpButton
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.LocalShellCovered
+import app.opentv.ui.NoProvider
 import app.opentv.ui.ProviderFailure
 import app.opentv.ui.ReportButton
 import app.opentv.ui.dayLabel
@@ -295,7 +296,7 @@ fun LiveScreen(
                         // Nothing is syncing and the catalogue is confirmed empty: with a provider set
                         // up, the last load failed or returned nothing.
                         hasSources -> LoadFailed(loadFailure, onRetry = onRefresh, onEditProvider = onAddSource)
-                        else -> NoChannels(onAddSource)
+                        else -> NoProvider(onAddSource)
                     }
                 } else {
                     val dayLabel = when (guideDayOffset) {
@@ -535,14 +536,6 @@ private fun LoadFailed(failure: ProviderFailure?, onRetry: () -> Unit, onEditPro
             ReportButton(report, returnTo = tryAgain)
         }
     }
-}
-
-@Composable
-private fun NoChannels(onAddSource: () -> Unit) {
-    Message(
-        stringResource(R.string.guide_add_provider_desc),
-        title = stringResource(R.string.guide_no_channels_title),
-    ) { ActionButton(stringResource(R.string.guide_add_provider_button), onAddSource) }
 }
 
 // Never a category's key: those are normalised names, or a provider's number and category id.

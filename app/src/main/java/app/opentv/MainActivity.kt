@@ -360,7 +360,8 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
             crashReports.screenOpened(destination.route)
-            // A launch that opens on another screen, Setup or Who's watching?, hasn't been slow to show Home.
+            // A launch that opens on another screen, such as Setup, hasn't been slow to show Home. Who's
+            // watching? and the crash question aren't destinations: each cancels the cold start itself.
             if (destination.route != Routes.MAIN) journeys.cancel(JourneyTimer.Journey.COLD_START)
         }
         navController.addOnDestinationChangedListener(listener)

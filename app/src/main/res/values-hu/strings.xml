@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Csatornák betöltése</string>
     <string name="guide_fetching_desc">A csatornalista és a műsorújság letöltése a szolgáltatótól. Nagyobb szolgáltató esetén ez első alkalommal néhány percet is igénybe vehet.</string>
     <string name="guide_no_favourites_title">Még nincs kedvenc</string>
-    <string name="guide_no_channels_title">Még nincsenek csatornák</string>
-    <string name="guide_add_provider_desc">A szolgáltatója csatornái itt jelennek meg. Kezdéshez adja hozzá a szolgáltatóját.</string>
-    <string name="guide_add_provider_button">Szolgáltató hozzáadása</string>
+    <string name="no_provider_title">Még nincsenek csatornák</string>
+    <string name="no_provider_desc">A szolgáltatója csatornái itt jelennek meg. Kezdéshez adja hozzá a szolgáltatóját.</string>
+    <string name="add_provider_button">Szolgáltató hozzáadása</string>
     <string name="guide_load_failed_title">Nem sikerült betölteni a csatornákat</string>
     <string name="guide_load_failed_title_named">Nem sikerült betölteni a csatornákat innen: %1$s</string>
     <string name="guide_load_failed_desc">Próbálja újra egy kicsit később, vagy ellenőrizze a szolgáltató adatait a Beállításokban.</string>

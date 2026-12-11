@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +41,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.opentv.R
+import app.opentv.core.JourneyTimer
+import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Profile
 import app.opentv.data.model.Source
 import app.opentv.ui.design.HighlightStyle
@@ -91,14 +94,18 @@ object WhosWatchingAsked {
  * Who's watching?: one card per Profile, starting on [lastActiveId]. There's no Back handling of
  * its own; nothing sits behind it, so Back leaves the app as it does from Home. [stills] holds a frame
  * from what each Profile last played, by Profile id, to sit behind their initial.
+ *
+ * Showing it stops [journeys] timing the cold start ([AskingBeforeHome]).
  */
 @Composable
 fun WhosWatchingScreen(
     profiles: List<Profile>,
     lastActiveId: Long,
     stills: Map<Long, String> = emptyMap(),
+    journeys: JourneyTimer = ServiceLocator.get(LocalContext.current).journeys,
     onChoose: (Long) -> Unit,
 ) {
+    AskingBeforeHome(journeys)
     val start = profiles.indexOfFirst { it.id == lastActiveId }.coerceAtLeast(0)
     val row = rememberLazyListState(initialFirstVisibleItemIndex = start)
     val highlight = remember { FocusRequester() }

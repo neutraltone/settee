@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Načítavajú sa vaše kanály</string>
     <string name="guide_fetching_desc">Zoznam kanálov a program sa načítavajú od vášho poskytovateľa. Pri veľkom poskytovateľovi to prvýkrát môže trvať niekoľko minút.</string>
     <string name="guide_no_favourites_title">Zatiaľ žiadne obľúbené</string>
-    <string name="guide_no_channels_title">Zatiaľ žiadne kanály</string>
-    <string name="guide_add_provider_desc">Tu sa zobrazia kanály vášho poskytovateľa. Ak chcete začať, pridajte poskytovateľa.</string>
-    <string name="guide_add_provider_button">Pridať poskytovateľa</string>
+    <string name="no_provider_title">Zatiaľ žiadne kanály</string>
+    <string name="no_provider_desc">Tu sa zobrazia kanály vášho poskytovateľa. Ak chcete začať, pridajte poskytovateľa.</string>
+    <string name="add_provider_button">Pridať poskytovateľa</string>
     <string name="guide_load_failed_title">Kanály sa nepodarilo načítať</string>
     <string name="guide_load_failed_title_named">Kanály od %1$s sa nepodarilo načítať</string>
     <string name="guide_load_failed_desc">Skúste to o chvíľu znova alebo skontrolujte údaje poskytovateľa v Nastaveniach.</string>
