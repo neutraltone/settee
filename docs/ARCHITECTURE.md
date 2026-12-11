@@ -415,6 +415,27 @@ The `IN (:streamIds)` lookups that do exist (`ChannelDao.byStreamIds` and the ba
 `hiddenChangesFor`) only ever see one chunk of a refresh, 500 ids at most, which
 `replaceCatalogue` enforces itself rather than trusting its caller's batch size.
 
+## Search matches a stored, folded form of each name
+
+SQLite's `LIKE` ignores case for A–Z only, and Android's SQLite gives an app no way to add a function of
+its own to fold with. So each channel, film and show stores a search form of its name beside it, and
+Search matches that with a substring `LIKE … ESCAPE '\'`, the viewer's words folded the same way and
+their `\`, `%` and `_` escaped. `data/parser/SearchForm` is the only place folding is defined:
+accents removed (NFKD), case folded with the root locale (never the device's, so a Turkish `i`
+folds as anywhere else, and `ß` becomes `ss`), curly quotes and dashes made plain.
+
+- A channel's form holds its provider name and its tidied display name, apart by a line break that
+  no folded search can contain, and its custom name is a second column, so a renamed channel is found
+  by either name straight away.
+- Every write of a name writes its form: the DAOs' `insertAll`, `updateAll` and `upsertAll` make
+  them from the row's names, and the catalogue merge makes them before comparing with what's stored,
+  so a row a refresh left as it was isn't rewritten. Write through those, not the raw `…Rows` methods.
+- Full-text search was rejected: it matches words from their start, not anywhere in a name, which
+  would change what Search finds. No index either: a substring `LIKE` can't use one.
+- The migration that added the columns (22 → 23) fills them with the live `SearchForm`. Changing how
+  `SearchForm` folds leaves stored forms on the old folding until each row is written again, so
+  a change to it needs a migration that refills them.
+
 ## Playback
 
 `PlayerController` owns exactly one `ExoPlayer` for the lifetime of the screen and only ever
@@ -429,6 +450,14 @@ it is self-inflicted.
 So: requests are debounced (350 ms), an in-flight switch is cancelled the moment a newer one
 arrives, and the player is `stop()`ed rather than released. Holding channel-up costs one actual
 tune — the one you stopped on.
+
+That only holds if the screen asks for the wait. The live player's `LiveTuner` (#451) moves to
+each Channel a zap or a typed number reaches straight away, so the banner names it, but passes
+`debounce = true`; picks from the channel list, a Quality and the first play pass `false`. Zaps
+and picks run one at a time, each moving from where the last got to: launched side by side the
+zaps all read the channel still playing, and a held key lost steps. Only a Channel that lands
+(picked, or still there when the wait is over) becomes the last channel, "Last channel" in the
+channel list, and a candidate for the watch history; the ones passed on the way never do.
 
 ### Behind another app
 

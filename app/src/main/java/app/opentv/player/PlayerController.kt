@@ -778,7 +778,8 @@ class PlayerController(
         /** How far rewind and fast-forward skip, on screen and on the remote. */
         const val SEEK_INCREMENT_MILLIS = 15_000L
 
-        private const val SWITCH_DEBOUNCE_MILLIS = 350L
+        /** How long a full-screen player's switch waits for another before it tunes. */
+        const val SWITCH_DEBOUNCE_MILLIS = 350L
         private const val AUTO_RESTART_DELAY_MILLIS = 1_500L
 
         // Debounce channel-surfing in the guide preview harder, so scrolling the list doesn't tune
