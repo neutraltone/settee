@@ -31,6 +31,7 @@ import app.opentv.ui.HomeChannel
 import app.opentv.ui.HomeContent
 import app.opentv.ui.LiveNow
 import app.opentv.ui.LiveTile
+import app.opentv.ui.SearchAnswer
 import app.opentv.ui.channels.SearchContent
 import app.opentv.ui.options.ConfirmLiveHost
 import app.opentv.ui.options.ItemOptionsHost
@@ -127,9 +128,9 @@ class HomeAndSearchChannelOptionsTest {
     private fun SearchBody() {
         SearchContent(
             query = androidx.compose.runtime.remember { TextFieldState("bbc") },
-            channelResults = results,
-            movieResults = emptyList(),
-            seriesResults = emptyList(),
+            channelResults = SearchAnswer("bbc", results),
+            movieResults = SearchAnswer("bbc", emptyList()),
+            seriesResults = SearchAnswer("bbc", emptyList()),
             onPlayChannel = { events += "play ${it.name}" },
             onPlayMovie = {},
             onOpenSeries = {},

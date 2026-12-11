@@ -693,24 +693,25 @@ class ChannelsViewModel @JvmOverloads constructor(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val searchResults: StateFlow<List<Row>> =
+    val searchResults: StateFlow<SearchAnswer<Row>> =
         searchInput
             .map { it.trim() }
             .debounceSearch()
             .distinctUntilChanged()
             .flatMapLatest { q ->
                 if (q.length < 2) {
-                    flowOf(emptyList())
+                    flowOf(SearchAnswer(q, emptyList()))
                 } else {
                     // No EPG here — rows with no now/next. Finding and playing the channel is the
                     // job; guide detail would cost the slow query.
-                    lineup.channels(LineupScope.Search(q)).map { channels -> channels.map { Row(it) } }
+                    // Favourites first, then the DAO's order (sortedBy is stable). Done here rather
+                    // than in SQL because which channels are Favourites depends on the active Profile.
+                    lineup.channels(LineupScope.Search(q)).map { channels ->
+                        SearchAnswer(q, channels.map { Row(it) }.sortedBy { !it.favourite })
+                    }
                 }
             }
-            // Favourites first, then the DAO's order (sortedBy is stable). Done here rather than in
-            // SQL because which channels are Favourites depends on the active Profile.
-            .map { rows -> rows.sortedBy { !it.favourite } }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchAnswer.None)
 
     fun tick() {
         nowTick.value = now()
@@ -724,20 +725,26 @@ class ChannelsViewModel @JvmOverloads constructor(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val managerResults: StateFlow<List<Row>> =
+    val managerResults: StateFlow<SearchAnswer<Row>> =
         managerInput
             .map { it.trim() }
             .debounce(200)
             .distinctUntilChanged()
             .flatMapLatest { q ->
                 if (q.length < 2) {
-                    flowOf(emptyList())
+                    flowOf(SearchAnswer(q, emptyList()))
                 } else {
-                    lineup.channels(LineupScope.ManageSearch(q)).map { channels -> channels.map { Row(it) } }
+                    lineup.channels(LineupScope.ManageSearch(q)).map { channels ->
+                        SearchAnswer(
+                            q,
+                            channels.map {
+                                Row(it)
+                            }.sortedWith(compareBy({ it.primary.hidden }, { !it.favourite })),
+                        )
+                    }
                 }
             }
-            .map { rows -> rows.sortedWith(compareBy({ it.primary.hidden }, { !it.favourite })) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchAnswer.None)
 
     // ---- Channel manager: browse by category ---------------------------------------------------
     // Deliberately independent of the guide's `selectedCategory`/`rows`: browsing here never moves
@@ -1483,48 +1490,48 @@ class VodViewModel @JvmOverloads constructor(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val movieResults: StateFlow<List<Movie>> =
+    val movieResults: StateFlow<SearchAnswer<Movie>> =
         vodSearchInput.map { it.trim() }.debounceSearch().distinctUntilChanged()
             .flatMapLatest { q ->
                 if (q.length < 2) {
-                    flowOf(emptyList())
+                    flowOf(SearchAnswer(q, emptyList()))
                 } else {
                     graph.titleIndex.distinctMovies(graph.catalogRepository.searchMovies(q)) { it.id }
+                        .map { SearchAnswer(q, it) }
                 }
             }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchAnswer.None)
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val seriesResults: StateFlow<List<Series>> =
+    val seriesResults: StateFlow<SearchAnswer<Series>> =
         vodSearchInput.map { it.trim() }.debounceSearch().distinctUntilChanged()
             .flatMapLatest { q ->
                 if (q.length < 2) {
-                    flowOf(emptyList())
+                    flowOf(SearchAnswer(q, emptyList()))
                 } else {
                     graph.titleIndex.distinctSeries(graph.catalogRepository.searchSeries(q)) { it.id }
+                        .map { SearchAnswer(q, it) }
                 }
             }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchAnswer.None)
 
     /**
      * Films and shows the Provider doesn't carry, for Search's last section (ADR 0011): only with an add-on set up
      * and a TMDB Key. A flow of its own, so the Provider's results never wait on TMDB.
      */
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val addonResults: StateFlow<List<AddonTitle>> =
+    val addonResults: StateFlow<SearchAnswer<AddonTitle>> =
         combine(vodSearchInput.map { it.trim() }.debounceSearch().distinctUntilChanged(), hasAddons, ::Pair)
             .flatMapLatest { (q, addons) ->
                 if (q.length < 2 || !addons) {
-                    flowOf(emptyList())
+                    flowOf(SearchAnswer(q, emptyList()))
                 } else {
-                    // Emptied as a new search starts, so the last one's films don't stay under its results.
-                    flow {
-                        emit(emptyList())
-                        emit(graph.addonTitles.search(q))
-                    }
+                    // No empty answer first: it would count as "nothing found" before TMDB had said. The
+                    // last search's films can't stay under the new results, as they're tagged with its words.
+                    flow { emit(SearchAnswer(q, graph.addonTitles.search(q))) }
                 }
             }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchAnswer.None)
 
     /** [film], from Search's Not from your provider, kept as a film of the Add-ons source to open. */
     suspend fun keepAddonFilm(film: AddonTitle): Movie = graph.addonTitles.keepFilm(film)
