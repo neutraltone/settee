@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -171,8 +172,6 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
         }
     }
 
-    // The Channel playing: its Qualities are the same as wherever it was picked from.
-    var channel by remember { mutableStateOf<LineupChannel?>(null) }
     // The zap list, and the channel list's rows made from it: one state, so they can't drift apart.
     var lineupChannels by remember { mutableStateOf<List<LineupChannel>>(emptyList()) }
     val queue = remember(lineupChannels) {
@@ -188,9 +187,6 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
         // Watched for as long as the player is open, which keeps the list ready for each zap.
         graph.channelLineup.zapList.collect { lineupChannels = it }
     }
-    var currentId by remember { mutableStateOf<Long?>(null) }
-    // The channel we were on before this one — powers the "Last channel" recall in the list.
-    var previousId by remember { mutableStateOf<Long?>(null) }
     val recordingStarted = LocalRecordingStarted.current
 
     DisposableEffect(Unit) {
@@ -213,48 +209,34 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
         }.collect(settled::playing)
     }
 
-    fun showPlaying(channel: Channel) {
-        currentId = channel.id
-        settings.lastChannelId = channel.id
-        settled.tunedTo(channel)
-    }
-
-    /** [lower] are what it may step down to: none for a Quality the viewer picked from the list. */
-    fun tuneTo(channel: Channel, lower: List<Channel> = emptyList()) {
-        showPlaying(channel)
-        val request = PlayerController.Request(
-            MediaKey.Live(channel.id),
-            label = channel.qualityLabel,
-            lower = lower.map { PlayerController.Quality(MediaKey.Live(it.id), it.qualityLabel) },
+    // Rebuilt with live pause, so each tune asks whichever controller is current.
+    val currentController by rememberUpdatedState(controller)
+    val tuner = remember {
+        LiveTuner(
+            scope,
+            step = graph.channelLineup::zap,
+            play = { request, debounce -> currentController.play(request, debounce = debounce) },
+            onShown = { quality ->
+                settings.lastChannelId = quality.id
+                settled.tunedTo(quality)
+            },
         )
-        controller.play(request, debounce = false)
     }
+    val channel = tuner.channel
+    val currentId = tuner.currentId
 
     /** Plays row [id] as one Quality of its Channel, so the switch and Record cover the Channel's. */
-    suspend fun play(id: Long) {
+    suspend fun play(id: Long, wait: Boolean = false) {
         val playing = graph.channelLineup.channelOf(id)
             // Hidden or locked since it was picked: still play what was asked for, on its own.
             ?: graph.catalogRepository.channel(id)?.let { LineupChannel(it, listOf(it)) }
             ?: return
-        channel = playing
-        val quality = playing.qualities.first { it.id == id }
-        tuneTo(quality, lower = playing.qualitiesBelow(quality))
+        tuner.tune(playing, playing.qualities.first { it.id == id }, wait = wait)
     }
 
-    fun playChannelId(id: Long) {
-        // Remember where we came from so "Last channel" can bounce straight back. Quality switches
-        // go through tuneTo directly, so they never count as a channel change here.
-        currentId?.let { if (it != id) previousId = it }
-        scope.launch { play(id) }
-    }
-
-    /** Zaps [delta] Channels on from the one playing, whichever of its Qualities that is. */
-    fun zap(delta: Int, atEnd: () -> Unit) {
-        val from = currentId ?: return
-        scope.launch {
-            val next = graph.channelLineup.zap(from, delta)
-            if (next != null) playChannelId(next.primary.id) else atEnd()
-        }
+    /** [wait] for a channel the viewer may be passing on the way to another, as a dialled number. */
+    fun playChannelId(id: Long, wait: Boolean = false) {
+        scope.launch { play(id, wait) }
     }
 
     // Any Quality's: switching Quality mid-recording mustn't offer to record the Channel again.
@@ -292,7 +274,7 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
     // Switching live pause on rebuilds the controller; pick the channel straight back up on it.
     LaunchedEffect(controller) {
         if (controller.state.value == PlayerController.State.Idle) {
-            channel?.qualities?.firstOrNull { it.id == currentId }?.let { tuneTo(it) }
+            channel?.qualities?.firstOrNull { it.id == currentId }?.let { tuner.tune(channel, it, lower = emptyList()) }
         }
     }
 
@@ -300,7 +282,7 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
     LaunchedEffect(controller) {
         controller.steppedDownTo.collect { key ->
             val id = (key as? MediaKey.Live)?.channelId
-            channel?.qualities?.firstOrNull { it.id == id }?.let(::showPlaying)
+            tuner.channel?.qualities?.firstOrNull { it.id == id }?.let(tuner::show)
         }
     }
 
@@ -313,7 +295,7 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
         queue = queue,
         variants = channel?.switchable.orEmpty(),
         currentId = currentId,
-        previousId = previousId,
+        previousId = tuner.previousId,
         onNow = { now ->
             // Keyed by the row each Channel plays, which is what the list's items are.
             val channels = lineupChannels
@@ -329,9 +311,10 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
         recordingThis = activeRecording() != null,
         livePause = livePause,
         pausePromptDismissed = pausePromptDismissed,
-        onPlayChannel = ::playChannelId,
-        onZap = ::zap,
-        onTune = { tuneTo(it) },
+        onPlayChannel = { playChannelId(it) },
+        onDialChannel = { playChannelId(it, wait = true) },
+        onZap = tuner::zap,
+        onTune = tuner::tuneQuality,
         onToggleRecord = ::toggleRecord,
         favourite = favourite,
         onToggleFavourite = ::toggleFavourite,
@@ -358,7 +341,8 @@ data class CardChannel(val key: String, val number: Int?, val name: String, val 
 /**
  * The live picture and its control bar, channel list and pickers, with everything the remote drives.
  * [PlayerScreen] owns the stream, the channel being played and recording; this owns what the viewer
- * sees and presses.
+ * sees and presses. [onDialChannel] is a typed channel number, which may only be on the way to the one
+ * wanted, so the screen tunes it as it does a zap; [onPlayChannel] is a deliberate pick.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -386,6 +370,7 @@ fun LivePlayerContent(
     subtitlePicks: SubtitlePicks,
     onBack: () -> Unit,
     onChannelOptions: (PlaybackQueue.Item, onWatch: () -> Unit) -> Unit = { _, _ -> },
+    onDialChannel: (Long) -> Unit = onPlayChannel,
 ) {
     // Stop and leave when the sleep timer runs out. Switching live pause on replaces the controller
     // while the timer waits; the effect calls the newest lambda, so it stops whichever is current.
@@ -534,8 +519,8 @@ fun LivePlayerContent(
     }
 
     /** Picking the Channel that's on doesn't change it, so nothing else would announce it. */
-    fun playPicked(item: PlaybackQueue.Item) {
-        onPlayChannel(item.id)
+    fun playPicked(item: PlaybackQueue.Item, play: (Long) -> Unit = onPlayChannel) {
+        play(item.id)
         if (currentId in item.qualityIds) announceChannel()
     }
 
@@ -642,7 +627,7 @@ fun LivePlayerContent(
         val num = numberEntry.toIntOrNull()
         numberEntry = ""
         val target = num?.let { n -> queue.firstOrNull { it.number == n } }
-        if (target != null) playPicked(target)
+        if (target != null) playPicked(target, onDialChannel)
     }
 
     Box(

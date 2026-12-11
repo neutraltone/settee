@@ -451,6 +451,12 @@ So: requests are debounced (350 ms), an in-flight switch is cancelled the moment
 arrives, and the player is `stop()`ed rather than released. Holding channel-up costs one actual
 tune — the one you stopped on.
 
+That only holds if the screen asks for the wait. The live player's `LiveTuner` (#451) moves to
+each Channel a zap or a typed number reaches straight away, so the banner names it, but passes
+`debounce = true`; picks from the channel list, a Quality and the first play pass `false`. Zaps
+run one at a time, each stepping from where the last got to: launched side by side they all read
+the channel still playing, and a held key lost steps.
+
 ### Behind another app
 
 Fire TV Sticks mostly can't do picture-in-picture, so pressing Home mid-programme leaves the
