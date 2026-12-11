@@ -234,3 +234,31 @@ internal class ReadGate(var heldMillis: Long) {
         val CATALOGUE = Regex("""\b(movies|series|episodes|channels)\b""", RegexOption.IGNORE_CASE)
     }
 }
+
+/**
+ * [delegate] once [release]d, and nothing before: what's dispatched waits, as work held up behind a busy
+ * refresh does, without counting as work in flight. Its timers are [delegate]'s, so they count as its do.
+ */
+@OptIn(InternalCoroutinesApi::class)
+internal class HeldDispatcher(private val delegate: CoroutineDispatcher) :
+    CoroutineDispatcher(),
+    Delay by (delegate as Delay) {
+    private val waiting = mutableListOf<Pair<CoroutineContext, Runnable>>()
+    private var held = true
+
+    override fun dispatch(context: CoroutineContext, block: Runnable) {
+        val now = synchronized(this) {
+            if (held) waiting += context to block
+            !held
+        }
+        if (now) delegate.dispatch(context, block)
+    }
+
+    fun release() {
+        val queued = synchronized(this) {
+            held = false
+            waiting.toList().also { waiting.clear() }
+        }
+        queued.forEach { (context, block) -> delegate.dispatch(context, block) }
+    }
+}

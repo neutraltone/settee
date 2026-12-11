@@ -1100,11 +1100,17 @@ class VodViewModel @JvmOverloads constructor(
 
     /** Shows [key]'s grid ([browseKey]), or none for For you. */
     fun selectMovieCategory(key: String?) {
+        // Another category's highlighted cover isn't there to keep; the same one, picked again on
+        // the way Back from a title, still is.
+        if (key != movieCategory.value) highlightedCovers.remove(StreamKind.MOVIE)
         movieCategory.value = key
     }
 
     /** Shows [key]'s grid ([browseKey]), or none for For you. */
     fun selectSeriesCategory(key: String?) {
+        // Another category's highlighted cover isn't there to keep; the same one, picked again on
+        // the way Back from a title, still is.
+        if (key != seriesCategory.value) highlightedCovers.remove(StreamKind.SERIES)
         seriesCategory.value = key
     }
 
@@ -1754,16 +1760,11 @@ class VodViewModel @JvmOverloads constructor(
      * the titles are grouped again ([titleCovers]). Read, not combined: moving the Highlight mustn't
      * parse every name in the category again.
      */
-    @Volatile private var highlightedMovieCover: Long? = null
+    private val highlightedCovers = ConcurrentHashMap<StreamKind, Long>()
 
-    @Volatile private var highlightedSeriesCover: Long? = null
-
-    fun movieCoverHighlighted(id: Long) {
-        highlightedMovieCover = id
-    }
-
-    fun seriesCoverHighlighted(id: Long) {
-        highlightedSeriesCover = id
+    /** The Highlight is on the cover [id] in [kind]'s category grid. */
+    fun coverHighlighted(kind: StreamKind, id: Long) {
+        highlightedCovers[kind] = id
     }
 
     /**
@@ -1779,8 +1780,8 @@ class VodViewModel @JvmOverloads constructor(
     val movieGrid: StateFlow<List<TitleCover>?> =
         grid(movieCategory, StreamKind.MOVIE) { category ->
             graph.catalogRepository.observeMovieCovers(category.sourceId, category.id)
-                .combine(graph.titleIndex.groupedMovies) { rows, titles ->
-                    titleCovers(rows, titles, graph.decoders, keep = highlightedMovieCover)
+                .combine(graph.titleIndex.moviesOrUngrouped) { rows, titles ->
+                    titleCovers(rows, titles, graph.decoders, highlighted = highlightedCovers[StreamKind.MOVIE])
                 }
         }
 
@@ -1788,8 +1789,8 @@ class VodViewModel @JvmOverloads constructor(
     val seriesGrid: StateFlow<List<TitleCover>?> =
         grid(seriesCategory, StreamKind.SERIES) { category ->
             graph.catalogRepository.observeSeriesCovers(category.sourceId, category.id)
-                .combine(graph.titleIndex.groupedSeries) { rows, titles ->
-                    titleCovers(rows, titles, graph.decoders, keep = highlightedSeriesCover)
+                .combine(graph.titleIndex.seriesOrUngrouped) { rows, titles ->
+                    titleCovers(rows, titles, graph.decoders, highlighted = highlightedCovers[StreamKind.SERIES])
                 }
         }
 

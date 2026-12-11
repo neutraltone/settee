@@ -135,6 +135,7 @@ object ServiceLocator {
      * [cataloguePageSize] is how many titles For you, More like this and grouping into titles read at a
      * time; small in a test, to see them page. [journeyFinished] hears of every journey that reaches its
      * end, as [JourneyTimer]'s `finished` does, for a test that drives one through the app.
+     * [titleIndexScope] is where grouping into titles runs, so a test can hold it up as a busy refresh does.
      */
     @Suppress("LongParameterList") // All but context are only passed by tests.
     class Graph(
@@ -151,6 +152,7 @@ object ServiceLocator {
         private val makeTorrentEngine: (() -> TorrentEngine)? = null,
         private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
         private val journeyFinished: ((JourneyTimer.FinishedJourney) -> Unit)? = null,
+        private val titleIndexScope: CoroutineScope? = null,
         // Last, so a test can pass it as a trailing lambda.
         openDatabase: (() -> OpenTvDatabase)? = null,
     ) {
@@ -333,7 +335,10 @@ object ServiceLocator {
         private val lineupSharing = CoroutineScope(SupervisorJob() + dispatchers.default)
 
         /** Every film and show grouped into titles, for lists and covers (ADR 0007). */
-        val titleIndex: TitleIndex by lazy { TitleIndex(database, decoders, dispatchers, pageSize = cataloguePageSize) }
+        val titleIndex: TitleIndex by lazy {
+            titleIndexScope?.let { TitleIndex(database, decoders, dispatchers, it, pageSize = cataloguePageSize) }
+                ?: TitleIndex(database, decoders, dispatchers, pageSize = cataloguePageSize)
+        }
 
         /**
          * This week's trending films and shows among those the Providers carry, for Movies', Shows' and

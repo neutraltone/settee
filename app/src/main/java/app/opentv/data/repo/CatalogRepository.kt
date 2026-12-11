@@ -115,27 +115,32 @@ data class TitleCover(
  * A category's films or shows as grid covers, one per title however many of its Versions the category
  * holds (ADR 0007), in the order the rows came. The first Version this device plays stands for it.
  *
- * Except the Version [keep], the highlighted cover's, which stands for its title wherever it's listed:
- * the grid keys covers by id, and a grouping that arrived while the Highlight was on another Version
- * of a title would take that cover away from under it (#767).
+ * Except the Version [highlighted], the highlighted cover's, which stands for its title and keeps its
+ * place in the list: the grid keys covers by id, and a grouping that arrived while the Highlight was on
+ * another Version of a title would take that cover away from under it, or move it to where the title's
+ * first Version was, out of sight (#767).
  */
 internal fun titleCovers(
     rows: List<CoverRow>,
     titles: TitleIndex.Titles,
     decoders: DecoderList,
-    keep: Long? = null,
-): List<TitleCover> = rows.groupBy { titles.of(it.id) ?: it.id }.values.map { versions ->
-    val shown = versions.firstOrNull { it.id == keep }
-        ?: versions.firstOrNull { decoders.playsQualityRanked(versionTraits(it.name, null).qualityRank) }
-        ?: versions.first()
-    TitleCover(
-        id = shown.id,
-        name = shown.name,
-        title = VodTitleCleaner.clean(shown.name),
-        posterUrl = shown.posterUrl ?: versions.firstNotNullOfOrNull { it.posterUrl },
-        badge = titles.badgeFor(shown.id, shown.name),
-    )
-}
+    highlighted: Long? = null,
+): List<TitleCover> = rows.withIndex()
+    .groupBy { titles.of(it.value.id) ?: it.value.id }.values
+    .sortedBy { versions -> (versions.firstOrNull { it.value.id == highlighted } ?: versions.first()).index }
+    .map { indexed ->
+        val versions = indexed.map { it.value }
+        val shown = versions.firstOrNull { it.id == highlighted }
+            ?: versions.firstOrNull { decoders.playsQualityRanked(versionTraits(it.name, null).qualityRank) }
+            ?: versions.first()
+        TitleCover(
+            id = shown.id,
+            name = shown.name,
+            title = VodTitleCleaner.clean(shown.name),
+            posterUrl = shown.posterUrl ?: versions.firstNotNullOfOrNull { it.posterUrl },
+            badge = titles.badgeFor(shown.id, shown.name),
+        )
+    }
 
 /**
  * Channels, movies and series.

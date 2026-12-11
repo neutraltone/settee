@@ -175,7 +175,20 @@ class TitleIndexTest {
         val titles = index.movies.filterNotNull().first()
 
         assertThat(titleCovers(rows, titles, stick).map { it.id }).containsExactly(1L)
-        assertThat(titleCovers(rows, titles, stick, keep = 2).map { it.id }).containsExactly(2L)
+        assertThat(titleCovers(rows, titles, stick, highlighted = 2).map { it.id }).containsExactly(2L)
+    }
+
+    @Test
+    fun `once grouped, the Version the viewer is on stays where it was in the grid`(): Unit = runBlocking {
+        val names = listOf("NF - Superbad (2007)", "EN - Another Film (2010)", "EN - Superbad (2007)")
+        db.movies().upsertAll(
+            listOf(movie(1, names[0], "nf"), movie(2, names[1], "en", tmdbId = "9999"), movie(3, names[2], "en")),
+        )
+        val rows = names.mapIndexed { i, name -> CoverRow(i + 1L, name, null, null) }
+        val titles = index.movies.filterNotNull().first()
+
+        assertThat(titleCovers(rows, titles, stick).map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(titleCovers(rows, titles, stick, highlighted = 3).map { it.id }).containsExactly(2L, 3L).inOrder()
     }
 
     @Test
@@ -256,17 +269,17 @@ class TitleIndexTest {
     }
 
     @Test
-    fun `a category's grid doesn't wait for ever on titles that haven't been grouped`() = runTest {
+    fun `titles for a grid don't wait for ever on a grouping that hasn't happened`() = runTest {
         // A scope that never runs: the grouping never starts.
         val stalled = TitleIndex(db, stick, scope = CoroutineScope(StandardTestDispatcher()))
 
-        val films = withTimeoutOrNull(60_000) { stalled.groupedMovies.first() }
-        val shows = withTimeoutOrNull(60_000) { stalled.groupedSeries.first() }
+        val films = withTimeoutOrNull(60_000) { stalled.moviesOrUngrouped.first() }
+        val shows = withTimeoutOrNull(60_000) { stalled.seriesOrUngrouped.first() }
 
         // Every row its own title, until the grouping comes.
-        assertThat(films?.of(1)).isNull()
         assertThat(films).isNotNull()
         assertThat(shows).isNotNull()
+        assertThat(films!!.of(1)).isNull()
     }
 
     @Test

@@ -90,7 +90,8 @@ import org.robolectric.Shadows.shadowOf
  * [crashReportsTo] too: no Crash Reports, as in a debug build, unless a test gives them somewhere to go.
  * [cataloguePageSize] is the graph's own, and [openHelperFactory] wraps the database's connections, such
  * as a [CursorRecorder] counting the rows each query returns. [journeyFinished] hears of every journey
- * that reaches its end.
+ * that reaches its end. [stallTitleGrouping] holds the grouping into titles up, as a busy refresh does,
+ * until [releaseTitleGrouping].
  */
 // Each parameter is a Graph setting a test may need, and each function one of the ways a test waits;
 // the counting behind them is in TestGraphWork.kt.
@@ -112,6 +113,7 @@ class TestGraph(
     private val cataloguePageSize: Int = CATALOGUE_PAGE_SIZE,
     private val openHelperFactory: SupportSQLiteOpenHelper.Factory? = null,
     private val journeyFinished: ((JourneyTimer.FinishedJourney) -> Unit)? = null,
+    private val stallTitleGrouping: Boolean = false,
 ) : TestRule,
     IdlingResource {
     init {
@@ -135,6 +137,14 @@ class TestGraph(
     private val default: CoroutineDispatcher = dispatcher ?: tracked(Dispatchers.Default, "default")
     private val reads = ReadGate(HELD_MILLIS)
 
+    private val heldGrouping = if (stallTitleGrouping) HeldDispatcher(default) else null
+
+    /** Lets the grouping into titles that [stallTitleGrouping] held up run, and waits for it. */
+    fun releaseTitleGrouping() {
+        checkNotNull(heldGrouping) { "Only a graph made with stallTitleGrouping holds its grouping" }.release()
+        awaitIdle()
+    }
+
     private fun tracked(delegate: CoroutineDispatcher, label: String) =
         TrackedDispatcher(delegate, label, work, timers, soon, jobs)
     private val fileName = "${name ?: "test-graph"}.db"
@@ -155,6 +165,7 @@ class TestGraph(
             crashReportsTo = crashReportsTo,
             cataloguePageSize = cataloguePageSize,
             journeyFinished = journeyFinished,
+            titleIndexScope = heldGrouping?.let { CoroutineScope(SupervisorJob() + it) },
         ) { openDatabase().also { opened = true } }
     }
 
