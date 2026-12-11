@@ -63,7 +63,12 @@ class EpgMatcherWritesTest {
 
     private fun epgId(n: Int) = "station$n.guide"
 
-    private fun channel(n: Int, matchedEpgId: String? = null) = Channel(
+    private fun channel(
+        n: Int,
+        matchedEpgId: String? = null,
+        epgChannelId: String? = null,
+        epgOverrideId: String? = null,
+    ) = Channel(
         id = n + 1L,
         sourceId = 1,
         streamId = "$n",
@@ -72,8 +77,9 @@ class EpgMatcherWritesTest {
         streamUrl = "https://example.com/$n.ts",
         categoryId = null,
         logoUrl = null,
-        epgChannelId = null,
+        epgChannelId = epgChannelId,
         matchedEpgId = matchedEpgId,
+        epgOverrideId = epgOverrideId,
         number = null,
     )
 
@@ -266,6 +272,72 @@ class EpgMatcherWritesTest {
         db.epgFeeds().setEnabled(only, false)
 
         assertThat(guide.runMatcher()).isEqualTo(0 to 1)
+    }
+
+    /** Programmes for each of [epgIds] in [feedId], whether or not the guide lists a channel for them. */
+    private suspend fun programmesFor(feedId: Long, vararg epgIds: String) = db.programmes().insertOrReplace(
+        epgIds.map {
+            Programme(feedId = feedId, epgChannelId = it, startUtcMillis = 0, endUtcMillis = 1, title = "Programme")
+        },
+    )
+
+    @Test
+    fun `a channel whose match the run clears isn't counted through its old match's programmes`() = testing {
+        // The old id's programmes haven't aged out yet, but the guide stops showing the channel (#369).
+        db.channels().upsertAll(listOf(channel(0, matchedEpgId = "old.guide")))
+        programmesFor(guideFor(emptyList()), "old.guide")
+
+        assertThat(guide.runMatcher()).isEqualTo(0 to 1)
+    }
+
+    @Test
+    fun `a channel whose new match has no programmes isn't counted through its old match's`() = testing {
+        db.channels().upsertAll(listOf(channel(0, matchedEpgId = "old.guide")))
+        programmesFor(guideFor(listOf(0), populated = emptyList()), "old.guide")
+
+        assertThat(guide.runMatcher()).isEqualTo(0 to 1)
+    }
+
+    @Test
+    fun `a channel counts through its override or the provider's id, whatever its old and new matches`() = testing {
+        db.channels().upsertAll(
+            listOf(
+                channel(0, matchedEpgId = "old.guide", epgOverrideId = "chosen.guide"),
+                channel(1, matchedEpgId = "old.guide", epgChannelId = "provider.guide"),
+            ),
+        )
+        programmesFor(guideFor(listOf(1), populated = emptyList()), "old.guide", "chosen.guide", "provider.guide")
+
+        assertThat(guide.runMatcher()).isEqualTo(2 to 2)
+    }
+
+    @Test
+    fun `a channel whose new match has programmes counts, whatever its old match`() = testing {
+        db.channels().upsertAll(listOf(channel(0, matchedEpgId = "old.guide"), channel(1, matchedEpgId = "gone.guide")))
+        programmesFor(guideFor(0..1), "old.guide")
+
+        assertThat(guide.runMatcher()).isEqualTo(2 to 2)
+    }
+
+    @Test
+    fun `a matcher run counts what the next guide pass counts from the matches it saved`() = testing {
+        db.channels().upsertAll(
+            listOf(
+                channel(0, matchedEpgId = "old.guide"),
+                channel(1, matchedEpgId = "old.guide"),
+                channel(2, epgChannelId = "provider.guide"),
+                channel(3),
+            ),
+        )
+        val feed = guideFor(listOf(1, 3), populated = listOf(3))
+        programmesFor(feed, "old.guide", "provider.guide")
+        db.epgFeeds().markSynced(feed, NOW, "")
+
+        val ran = guide.runMatcher()
+        val summary = guide.syncAll(NOW)
+
+        assertThat(channels.writes).hasSize(1)
+        assertThat(ran).isEqualTo(summary.channelsMatched to summary.channelsTotal)
     }
 
     /** How many matches each write to the database carried. */
