@@ -5,6 +5,8 @@
  */
 package app.opentv.player
 
+import android.os.SystemClock
+
 /** Where the Next Episode card comes up in a stream of a given length. */
 typealias CuePlacement = (streamMillis: Long) -> NextEpisodeCountdown.Cue
 
@@ -17,7 +19,8 @@ typealias CuePlacement = (streamMillis: Long) -> NextEpisodeCountdown.Cue
  */
 class NextEpisodeCountdown(
     private val autoPlay: () -> Boolean = { true },
-    private val clock: () -> Long = System::currentTimeMillis,
+    // Time since boot, not the wall clock: setting the TV's clock mustn't bring the question early or late.
+    private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
 
     /**
@@ -76,8 +79,7 @@ class NextEpisodeCountdown(
 
     private val start = CountdownStart()
 
-    /** Episodes in a row the countdown started with nobody touching the remote. */
-    private var unattended = 0
+    private val run = UnattendedRun(clock)
 
     private var askedAtMillis = 0L
 
@@ -135,13 +137,17 @@ class NextEpisodeCountdown(
         return showing && ((playback.ended && autoPlay()) || (counting && leftMillis == 0L))
     }
 
-    /** The card's time ran out: on to the Next Episode, unless nobody seems to be watching. */
-    private fun runOut(): Decision = if (unattended >= UNATTENDED_RUN) {
+    /**
+     * The card's time ran out: on to the Next Episode, unless nobody seems to be watching. Asked only
+     * here, between episodes, so a run that passes its time limit mid-episode still sees it to the end.
+     * Clock time rather than time played, so a stream that stalls or buffers counts towards it too.
+     */
+    private fun runOut(): Decision = if (run.tooLong()) {
         overlay = Overlay.StillWatching(streamStopped = false)
         askedAtMillis = clock()
         Decision.Pause
     } else {
-        unattended++
+        run.count()
         moveOn()
     }
 
@@ -155,25 +161,25 @@ class NextEpisodeCountdown(
     /** OK on the card: skip the credits. Someone is plainly watching, so the run starts again. */
     fun ok(): Decision? {
         if (overlay !is Overlay.Card) return null
-        unattended = 0
+        run.restart()
         return moveOn()
     }
 
     /** Continue watching on "Are you still watching?": play on, counting a new run from here. */
     fun continueWatching(): Decision? {
         if (overlay !is Overlay.StillWatching) return null
-        unattended = 0
+        run.restart()
         return moveOn()
     }
 
     /** A key press or touch during playback: someone is there, so the run starts again. */
     fun input() {
-        unattended = 0
+        run.restart()
     }
 
     /** Cancel ("Watch credits") or Back on the card: let this episode play out. Someone is plainly watching. */
     fun cancel() {
-        unattended = 0
+        run.restart()
         cancelled = true
         overlay = Overlay.None
     }
@@ -226,13 +232,35 @@ class NextEpisodeCountdown(
         }
     }
 
+    /**
+     * The Unattended Run: the episodes played back to back with nobody touching the remote, the one
+     * playing included, and when it began, the player opening or the last sign that someone was there.
+     */
+    private class UnattendedRun(private val clock: () -> Long) {
+        private var episodes = 1
+        private var startedAtMillis = clock()
+
+        fun restart() {
+            episodes = 1
+            startedAtMillis = clock()
+        }
+
+        /** The countdown started the Next Episode on its own. */
+        fun count() {
+            episodes++
+        }
+
+        fun tooLong() = episodes >= UNATTENDED_EPISODES || clock() - startedAtMillis >= UNATTENDED_MILLIS
+    }
+
     private companion object {
         const val COUNTDOWN_MILLIS = 15_000L
 
         /** More than playback moves between two polls, half a second apart, even on a busy Stick. */
         const val JUMP_MILLIS = 2_000L
         const val MIN_PLAY_MILLIS = 30_000L
-        const val UNATTENDED_RUN = 3
+        const val UNATTENDED_EPISODES = 5
+        const val UNATTENDED_MILLIS = 3 * 60 * 60_000L
         const val STOP_STREAM_AFTER_MILLIS = 5 * 60_000L
     }
 }

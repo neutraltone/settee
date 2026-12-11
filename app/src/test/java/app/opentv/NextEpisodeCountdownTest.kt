@@ -13,7 +13,10 @@ import org.junit.Test
 
 class NextEpisodeCountdownTest {
 
-    private val countdown = NextEpisodeCountdown().apply { newEpisode(hasNext = true) }
+    /** The countdown's clock: tests move it by hand, so nothing waits in real time. */
+    private var now = 0L
+
+    private val countdown = NextEpisodeCountdown(clock = { now }).apply { newEpisode(hasNext = true) }
 
     /** A 40-minute episode, [secondsLeft] from its end. */
     private fun at(secondsLeft: Int) = NextEpisodeCountdown.Playback(
@@ -166,7 +169,7 @@ class NextEpisodeCountdownTest {
         assertThat(countdown.update(at(secondsLeft = 0).copy(ended = true))).isEqualTo(Decision.PlayNext)
         countdown.newEpisode(hasNext = true)
 
-        repeat(3) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
     }
 
     @Test
@@ -260,11 +263,46 @@ class NextEpisodeCountdownTest {
     }
 
     @Test
-    fun `after 3 episodes started by the countdown the player asks whether anyone is still watching`() {
-        repeat(3) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+    fun `after 4 episodes started by the countdown, the 5th episode's card asks if anyone is watching`() {
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
 
         assertThat(countdown.runToEnd()).isEqualTo(Decision.Pause)
         assertThat(countdown.overlay).isEqualTo(Overlay.StillWatching(streamStopped = false))
+    }
+
+    @Test
+    fun `3 hours after the run started the player asks, even on the run's first episode`() {
+        now = THREE_HOURS
+
+        assertThat(countdown.runToEnd()).isEqualTo(Decision.Pause)
+        assertThat(countdown.overlay).isEqualTo(Overlay.StillWatching(streamStopped = false))
+    }
+
+    @Test
+    fun `3 hours after the run started the player asks on its second episode`() {
+        assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext)
+        now = THREE_HOURS + 60_000
+
+        assertThat(countdown.runToEnd()).isEqualTo(Decision.Pause)
+    }
+
+    @Test
+    fun `just under 3 hours after the run started, with fewer than 5 episodes, it moves on`() {
+        repeat(3) { countdown.runToEnd() }
+        now = THREE_HOURS - 1
+
+        assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext)
+    }
+
+    @Test
+    fun `passing 3 hours mid-episode asks nothing until that episode's card runs out`() {
+        countdown.update(atMillis(60_000))
+        now = THREE_HOURS
+        assertThat(countdown.update(atMillis(20 * 60_000))).isNull()
+        assertThat(countdown.overlay).isEqualTo(Overlay.None)
+        (30 downTo 16).forEach { assertThat(countdown.update(at(secondsLeft = it))).isNull() }
+
+        assertThat(countdown.update(at(secondsLeft = 15))).isEqualTo(Decision.Pause)
     }
 
     @Test
@@ -273,36 +311,71 @@ class NextEpisodeCountdownTest {
 
         countdown.input()
 
-        repeat(3) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
         assertThat(countdown.runToEnd()).isEqualTo(Decision.Pause)
     }
 
     @Test
-    fun `OK on the card starts the run again`() {
+    fun `any input during playback restarts the clock too`() {
+        now = THREE_HOURS - 60_000
+        countdown.input()
+        now = THREE_HOURS + 60_000
+
+        assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext)
+    }
+
+    @Test
+    fun `OK on the card starts the run and its clock again`() {
         repeat(3) { countdown.runToEnd() }
+        now = THREE_HOURS - 60_000
 
         countdown.update(at(secondsLeft = 25))
         countdown.ok()
         countdown.newEpisode(hasNext = true)
+        now = THREE_HOURS + 60_000
 
-        repeat(3) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+    }
+
+    @Test
+    fun `Watch credits restarts the run's clock`() {
+        now = THREE_HOURS - 60_000
+        countdown.update(at(secondsLeft = 27))
+        countdown.cancel()
+        assertThat(countdown.update(at(secondsLeft = 0).copy(ended = true))).isEqualTo(Decision.PlayNext)
+        countdown.newEpisode(hasNext = true)
+        now = THREE_HOURS + 60_000
+
+        assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext)
     }
 
     @Test
     fun `Continue watching plays the Next Episode and starts a new run`() {
-        repeat(4) { countdown.runToEnd() }
+        repeat(5) { countdown.runToEnd() }
 
         assertThat(countdown.continueWatching()).isEqualTo(Decision.PlayNext)
         countdown.newEpisode(hasNext = true)
 
-        repeat(3) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+    }
+
+    @Test
+    fun `Continue watching restarts the run's clock`() {
+        now = THREE_HOURS
+        countdown.runToEnd()
+        now += 10 * 60_000
+
+        assertThat(countdown.continueWatching()).isEqualTo(Decision.PlayNext)
+        countdown.newEpisode(hasNext = true)
+        now += THREE_HOURS - 60_000
+
+        assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext)
     }
 
     @Test
     fun `with no answer the stream is stopped after 5 minutes and the question stays up`() {
-        var now = 0L
         val unattended = NextEpisodeCountdown(clock = { now }).apply { newEpisode(hasNext = true) }
-        repeat(4) { unattended.runToEnd() }
+        repeat(5) { unattended.runToEnd() }
 
         now += 299_000
         assertThat(unattended.update(at(secondsLeft = 0))).isNull()
@@ -347,6 +420,7 @@ class NextEpisodeCountdownTest {
 
     private companion object {
         const val EPISODE_MILLIS = 2_400_000L
+        const val THREE_HOURS = 3 * 60 * 60_000L
 
         /** Where a timed episode's card comes up: 3 s into credits that start 2 minutes before the end. */
         const val CREDITS_CARD_MILLIS = EPISODE_MILLIS - 117_000L

@@ -274,13 +274,13 @@ class VodPlayerViewModelTest {
     }
 
     @Test
-    fun `after three unattended episodes it pauses to ask, stops the stream at 5 minutes, and Continue plays on`() =
+    fun `after the fifth unattended episode it pauses to ask, stops the stream at 5 minutes, and Continue plays on`() =
         testing {
             graph.database.episodes().upsertAll((1..6).map { testEpisode(1, it) })
             var now = 0L
             val vm = testGraph.track(VodPlayerViewModel(app, graph, clock = { now }))
             vm.attach(testEpisode(1, 1).key, playback)
-            repeat(3) { vm.playToEnd() }
+            repeat(4) { vm.playToEnd() }
 
             vm.playToEnd()
             assertThat(playback.paused).isTrue()
@@ -291,7 +291,7 @@ class VodPlayerViewModelTest {
             assertThat(playback.stopped).isTrue()
 
             vm.continueWatching()
-            assertThat(vm.current.value).isEqualTo(MediaKey.Episode(15))
+            assertThat(vm.current.value).isEqualTo(MediaKey.Episode(16))
             assertThat(vm.overlay.value).isEqualTo(Overlay.None)
         }
 
@@ -361,7 +361,7 @@ class VodPlayerViewModelTest {
         val vm = testGraph.track(VodPlayerViewModel(app, graph))
         val route = testEpisode(1, 1).key
         vm.attach(route, playback)
-        repeat(4) { vm.playToEnd() }
+        repeat(5) { vm.playToEnd() }
 
         val rebuilt = FakePlayback()
         vm.attach(route, rebuilt)
@@ -376,7 +376,7 @@ class VodPlayerViewModelTest {
         var now = 0L
         val vm = testGraph.track(VodPlayerViewModel(app, graph, clock = { now }))
         vm.attach(testEpisode(1, 1).key, playback)
-        repeat(4) { vm.playToEnd() }
+        repeat(5) { vm.playToEnd() }
         now += 5 * 60_000
         vm.poll()
         // A stopped player has let go of its media and no longer knows how long it was.
@@ -385,7 +385,7 @@ class VodPlayerViewModelTest {
 
         vm.continueWatching()
 
-        assertThat(graph.viewerLibrary.episodeStatuses().first()[14]).isEqualTo(WatchStatus.Watched)
+        assertThat(graph.viewerLibrary.episodeStatuses().first()[15]).isEqualTo(WatchStatus.Watched)
     }
 
     @Test
