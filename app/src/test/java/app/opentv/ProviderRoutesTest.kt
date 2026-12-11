@@ -95,6 +95,9 @@ class ProviderRoutesTest {
     val secrets = FixedServerSecrets()
 
     private lateinit var nav: NavHostController
+
+    /** Forward moves from the screen on top, as its own callbacks make them. */
+    private fun top() = nav.from(nav.currentBackStackEntry!!)
     private lateinit var view: View
     private val device = DeviceKeyboard(compose) { view }
     private val app = testGraph.app
@@ -506,7 +509,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider(nav.currentBackStackEntry!!)
+            top().openAddProvider()
         }
 
         savePlaylist()
@@ -524,7 +527,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider(nav.currentBackStackEntry!!)
+            top().openAddProvider()
         }
         savePlaylist()
         saveFinishes(sources)
@@ -559,7 +562,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.selectShellTab(Tab.LIVE)
-            nav.openAddProvider(nav.currentBackStackEntry!!)
+            top().openAddProvider()
         }
 
         savePlaylist()
@@ -577,7 +580,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider(nav.currentBackStackEntry!!)
+            top().openAddProvider()
         }
 
         savePlaylist()
@@ -620,14 +623,14 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider(nav.currentBackStackEntry!!)
+            top().openAddProvider()
         }
         savePlaylist()
         held(playlist)
 
         compose.runOnIdle {
             nav.popBackStack()
-            nav.openAddProvider(nav.currentBackStackEntry!!)
+            top().openAddProvider()
         }
         playlist.release()
         saveFinishes(sources)
@@ -646,7 +649,7 @@ class ProviderRoutesTest {
         val screen = setRebuildableApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider(nav.currentBackStackEntry!!)
+            top().openAddProvider()
         }
         savePlaylist()
         held(playlist)
@@ -665,7 +668,7 @@ class ProviderRoutesTest {
         val channels = panel.hold("")
         val sources = testGraph.track(SourcesViewModel(app, graph))
         setApp(start = Routes.MAIN, sources = sources)
-        compose.runOnIdle { nav.openEditProvider(nav.currentBackStackEntry!!, id) }
+        compose.runOnIdle { top().openEditProvider(id) }
 
         saveEdited()
         held(channels)
@@ -688,7 +691,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openEditProvider(nav.currentBackStackEntry!!, id)
+            top().openEditProvider(id)
         }
 
         saveEdited()
@@ -723,7 +726,7 @@ class ProviderRoutesTest {
         runBlocking { graph.database.sources().insert(PANEL_SOURCE) }
         setApp(start = Routes.MAIN, sources = testGraph.track(SourcesViewModel(app, graph)))
 
-        compose.runOnIdle { nav.openEditProvider(nav.currentBackStackEntry!!, PANEL_SOURCE.id) }
+        compose.runOnIdle { top().openEditProvider(PANEL_SOURCE.id) }
 
         assertThat(route()).isEqualTo(Routes.EDIT_SOURCE)
         assertThat(compose.runOnIdle { nav.currentBackStackEntry?.arguments?.getString("sourceId") })
@@ -736,7 +739,7 @@ class ProviderRoutesTest {
     fun `Live TV's Add opens the same page`() {
         setApp(start = Routes.MAIN)
 
-        compose.runOnIdle { nav.openAddProvider(nav.currentBackStackEntry!!) }
+        compose.runOnIdle { top().openAddProvider() }
 
         onThePage()
     }

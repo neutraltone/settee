@@ -7,6 +7,7 @@ package app.opentv
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.LifecycleOwner
 import app.opentv.data.repo.MediaKey
 import app.opentv.ui.ContinueWatchingShelf
 import app.opentv.ui.ResumeItem
@@ -35,7 +36,7 @@ internal fun ContinueWatching(
     if (onOptions == null) {
         row()
     } else {
-        val open: (OptionsSubject, LeaveScreen) -> Unit = { subject, _ ->
+        val open: (OptionsSubject, LeaveScreen, LifecycleOwner) -> Unit = { subject, _, _ ->
             (subject as? OptionsSubject.OfContinueWatching)?.let { onOptions(it.item) }
         }
         CompositionLocalProvider(LocalOpenOptions provides open) { row() }

@@ -39,6 +39,6 @@ fun Modifier.optionsClickable(onClick: () -> Unit, onOptions: (() -> Unit)?): Mo
  */
 @Composable
 fun openOptionsOn(subject: OptionsSubject, leave: LeaveScreen = LeaveDirectly): (() -> Unit)? {
-    val open = LocalOpenOptions.current ?: return null
+    val open = currentOpenOptions() ?: return null
     return { open(subject, leave) }
 }

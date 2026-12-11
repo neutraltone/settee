@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.Source
@@ -26,6 +29,7 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.ui.ResumeItem
 import app.opentv.ui.options.ItemOptionsHost
 import app.opentv.ui.options.OptionsDestination
+import app.opentv.ui.options.OptionsNavigator
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -109,19 +113,32 @@ class ItemOptionsHostTest {
         graph.viewerLibrary.recordProgress("movie:${movie.id}", positionMillis = 600_000, durationMillis = 1_200_000)
     }
 
+    /** The screens whose cards opened a panel, as the navigator was told them. */
+    private val screensAsked = mutableListOf<LifecycleOwner>()
+
+    /** The screen [openOptionsOn]'s card is on, apart from the host's own. */
+    private val cardScreen = TestLifecycle()
+
     private fun openOptionsOn(card: ResumeItem) {
         compose.setTvContent {
-            ItemOptionsHost(navigateFrom = { { events += it } }) {
-                ContinueWatching(
-                    listOf(card),
-                    onResume = { events += "resume" },
-                    onLeave = {
-                        { go ->
-                            events += "before leaving"
-                            go()
-                        }
-                    },
-                )
+            val navigator = OptionsNavigator { screen ->
+                screensAsked += screen
+                val go: (OptionsDestination) -> Unit = { events += it }
+                go
+            }
+            ItemOptionsHost(navigator = navigator) {
+                CompositionLocalProvider(LocalLifecycleOwner provides cardScreen) {
+                    ContinueWatching(
+                        listOf(card),
+                        onResume = { events += "resume" },
+                        onLeave = {
+                            { go ->
+                                events += "before leaving"
+                                go()
+                            }
+                        },
+                    )
+                }
             }
         }
         waitFor(card.title).requestFocus().performKeyInput { pressKey(Key.Menu) }
@@ -150,6 +167,15 @@ class ItemOptionsHostTest {
         assertThat(events)
             .containsExactly("before leaving", OptionsDestination.PlayFromStart(MediaKey.Movie(movie.id)))
             .inOrder()
+    }
+
+    @Test
+    fun `an option that leaves goes from the card's own screen`() {
+        openOptionsOn(movieCard)
+
+        waitFor("Show info").performClick()
+
+        assertThat(screensAsked).containsExactly(cardScreen)
     }
 
     @Test

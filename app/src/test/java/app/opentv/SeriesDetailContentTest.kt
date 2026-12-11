@@ -670,7 +670,7 @@ class SeriesDetailContentTest {
     /** The page with its options panel stood in for, and the highlight on season [season]'s pill. */
     private fun showOnSeasonPill(season: Int): SemanticsNodeInteraction {
         compose.setTvContent {
-            CompositionLocalProvider(LocalOpenOptions provides { subject, _ -> optionsAskedFor += subject }) {
+            CompositionLocalProvider(LocalOpenOptions provides { subject, _, _ -> optionsAskedFor += subject }) {
                 SeriesDetailContent(
                     series = series,
                     episodes = episodes,

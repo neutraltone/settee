@@ -5,7 +5,6 @@
  */
 package app.opentv
 
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -19,11 +18,14 @@ import app.opentv.ui.settings.SettingsSection
 import app.opentv.ui.settings.providerRow
 
 /** Settings › Providers, with the Highlight on [sourceId]'s row, as Home's banner opens it. */
-fun NavController.openProviders(from: NavBackStackEntry, memory: SettingsMemory, sourceId: Long) = ifStillOn(from) {
-    memory.section = SettingsSection.Providers
-    memory.openedRow = providerRow(sourceId)
-    navigate(Routes.SETTINGS)
-}
+fun FromScreen.openProviders(memory: SettingsMemory, sourceId: Long) = open(
+    Routes.SETTINGS,
+    // Only when Settings opens, or an ignored second press would leave it remembered for later.
+    before = {
+        memory.section = SettingsSection.Providers
+        memory.openedRow = providerRow(sourceId)
+    },
+)
 
 /**
  * Settings, one route for every section, and the screens its rows open that aren't anyone else's.
@@ -32,16 +34,17 @@ fun NavController.openProviders(from: NavBackStackEntry, memory: SettingsMemory,
  */
 fun NavGraphBuilder.settingsRoutes(nav: NavController, memory: SettingsMemory) {
     composable(Routes.SETTINGS) { entry ->
+        val go = nav.from(entry)
         SettingsScreen(
             memory = memory,
             onBack = { nav.popBackStack() },
-            onAddProvider = { nav.openAddProvider(entry) },
-            onEditProvider = { id -> nav.openEditProvider(entry, id) },
-            onOpenChannels = { nav.openFrom(entry, Routes.CHANNELS) },
-            onOpenLockedCategories = { nav.openFrom(entry, Routes.LOCKED_CATEGORIES) },
-            onOpenLicences = { nav.openFrom(entry, Routes.LICENCES) },
-            onOpenHomeRows = { nav.openFrom(entry, Routes.HOME_ROWS) },
-            onOpenDiagnostics = { nav.openFrom(entry, Routes.DIAGNOSTICS) },
+            onAddProvider = { go.openAddProvider() },
+            onEditProvider = { id -> go.openEditProvider(id) },
+            onOpenChannels = { go.open(Routes.CHANNELS) },
+            onOpenLockedCategories = { go.open(Routes.LOCKED_CATEGORIES) },
+            onOpenLicences = { go.open(Routes.LICENCES) },
+            onOpenHomeRows = { go.open(Routes.HOME_ROWS) },
+            onOpenDiagnostics = { go.open(Routes.DIAGNOSTICS) },
         )
     }
 

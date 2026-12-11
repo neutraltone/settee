@@ -20,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
@@ -86,10 +88,33 @@ sealed interface OptionsSubject {
 }
 
 /**
- * Opens the options panel on a subject; null where no [ItemOptionsHost] is above, so a card drawn
- * on its own (a test, a preview) is plainly clickable.
+ * Opens the options panel on a subject, for the card's `screen`; null where no [ItemOptionsHost] is
+ * above, so a card drawn on its own (a test, a preview) is plainly clickable. Cards read it through
+ * [currentOpenOptions], which says which screen they're on.
  */
-val LocalOpenOptions = staticCompositionLocalOf<((OptionsSubject, LeaveScreen) -> Unit)?> { null }
+val LocalOpenOptions =
+    staticCompositionLocalOf<((OptionsSubject, LeaveScreen, screen: LifecycleOwner) -> Unit)?> { null }
+
+/**
+ * Opens the options panel on a subject from the screen this is called in; null with no
+ * [ItemOptionsHost] above. The screen is the card's own, not whichever is on top when the panel opens:
+ * a long press landing as the screen changes would otherwise tie the panel to the incoming screen.
+ */
+@Composable
+fun currentOpenOptions(): ((OptionsSubject, LeaveScreen) -> Unit)? {
+    val open = LocalOpenOptions.current ?: return null
+    val screen = LocalLifecycleOwner.current
+    return remember(open, screen) { { subject, leave -> open(subject, leave, screen) } }
+}
+
+/**
+ * How an option that leaves the screen gets where it says. The app ties each move to the card's
+ * [screen][leaving], so it's dropped once the viewer has left that screen.
+ */
+fun interface OptionsNavigator {
+    /** Where the options of a panel opened on [screen] go. */
+    fun leaving(screen: LifecycleOwner): (OptionsDestination) -> Unit
+}
 
 /**
  * How a screen lets the panel leave it for the next one: whatever it does before a card's usual
@@ -106,12 +131,11 @@ val LocalRecordingStarted = staticCompositionLocalOf<() -> Unit> { {} }
 /**
  * Holds the app's one options panel. Cards anywhere below open it through [LocalOpenOptions]
  * rather than each screen threading a callback and a panel of its own down to every card.
- * [navigateFrom] is asked as a panel opens for how to go where an option that leaves the screen says,
- * so the app can tie the move to the screen the panel opened over and drop it once that has gone.
+ * [navigator] takes the options that leave the screen where they say.
  */
 @Composable
 fun ItemOptionsHost(
-    navigateFrom: () -> (OptionsDestination) -> Unit = { {} },
+    navigator: OptionsNavigator = OptionsNavigator { {} },
     viewModel: ItemOptionsViewModel = viewModel(),
     content: @Composable () -> Unit,
 ) {
@@ -120,11 +144,10 @@ fun ItemOptionsHost(
     var scheduling by remember { mutableStateOf<Scheduling?>(null) }
     var showBackgroundPrompt by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val currentNavigateFrom by rememberUpdatedState(navigateFrom)
-    val openOptions: (OptionsSubject, LeaveScreen) -> Unit = remember(viewModel, scope) {
-        { subject, leave ->
-            // Asked at the press, while the screen the panel opens over is still the one on top.
-            val navigate = currentNavigateFrom()
+    val currentNavigator by rememberUpdatedState(navigator)
+    val openOptions: (OptionsSubject, LeaveScreen, LifecycleOwner) -> Unit = remember(viewModel, scope) {
+        { subject, leave, screen ->
+            val navigate = currentNavigator.leaving(screen)
             scope.launch {
                 open = OpenPanel(
                     subject,

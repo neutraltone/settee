@@ -29,11 +29,10 @@ import app.opentv.ui.setup.SetupScreen
  * Opens the page for adding a provider. Every way in (Settings' Providers, Live TV's empty state)
  * comes through here to the one page first run opens on, so none of them grows a variant of it.
  */
-fun NavController.openAddProvider(from: NavBackStackEntry) = openFrom(from, Routes.ADD_SOURCE)
+fun FromScreen.openAddProvider() = open(Routes.ADD_SOURCE)
 
 /** A provider's own form, from Settings or from Movies or Shows that failed to download. */
-fun NavController.openEditProvider(from: NavBackStackEntry, sourceId: Long) =
-    openFrom(from, Routes.editSource(sourceId))
+fun FromScreen.openEditProvider(sourceId: Long) = open(Routes.editSource(sourceId))
 
 /**
  * The screens for adding and editing providers. Kept apart from the rest of the graph so
@@ -54,7 +53,7 @@ fun NavGraphBuilder.providerRoutes(nav: NavController, sources: SourcesViewModel
             // The first provider's Setup is already loading; OpenSubtitles' and Crash Reports' steps,
             // when there are any, come first, in front of it. Not once the viewer has left: the save
             // carries on without it.
-            onSetup = { nav.openFrom(entry, firstStep(sources)) },
+            onSetup = { nav.from(entry).open(firstStep(sources)) },
         )
     }
 
@@ -69,12 +68,14 @@ fun NavGraphBuilder.providerRoutes(nav: NavController, sources: SourcesViewModel
         if (current == null) {
             // Android restored the app onto Setup after killing it, so nothing is running: Setup
             // doesn't resume. With the channels in it's Home, otherwise the provider choice again.
+            // Only while Setup is on top, though no press asked: once anything covers it, opening the
+            // provider page would cover what the viewer went to instead.
             LaunchedEffect(ui.loaded) {
                 if (!ui.loaded) return@LaunchedEffect
                 if (hasProvider(ui.sources)) {
                     nav.leaveSetup(Tab.HOME)
                 } else {
-                    nav.openFrom(entry, Routes.ADD_SOURCE) { popUpTo(nav.graph.id) { inclusive = true } }
+                    nav.from(entry).open(Routes.ADD_SOURCE) { popUpTo(nav.graph.id) { inclusive = true } }
                 }
             }
             return@composable
@@ -180,11 +181,12 @@ private fun NavGraphBuilder.openSubtitlesStep(nav: NavController, sources: Sourc
         // Off the back stack as it goes, so Back from the next step goes to the form: rebuilt, this
         // step would offer a sign-in that may already have happened.
         val goOn = {
-            nav.openFrom(entry, afterOpenSubtitles(sources)) {
+            nav.from(entry).open(afterOpenSubtitles(sources)) {
                 popUpTo(Routes.OPENSUBTITLES_STEP) { inclusive = true }
             }
         }
         if (openSubtitles == null) {
+            // From this step's entry as a press would be, so it can't skip on from under another screen.
             LaunchedEffect(Unit) { goOn() }
         } else {
             OpenSubtitlesStepScreen(
@@ -205,7 +207,7 @@ private fun NavGraphBuilder.crashReportsStep(nav: NavController, sources: Source
         CrashReportsStepScreen(
             sources.graph.crashReports,
             onDone = {
-                nav.openFrom(entry, Routes.SETUP) { popUpTo(Routes.CRASH_REPORTS_STEP) { inclusive = true } }
+                nav.from(entry).open(Routes.SETUP) { popUpTo(Routes.CRASH_REPORTS_STEP) { inclusive = true } }
             },
             onBack = { nav.backToForm(sources) },
         )

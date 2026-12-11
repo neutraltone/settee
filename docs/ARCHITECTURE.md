@@ -654,6 +654,25 @@ provider, with the guide and the time after a refresh no better for the writer b
 Similarly, `syncXtream` treats VOD as optional: plenty of accounts are live-TV only, and a 404
 on `get_vod_streams` must never cost the user their channel list.
 
+## Every move to a new screen is made from the screen that asked
+
+While the screen-change animation runs, the screen being left is still drawn and its card or button can
+keep the highlight. So a second OK before it has gone used to open the page or player again: two copies
+on the back stack, two streams starting for a moment, and Back landing on the copy (#499).
+
+Every forward move from a screen's callbacks therefore goes through `FromScreen`
+(`NavController.from(entry).open(route)`), which acts only while that entry is still on top, the same
+`ifStillOn` rule that guards Back from the players. The entry is the one the screen's `composable` was
+given; the main screen's is `Routes.MAIN`'s, since KeptShell draws it beside the `NavHost`. The options
+panel ties its moves to the screen of the card that opened it (`LocalLifecycleOwner` there is that
+entry), not to whichever is on top when it opens. Work that must happen only if the move does, such as
+handing a title over to Details, goes in `open`'s `before`.
+
+`launchSingleTop` was considered and left out: with the guard, a second press can't reach a player
+already on top, and it would merge a reminder's live player into the one under it.
+`PlayerNavigationTest` fails if a bare `navigate` appears in `MainActivity`, `SettingsRoutes` or
+`ProviderRoutes`.
+
 ## Dependency injection
 
 `ServiceLocator` is a hand-rolled container. Hilt is the conventional choice and is

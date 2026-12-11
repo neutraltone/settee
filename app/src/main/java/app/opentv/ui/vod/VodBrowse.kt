@@ -85,8 +85,8 @@ import app.opentv.ui.design.SidebarEntry
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.TextField
 import app.opentv.ui.options.LeaveDirectly
-import app.opentv.ui.options.LocalOpenOptions
 import app.opentv.ui.options.OptionsSubject
+import app.opentv.ui.options.currentOpenOptions
 import app.opentv.ui.options.openOptionsOn
 import app.opentv.ui.rememberErrorReport
 import kotlinx.coroutines.flow.Flow
@@ -138,7 +138,7 @@ fun MoviesScreen(
     LaunchedEffect(category) { viewModel.selectMovieCategory(category) }
     val covers by viewModel.movieGrid.collectAsState()
     val scope = rememberCoroutineScope()
-    val openOptions = LocalOpenOptions.current
+    val openOptions = currentOpenOptions()
     VodBrowse(
         categories = categories,
         category = category,
@@ -227,7 +227,7 @@ fun SeriesScreen(
     LaunchedEffect(category) { viewModel.selectSeriesCategory(category) }
     val covers by viewModel.seriesGrid.collectAsState()
     val scope = rememberCoroutineScope()
-    val openOptions = LocalOpenOptions.current
+    val openOptions = currentOpenOptions()
     VodBrowse(
         categories = categories,
         category = category,

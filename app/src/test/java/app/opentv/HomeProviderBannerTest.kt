@@ -107,7 +107,7 @@ class HomeProviderBannerTest {
                         onOpenLive = {},
                         takeFocus = true,
                         onNothingToShow = {},
-                        onOpenProviders = { id -> nav.openProviders(entry, memory, id) },
+                        onOpenProviders = { id -> nav.from(entry).openProviders(memory, id) },
                         viewModel = home,
                     )
                 },

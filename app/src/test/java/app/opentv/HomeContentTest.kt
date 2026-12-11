@@ -199,7 +199,7 @@ class HomeContentTest {
         recent: List<Cover> = emptyList(),
         favouritesNow: () -> List<Cover> = { favourites },
     ) = compose.setTvContent {
-        CompositionLocalProvider(LocalOpenOptions provides { _, leave -> leaveThroughOptions = leave }) {
+        CompositionLocalProvider(LocalOpenOptions provides { _, leave, _ -> leaveThroughOptions = leave }) {
             HomeContent(
                 live = live,
                 onWatchLive = {
@@ -286,7 +286,7 @@ class HomeContentTest {
         val saved = rememberSaveableStateHolder()
         if (home) {
             saved.SaveableStateProvider("home") {
-                CompositionLocalProvider(LocalOpenOptions provides { _, leave -> leaveThroughOptions = leave }) {
+                CompositionLocalProvider(LocalOpenOptions provides { _, leave, _ -> leaveThroughOptions = leave }) {
                     HomeContent(
                         live = live,
                         onWatchLive = { watched = it },

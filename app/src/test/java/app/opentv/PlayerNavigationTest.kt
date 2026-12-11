@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -44,7 +48,7 @@ class PlayerNavigationTest {
 
     private lateinit var nav: NavHostController
 
-    private fun setApp() = compose.setContent {
+    private fun setApp() = compose.setTvContent {
         nav = rememberNavController()
         NavHost(nav, startDestination = Routes.MAIN) {
             composable(Routes.MAIN) { entry ->
@@ -52,14 +56,14 @@ class PlayerNavigationTest {
                 Column {
                     BasicText("Main: $tab")
                     // As the real screens' cards are wired in MainActivity.
-                    BasicText("Cover", Modifier.clickable { nav.openFrom(entry, Routes.movieDetail(9)) })
-                    BasicText("Channel", Modifier.clickable { nav.openFrom(entry, Routes.player(5)) })
+                    BasicText("Cover", Modifier.clickable { nav.from(entry).open(Routes.movieDetail(9)) })
+                    BasicText("Channel", Modifier.clickable { nav.from(entry).open(Routes.player(5)) })
                 }
             }
             composable(Routes.MOVIE_DETAIL) { entry ->
                 Column {
                     BasicText("Movie ${entry.arguments?.getString("movieId")}")
-                    BasicText("Play", Modifier.clickable { nav.openFrom(entry, playMovie()) })
+                    BasicText("Play", Modifier.clickable { nav.from(entry).open(playMovie()) })
                 }
             }
             composable(Routes.SERIES_DETAIL) { entry -> BasicText("Series ${entry.arguments?.getString("seriesId")}") }
@@ -347,14 +351,16 @@ class PlayerNavigationTest {
     }
 
     /**
-     * Two presses before the screen change has moved on: the clock is held, so the screen being left
-     * is still drawn and still takes the second press, as it does through the animation on a TV.
+     * Two presses of the remote's Select before the screen change has moved on: the clock is held, so
+     * the screen being left is still drawn and its item keeps the highlight, as through the animation
+     * on a TV.
      */
     private fun pressTwiceQuickly(text: String) {
+        compose.onNodeWithText(text).requestFocus()
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithText(text).performClick()
-        compose.onNodeWithText(text).performClick()
+        compose.onNodeWithText(text).performKeyInput { pressKey(Key.DirectionCenter) }
+        compose.onNodeWithText(text).performKeyInput { pressKey(Key.DirectionCenter) }
         compose.mainClock.autoAdvance = true
     }
 
@@ -399,12 +405,16 @@ class PlayerNavigationTest {
     }
 
     @Test
-    fun `every forward move from the app's screens goes through openFrom`() {
+    fun `every forward move from the app's screens is made from the screen that asked`() {
         val wiring = listOf("MainActivity.kt", "SettingsRoutes.kt", "ProviderRoutes.kt")
             .map { File("src/main/java/app/opentv/$it") }
-        val bare = Regex("""\b(nav|navController)\.navigate\(""")
+        // Any navigate, with a receiver or inside an extension: only FromScreen.open may call it.
+        val navigate = Regex("""(?<![\w])navigate\(""")
+        // Back from the add page to Home when nothing is under it: a Back move, guarded by its callers.
+        val backFromAddPage = "navigate(Routes.MAIN) { popUpTo(Routes.ADD_SOURCE) { inclusive = true } }"
         wiring.forEach { file ->
-            val lines = file.readLines().withIndex().filter { bare.containsMatchIn(it.value) }
+            val lines = file.readLines().withIndex()
+                .filter { navigate.containsMatchIn(it.value) && backFromAddPage !in it.value }
             assertWithMessage("${file.name} lines ${lines.map { it.index + 1 }}").that(lines).isEmpty()
         }
     }

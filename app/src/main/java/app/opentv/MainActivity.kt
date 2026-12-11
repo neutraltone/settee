@@ -459,42 +459,47 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
     val coverBadges = rememberCoverBadges(ServiceLocator.get(bootContext).titleIndex)
     CompositionLocalProvider(LocalCoverBadges provides coverBadges) {
         ItemOptionsHost(
-            navigateFrom = {
-                val from = navController.currentBackStackEntry
-                { destination -> from?.let { navController.openFrom(it, Routes.of(destination)) } }
+            navigator = { screen ->
+                // Every card is inside a screen's entry, the main screen's being MAIN's. Falling back to
+                // the screen on top keeps a card drawn anywhere else working, unguarded, as before.
+                val from = screen as? NavBackStackEntry ?: navController.currentBackStackEntry
+                val go = from?.let(navController::from)
+                val leave: (OptionsDestination) -> Unit = { destination -> go?.open(Routes.of(destination)) }
+                leave
             },
         ) {
             Box(Modifier.fillMaxSize()) {
                 KeptShell(
                     navController,
                     shell = { entry ->
+                        val go = navController.from(entry)
                         val tab by entry.shellTab()
                         MainScreen(
                             isTelevision = isTelevision,
                             providers = providersCarry(sourcesUi.sources),
                             isSyncing = sourcesUi.syncing,
                             loadFailure = sourcesUi.loadFailure,
-                            onPlayChannel = { channel -> navController.openFrom(entry, Routes.player(channel.id)) },
+                            onPlayChannel = { channel -> go.open(Routes.player(channel.id)) },
                             onOpenMovie = { movie ->
-                                navController.openMovieDetails(entry, movie, vodViewModel.handover)
+                                go.openMovieDetails(movie, vodViewModel.handover)
                             },
                             onOpenSeries = { series ->
-                                navController.openSeriesDetails(entry, series, vodViewModel.handover)
+                                go.openSeriesDetails(series, vodViewModel.handover)
                             },
-                            onResume = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
-                            onAddSource = { navController.openAddProvider(entry) },
-                            onEditProvider = { navController.openEditProvider(entry, it) },
+                            onResume = { key -> go.open(Routes.vodPlayer(key)) },
+                            onAddSource = { go.openAddProvider() },
+                            onEditProvider = { go.openEditProvider(it) },
                             onRefresh = sourcesViewModel::refreshAll,
-                            onOpenSearch = { navController.openFrom(entry, Routes.SEARCH) },
-                            onOpenSettings = { navController.openFrom(entry, Routes.SETTINGS) },
-                            onOpenProviders = { id -> navController.openProviders(entry, settingsMemory, id) },
-                            onOpenProfiles = { navController.openFrom(entry, Routes.PROFILES) },
+                            onOpenSearch = { go.open(Routes.SEARCH) },
+                            onOpenSettings = { go.open(Routes.SETTINGS) },
+                            onOpenProviders = { id -> go.openProviders(settingsMemory, id) },
+                            onOpenProfiles = { go.open(Routes.PROFILES) },
                             // The player works out where the recording is stored, and follows one still capturing.
                             onPlayRecording = { rec ->
-                                navController.openFrom(entry, Routes.vodPlayer(MediaKey.Recording(rec.id)))
+                                go.open(Routes.vodPlayer(MediaKey.Recording(rec.id)))
                             },
                             // Catch-up is a seekable archive stream — plays through the VOD player.
-                            onPlayCatchup = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
+                            onPlayCatchup = { key -> go.open(Routes.vodPlayer(key)) },
                             activeProfileName = activeProfileName,
                             tab = tab,
                             onSelectTab = { navController.selectShellTab(it) },
@@ -514,13 +519,14 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                         }
 
                         composable(Routes.SEARCH) { entry ->
+                            val go = navController.from(entry)
                             SearchScreen(
-                                onPlayChannel = { channel -> navController.openFrom(entry, Routes.player(channel.id)) },
+                                onPlayChannel = { channel -> go.open(Routes.player(channel.id)) },
                                 onPlayMovie = { movie ->
-                                    navController.openFrom(entry, Routes.vodPlayer(MediaKey.Movie(movie.id)))
+                                    go.open(Routes.vodPlayer(MediaKey.Movie(movie.id)))
                                 },
                                 onOpenSeries = { series ->
-                                    navController.openSeriesDetails(entry, series, vodViewModel.handover)
+                                    go.openSeriesDetails(series, vodViewModel.handover)
                                 },
                                 onBack = { navController.popBackStack() },
                                 vodViewModel = vodViewModel,
@@ -542,20 +548,22 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                         }
 
                         composable(Routes.SERIES_DETAIL) { entry ->
+                            val go = navController.from(entry)
                             val seriesId = entry.arguments?.getString("seriesId")?.toLongOrNull() ?: return@composable
                             SeriesDetailScreen(
                                 seriesId = seriesId,
                                 viewModel = vodViewModel,
                                 // Owned by this entry, so the page is kept while a player covers it (#758).
                                 pageViewModel = seriesPageViewModel(seriesId, vodViewModel),
-                                onPlayEpisode = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
-                                onOpenPerson = { name -> navController.openFrom(entry, Routes.person(name)) },
-                                onOpenSeries = { id -> navController.openFrom(entry, Routes.seriesDetail(id)) },
+                                onPlayEpisode = { key -> go.open(Routes.vodPlayer(key)) },
+                                onOpenPerson = { name -> go.open(Routes.person(name)) },
+                                onOpenSeries = { id -> go.open(Routes.seriesDetail(id)) },
                                 onBack = { navController.popBackStack() },
                             )
                         }
 
                         composable(Routes.MOVIE_DETAIL) { entry ->
+                            val go = navController.from(entry)
                             val movieId = entry.arguments?.getString("movieId")?.toLongOrNull() ?: return@composable
                             MovieDetailScreen(
                                 movieId = movieId,
@@ -563,34 +571,34 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                                 // Owned by this entry, so the page is kept while a player covers it (#758).
                                 pageViewModel = moviePageViewModel(movieId, vodViewModel),
                                 onPlay = { movie ->
-                                    navController.openFrom(entry, Routes.vodPlayer(MediaKey.Movie(movie.id)))
+                                    go.open(Routes.vodPlayer(MediaKey.Movie(movie.id)))
                                 },
                                 onPlayFromStart = { movie ->
-                                    navController.openFrom(
-                                        entry,
+                                    go.open(
                                         Routes.vodPlayer(MediaKey.Movie(movie.id), fromStart = true),
                                     )
                                 },
-                                onPlayAddonStream = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
+                                onPlayAddonStream = { key -> go.open(Routes.vodPlayer(key)) },
                                 onOpenMovie = { movie ->
-                                    navController.openMovieDetails(entry, movie, vodViewModel.handover)
+                                    go.openMovieDetails(movie, vodViewModel.handover)
                                 },
-                                onOpenPerson = { name -> navController.openFrom(entry, Routes.person(name)) },
+                                onOpenPerson = { name -> go.open(Routes.person(name)) },
                                 onBack = { navController.popBackStack() },
                             )
                         }
 
                         composable(Routes.PERSON) { entry ->
+                            val go = navController.from(entry)
                             val name = entry.arguments?.getString("name")?.takeIf { it.isNotBlank() }
                                 ?: return@composable
                             PersonScreen(
                                 name = name,
                                 viewModel = vodViewModel,
                                 onOpenMovie = { movie ->
-                                    navController.openMovieDetails(entry, movie, vodViewModel.handover)
+                                    go.openMovieDetails(movie, vodViewModel.handover)
                                 },
                                 onOpenSeries = { series ->
-                                    navController.openSeriesDetails(entry, series, vodViewModel.handover)
+                                    go.openSeriesDetails(series, vodViewModel.handover)
                                 },
                             )
                         }
@@ -654,20 +662,14 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
 
 /**
  * Opens Movie Details for [movie], handing the row over so they draw its Hero on the first frame (#766).
+ * Handed over only when the page opens: an ignored second press would leave a row behind.
  */
-private fun NavController.openMovieDetails(from: NavBackStackEntry, movie: Movie, handover: TitleHandover) =
-    // Handed over only when the page opens: an ignored second press would leave a row behind.
-    ifStillOn(from) {
-        handover.put(movie)
-        navigate(Routes.movieDetail(movie.id))
-    }
+private fun FromScreen.openMovieDetails(movie: Movie, handover: TitleHandover) =
+    open(Routes.movieDetail(movie.id), before = { handover.put(movie) })
 
 /** Opens Series Details for [series], handing the row over as [openMovieDetails] does. */
-private fun NavController.openSeriesDetails(from: NavBackStackEntry, series: Series, handover: TitleHandover) =
-    ifStillOn(from) {
-        handover.put(series)
-        navigate(Routes.seriesDetail(series.id))
-    }
+private fun FromScreen.openSeriesDetails(series: Series, handover: TitleHandover) =
+    open(Routes.seriesDetail(series.id), before = { handover.put(series) })
 
 /**
  * Detects a ten-foot device.
