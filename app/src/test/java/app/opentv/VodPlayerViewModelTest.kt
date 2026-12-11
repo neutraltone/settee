@@ -274,13 +274,13 @@ class VodPlayerViewModelTest {
     }
 
     @Test
-    fun `after three unattended episodes it pauses to ask, stops the stream at 5 minutes, and Continue plays on`() =
+    fun `after five unattended episodes it pauses to ask, stops the stream at 5 minutes, and Continue plays on`() =
         testing {
-            graph.database.episodes().upsertAll((1..6).map { testEpisode(1, it) })
+            graph.database.episodes().upsertAll((1..8).map { testEpisode(1, it) })
             var now = 0L
             val vm = testGraph.track(VodPlayerViewModel(app, graph, clock = { now }))
             vm.attach(testEpisode(1, 1).key, playback)
-            repeat(3) { vm.playToEnd() }
+            repeat(5) { vm.playToEnd() }
 
             vm.playToEnd()
             assertThat(playback.paused).isTrue()
@@ -291,7 +291,7 @@ class VodPlayerViewModelTest {
             assertThat(playback.stopped).isTrue()
 
             vm.continueWatching()
-            assertThat(vm.current.value).isEqualTo(MediaKey.Episode(15))
+            assertThat(vm.current.value).isEqualTo(MediaKey.Episode(17))
             assertThat(vm.overlay.value).isEqualTo(Overlay.None)
         }
 
@@ -357,11 +357,11 @@ class VodPlayerViewModelTest {
 
     @Test
     fun `a player rebuilt while asking whether anyone is still watching keeps asking`() = testing {
-        graph.database.episodes().upsertAll((1..6).map { testEpisode(1, it) })
+        graph.database.episodes().upsertAll((1..8).map { testEpisode(1, it) })
         val vm = testGraph.track(VodPlayerViewModel(app, graph))
         val route = testEpisode(1, 1).key
         vm.attach(route, playback)
-        repeat(4) { vm.playToEnd() }
+        repeat(6) { vm.playToEnd() }
 
         val rebuilt = FakePlayback()
         vm.attach(route, rebuilt)
@@ -372,11 +372,11 @@ class VodPlayerViewModelTest {
 
     @Test
     fun `Continue after the stream was stopped still makes the finished episode Watched`() = testing {
-        graph.database.episodes().upsertAll((1..6).map { testEpisode(1, it) })
+        graph.database.episodes().upsertAll((1..8).map { testEpisode(1, it) })
         var now = 0L
         val vm = testGraph.track(VodPlayerViewModel(app, graph, clock = { now }))
         vm.attach(testEpisode(1, 1).key, playback)
-        repeat(4) { vm.playToEnd() }
+        repeat(6) { vm.playToEnd() }
         now += 5 * 60_000
         vm.poll()
         // A stopped player has let go of its media and no longer knows how long it was.
@@ -385,7 +385,7 @@ class VodPlayerViewModelTest {
 
         vm.continueWatching()
 
-        assertThat(graph.viewerLibrary.episodeStatuses().first()[14]).isEqualTo(WatchStatus.Watched)
+        assertThat(graph.viewerLibrary.episodeStatuses().first()[16]).isEqualTo(WatchStatus.Watched)
     }
 
     @Test

@@ -146,7 +146,7 @@ The episodes that have played back to back, each Next Episode starting on its ow
 _Avoid_: Binge, streak
 
 **Still Watching?**:
-The question the player asks, with the picture paused, instead of starting the Next Episode on its own once an Unattended Run has gone on too long. With no answer, it lets go of the provider's stream after 5 minutes.
+The question the player asks, with the picture paused, instead of starting the Next Episode on its own once an Unattended Run reaches 5 episodes or 3 hours, whichever comes first. It asks only between episodes, never mid-episode. With no answer, it lets go of the provider's stream after 5 minutes.
 _Avoid_: Idle check, sleep timer, timeout
 
 **New Episode**:

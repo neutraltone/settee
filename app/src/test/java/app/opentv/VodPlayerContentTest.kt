@@ -577,10 +577,10 @@ class VodPlayerContentTest {
 
     @Test
     fun `Menu doesn't open the list over Are you still watching`() {
-        runBlocking { graph.database.episodes().upsertAll((1..6).map { testEpisode(1, it) }) }
+        runBlocking { graph.database.episodes().upsertAll((1..8).map { testEpisode(1, it) }) }
         val fake = FakePlayback()
         showWatching(testEpisode(1, 1).key, fake)
-        runBlocking { repeat(4) { viewModel.playToEnd(fake) } }
+        runBlocking { repeat(6) { viewModel.playToEnd(fake) } }
         compose.waitForIdle()
         assertThat(viewModel.overlay.value).isInstanceOf(NextEpisodeCountdown.Overlay.StillWatching::class.java)
 
