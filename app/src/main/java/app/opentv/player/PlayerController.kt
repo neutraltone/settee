@@ -802,19 +802,12 @@ private fun Player.seekBy(deltaMillis: Long) {
     seekTo((currentPosition + deltaMillis).coerceIn(0L, end))
 }
 
-private fun Playable.Ready.mediaItem(): MediaItem = MediaItem.Builder()
-    .setUri(url)
-    .apply {
-        // Only meaningful for live streams; setting it on VOD skews seeking.
-        if (isLive) {
-            setLiveConfiguration(
-                MediaItem.LiveConfiguration.Builder()
-                    .setTargetOffsetMs(LIVE_TARGET_OFFSET_MILLIS)
-                    .build(),
-            )
-        }
-    }
-    .build()
+// No live offset of our own, live or not. A fixed 10 s used to be set here, and on HLS it overrides the
+// playlist's: its HOLD-BACK, or else three segments' worth, about 30 s for an IPTV panel's 10 s segments.
+// Playing 10 s behind the edge keeps no more than 10 s buffered, whatever BufferPlan allows, so a provider
+// that stopped publishing for 15 to 30 s stalled the picture for 5 to 19 s; with the playlist's own, it
+// doesn't (#129, LiveStallTest). A raw TS stream never used the offset.
+private fun Playable.Ready.mediaItem(): MediaItem = MediaItem.fromUri(url)
 
 /** Every header the stream is fetched with: what an add-on asks for, and the User-Agent. */
 private val Playable.Ready.headersSent: Map<String, String> get() = requestHeaders + ("User-Agent" to userAgent)
@@ -822,5 +815,3 @@ private val Playable.Ready.headersSent: Map<String, String> get() = requestHeade
 /** Whether [Playable.Ready.url] is fetched over the web, rather than from a file or a NAS. */
 private val Playable.Ready.isWebAddress: Boolean
     get() = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
-
-private const val LIVE_TARGET_OFFSET_MILLIS = 10_000L

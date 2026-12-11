@@ -374,6 +374,28 @@ class TestPlayers(private val context: Context) {
     fun advance(millis: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
 
     /**
+     * Plays on for [millis], moving the player's [clock] and Android's together in [step]s. Unlike [until],
+     * which runs the main looper ahead, the two stay level: Media3 times an HLS playlist's refreshes, and
+     * decides it's stuck, on Android's clock, while a test's provider publishes on the player's.
+     *
+     * Media3 loads on its own threads, in real time, so each step waits for [settled], the test's word that
+     * nothing it serves is still being read. Without it, how far the clocks got while a segment loaded
+     * depended on how busy the machine was.
+     */
+    fun playFor(millis: Long, settled: () -> Boolean, step: Long = PLAY_STEP_MILLIS) {
+        repeat((millis / step).toInt()) {
+            advance(step)
+            clock.advanceTime(step)
+            Thread.sleep(1)
+            val giveUpAt = System.nanoTime() + SETTLE_LIMIT_NANOS
+            while (!settled()) {
+                check(System.nanoTime() < giveUpAt) { "A load never finished" }
+                Thread.onSpinWait()
+            }
+        }
+    }
+
+    /**
      * Runs [controller], whose streams keep failing, until it stops restarting them by itself:
      * [AUTO_TRIES] more streams than [before] were handed over and the last one failed. Then waits
      * out [RESTARTS_MILLIS], so a restart that shouldn't happen would have.
@@ -474,6 +496,8 @@ class TestPlayers(private val context: Context) {
         )
 
         private const val TICK_MILLIS = 10L
+        private const val PLAY_STEP_MILLIS = 100L
+        private const val SETTLE_LIMIT_NANOS = 10_000_000_000L
         private const val MAX_TICKS = 500
     }
 }

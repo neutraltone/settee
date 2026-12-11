@@ -574,6 +574,22 @@ off every so often is restarted every time. `RestartCounts` keeps both counts; o
 own restarts keep counting, and anything a screen asks for, the same channel picked again included,
 starts them afresh.
 
+### Live HLS plays as far behind the edge as its playlist asks
+
+Settee sets no live offset of its own. It used to set 10 s on every live item, and on HLS that
+overrides the playlist's own `HOLD-BACK`, or, without one, three segments' worth (about 30 s for an
+IPTV panel's 10 s segments). Playing 10 s behind the edge means no more than about 10 s can ever be
+buffered, whatever `BufferPlan`'s maximum says. Panels often stop adding segments for a while and then
+publish the backlog at once, so a 15 to 30 s pause at the provider stalled the picture for 5 to 19 s
+(#129). With the playlist's offset the same pauses don't stall at all, at the cost of watching about 15 s
+further behind live. `LiveStallTest` plays a mock provider that pauses, through the real controller.
+
+Two things this doesn't change, both Media3's. After a stall the player stays behind by however long it
+stalled: with no `HOLD-BACK` in the playlist, Media3 pins live playback to normal speed, so it never
+catches up. And a playlist that hasn't changed for 3.5 target durations (35 s) is "stuck"
+(`PlaylistStuckException`), which `PlaybackRecovery` restarts like any failure that came after playing.
+Raw MPEG-TS streams never used the offset.
+
 ### Errors say what to do
 
 `PlaybackErrors` turns playback failures into a sentence and a detail line, and `ErrorWording`
