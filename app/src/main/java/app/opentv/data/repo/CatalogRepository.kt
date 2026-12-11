@@ -364,6 +364,26 @@ class CatalogRepository(
     }
 
     /**
+     * Remembers what a Hero decided about [subject]'s Title Logos, on this device, so it doesn't look again:
+     * nothing for [TitleLogoChoice.Undecided], and nothing if TMDB has given it other logos since [subject]
+     * was read.
+     */
+    suspend fun saveTitleLogoChoice(subject: TitleLogoSubject, choice: TitleLogoChoice) = withContext(dispatchers.io) {
+        val logos = subject.logos ?: return@withContext
+        val remembered = choice.remembered() ?: return@withContext
+        when (subject.kind) {
+            TitleKind.MOVIE -> movieDao.saveTitleLogoChoice(subject.id, logos, remembered)
+            TitleKind.SERIES -> seriesDao.saveTitleLogoChoice(subject.id, logos, remembered)
+        }
+    }
+
+    private fun TitleLogoChoice.remembered(): String? = when (this) {
+        is TitleLogoChoice.Chosen -> path
+        TitleLogoChoice.NoneSuitable -> NO_TITLE_LOGO
+        TitleLogoChoice.Undecided -> null
+    }
+
+    /**
      * Loads a movie and, if its detail fields are still bare, back-fills them from the provider's
      * `get_vod_info` and TMDB, persisting what it found before returning it: [movieDetails], as one
      * answer. Safe to call whenever a backdrop wants a film's details: it runs off the main thread, only

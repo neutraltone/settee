@@ -74,7 +74,9 @@ import app.opentv.ui.player.PlayerScreen
 import app.opentv.ui.recordings.RecordingSwitchWarning
 import app.opentv.ui.settings.ProfilesScreen
 import app.opentv.ui.settings.rememberSettingsMemory
+import app.opentv.ui.vod.CoilTitleLogos
 import app.opentv.ui.vod.LocalCoverBadges
+import app.opentv.ui.vod.LocalTitleLogos
 import app.opentv.ui.vod.MovieDetailScreen
 import app.opentv.ui.vod.PersonScreen
 import app.opentv.ui.vod.SeriesDetailScreen
@@ -89,6 +91,7 @@ import app.opentv.update.UpdateGate
 import app.opentv.update.UpdateUiState
 import app.opentv.update.UpdateViewModel
 import app.opentv.update.WhatsNewGate
+import coil.imageLoader
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -147,7 +150,14 @@ class MainActivity : ComponentActivity() {
                         // Shown here whatever found it: this screen has nothing else to offer.
                         alongsideFailure = { UpdateGate(canShow = true, viewModel = updates) },
                     ) {
-                        OpenTvApp(isTelevision = isTelevision, launchedToPlay = toPlay)
+                        val titleLogos = remember(graph) {
+                            CoilTitleLogos(applicationContext, { applicationContext.imageLoader }) { subject, choice ->
+                                graph.catalogRepository.saveTitleLogoChoice(subject, choice)
+                            }
+                        }
+                        CompositionLocalProvider(LocalTitleLogos provides titleLogos) {
+                            OpenTvApp(isTelevision = isTelevision, launchedToPlay = toPlay)
+                        }
                     }
                 }
             }

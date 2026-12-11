@@ -497,6 +497,16 @@ class AppSettings private constructor(context: Context, fileName: String = "open
         _languageTag.value = tag
     }
 
+    /**
+     * The language (`iso_639_1`) the stored Title Logos were fetched in, for `TitleLogoLanguage` to tell
+     * when the language in use has changed; null before it first looked.
+     */
+    var titleLogoLanguage: String?
+        get() = prefs.getString(KEY_TITLE_LOGO_LANGUAGE, null)
+        set(value) {
+            prefs.edit { putString(KEY_TITLE_LOGO_LANGUAGE, value) }
+        }
+
     /** The last channel played, for boot-to-last-channel. Not a flow — only read once at launch. */
     var lastChannelId: Long
         get() = prefs.getLong(KEY_LAST_CHANNEL, 0L)
@@ -882,6 +892,7 @@ class AppSettings private constructor(context: Context, fileName: String = "open
         private const val KEY_CONTENT_MOVIES = "content_movies"
         private const val KEY_CONTENT_SERIES = "content_series"
         private const val KEY_LAST_CHANNEL = "last_channel_id"
+        private const val KEY_TITLE_LOGO_LANGUAGE = "title_logo_language"
         private const val KEY_LAST_SEEN_VERSION = "last_seen_version"
         private const val KEY_SELF_ENABLED_GUIDE = "self_enabled_guide"
         private const val KEY_MATCHED_CATALOGUE_SYNC = "matched_catalogue_sync"

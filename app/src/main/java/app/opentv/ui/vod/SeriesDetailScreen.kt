@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,6 +25,7 @@ import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.CoverStatus
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.ShowEpisodes
+import app.opentv.data.repo.titleLogoSubject
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.SetteeType
@@ -49,15 +51,17 @@ fun SeriesDetailScreen(
     val sources by viewModel.sources.collectAsState()
 
     val s = page.series
+    // Decided once for the whole visit, as Movie Details' is.
+    val titleLogo = rememberTitleLogo((s ?: page.handedOver)?.titleLogoSubject)
     if (page.gone) {
         GoneDetail(onBack)
     } else if (s == null) {
-        Waiting(page, page.handedOver)
+        Waiting(page, page.handedOver, titleLogo)
     } else {
         val source = ReportedSource.of(sources.find { it.id == s.sourceId }?.kind)
         // Try again opens the show once more, which asks every Version's panel again.
         val episodes = EpisodeFetch(page.noEpisodes, page.failure, source, page.fromAddons, pageViewModel::tryAgain)
-        ShowPage(s, page, episodes, onPlayEpisode, onOpenPerson, onOpenSeries, viewModel, pageViewModel)
+        ShowPage(s, page, episodes, onPlayEpisode, onOpenPerson, onOpenSeries, viewModel, pageViewModel, titleLogo)
     }
 }
 
@@ -72,12 +76,13 @@ private fun ShowPage(
     onOpenSeries: (Long) -> Unit,
     viewModel: VodViewModel,
     pageViewModel: SeriesPageViewModel,
+    titleLogo: ImageBitmap?,
 ) {
     val show = page.episodes ?: ShowEpisodes()
     val favourites = viewModel.favouriteSeries.collectAsState().value
     val hasAddons by viewModel.hasAddons.collectAsState()
     if (favourites == null || !page.ready) {
-        Waiting(page, series)
+        Waiting(page, series, titleLogo)
         return
     }
     TitlePageDrawn()
@@ -104,6 +109,7 @@ private fun ShowPage(
         findAddonStreams = if (hasAddons) ({ episode -> viewModel.addonStreams(series, episode) }) else null,
         onPlayAddonStream = { episode, stream -> stream.keyFor(MediaKey.Episode(episode.id))?.let(onPlayEpisode) },
         keptFromAddons = show.addons,
+        titleLogo = titleLogo,
     )
 }
 
@@ -112,8 +118,8 @@ private fun ShowPage(
  * show over (#766), else only the background, as a show opened by id has always waited.
  */
 @Composable
-private fun Waiting(page: SeriesPage, series: Series?) {
-    if (page.handedOver != null && series != null) SeriesDetailWaiting(series) else LoadingDetail()
+private fun Waiting(page: SeriesPage, series: Series?, titleLogo: ImageBitmap?) {
+    if (page.handedOver != null && series != null) SeriesDetailWaiting(series, titleLogo) else LoadingDetail()
 }
 
 /**
@@ -122,10 +128,10 @@ private fun Waiting(page: SeriesPage, series: Series?) {
  * nothing below until the stored episodes are read. Nothing here takes the Highlight.
  */
 @Composable
-internal fun SeriesDetailWaiting(series: Series) {
+internal fun SeriesDetailWaiting(series: Series, titleLogo: ImageBitmap? = null) {
     ScreenFrame(backdrop = { HeroBackdrop(series.backdropUrl, series.posterUrl, HeroFade.AboveRows) }) {
         Column(Modifier.fillMaxWidth()) {
-            Text(series.displayTitle, style = SetteeType.Hero, maxLines = 2)
+            HeroTitle(HeroHeading(series.displayTitle, titleLogo), lines = DETAILS_TITLE_LINES)
             // No season count yet: the seasons come with the stored episodes.
             ShowHeroText(series, seasonCount = 0, status = null)
             HeldButtonRow()

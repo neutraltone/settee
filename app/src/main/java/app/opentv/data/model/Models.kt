@@ -516,6 +516,18 @@ data class Movie(
      */
     val tmdbRecommendations: String? = null,
     /**
+     * Up to three of the film's Title Logos' TMDB paths, in the language in use and TMDB's order, from the
+     * same details request (`joinTitleLogos`): empty when TMDB has none, null until TMDB has answered.
+     * Cleared when the language in use changes (`TitleLogoLanguage`).
+     */
+    val titleLogos: String? = null,
+    /**
+     * Which of [titleLogos] the Hero draws, in the form that loaded (`TitleLogoChoice.Chosen`), chosen the
+     * first time a Hero showed the film and kept on this device; `NO_TITLE_LOGO` when none is light, null
+     * until a Hero has looked. Cleared with [titleLogos], and whenever TMDB answers with different ones.
+     */
+    val titleLogo: String? = null,
+    /**
      * The catalogue refresh that last listed this film (UTC epoch millis, see `VodLists`). After a
      * complete list, the source's films with an older stamp are the ones the provider dropped, found
      * without binding every listed id, as for [Channel.lastSeenMillis].
@@ -566,6 +578,10 @@ data class Series(
     val tmdbAnsweredAt: Long? = null,
     /** The shows TMDB recommends for this one, as [Movie.tmdbRecommendations]. */
     val tmdbRecommendations: String? = null,
+    /** The series' candidate Title Logos, as [Movie.titleLogos]. */
+    val titleLogos: String? = null,
+    /** Which of [titleLogos] the Hero draws, as [Movie.titleLogo]. */
+    val titleLogo: String? = null,
     /** The catalogue refresh that last listed this series, as [Movie.lastSeenMillis]. */
     @ColumnInfo(defaultValue = "0")
     val lastSeenMillis: Long = 0,

@@ -5,14 +5,23 @@
  */
 package app.opentv
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.repo.CoverStatus
+import app.opentv.data.repo.TitleKind
+import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.ui.Backdrop
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.vod.BackdropText
+import app.opentv.ui.vod.LocalTitleLogos
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -119,6 +128,57 @@ class VodBackdropTest {
         val synopsis = compose.onNodeWithText(SYNOPSIS, useUnmergedTree = true).assertNoLineCut()
         assertThat(synopsis.textLayout().lineCount).isEqualTo(SYNOPSIS_LINES)
         captureScreen("resting_backdrop_font_1_3")
+    }
+
+    private fun heat(logo: TitleLogoSubject?, id: Long = 1, title: String = "Heat") = Backdrop(
+        title = title,
+        imageUrl = null,
+        status = null,
+        synopsis = "A heist.",
+        year = 1995,
+        genres = listOf("Crime"),
+        runtimeSeconds = 10_200,
+        logo = logo ?: TitleLogoSubject(TitleKind.MOVIE, id, logos = "/heat.svg", chosen = "/heat.svg"),
+    )
+
+    @Test
+    @Config(qualifiers = TV_1080P)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a title whose Title Logo is ready shows it on the Listings' Hero, labelled with its title`() {
+        compose.setTvContent {
+            CompositionLocalProvider(LocalTitleLogos provides FakeTitleLogos(1)) { BackdropText(heat(logo = null)) }
+        }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+
+        compose.onNodeWithContentDescription("Heat").assertIsDisplayed()
+        compose.onNodeWithText("Heat").assertDoesNotExist()
+        captureScreen("resting_backdrop_title_logo")
+    }
+
+    @Test
+    @Config(qualifiers = TV_1080P)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a title whose logo isn't ready keeps its written title while shown, and has it from the next time`() {
+        val logos = FakeTitleLogos(readyOnceLookedAt = true)
+        var shown by mutableStateOf(heat(logo = null))
+        compose.setTvContent { CompositionLocalProvider(LocalTitleLogos provides logos) { BackdropText(shown) } }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+
+        // Ready now, and the stored row says so, but this title's written title is on screen.
+        assertThat(logos.ready).contains(1L)
+        compose.runOnIdle { shown = shown.copy(synopsis = "A heist, in full.") }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+        compose.onNodeWithText("Heat").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Heat").assertDoesNotExist()
+        captureScreen("resting_backdrop_written_title")
+
+        compose.runOnIdle { shown = heat(logo = null, id = 2, title = "Ronin") }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+        compose.onNodeWithText("Ronin").assertIsDisplayed()
+        compose.runOnIdle { shown = heat(logo = null) }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+
+        compose.onNodeWithContentDescription("Heat").assertIsDisplayed()
     }
 
     private companion object {

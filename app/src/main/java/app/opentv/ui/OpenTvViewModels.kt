@@ -59,6 +59,7 @@ import app.opentv.data.repo.Opened
 import app.opentv.data.repo.RefreshMessages
 import app.opentv.data.repo.ShowEpisodes
 import app.opentv.data.repo.TitleCover
+import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.addonsSourceId
 import app.opentv.data.repo.coverStatuses
@@ -69,6 +70,7 @@ import app.opentv.data.repo.sameTmdbTitle
 import app.opentv.data.repo.series
 import app.opentv.data.repo.splitGenres
 import app.opentv.data.repo.titleCovers
+import app.opentv.data.repo.titleLogoSubject
 import app.opentv.data.repo.versionsOf
 import app.opentv.data.work.SyncWorker
 import app.opentv.pairing.ManagerServer
@@ -937,6 +939,8 @@ data class Backdrop(
     val genres: List<String> = emptyList(),
     /** Films only: shows have no single running time. */
     val runtimeSeconds: Int? = null,
+    /** Its Title Logos, for the Hero to show one in place of [title]. */
+    val logo: TitleLogoSubject? = null,
 )
 
 /** What Movies and Shows know a category by: its id is only unique within its provider. */
@@ -1087,6 +1091,7 @@ class VodViewModel @JvmOverloads constructor(
         year = year,
         genres = splitGenres(genre).take(BACKDROP_GENRES),
         runtimeSeconds = durationSeconds?.takeIf { it > 0 },
+        logo = titleLogoSubject,
     )
 
     private fun Series.backdrop(status: CoverStatus?) = Backdrop(
@@ -1096,6 +1101,7 @@ class VodViewModel @JvmOverloads constructor(
         plot,
         year = year,
         genres = splitGenres(genre).take(BACKDROP_GENRES),
+        logo = titleLogoSubject,
     )
 
     /** Shows [key]'s grid ([browseKey]), or none for For you. */

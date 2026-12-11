@@ -72,7 +72,7 @@ class Converters {
 }
 
 /** The schema's version, which anything kept outside the database can check its row ids against. */
-const val DATABASE_VERSION = 23
+const val DATABASE_VERSION = 24
 
 @Database(
     entities = [
@@ -428,6 +428,24 @@ abstract class OpenTvDatabase : RoomDatabase() {
         }
 
         /**
+         * 23 → 24: films and series keep their Title Logos' paths and which one the Hero draws (#659). Those
+         * TMDB matched are dated the epoch, so the pass asks again and fetches their logos, as [POSTER_REASK]
+         * did: a match is a title with recommendations, empty or not, which a title TMDB didn't match never
+         * has. Everything they hold stays.
+         */
+        private val TITLE_LOGOS = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (table in listOf("movies", "series")) {
+                    db.execSQL("ALTER TABLE `$table` ADD COLUMN `titleLogos` TEXT")
+                    db.execSQL("ALTER TABLE `$table` ADD COLUMN `titleLogo` TEXT")
+                    db.execSQL(
+                        "UPDATE `$table` SET `tmdbAnsweredAt` = 0 WHERE `tmdbRecommendations` IS NOT NULL",
+                    )
+                }
+            }
+        }
+
+        /**
          * Every migration, in order. Shared with the migration test so neither list can lag. None
          * before 9: those schemas are wiped instead (see [WIPED_SCHEMAS]).
          */
@@ -446,6 +464,7 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 REFRESH_FAILURE,
                 CHANNEL_NAME_KEY,
                 SEARCH_FORMS,
+                TITLE_LOGOS,
             )
 
         /** The schemas opened empty rather than migrated; see [build]. */

@@ -201,7 +201,52 @@ class TmdbClientTest {
 
         assertThat(meta?.recommendations).containsExactly("9", "4", "12").inOrder()
         assertThat(pathsAsked()).containsExactly("/3/tv/603")
-        assertThat(toTmdb().single().url.queryParameter("append_to_response")).isEqualTo("credits,recommendations")
+        assertThat(toTmdb().single().url.queryParameter("append_to_response"))
+            .isEqualTo("credits,recommendations,images")
+    }
+
+    @Test
+    fun `a title's logos ride on its details request, asked in the language in use`() {
+        val tmdb = TmdbClient(panel.http, API_KEY, imageLanguage = { "de" })
+
+        tmdb.movieMetaOrFailure("A Film", year = null, tmdbId = "603")
+
+        val asked = toTmdb().single().url
+        assertThat(asked.encodedPath).isEqualTo("/3/movie/603")
+        assertThat(asked.queryParameter("append_to_response")).isEqualTo("credits,recommendations,images")
+        assertThat(asked.queryParameter("include_image_language")).isEqualTo("de")
+    }
+
+    @Test
+    fun `a title keeps at most three logos in the language in use, in TMDB's order`() {
+        val tmdb = TmdbClient(panel.http, API_KEY, imageLanguage = { "en" })
+        panel.replies["/3/tv/603"] =
+            """
+            {"id": 603, "images": {"logos": [
+                {"file_path": "/fr.svg", "iso_639_1": "fr"},
+                {"file_path": "/one.svg", "iso_639_1": "en"},
+                {"file_path": "/none.png", "iso_639_1": null},
+                {"file_path": "/two.png", "iso_639_1": "en"},
+                {"file_path": "/bare.png"},
+                {"file_path": "/three.svg", "iso_639_1": "en"},
+                {"file_path": "/four.svg", "iso_639_1": "en"}
+            ]}}
+            """.trimIndent()
+
+        val meta = tmdb.seriesMetaOrFailure("A Show", year = null, tmdbId = "603").getOrNull()
+
+        assertThat(meta?.logos).containsExactly("/one.svg", "/two.png", "/three.svg").inOrder()
+    }
+
+    @Test
+    fun `a title TMDB has no logos for in the language in use has none`() {
+        val tmdb = TmdbClient(panel.http, API_KEY, imageLanguage = { "ja" })
+        panel.replies["/3/movie/603"] =
+            """{"id": 603, "images": {"logos": [{"file_path": "/en.svg", "iso_639_1": "en"}]}}"""
+
+        val meta = tmdb.movieMetaOrFailure("A Film", year = null, tmdbId = "603").getOrNull()
+
+        assertThat(meta?.logos).isEmpty()
     }
 
     @Test

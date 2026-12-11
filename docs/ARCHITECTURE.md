@@ -322,6 +322,17 @@ fills what the provider left empty, the second time as the first. Opening a seri
 its details are missing or that old, so a series the pass hasn't reached still fills in. In a build
 without a key nothing is asked, and nothing TMDB filled in is cleared or aged out.
 
+The same details request carries up to three Title Logos in the language in use (#659): their paths
+are stored on the row (`titleLogos`), and a refresh keeps them, but nothing downloads them here. The first
+time a Hero shows the title, `CoilTitleLogos` looks at each through Coil and remembers which is light
+(`titleLogo`), so only titles someone looks at cost a logo download, not a whole catalogue on a 1 GB Stick.
+New logos from TMDB drop that choice. Logos got ready are kept in memory, at most 6 MB of them
+(`TitleLogoMemory`), beside Coil's own memory cache: on a 1 GB Stick backdrops pushed them out of that one
+between two visits to a title, and the Hero only shows a logo already in memory. Both are emptied once
+Settee is out of sight. When the language in use changes (`TitleLogoLanguage`, checked as
+each screen opens), every title's logos and choice are cleared and the titles TMDB matched are dated the
+epoch, so the pass asks again in the new language without losing what TMDB filled in.
+
 The key is Settee's, set at build time like OpenSubtitles' (`TMDB_API_KEY`, from the release secret or
 `local.properties`, into `BuildConfig`), and `ServiceLocator` hands it to the catalogue's `TmdbClient`.
 Viewers never enter one. It can't be hidden in an APK and needn't be, since TMDB rate-limits by IP
