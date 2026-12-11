@@ -566,7 +566,8 @@ class PlayerController(
             onPlayer = playable
             states.publish(State.Buffering(playable.title))
 
-            val mediaItem = playable.mediaItem()
+            // No live offset of our own: the stream's is longer, and rides over a provider's pauses (ARCHITECTURE.md).
+            val mediaItem = MediaItem.fromUri(playable.url)
 
             with(player) {
                 // stop() rather than release(): keeps the codec and the surface alive.
@@ -801,13 +802,6 @@ private fun Player.seekBy(deltaMillis: Long) {
     val end = duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
     seekTo((currentPosition + deltaMillis).coerceIn(0L, end))
 }
-
-// No live offset of our own, live or not. A fixed 10 s used to be set here, and on HLS it overrides the
-// playlist's: its HOLD-BACK, or else three segments' worth, about 30 s for an IPTV panel's 10 s segments.
-// Playing 10 s behind the edge keeps no more than 10 s buffered, whatever BufferPlan allows, so a provider
-// that stopped publishing for 15 to 30 s stalled the picture for 5 to 19 s; with the playlist's own, it
-// doesn't (#129, LiveStallTest). A raw TS stream never used the offset.
-private fun Playable.Ready.mediaItem(): MediaItem = MediaItem.fromUri(url)
 
 /** Every header the stream is fetched with: what an add-on asks for, and the User-Agent. */
 private val Playable.Ready.headersSent: Map<String, String> get() = requestHeaders + ("User-Agent" to userAgent)

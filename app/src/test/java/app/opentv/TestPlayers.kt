@@ -17,9 +17,12 @@ import androidx.media3.common.util.HandlerWrapper
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RendererCapabilities
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.drm.DrmSessionManager
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.video.VideoRendererEventListener
@@ -374,24 +377,69 @@ class TestPlayers(private val context: Context) {
     fun advance(millis: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
 
     /**
-     * Plays on for [millis], moving the player's [clock] and Android's together in [step]s. Unlike [until],
+     * Plays [player] on for [millis], moving its [clock] and Android's together in [step]s. Unlike [until],
      * which runs the main looper ahead, the two stay level: Media3 times an HLS playlist's refreshes, and
      * decides it's stuck, on Android's clock, while a test's provider publishes on the player's.
      *
-     * Media3 loads on its own threads, in real time, so each step waits for [settled], the test's word that
-     * nothing it serves is still being read. Without it, how far the clocks got while a segment loaded
+     * Media3 loads on its own threads, in real time, so after each step the playback thread is run until
+     * every load it has started has finished. Without that, how far the clocks got while a segment loaded
      * depended on how busy the machine was.
      */
-    fun playFor(millis: Long, settled: () -> Boolean, step: Long = PLAY_STEP_MILLIS) {
-        repeat((millis / step).toInt()) {
-            advance(step)
-            clock.advanceTime(step)
-            Thread.sleep(1)
-            val giveUpAt = System.nanoTime() + SETTLE_LIMIT_NANOS
-            while (!settled()) {
-                check(System.nanoTime() < giveUpAt) { "A load never finished" }
-                Thread.onSpinWait()
+    fun playFor(player: ExoPlayer, millis: Long, step: Long = PLAY_STEP_MILLIS) {
+        val loads = LoadsUnderway().also(player::addAnalyticsListener)
+        try {
+            repeat((millis / step).toInt()) {
+                advance(step)
+                clock.advanceTime(step)
+                val giveUpAt = System.nanoTime() + SETTLE_LIMIT_NANOS
+                do {
+                    check(System.nanoTime() < giveUpAt) { "A load never finished" }
+                    TestPlayerRunHelper.run(player).untilPendingCommandsAreFullyHandled()
+                } while (loads.count > 0)
             }
+        } finally {
+            player.removeAnalyticsListener(loads)
+        }
+    }
+
+    /** Media3's loads started and not yet over, each try of a retried one counted on its own. */
+    private class LoadsUnderway : AnalyticsListener {
+        var count = 0
+            private set
+
+        override fun onLoadStarted(
+            eventTime: AnalyticsListener.EventTime,
+            loadEventInfo: LoadEventInfo,
+            mediaLoadData: MediaLoadData,
+            retryCount: Int,
+        ) {
+            count++
+        }
+
+        override fun onLoadCompleted(
+            eventTime: AnalyticsListener.EventTime,
+            loadEventInfo: LoadEventInfo,
+            mediaLoadData: MediaLoadData,
+        ) {
+            count--
+        }
+
+        override fun onLoadCanceled(
+            eventTime: AnalyticsListener.EventTime,
+            loadEventInfo: LoadEventInfo,
+            mediaLoadData: MediaLoadData,
+        ) {
+            count--
+        }
+
+        override fun onLoadError(
+            eventTime: AnalyticsListener.EventTime,
+            loadEventInfo: LoadEventInfo,
+            mediaLoadData: MediaLoadData,
+            error: IOException,
+            wasCanceled: Boolean,
+        ) {
+            count--
         }
     }
 

@@ -17,10 +17,6 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.Playable
 import app.opentv.player.PlayerController
 import com.google.common.truth.Truth.assertThat
-import java.io.IOException
-import java.util.concurrent.atomic.AtomicInteger
-import okhttp3.Call
-import okhttp3.EventListener
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -74,15 +70,14 @@ class LiveStallTest {
     /** Plays the mock channel for [WATCH_MILLIS], its provider publishing nothing during [gap], and returns the log. */
     private fun watch(gap: LongRange): List<String> {
         val provider = LiveProvider(clock::elapsedRealtime, gap)
-        val reading = AtomicInteger()
-        val client = OkHttpClient.Builder().eventListener(Reading(reading)).addInterceptor { chain ->
-            val (code, type, body) = provider.serve(chain.request().url.encodedPath)
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val reply = provider.serve(chain.request().url.encodedPath)
             Response.Builder()
                 .request(chain.request())
                 .protocol(Protocol.HTTP_1_1)
-                .code(code)
-                .message(if (code == HTTP_OK) "OK" else "Not Found")
-                .body(body.toResponseBody(type.toMediaType()))
+                .code(reply.code)
+                .message(if (reply.code == HTTP_OK) "OK" else "Not Found")
+                .body(reply.body.toResponseBody(reply.type.toMediaType()))
                 .build()
         }.build()
         controller = PlayerController(
@@ -96,38 +91,25 @@ class LiveStallTest {
                         .setClock(clock)
                         .setRenderersFactory { handler, video, audio, _, _ ->
                             val events = clock.createHandler(handler.looper, null)
-                            arrayOf(Picturing(events, video), FakeAudioRenderer(events, audio))
+                            arrayOf(FirstFrameOnFormat(events, video), FakeAudioRenderer(events, audio))
                         }
                         .build()
                 },
             ),
         )
         controller.play(PlayerController.Request(MediaKey.Live(1)), debounce = false)
-        players.playFor(WATCH_MILLIS, settled = { reading.get() == 0 })
+        players.playFor(controller.player, WATCH_MILLIS)
         return ShadowLog.getLogsForTag("OpenTV").map { it.msg }
-    }
-
-    /** Counts the calls to the mock provider still being read, which end when Media3 closes their body. */
-    private class Reading(private val count: AtomicInteger) : EventListener() {
-        override fun callStart(call: Call) {
-            count.incrementAndGet()
-        }
-
-        override fun callEnd(call: Call) {
-            count.decrementAndGet()
-        }
-
-        override fun callFailed(call: Call, ioe: IOException) {
-            count.decrementAndGet()
-        }
     }
 
     /**
      * Reports its first frame as soon as it has a format. A fake decoder has no surface to show one on, and
      * without it the player's first-frame limit gives up on the stream.
      */
-    private class Picturing(private val events: HandlerWrapper, private val listener: VideoRendererEventListener) :
-        FakeVideoRenderer(events, listener) {
+    private class FirstFrameOnFormat(
+        private val events: HandlerWrapper,
+        private val listener: VideoRendererEventListener,
+    ) : FakeVideoRenderer(events, listener) {
         override fun onFormatChanged(format: Format) {
             super.onFormatChanged(format)
             events.post { listener.onRenderedFirstFrame(Any(), 0L) }
@@ -147,13 +129,13 @@ class LiveStallTest {
             return AT_START + ((if (t in gap) gap.first else t) / SEGMENT_MILLIS).toInt()
         }
 
-        fun serve(path: String): Triple<Int, String, ByteArray> {
+        fun serve(path: String): Reply {
             val count = published()
             val index = Regex("seg(\\d+)\\.ts").find(path)?.groupValues?.get(1)?.toInt()
             return when {
-                path.endsWith(".m3u8") -> Triple(HTTP_OK, "application/vnd.apple.mpegurl", playlist(count))
-                index == null || index >= count -> Triple(HTTP_NOT_FOUND, "text/plain", ByteArray(0))
-                else -> Triple(HTTP_OK, "video/mp2t", segment(index))
+                path.endsWith(".m3u8") -> Reply(HTTP_OK, "application/vnd.apple.mpegurl", playlist(count))
+                index == null || index >= count -> Reply(HTTP_NOT_FOUND, "text/plain", ByteArray(0))
+                else -> Reply(HTTP_OK, "video/mp2t", segment(index))
             }
         }
 
@@ -168,6 +150,9 @@ class LiveStallTest {
         private fun segment(index: Int): ByteArray =
             LiveStallTest::class.java.getResourceAsStream("/hls-live/seg%02d.ts".format(index))!!.use { it.readBytes() }
     }
+
+    /** What the mock provider answers a request with. */
+    private class Reply(val code: Int, val type: String, val body: ByteArray)
 
     private companion object {
         const val STREAM = "https://example.com/live/1.m3u8"
