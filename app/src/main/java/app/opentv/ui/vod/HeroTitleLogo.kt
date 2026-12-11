@@ -7,6 +7,7 @@ package app.opentv.ui.vod
 
 import android.content.Context
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -165,8 +166,8 @@ internal data class HeroHeading(val title: String, val logo: ImageBitmap?)
 
 /**
  * A Hero's title: [heading]'s Title Logo, fitted inside the box its written title takes ([lines] lines of
- * Hero type, no wider than [TITLE_LOGO_MAX_WIDTH]) whatever its shape, and labelled with the title for
- * TalkBack and VoiceView; else the written title.
+ * Hero type, less the room under its last line's letters, and no wider than [TITLE_LOGO_MAX_WIDTH]) whatever
+ * its shape, and labelled with the title for TalkBack and VoiceView; else the written title.
  */
 @Composable
 internal fun HeroTitle(heading: HeroHeading, lines: Int, modifier: Modifier = Modifier) {
@@ -175,11 +176,17 @@ internal fun HeroTitle(heading: HeroHeading, lines: Int, modifier: Modifier = Mo
         Text(heading.title, SetteeType.Hero, modifier, maxLines = lines)
         return
     }
-    val lineHeight = with(LocalDensity.current) { SetteeType.Hero.lineHeight.toDp() }
+    val (lineHeight, leading) = with(LocalDensity.current) {
+        SetteeType.Hero.lineHeight.toDp().let { it to it - SetteeType.Hero.fontSize.toDp() }
+    }
+    // A written title's lines leave room under its letters, which the logo, drawn edge to edge, doesn't:
+    // fitted into the whole box, it sat tight against the facts line below. So it keeps that room clear.
     Image(
         bitmap = logo,
         contentDescription = heading.title,
-        modifier = modifier.sizeIn(maxWidth = TITLE_LOGO_MAX_WIDTH, maxHeight = lineHeight * lines),
+        modifier = modifier
+            .padding(bottom = leading)
+            .sizeIn(maxWidth = TITLE_LOGO_MAX_WIDTH, maxHeight = lineHeight * lines - leading),
         alignment = Alignment.CenterStart,
         contentScale = ContentScale.Fit,
     )
