@@ -286,6 +286,8 @@ class TestGraph(
         awaitIdle()
     }
 
+    // The one place the main looper's clock moves: idleFor is banned elsewhere so tests come here.
+    @Suppress("ForbiddenMethodCall")
     private fun stepMainLooper(millis: Long) {
         val looper = shadowOf(Looper.getMainLooper())
         val end = SystemClock.uptimeMillis() + millis

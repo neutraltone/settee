@@ -21,7 +21,6 @@
     <ID>ForbiddenMethodCall:ManagerServerTest.kt$ManagerServerTest$sleep(20)</ID>
     <ID>ForbiddenMethodCall:ManagerServerTest.kt$ManagerServerTest$sleep(500)</ID>
     <ID>ForbiddenMethodCall:TestGraph.kt$TestGraph$idle()</ID>
-    <ID>ForbiddenMethodCall:TestGraph.kt$TestGraph$idleFor(Duration.ofMillis(millis))</ID>
     <ID>ForbiddenMethodCall:TestPlayers.kt$TestPlayers$idleFor(Duration.ofMillis(TICK_MILLIS * 10))</ID>
     <ID>ForbiddenMethodCall:TestPlayers.kt$TestPlayers$idleFor(Duration.ofMillis(millis))</ID>
     <ID>ForbiddenMethodCall:TestPlayers.kt$TestPlayers$sleep(1)</ID>
