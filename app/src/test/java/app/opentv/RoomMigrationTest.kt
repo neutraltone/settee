@@ -5,12 +5,17 @@
  */
 package app.opentv
 
+import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opentv.data.db.OpenTvDatabase
+import app.opentv.data.model.Channel
 import app.opentv.data.repo.tmdbDue
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -301,6 +306,88 @@ class RoomMigrationTest {
         }
     }
 
+    @Test
+    fun `23 makes everything already stored searchable without accents or case, and keeps what the viewer set`() {
+        val name = "search-forms.db"
+        helper.createDatabase(name, 22).use { db ->
+            db.execSQL(
+                "INSERT INTO sources (id, name, kind, url, userAgent, liveFormat, enabled, lastCatalogSyncMillis) " +
+                    "VALUES (1, 'Home', 'XTREAM', 'http://example.com', 'ua', 'HLS', 1, 0)",
+            )
+            db.insertChannel(1, "Матрица HD")
+            db.insertChannel(2, "Quokka News", customName = "Télé Wombat", epgOverrideId = "wombat.uk")
+            db.insertChannel(3, "Élan Sport", hidden = true)
+            // More than a page of films, so the migration reads past its first.
+            for (id in 1..MIGRATION_ROWS) {
+                db.execSQL(
+                    "INSERT INTO movies (id, sourceId, streamId, name, streamUrl, addedMillis) " +
+                        "VALUES (?, 1, ?, ?, 'http://example.com/m.mp4', 0)",
+                    arrayOf<Any?>(id, "m$id", if (id == MIGRATION_ROWS) "Amélie" else "Film $id"),
+                )
+            }
+            db.execSQL(
+                "INSERT INTO playback_positions " +
+                    "(profileId, mediaKey, positionMillis, durationMillis, updatedAtMillis) " +
+                    "VALUES (1, 'movie:$MIGRATION_ROWS', 60000, 6000000, 9)",
+            )
+            db.execSQL(
+                "INSERT INTO series (id, sourceId, seriesId, name, addedMillis) " +
+                    "VALUES (1, 1, 's1', 'Grey’s Anatomy', 0)",
+            )
+            db.execSQL(
+                "INSERT INTO favourites (profileId, kind, source, itemId, changedAtMillis, removed) " +
+                    "VALUES (1, 'CHANNEL', 'Home', '2', 9, 0)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(name, 23, true, *OpenTvDatabase.MIGRATIONS).close()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.databaseBuilder(context, OpenTvDatabase::class.java, name)
+            .addMigrations(*OpenTvDatabase.MIGRATIONS)
+            .allowMainThreadQueries()
+            .build()
+        val test = TestCatalog(context, database)
+        val catalog = test.catalog
+        try {
+            runBlocking {
+                assertThat(catalog.searchChannels("матрица").names()).containsExactly("Матрица HD")
+                assertThat(catalog.searchChannels("tele wombat").names()).containsExactly("Quokka News")
+                assertThat(catalog.searchChannels("elan").names()).isEmpty()
+                assertThat(catalog.searchChannelsIncludingHidden("ELAN").names()).containsExactly("Élan Sport")
+                assertThat(catalog.searchMovies("amelie").first().map { it.name }).containsExactly("Amélie")
+                assertThat(catalog.searchSeries("grey's").first().map { it.name }).containsExactly("Grey’s Anatomy")
+
+                assertThat(database.channels().byId(2)?.customName).isEqualTo("Télé Wombat")
+                assertThat(database.channels().byId(2)?.epgOverrideId).isEqualTo("wombat.uk")
+                assertThat(database.channels().byId(3)?.hidden).isTrue()
+            }
+            assertThat(database.openHelper.readableDatabase.first("SELECT source || ':' || itemId FROM favourites"))
+                .isEqualTo("Home:2")
+            assertThat(database.openHelper.readableDatabase.first("SELECT positionMillis FROM playback_positions"))
+                .isEqualTo("60000")
+        } finally {
+            test.close()
+        }
+    }
+
+    /** A channel of source 1 as schema 22 stores it, named [name] by its provider. */
+    private fun SupportSQLiteDatabase.insertChannel(
+        id: Int,
+        name: String,
+        customName: String? = null,
+        hidden: Boolean = false,
+        epgOverrideId: String? = null,
+    ) = execSQL(
+        "INSERT INTO channels (id, sourceId, streamId, name, displayName, groupKey, nameKey, qualityRank, " +
+            "qualityLabel, tvArchive, tvArchiveDays, streamUrl, hidden, sortIndex, customName, epgOverrideId, " +
+            "lastSeenMillis) " +
+            "VALUES (?, 1, ?, ?, ?, '', '', 0, '', 0, 0, 'http://example.com/c', ?, 0, ?, ?, 0)",
+        arrayOf<Any?>(id, "$id", name, name, if (hidden) 1 else 0, customName, epgOverrideId),
+    )
+
+    private suspend fun Flow<List<Channel>>.names(): List<String> = first().map { it.name }
+
     /** The first column of [sql]'s first row. */
     private fun SupportSQLiteDatabase.first(sql: String): String = query(sql).use { row ->
         row.moveToFirst()
@@ -319,3 +406,6 @@ class RoomMigrationTest {
         }
     }
 }
+
+// More rows than the migration reads at a time.
+private const val MIGRATION_ROWS = 501

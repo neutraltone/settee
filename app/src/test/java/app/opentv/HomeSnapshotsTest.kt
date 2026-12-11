@@ -48,7 +48,7 @@ class HomeSnapshotsTest {
         posterUrl = "https://example.com/severance.jpg", rating = null, year = 2022, plot = null,
     )
 
-    private val ronin = heat.copy(id = 6, streamId = "102", name = "Ronin", year = 1998)
+    private val ronin = heat.copy(id = 6, streamId = "102", name = "Ronin", year = 1998).withSearchName()
     private val upNext = Episode(
         id = 31, sourceId = 1, seriesId = "202", episodeId = "e31", season = 2, episodeNumber = 3,
         title = "Who Is Alive?", plot = null, durationSeconds = null, stillUrl = null, streamUrl = "",
