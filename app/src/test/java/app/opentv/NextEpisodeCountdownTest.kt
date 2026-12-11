@@ -162,14 +162,14 @@ class NextEpisodeCountdownTest {
 
     @Test
     fun `Cancel shows someone is watching, so the episode it plays on to starts the run again`() {
-        repeat(4) { countdown.runToEnd() }
+        repeat(3) { countdown.runToEnd() }
 
         countdown.update(at(secondsLeft = 27))
         countdown.cancel()
         assertThat(countdown.update(at(secondsLeft = 0).copy(ended = true))).isEqualTo(Decision.PlayNext)
         countdown.newEpisode(hasNext = true)
 
-        repeat(5) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
     }
 
     @Test
@@ -263,8 +263,8 @@ class NextEpisodeCountdownTest {
     }
 
     @Test
-    fun `after 5 episodes started by the countdown the player asks whether anyone is still watching`() {
-        repeat(5) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+    fun `after 4 episodes started by the countdown, the 5th episode's card asks if anyone is watching`() {
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
 
         assertThat(countdown.runToEnd()).isEqualTo(Decision.Pause)
         assertThat(countdown.overlay).isEqualTo(Overlay.StillWatching(streamStopped = false))
@@ -307,11 +307,11 @@ class NextEpisodeCountdownTest {
 
     @Test
     fun `any input during playback starts the run again`() {
-        repeat(4) { countdown.runToEnd() }
+        repeat(3) { countdown.runToEnd() }
 
         countdown.input()
 
-        repeat(5) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
         assertThat(countdown.runToEnd()).isEqualTo(Decision.Pause)
     }
 
@@ -326,7 +326,7 @@ class NextEpisodeCountdownTest {
 
     @Test
     fun `OK on the card starts the run and its clock again`() {
-        repeat(4) { countdown.runToEnd() }
+        repeat(3) { countdown.runToEnd() }
         now = THREE_HOURS - 60_000
 
         countdown.update(at(secondsLeft = 25))
@@ -334,7 +334,7 @@ class NextEpisodeCountdownTest {
         countdown.newEpisode(hasNext = true)
         now = THREE_HOURS + 60_000
 
-        repeat(5) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
     }
 
     @Test
@@ -351,12 +351,12 @@ class NextEpisodeCountdownTest {
 
     @Test
     fun `Continue watching plays the Next Episode and starts a new run`() {
-        repeat(6) { countdown.runToEnd() }
+        repeat(5) { countdown.runToEnd() }
 
         assertThat(countdown.continueWatching()).isEqualTo(Decision.PlayNext)
         countdown.newEpisode(hasNext = true)
 
-        repeat(5) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
+        repeat(4) { assertThat(countdown.runToEnd()).isEqualTo(Decision.PlayNext) }
     }
 
     @Test
@@ -375,7 +375,7 @@ class NextEpisodeCountdownTest {
     @Test
     fun `with no answer the stream is stopped after 5 minutes and the question stays up`() {
         val unattended = NextEpisodeCountdown(clock = { now }).apply { newEpisode(hasNext = true) }
-        repeat(6) { unattended.runToEnd() }
+        repeat(5) { unattended.runToEnd() }
 
         now += 299_000
         assertThat(unattended.update(at(secondsLeft = 0))).isNull()

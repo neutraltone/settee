@@ -5,6 +5,8 @@
  */
 package app.opentv.player
 
+import android.os.SystemClock
+
 /** Where the Next Episode card comes up in a stream of a given length. */
 typealias CuePlacement = (streamMillis: Long) -> NextEpisodeCountdown.Cue
 
@@ -17,7 +19,8 @@ typealias CuePlacement = (streamMillis: Long) -> NextEpisodeCountdown.Cue
  */
 class NextEpisodeCountdown(
     private val autoPlay: () -> Boolean = { true },
-    private val clock: () -> Long = System::currentTimeMillis,
+    // Time since boot, not the wall clock: setting the TV's clock mustn't bring the question early or late.
+    private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
 
     /**
@@ -230,23 +233,24 @@ class NextEpisodeCountdown(
     }
 
     /**
-     * The Unattended Run: episodes the countdown started in a row with nobody touching the remote, and
-     * when it began, the player opening or the last sign that someone was there.
+     * The Unattended Run: the episodes played back to back with nobody touching the remote, the one
+     * playing included, and when it began, the player opening or the last sign that someone was there.
      */
     private class UnattendedRun(private val clock: () -> Long) {
-        private var episodes = 0
+        private var episodes = 1
         private var startedAtMillis = clock()
 
         fun restart() {
-            episodes = 0
+            episodes = 1
             startedAtMillis = clock()
         }
 
+        /** The countdown started the Next Episode on its own. */
         fun count() {
             episodes++
         }
 
-        fun tooLong() = episodes >= UNATTENDED_RUN || clock() - startedAtMillis >= UNATTENDED_MILLIS
+        fun tooLong() = episodes >= UNATTENDED_EPISODES || clock() - startedAtMillis >= UNATTENDED_MILLIS
     }
 
     private companion object {
@@ -255,7 +259,7 @@ class NextEpisodeCountdown(
         /** More than playback moves between two polls, half a second apart, even on a busy Stick. */
         const val JUMP_MILLIS = 2_000L
         const val MIN_PLAY_MILLIS = 30_000L
-        const val UNATTENDED_RUN = 5
+        const val UNATTENDED_EPISODES = 5
         const val UNATTENDED_MILLIS = 3 * 60 * 60_000L
         const val STOP_STREAM_AFTER_MILLIS = 5 * 60_000L
     }

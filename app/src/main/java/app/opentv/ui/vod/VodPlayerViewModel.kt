@@ -6,6 +6,7 @@
 package app.opentv.ui.vod
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -48,7 +49,7 @@ import kotlinx.coroutines.withContext
 class VodPlayerViewModel(
     app: Application,
     private val graph: ServiceLocator.Graph = ServiceLocator.get(app),
-    clock: () -> Long = System::currentTimeMillis,
+    clock: () -> Long = SystemClock::elapsedRealtime,
     private val savedState: SavedStateHandle? = null,
 ) : AndroidViewModel(app) {
 

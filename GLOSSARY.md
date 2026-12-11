@@ -142,7 +142,7 @@ The episode after the one playing now, in season then episode order: the player 
 _Avoid_: Autoplay episode, following episode
 
 **Unattended Run**:
-The episodes that have played back to back, each Next Episode starting on its own, with nobody pressing anything on the remote or the screen. Any key press or touch, OK on the Up Next card, Watch credits or Continue watching starts a new run.
+The episodes that have played back to back, each Next Episode starting on its own, with nobody pressing anything on the remote or the screen, counting the one playing. A run begins when the player opens, and any key press or touch, OK on the Up Next card, Watch credits or Continue watching starts a new one from that moment.
 _Avoid_: Binge, streak
 
 **Still Watching?**:
