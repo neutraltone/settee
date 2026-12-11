@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import app.opentv.core.JourneyTimer.Journey
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Source
@@ -48,8 +49,11 @@ class HomeProviderBannerTest {
 
     private val compose = createComposeRule()
 
+    // Journeys that reached their end, not cancelled.
+    private val finished = mutableListOf<Journey>()
+
     @get:Rule
-    val testGraph = TestGraph(compose)
+    val testGraph = TestGraph(compose, journeyFinished = { finished += it.journey })
 
     @get:Rule
     val artwork = PlaceholderArtwork()
@@ -127,6 +131,19 @@ class HomeProviderBannerTest {
     private fun waitFor(text: String) = compose.onAllNodes(hasText(text, substring = true)).onFirst().assertExists()
 
     private fun highlighted() = compose.onNode(isFocused())
+
+    @Test
+    fun `a launch straight to Home is timed as a cold start, ending at its first row`() {
+        // Started as the process starts, as the app does; a provider, one Profile, nothing asked.
+        graph.journeys.start(Journey.COLD_START)
+
+        setApp()
+        waitFor("Superbad")
+
+        // Ended, not cancelled: a slow one would be reported.
+        assertThat(finished).containsExactly(Journey.COLD_START)
+        assertThat(graph.journeys.running(Journey.COLD_START)).isFalse()
+    }
 
     @Test
     fun `a rejected login shows above the first shelf, and Up reaches Open Providers, which opens its row`() {
