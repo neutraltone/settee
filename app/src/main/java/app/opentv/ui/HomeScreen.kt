@@ -7,7 +7,6 @@ package app.opentv.ui
 
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,14 +51,11 @@ import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.Banner
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.ScreenFrameScope
-import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
-import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Shelf
 import app.opentv.ui.design.SkeletonCards
 import app.opentv.ui.design.SkeletonShelf
 import app.opentv.ui.design.SkeletonTile
-import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberShelfMemory
 import app.opentv.ui.design.shelfCard
 import app.opentv.ui.options.LeaveScreen
@@ -87,6 +83,11 @@ internal fun HomeScreen(
     onOpenLive: () -> Unit,
     takeFocus: Boolean,
     onNothingToShow: () -> Unit,
+    /**
+     * Add a provider, given only while there's no provider (the same check Live is given, so the two
+     * agree): with no rows to show, Home then offers it. No default, so the shell can't leave it out.
+     */
+    onAddProvider: (() -> Unit)?,
     /** Settings › Providers, on the given provider's row. */
     onOpenProviders: (sourceId: Long) -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
@@ -132,6 +133,7 @@ internal fun HomeScreen(
         loading = state.loading,
         liveLoading = state.liveLoading,
         onFirstRowDrawn = { journeys.end(JourneyTimer.Journey.COLD_START) },
+        onAddProvider = onAddProvider,
     )
 }
 
@@ -173,6 +175,8 @@ internal fun HomeContent(
     liveLoading: Boolean = false,
     /** Once a row has drawn with its cards, or Home has drawn with none to show: the end of a cold start. */
     onFirstRowDrawn: () -> Unit = {},
+    /** Given once the last provider has gone: with no rows to show, Home then offers it, as Live does. */
+    onAddProvider: (() -> Unit)? = null,
 ) {
     val all =
         remember(
@@ -223,19 +227,12 @@ internal fun HomeContent(
                 Spacer(Modifier.height(SetteeSpace.RowGap))
             }
             if (shelves.isEmpty()) {
-                // A hint can't take the highlight, so hand it to the side menu rather than leave the remote
-                // with nothing to move. It waits a frame, as the request for the first card does below.
-                LaunchedEffect(Unit) {
-                    if (!takeFocus) return@LaunchedEffect
-                    withFrameNanos {}
-                    onNothingToShow()
-                }
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    // Rows with something in them that the Profile hid would otherwise leave it wondering
-                    // where its Favourites went.
-                    val hint = if (all.anyHidden) R.string.home_hidden_rows_hint else R.string.home_empty_hint
-                    Text(stringResource(hint), style = SetteeType.Body, color = SetteeColors.QuietText)
-                }
+                EmptyHome(
+                    takeFocus = takeFocus,
+                    anyHidden = all.anyHidden,
+                    onAddProvider = onAddProvider,
+                    onNothingToShow = onNothingToShow,
+                )
                 return@Column
             }
             HomeRows(

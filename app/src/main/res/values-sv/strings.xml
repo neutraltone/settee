@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Läser in dina kanaler</string>
     <string name="guide_fetching_desc">Hämtar kanallistan och guiden från din leverantör. En stor leverantör kan ta ett par minuter första gången.</string>
     <string name="guide_no_favourites_title">Inga favoriter än</string>
-    <string name="guide_no_channels_title">Inga kanaler än</string>
-    <string name="guide_add_provider_desc">Din leverantörs kanaler visas här. Lägg till din leverantör för att komma igång.</string>
-    <string name="guide_add_provider_button">Lägg till leverantör</string>
+    <string name="no_provider_title">Inga kanaler än</string>
+    <string name="no_provider_desc">Din leverantörs kanaler visas här. Lägg till din leverantör för att komma igång.</string>
+    <string name="add_provider_button">Lägg till leverantör</string>
     <string name="guide_load_failed_title">Det gick inte att läsa in dina kanaler</string>
     <string name="guide_load_failed_title_named">Det gick inte att läsa in dina kanaler från %1$s</string>
     <string name="guide_load_failed_desc">Försök igen om en stund, eller kontrollera din leverantörs uppgifter i Inställningar.</string>

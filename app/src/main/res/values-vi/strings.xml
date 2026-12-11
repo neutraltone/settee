@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Đang tải kênh của bạn</string>
     <string name="guide_fetching_desc">Đang lấy danh sách kênh và lịch phát từ nhà cung cấp của bạn. Với nhà cung cấp lớn, lần đầu có thể mất vài phút.</string>
     <string name="guide_no_favourites_title">Chưa có kênh yêu thích</string>
-    <string name="guide_no_channels_title">Chưa có kênh nào</string>
-    <string name="guide_add_provider_desc">Các kênh từ nhà cung cấp của bạn sẽ hiện ở đây. Thêm nhà cung cấp của bạn để bắt đầu.</string>
-    <string name="guide_add_provider_button">Thêm nhà cung cấp</string>
+    <string name="no_provider_title">Chưa có kênh nào</string>
+    <string name="no_provider_desc">Các kênh từ nhà cung cấp của bạn sẽ hiện ở đây. Thêm nhà cung cấp của bạn để bắt đầu.</string>
+    <string name="add_provider_button">Thêm nhà cung cấp</string>
     <string name="guide_load_failed_title">Không thể tải kênh của bạn</string>
     <string name="guide_load_failed_title_named">Không thể tải kênh của bạn từ %1$s</string>
     <string name="guide_load_failed_desc">Thử lại sau giây lát, hoặc kiểm tra thông tin nhà cung cấp trong Cài đặt.</string>

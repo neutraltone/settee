@@ -205,6 +205,11 @@ class PlayerController(
      */
     private val limitStartUp = options.limitStartUp && !options.liveRecording
 
+    private val playbackLog = if (options.preview) null else PlaybackLog()
+
+    /** Whether the stream on the player is live, for [playbackLog]. */
+    private val onAir: Boolean get() = onPlayer?.isLive == true
+
     private val guard: StreamGuard = StreamGuard(
         strings,
         scope,
@@ -212,6 +217,7 @@ class PlayerController(
         moveDown = { forSound ->
             val playing = current?.takeIf { !forSound || it.stepsForSound }
             playing?.lower?.firstOrNull()?.let { next ->
+                playbackLog?.steppingDown(forSound, live = onAir)
                 gaveUp = true
                 player.stop()
                 play(
@@ -363,6 +369,7 @@ class PlayerController(
             val handleAudioFocus = !options.preview
             setAudioAttributes(MEDIA_AUDIO, handleAudioFocus)
             addAnalyticsListener(DecoderLog.listener)
+            playbackLog?.let(::addAnalyticsListener)
             addAnalyticsListener(guard.firstFrameListener { isWaitingForData(bufferPlan.forPlaybackMillis) })
             addAnalyticsListener(opens)
             addListener(object : Player.Listener {
@@ -444,7 +451,10 @@ class PlayerController(
                     } else {
                         states.publish(failed(start = null))
                     }
-                    if (recovery.canRestart && request != null) restartLater(request)
+                    if (recovery.canRestart && request != null) {
+                        playbackLog?.restartingAfter(error, live = onAir)
+                        restartLater(request)
+                    }
                 }
 
                 /**
@@ -458,6 +468,7 @@ class PlayerController(
                     return when {
                         recovery == null -> null
                         recovery.canRestart -> {
+                            playbackLog?.restartingAfterEnd(live = onAir)
                             restartLater(request)
                             State.Buffering(_title.value)
                         }
