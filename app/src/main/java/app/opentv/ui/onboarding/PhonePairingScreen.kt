@@ -102,7 +102,7 @@ fun PhonePairingScreen(
                 is PairingServer.State.Failed -> {
                     val wording = ServiceLocator.get(LocalContext.current).errorWording
                     val reason = remember(current) { describePairingFailure(wording, current) }
-                    PairingFailed(reason, onTryAgain = { server.start() }, onTypeHere = onCancel)
+                    PairingFailed(reason, onTryAgain = { server.start(mode) }, onTypeHere = onCancel)
                 }
 
                 // An OpenSubtitles sign-in only arrives once a later step has taken over, and add-ons only
