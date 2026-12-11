@@ -22,7 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.core.ViewerError
 import app.opentv.data.model.EpgFeed
-import app.opentv.data.repo.EpgRepository
+import app.opentv.data.parser.GuideAddresses
 import app.opentv.ui.EpgViewModel
 import app.opentv.ui.HelpPanelRow
 import app.opentv.ui.design.ErrorMessage
@@ -107,12 +107,12 @@ internal fun GuidePane(viewModel: EpgViewModel = viewModel()) {
                 // provider's guide link can carry the login. One with no host gets a plain name,
                 // since a blank one would be saved as the address.
                 // The refusal below has already turned down an address this can't make one of.
-                EpgRepository.guideAddress(typed)?.let { url ->
+                GuideAddresses.normalise(typed)?.let { url ->
                     viewModel.addCustom(hostOnly(url).ifEmpty { ownGuide }, url)
                 }
             },
             refusal = { typed ->
-                badAddress.takeIf { typed.isNotBlank() && EpgRepository.guideAddress(typed) == null }
+                badAddress.takeIf { typed.isNotBlank() && GuideAddresses.normalise(typed) == null }
             },
             onCancel = { adding = false },
         )

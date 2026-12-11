@@ -459,4 +459,11 @@
         <item quantity="many">%1$d člověka sdílí</item>
         <item quantity="other">%1$d lidí sdílí</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">To není správný PIN. Zkuste to znovu.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Příliš mnoho špatných PINů. Zkuste to znovu za %d minutu.</item>
+        <item quantity="few">Příliš mnoho špatných PINů. Zkuste to znovu za %d minuty.</item>
+        <item quantity="many">Příliš mnoho špatných PINů. Zkuste to znovu za %d minuty.</item>
+        <item quantity="other">Příliš mnoho špatných PINů. Zkuste to znovu za %d minut.</item>
+    </plurals>
 </resources>

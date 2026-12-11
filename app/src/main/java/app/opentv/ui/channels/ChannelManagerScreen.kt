@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.data.model.shownName
 import app.opentv.ui.ChannelsViewModel
+import app.opentv.ui.SearchAnswer
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
@@ -60,6 +61,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.SidebarEntry
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.TextField
+import app.opentv.ui.keptUntilDecided
 import app.opentv.ui.options.ItemOption
 import app.opentv.ui.options.OptionsPanel
 import coil.compose.AsyncImage
@@ -188,7 +190,7 @@ private fun CategoryPane(
 @Composable
 internal fun ChannelManagerSearchPane(
     query: TextFieldState,
-    results: List<ChannelsViewModel.Row>,
+    results: SearchAnswer<ChannelsViewModel.Row>,
     onToggle: (ChannelsViewModel.Row) -> Unit,
     onOptions: (ChannelsViewModel.Row) -> Unit,
     onExitLeft: () -> Boolean,
@@ -218,13 +220,36 @@ internal fun ChannelManagerSearchPane(
                 },
         )
         Spacer(Modifier.height(SetteeSpace.RowGap))
-        when {
-            typed.isBlank() -> Message(stringResource(R.string.channels_manager_search_hint))
-            typed.trim().length < 2 -> Message(stringResource(R.string.common_keep_typing))
-            results.isEmpty() -> Message(stringResource(R.string.channels_manager_no_match, typed))
-            else -> ManagerRows(results, onToggle, onOptions)
+        // Until the search has answered what's typed, what was there stays: "No channels match" on
+        // the last words' empty answer told the viewer nothing was there before it had looked (#476).
+        val shown = keptUntilDecided(
+            decided = when {
+                typed.isBlank() -> ManagerSearchShows.Hint
+                typed.trim().length < 2 -> ManagerSearchShows.KeepTyping
+                !results.answers(typed) -> null
+                results.rows.isEmpty() -> ManagerSearchShows.NoMatch(results.words)
+                else -> ManagerSearchShows.Matches(results.rows)
+            },
+            initial = ManagerSearchShows.KeepTyping,
+        )
+        when (shown) {
+            ManagerSearchShows.Hint -> Message(stringResource(R.string.channels_manager_search_hint))
+            ManagerSearchShows.KeepTyping -> Message(stringResource(R.string.common_keep_typing))
+            is ManagerSearchShows.NoMatch -> Message(stringResource(R.string.channels_manager_no_match, shown.words))
+            is ManagerSearchShows.Matches -> ManagerRows(shown.rows, onToggle, onOptions)
         }
     }
+}
+
+/** What the channel manager's search pane shows under its box. */
+private sealed interface ManagerSearchShows {
+    data object Hint : ManagerSearchShows
+
+    data object KeepTyping : ManagerSearchShows
+
+    data class NoMatch(val words: String) : ManagerSearchShows
+
+    data class Matches(val rows: List<ChannelsViewModel.Row>) : ManagerSearchShows
 }
 
 @Composable

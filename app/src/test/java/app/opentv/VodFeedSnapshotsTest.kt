@@ -31,7 +31,7 @@ class VodFeedSnapshotsTest {
         posterUrl = "https://example.com/heat.jpg", rating = null, year = 1995, plot = null,
         durationSeconds = null, containerExtension = null, streamUrl = "", tmdbId = "949",
     )
-    private val ronin = heat.copy(id = 6, streamId = "102", name = "Ronin", year = 1998, tmdbId = null)
+    private val ronin = heat.copy(id = 6, streamId = "102", name = "Ronin", year = 1998, tmdbId = null).withSearchName()
     private val severance = Series(
         id = 7, sourceId = 1, seriesId = "202", name = "Severance", categoryId = null,
         posterUrl = "https://example.com/severance.jpg", rating = null, year = 2022, plot = null,

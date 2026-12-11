@@ -53,7 +53,7 @@ internal suspend fun MovieDao.save(
         list.forEachBatch(counter::read) { batch ->
             val rows = lastOfEach(batch) { it.streamId }
             val stored = byProviderIds(sourceId, rows.map { it.streamId }).associateBy { it.streamId }
-            val merged = rows.map { it.over(stored[it.streamId]) }
+            val merged = rows.map { it.over(stored[it.streamId]).withSearchName() }
             val (same, changed) = partitionUnchanged(merged, stored, Movie::streamId) {
                 copy(lastSeenMillis = it.lastSeenMillis)
             }
@@ -86,7 +86,7 @@ internal suspend fun SeriesDao.save(
         list.forEachBatch(counter::read) { batch ->
             val rows = lastOfEach(batch) { it.seriesId }
             val stored = byProviderIds(sourceId, rows.map { it.seriesId }).associateBy { it.seriesId }
-            val merged = rows.map { it.over(stored[it.seriesId]) }
+            val merged = rows.map { it.over(stored[it.seriesId]).withSearchName() }
             val (same, changed) = partitionUnchanged(merged, stored, Series::seriesId) {
                 copy(lastSeenMillis = it.lastSeenMillis)
             }

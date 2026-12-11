@@ -40,6 +40,7 @@ import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.repo.LineupChannel
 import app.opentv.ui.ChannelsViewModel
+import app.opentv.ui.SearchAnswer
 import app.opentv.ui.channels.SearchContent
 import app.opentv.ui.options.LeaveScreen
 import app.opentv.ui.options.LocalConfirmLive
@@ -82,6 +83,11 @@ class SearchContentTest {
     private var leaveThroughOptions: LeaveScreen? = null
     private var cleared = false
 
+    // Set, each search's answer, tagged with the words it answers; unset, each answers whatever is typed, at once.
+    private var channelAnswer by mutableStateOf<SearchAnswer<ChannelsViewModel.Row>?>(null)
+    private var movieAnswer by mutableStateOf<SearchAnswer<Movie>?>(null)
+    private var seriesAnswer by mutableStateOf<SearchAnswer<Series>?>(null)
+
     /** While true, something covers Search, as a title page or the player does: it's disposed, its saved state kept. */
     private var covered by mutableStateOf(false)
 
@@ -106,11 +112,12 @@ class SearchContentTest {
             ) {
                 if (!covered) {
                     saved.SaveableStateProvider("search") {
+                        val typed = query.text.trim().toString()
                         SearchContent(
                             query = query,
-                            channelResults = channels + liveChannels,
-                            movieResults = movies + liveMovies,
-                            seriesResults = series,
+                            channelResults = channelAnswer ?: SearchAnswer(typed, channels + liveChannels),
+                            movieResults = movieAnswer ?: SearchAnswer(typed, movies + liveMovies),
+                            seriesResults = seriesAnswer ?: SearchAnswer(typed, series),
                             onPlayChannel = {},
                             onPlayMovie = {},
                             onOpenSeries = {},
@@ -324,6 +331,7 @@ class SearchContentTest {
     @Test
     fun `choosing a Recent Search runs it and the highlight moves to its first result`() {
         recentSearches = listOf("bbc", "news")
+        answerAll("")
         show()
         compose.onNodeWithText("bbc").requestFocus().performKeyInput { pressKey(Key.DirectionCenter) }
 
@@ -333,7 +341,7 @@ class SearchContentTest {
         assertThat(opened).isEmpty()
         assertThat(device.showing).isFalse()
 
-        liveChannels = listOf(channelRow("BBC One"))
+        channelAnswer = SearchAnswer("bbc", listOf(channelRow("BBC One")))
 
         waitForResultsToSettle()
         compose.onNodeWithText("BBC One").assertIsFocused()
@@ -342,12 +350,13 @@ class SearchContentTest {
     @Test
     fun `the highlight stays in the box if the viewer opens the keyboard while results load`() {
         recentSearches = listOf("bbc")
+        answerAll("")
         show()
         compose.onNodeWithText("bbc").requestFocus().performKeyInput { pressKey(Key.DirectionCenter) }
         compose.waitForIdle()
         device.remote(KeyEvent.KEYCODE_DPAD_CENTER)
 
-        liveChannels = listOf(channelRow("BBC One"))
+        channelAnswer = SearchAnswer("bbc", listOf(channelRow("BBC One")))
 
         waitForResultsToSettle()
         assertThat(device.highlighted()).isTrue()
@@ -356,12 +365,13 @@ class SearchContentTest {
     @Test
     fun `the highlight stays where the viewer moved it while results load`() {
         recentSearches = listOf("bbc")
+        answerAll("")
         show()
         compose.onNodeWithText("bbc").requestFocus().performKeyInput { pressKey(Key.DirectionCenter) }
         compose.waitForIdle()
         compose.onNodeWithText("Done").requestFocus()
 
-        liveChannels = listOf(channelRow("BBC One"))
+        channelAnswer = SearchAnswer("bbc", listOf(channelRow("BBC One")))
 
         waitForResultsToSettle()
         compose.onNodeWithText("Done").assertIsFocused()
@@ -370,14 +380,16 @@ class SearchContentTest {
     @Test
     fun `results arriving a section at a time still highlight the first`() {
         recentSearches = listOf("bbc")
+        answerAll("")
         show()
         compose.onNodeWithText("bbc").requestFocus().performKeyInput { pressKey(Key.DirectionCenter) }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
 
-        liveMovies = listOf(movie("Film"))
+        movieAnswer = SearchAnswer("bbc", listOf(movie("Film")))
+        seriesAnswer = SearchAnswer("bbc", emptyList())
         advanceFramesBy(50)
-        liveChannels = listOf(channelRow("BBC One"))
+        channelAnswer = SearchAnswer("bbc", listOf(channelRow("BBC One")))
         advanceFramesBy(500)
         compose.mainClock.autoAdvance = true
 
@@ -629,6 +641,101 @@ class SearchContentTest {
         assertThat(device.highlighted()).isTrue()
     }
 
+    @Test
+    fun `"Nothing matches" waits until channels, films and shows have all answered what's typed`() {
+        answerAll("b")
+        query.setTextAndPlaceCursorAtEnd("b")
+        show()
+
+        query.setTextAndPlaceCursorAtEnd("bb")
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Keep typing…").assertExists()
+        compose.onNodeWithText(NOTHING_MATCHES, substring = true).assertDoesNotExist()
+
+        channelAnswer = SearchAnswer("bb", emptyList())
+        movieAnswer = SearchAnswer("bb", emptyList())
+        compose.waitForIdle()
+        compose.onNodeWithText(NOTHING_MATCHES, substring = true).assertDoesNotExist()
+
+        seriesAnswer = SearchAnswer("bb", emptyList())
+        compose.waitForIdle()
+        compose.onNodeWithText("Nothing matches “bb”", substring = true).assertExists()
+        captureScreen("search_nothing_matches")
+    }
+
+    @Test
+    fun `the last results stay while the next letter is searched`() {
+        answerAll("bbc", channels = listOf(channelRow("BBC One")))
+        query.setTextAndPlaceCursorAtEnd("bbc")
+        show()
+
+        query.setTextAndPlaceCursorAtEnd("bbcx")
+        channelAnswer = SearchAnswer("bbcx", emptyList())
+        compose.waitForIdle()
+
+        compose.onNodeWithText("BBC One").assertExists()
+        compose.onNodeWithText(NOTHING_MATCHES, substring = true).assertDoesNotExist()
+        captureScreen("search_searching_last_results_kept")
+
+        answerAll("bbcx")
+        compose.waitForIdle()
+        compose.onNodeWithText("BBC One").assertDoesNotExist()
+        compose.onNodeWithText(NOTHING_MATCHES, substring = true).assertExists()
+    }
+
+    @Test
+    fun `a section that answers first shows its results while the others are still searching`() {
+        answerAll("")
+        show()
+
+        query.setTextAndPlaceCursorAtEnd("film")
+        movieAnswer = SearchAnswer("film", listOf(movie("Film")))
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Film").assertExists()
+        compose.onNodeWithText(NOTHING_MATCHES, substring = true).assertDoesNotExist()
+
+        channelAnswer = SearchAnswer("film", listOf(channelRow("Film4")))
+        compose.waitForIdle()
+        compose.onNodeWithText("Film4").assertExists()
+    }
+
+    @Test
+    fun `an older search's answer arriving late doesn't replace the newer one's`() {
+        answerAll("bbc one", channels = listOf(channelRow("BBC One")))
+        query.setTextAndPlaceCursorAtEnd("bbc one")
+        show()
+
+        channelAnswer = SearchAnswer("bbc", listOf(channelRow("BBC One"), channelRow("BBC Two")))
+        compose.waitForIdle()
+
+        compose.onNodeWithText("BBC One").assertExists()
+        compose.onNodeWithText("BBC Two").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a chosen Recent Search says nothing matches only once it has been searched`() {
+        recentSearches = listOf("gone", "news")
+        answerAll("")
+        show()
+        compose.onNodeWithText("gone").requestFocus().performKeyInput { pressKey(Key.DirectionCenter) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(NOTHING_MATCHES, substring = true).assertDoesNotExist()
+
+        answerAll("gone")
+        compose.waitForIdle()
+        compose.onNodeWithText("Nothing matches “gone”", substring = true).assertExists()
+        assertThat(device.highlighted()).isTrue()
+    }
+
+    private fun answerAll(words: String, channels: List<ChannelsViewModel.Row> = emptyList()) {
+        channelAnswer = SearchAnswer(words, channels)
+        movieAnswer = SearchAnswer(words, emptyList())
+        seriesAnswer = SearchAnswer(words, emptyList())
+    }
+
     // With the clock stopped, the box's EditText holds frames back until Android's own main
     // looper has run, so a change wouldn't be composed by advancing the clock alone: settling runs
     // it, and with the clock stopped doesn't move it.
@@ -697,4 +804,5 @@ class SearchContentTest {
 private const val FRAME_MILLIS = 16L
 private const val HOUR_MILLIS = 3_600_000L
 private const val CLEAR = "Clear recent searches"
+private const val NOTHING_MATCHES = "Nothing matches"
 private const val HINT = "Start typing to search channels, movies and shows."

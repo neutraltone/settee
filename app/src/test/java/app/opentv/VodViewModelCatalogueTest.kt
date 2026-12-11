@@ -125,7 +125,7 @@ class VodViewModelCatalogueTest {
         viewModel.setVodSearchQuery("Superbad")
         // Past the wait for typing to stop, and then whatever the search sets off.
         testGraph.advanceBy(SEARCH_SETTLED_MILLIS)
-        val found = viewModel.movieResults.value
+        val found = viewModel.movieResults.value.rows
 
         assertThat(found.map { it.tmdbId }).containsExactly("8363", "9999")
     }

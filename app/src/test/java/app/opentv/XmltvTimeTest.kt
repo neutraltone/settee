@@ -109,6 +109,21 @@ class XmltvTimeTest {
         assertThat(XmltvParser.parseXmltvTime("20260727183000 UTC")).isEqualTo(expected)
     }
 
+    @Test
+    fun `a two-digit offset is whole hours`() {
+        // 2026-11-16 20:00:00 +01 == 19:00:00 UTC; -05 == 01:00:00 UTC the next day (#505).
+        assertThat(XmltvParser.parseXmltvTime("20261116200000 +01")).isEqualTo(utcMillis(2026, 11, 16, 19, 0, 0))
+        assertThat(XmltvParser.parseXmltvTime("20261116200000 -05")).isEqualTo(utcMillis(2026, 11, 17, 1, 0, 0))
+    }
+
+    @Test
+    fun `an offset of one or three digits is still read as none`() {
+        val expected = utcMillis(2026, 11, 16, 20, 0, 0)
+
+        assertThat(XmltvParser.parseXmltvTime("20261116200000 +1")).isEqualTo(expected)
+        assertThat(XmltvParser.parseXmltvTime("20261116200000 +013")).isEqualTo(expected)
+    }
+
     private fun utcMillis(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int): Long {
         val calendar = java.util.Calendar.getInstance(TimeZone.getTimeZone("UTC"))
         calendar.clear()

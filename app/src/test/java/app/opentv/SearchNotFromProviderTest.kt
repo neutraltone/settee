@@ -18,6 +18,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import app.opentv.data.model.Movie
 import app.opentv.data.repo.AddonTitle
+import app.opentv.ui.SearchAnswer
 import app.opentv.ui.channels.SearchContent
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -52,12 +53,14 @@ class SearchNotFromProviderTest {
     private fun show(movies: List<Movie> = emptyList(), addonFilms: List<AddonTitle> = emptyList()) {
         compose.setTvContent {
             view = LocalView.current
+            // Each answers whatever is typed, at once.
+            val words = query.text.trim().toString()
             SearchContent(
                 query = query,
-                channelResults = emptyList(),
-                movieResults = movies,
-                seriesResults = emptyList(),
-                addonResults = addonFilms,
+                channelResults = SearchAnswer(words, emptyList()),
+                movieResults = SearchAnswer(words, movies),
+                seriesResults = SearchAnswer(words, emptyList()),
+                addonResults = SearchAnswer(words, addonFilms),
                 onPlayChannel = {},
                 onPlayMovie = {},
                 onOpenSeries = {},
