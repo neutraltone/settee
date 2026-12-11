@@ -14,6 +14,7 @@ import app.opentv.data.model.Channel
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.data.model.shownName
+import app.opentv.data.remote.ProviderException
 import app.opentv.data.repo.CatalogRepository
 import app.opentv.data.repo.CatalogueRefresh
 import app.opentv.data.repo.ChannelLineup
@@ -431,10 +432,15 @@ class ManagerServer(
         writeJson(output, ResultDto.serializer(), result)
     }
 
-    private suspend fun addSource(draft: Source): ResultDto {
-        val id = sourceRepository.save(draft)
-        val saved = sourceRepository.byId(id)
-            ?: return failed(wording.of(R.string.refresh_save_failed))
+    // Details the repository won't save, a guide address that isn't one (#505), say why as the TV does.
+    private suspend fun addSource(draft: Source): ResultDto = try {
+        load(sourceRepository.byId(sourceRepository.save(draft)))
+    } catch (e: ProviderException) {
+        failed(wording.ofProvider(e, R.string.refresh_save_failed))
+    }
+
+    private suspend fun load(saved: Source?): ResultDto {
+        saved ?: return failed(wording.of(R.string.refresh_save_failed))
         // The page can't edit a provider it sent, so one kept after failing would make the corrected
         // retry a second copy.
         return when (val r = refresh.refresh(CatalogueRefresh.Trigger.ProviderAdded(saved, keepIfFails = false))) {

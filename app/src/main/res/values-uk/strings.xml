@@ -459,4 +459,11 @@
         <item quantity="many">%1$d людей роздають</item>
         <item quantity="other">%1$d людини роздають</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Це не той PIN-код. Спробуйте ще раз.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Забагато неправильних PIN-кодів. Спробуйте знову через %d хвилину.</item>
+        <item quantity="few">Забагато неправильних PIN-кодів. Спробуйте знову через %d хвилини.</item>
+        <item quantity="many">Забагато неправильних PIN-кодів. Спробуйте знову через %d хвилин.</item>
+        <item quantity="other">Забагато неправильних PIN-кодів. Спробуйте знову через %d хвилини.</item>
+    </plurals>
 </resources>

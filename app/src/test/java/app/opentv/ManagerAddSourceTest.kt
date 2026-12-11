@@ -111,6 +111,22 @@ class ManagerAddSourceTest {
     }
 
     @Test
+    fun `a login sent from a phone with spaces round it is tested and saved without them`() = runBlocking {
+        panel.replies[""] = """{"user_info": {"status": "Active"}}"""
+        panel.replies["get_live_streams"] = """[{"stream_id": 1, "name": "BBC One"}]"""
+        val spaced = """{"kind":"xtream","name":"Test","url":"http://example.com","username":" u ","password":" p "}"""
+
+        sendProvider("/source/test", body = spaced)
+        sendProvider("/source", body = spaced)
+        test.awaitRefresh()
+
+        val logins = panel.requests.map { it.url.queryParameter("username") to it.url.queryParameter("password") }
+        assertThat(logins.distinct()).containsExactly("u" to "p")
+        val stored = test.db.sources().all().single()
+        assertThat(stored.username to stored.password).isEqualTo("u" to "p")
+    }
+
+    @Test
     fun `a provider sent from a phone without the details its kind needs says so in the app's words`() {
         val missingLogin = """{"kind":"xtream","name":"Test","url":"http://example.com"}"""
 

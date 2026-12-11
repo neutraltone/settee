@@ -15,6 +15,7 @@ import app.opentv.data.model.StreamKind
 import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.HomeContent
 import app.opentv.ui.HomeViewModel
+import app.opentv.ui.SearchAnswer
 import app.opentv.ui.channels.SearchContent
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.mapNotNull
@@ -98,10 +99,11 @@ class ChannelViewModelsTest {
         testGraph.launch { viewModel.searchResults.collect {} }
         testGraph.advanceBy(500)
 
-        val results = testGraph.firstWhenIdle(viewModel.searchResults) { it.isNotEmpty() }
-        assertThat(results.map { it.primary.name }).containsExactly("UK| Night News")
+        val results = testGraph.firstWhenIdle(viewModel.searchResults) { it.rows.isNotEmpty() }
+        assertThat(results.rows.map { it.primary.name }).containsExactly("UK| Night News")
         compose.setTvContent {
-            SearchContent(TextFieldState("night"), results, emptyList(), emptyList(), {}, {}, {}, {})
+            val none = SearchAnswer("night", emptyList<Nothing>())
+            SearchContent(TextFieldState("night"), results, none, none, {}, {}, {}, {})
         }
         captureScreen("search_locked_category")
     }

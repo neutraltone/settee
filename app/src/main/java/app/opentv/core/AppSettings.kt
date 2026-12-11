@@ -139,17 +139,66 @@ class AppSettings private constructor(context: Context, fileName: String = "open
     fun setPin(pin: String) {
         prefs.edit { putString(KEY_PIN_HASH, hashPin(pin)) }
         _pinIsSet.value = true
+        resetPinLockout()
     }
 
     fun clearPin() {
         prefs.edit { remove(KEY_PIN_HASH) }
         _pinIsSet.value = false
         _hiddenUnlocked.value = true
+        resetPinLockout()
     }
 
     fun verifyPin(pin: String): Boolean {
         val stored = prefs.getString(KEY_PIN_HASH, null) ?: return true
         return stored == hashPin(pin)
+    }
+
+    /**
+     * The wrong PINs so far and any wait they started (#503). Kept in prefs, so leaving the screen or
+     * restarting the app doesn't cut a wait short. Its wait can be over: ask [pinWaitRunningUntil].
+     */
+    private val _pinLockout = MutableStateFlow(
+        PinLockout(
+            wrongPins = prefs.getInt(KEY_WRONG_PINS, 0),
+            waits = prefs.getInt(KEY_PIN_WAITS, 0),
+            waitEndsAt = prefs.getLong(KEY_PIN_WAIT_ENDS, 0L),
+        ),
+    )
+    val pinLockout: StateFlow<PinLockout> = _pinLockout.asStateFlow()
+
+    /** When the wait after too many wrong PINs ends, if it's still running at [now]. */
+    fun pinWaitRunningUntil(now: Long = System.currentTimeMillis()): Long? = _pinLockout.value.waitRunningUntil(now)
+
+    // The PIN entry may ask from more than one place; a check and its record go together.
+    private val pinChecks = Any()
+
+    /**
+     * Checks [pin] and records the result. The one way to try a PIN: [verifyPin] counts nothing, so
+     * the pane, which may ask about one entry more than once, comes here once per try. During a wait
+     * nothing is checked or counted, so even the right PIN is turned away. The right PIN forgets the
+     * wrong ones.
+     */
+    fun checkPin(pin: String, now: Long = System.currentTimeMillis()): PinCheck = synchronized(pinChecks) {
+        val lockout = _pinLockout.value
+        lockout.waitRunningUntil(now)?.let { return PinCheck.Waiting(it) }
+        if (verifyPin(pin)) {
+            if (lockout != PinLockout.NONE) resetPinLockout()
+            return PinCheck.Right
+        }
+        storePinLockout(lockout.afterWrongPin(now))
+        PinCheck.Wrong
+    }
+
+    private fun resetPinLockout() = storePinLockout(PinLockout.NONE)
+
+    private fun storePinLockout(lockout: PinLockout) {
+        prefs.edit {
+            putInt(KEY_WRONG_PINS, lockout.wrongPins)
+            putInt(KEY_PIN_WAITS, lockout.waits)
+            putLong(KEY_PIN_WAIT_ENDS, lockout.waitEndsAt)
+        }
+        _pinLockout.value = lockout
     }
 
     /**
@@ -159,8 +208,13 @@ class AppSettings private constructor(context: Context, fileName: String = "open
     private val _pinEntered = MutableStateFlow(false)
     val pinEntered: StateFlow<Boolean> = _pinEntered.asStateFlow()
 
-    /** Opens Parental lock's settings until the app closes, if [pin] is the PIN. */
-    fun enterPin(pin: String): Boolean = verifyPin(pin).also { if (it) _pinEntered.value = true }
+    /**
+     * Opens Parental lock's settings until the app closes, once [checkPin] has said the PIN is right
+     * or the viewer has just chosen it. Takes no PIN itself, so there's one way to try one.
+     */
+    fun markPinEntered() {
+        _pinEntered.value = true
+    }
 
     /** Locks Parental lock's settings again, as closing the app does. */
     @VisibleForTesting
@@ -809,6 +863,9 @@ class AppSettings private constructor(context: Context, fileName: String = "open
         private const val KEY_PREVIEW_VIDEO = "guide_preview_video"
         private const val KEY_PREVIEW_SOUND = "guide_preview_sound"
         private const val KEY_PIN_HASH = "parental_pin_hash"
+        private const val KEY_WRONG_PINS = "parental_wrong_pins"
+        private const val KEY_PIN_WAITS = "parental_pin_waits"
+        private const val KEY_PIN_WAIT_ENDS = "parental_pin_wait_ends"
         private const val KEY_HIDDEN_CATS = "hidden_categories"
         private const val KEY_CATEGORY_LOCK_TIMES = "category_lock_times"
         private const val KEY_LOCK_NAMES_SEARCHED = "lock_names_searched"

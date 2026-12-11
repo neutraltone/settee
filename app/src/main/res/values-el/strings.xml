@@ -455,4 +455,9 @@
         <item quantity="one">%1$d άτομο μοιράζεται</item>
         <item quantity="other">%1$d άτομα μοιράζονται</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">Αυτό δεν είναι το PIN. Δοκιμάστε ξανά.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά σε %d λεπτό.</item>
+        <item quantity="other">Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά σε %d λεπτά.</item>
+    </plurals>
 </resources>

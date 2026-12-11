@@ -146,4 +146,66 @@ class XmltvParserTest {
         assertThat(result.programmes.single().title).isEqualTo("Tom & Jerry")
         assertThat(result.programmes.single().description).isEqualTo("Fish &amp; chips")
     }
+
+    private fun at(time: String, channel: String, title: String, stop: String? = null) =
+        """<programme start="$time" ${stop?.let { "stop=\"$it\" " }.orEmpty()}channel="$channel">""" +
+            "<title>$title</title></programme>"
+
+    @Test
+    fun `a programme with no stop ends where the next on its channel starts`() = runTest {
+        val result = parse(
+            "<tv>" +
+                at("20260101100000 +0000", "one", "Open") +
+                at("20260101103000 +0000", "two", "Elsewhere", stop = "20260101110000 +0000") +
+                at("20260101120000 +0000", "one", "Next", stop = "20260101130000 +0000") +
+                "</tv>",
+        )
+
+        val open = result.programmes.single { it.title == "Open" }
+        // 12:00 UTC on 2026-01-01: the next programme on "one", not "two"'s, nor 30 minutes on (#505).
+        assertThat(open.endUtcMillis).isEqualTo(1_767_268_800_000L)
+        assertThat(result.programmes.map { it.title }).containsExactly("Open", "Elsewhere", "Next")
+    }
+
+    @Test
+    fun `the last programme on a channel with no stop still gets half an hour`() = runTest {
+        val result = parse(
+            "<tv>" +
+                at("20260101100000 +0000", "one", "First") +
+                at("20260101110000 +0000", "one", "Last") +
+                "</tv>",
+        )
+
+        val (first, last) = result.programmes.sortedBy { it.startUtcMillis }
+        assertThat(first.endUtcMillis).isEqualTo(last.startUtcMillis)
+        assertThat(last.endUtcMillis - last.startUtcMillis).isEqualTo(30 * 60 * 1000L)
+    }
+
+    @Test
+    fun `programmes with no stop out of order on a channel don't overlap`() = runTest {
+        val result = parse(
+            "<tv>" +
+                at("20260101200000 +0000", "one", "Eight") +
+                at("20260101190000 +0000", "one", "Seven") +
+                at("20260101210000 +0000", "one", "Nine", stop = "20260101220000 +0000") +
+                "</tv>",
+        )
+
+        val (seven, eight, nine) = result.programmes.sortedBy { it.startUtcMillis }
+        assertThat(seven.endUtcMillis).isEqualTo(eight.startUtcMillis)
+        assertThat(eight.endUtcMillis).isEqualTo(nine.startUtcMillis)
+    }
+
+    @Test
+    fun `a programme with a stop keeps it`() = runTest {
+        val result = parse(
+            "<tv>" +
+                at("20260101100000 +0000", "one", "Short", stop = "20260101101500 +0000") +
+                at("20260101120000 +0000", "one", "Later", stop = "20260101130000 +0000") +
+                "</tv>",
+        )
+
+        val short = result.programmes.single { it.title == "Short" }
+        assertThat(short.endUtcMillis - short.startUtcMillis).isEqualTo(15 * 60 * 1000L)
+    }
 }

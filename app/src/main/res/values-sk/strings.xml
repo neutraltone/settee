@@ -459,4 +459,11 @@
         <item quantity="many">%1$d ľudí zdieľa</item>
         <item quantity="other">%1$d ľudí zdieľa</item>
     </plurals>
+    <string name="settings_parental_wrong_pin">To nie je správny PIN. Skúste to znova.</string>
+    <plurals name="settings_parental_pin_wait">
+        <item quantity="one">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %d minútu.</item>
+        <item quantity="few">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %d minúty.</item>
+        <item quantity="many">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %d minúty.</item>
+        <item quantity="other">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %d minút.</item>
+    </plurals>
 </resources>
