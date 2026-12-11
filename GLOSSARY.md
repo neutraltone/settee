@@ -141,6 +141,14 @@ _Avoid_: Next episode (when meaning this specific concept)
 The episode after the one playing now, in season then episode order: the player offers it as the credits start and plays it on its own unless told not to. Unlike Up Next it ignores what the Profile last Watched, so rewatching episode 2 of a series whose episode 5 is Watched offers episode 3. The card that offers it reads "Up Next" on screen.
 _Avoid_: Autoplay episode, following episode
 
+**Unattended Run**:
+The episodes that have played back to back, each Next Episode starting on its own, with nobody pressing anything on the remote or the screen. Any key press or touch, OK on the Up Next card, Watch credits or Continue watching starts a new run.
+_Avoid_: Binge, streak
+
+**Still Watching?**:
+The question the player asks, with the picture paused, instead of starting the Next Episode on its own once an Unattended Run has gone on too long. With no answer, it lets go of the provider's stream after 5 minutes.
+_Avoid_: Idle check, sleep timer, timeout
+
 **New Episode**:
 An Up Next that the provider added after the Profile had Watched every episode the app knew of in that series. It stays a New Episode until the Profile starts it. A series the Profile is still part-way through never has one, however many episodes the provider adds.
 _Avoid_: New release, fresh episode
