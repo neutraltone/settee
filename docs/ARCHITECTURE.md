@@ -454,8 +454,10 @@ tune — the one you stopped on.
 That only holds if the screen asks for the wait. The live player's `LiveTuner` (#451) moves to
 each Channel a zap or a typed number reaches straight away, so the banner names it, but passes
 `debounce = true`; picks from the channel list, a Quality and the first play pass `false`. Zaps
-run one at a time, each stepping from where the last got to: launched side by side they all read
-the channel still playing, and a held key lost steps.
+and picks run one at a time, each moving from where the last got to: launched side by side the
+zaps all read the channel still playing, and a held key lost steps. Only a Channel that lands
+(picked, or still there when the wait is over) becomes the last channel, "Last channel" in the
+channel list, and a candidate for the watch history; the ones passed on the way never do.
 
 ### Behind another app
 

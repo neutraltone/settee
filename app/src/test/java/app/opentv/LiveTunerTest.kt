@@ -11,7 +11,10 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.ui.player.LiveTuner
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -22,25 +25,34 @@ class LiveTunerTest {
 
     /** What reached the controller: the Channel's row and whether it waits its switch time. */
     private val played = mutableListOf<Pair<Long, Boolean>>()
-    private val shown = mutableListOf<Long>()
+    private val tuned = mutableListOf<Long>()
 
     private fun tuner(scope: CoroutineScope, lookup: suspend () -> Unit = {}) = LiveTuner(
         scope,
+        find = { id -> lineup.firstOrNull { it.has(id) } },
         step = { from, delta ->
             lookup()
             lineup.indexOfFirst { it.has(from) }.let { lineup.getOrNull(it + delta) }
         },
         play = { request, debounce -> played += (request.key as MediaKey.Live).channelId to debounce },
-        onShown = { shown += it.id },
+        onTuned = { tuned += it.id },
+        switchWaitMillis = SWITCH_WAIT_MILLIS,
     )
+
+    /** A tuner on row [id], with what it took to get there forgotten. */
+    private fun TestScope.onChannel(id: Long, scope: CoroutineScope = this, lookup: suspend () -> Unit = {}) =
+        tuner(scope, lookup).also {
+            it.pick(id)
+            testScheduler.advanceUntilIdle()
+            played.clear()
+            tuned.clear()
+        }
 
     @Test
     fun `each zap steps from where the last one got to, even while the lineup is slow to answer`() = runTest {
         // Slower for the earlier presses, so an unqueued later one would finish first.
         var wait = 50L
-        val tuner = tuner(this) { delay(wait.also { wait -= 10 }) }
-        tuner.tune(lineup[0])
-        played.clear()
+        val tuner = onChannel(10L) { delay(wait.also { wait -= 10 }) }
 
         repeat(5) { tuner.zap(1) { error("not at the end") } }
         testScheduler.advanceUntilIdle()
@@ -51,29 +63,41 @@ class LiveTunerTest {
     }
 
     @Test
+    fun `a pick after zaps still looking plays last, at once`() = runTest {
+        val tuner = onChannel(10L) { delay(50) }
+
+        repeat(3) { tuner.zap(1) {} }
+        tuner.pick(18L)
+        testScheduler.advanceUntilIdle()
+
+        assertThat(played.last()).isEqualTo(18L to false)
+        assertThat(tuner.currentId).isEqualTo(18L)
+    }
+
+    @Test
     fun `a pick and a Quality chosen play without waiting`() = runTest {
         val tuner = tuner(this)
 
-        tuner.tune(lineup[3])
-        tuner.tuneQuality(lineup[3].primary)
+        tuner.pick(13L)
+        testScheduler.advanceUntilIdle()
+        tuner.pickQuality(lineup[3].primary)
 
         assertThat(played).containsExactly(13L to false, 13L to false).inOrder()
     }
 
     @Test
     fun `a dialled channel waits like a zap`() = runTest {
-        val tuner = tuner(this)
+        val tuner = onChannel(10L)
 
-        tuner.tune(lineup[3], wait = true)
+        tuner.dial(13L)
+        testScheduler.advanceUntilIdle()
 
         assertThat(played).containsExactly(13L to true)
     }
 
     @Test
     fun `past the end of the lineup it says so and tunes nothing`() = runTest {
-        val tuner = tuner(this)
-        tuner.tune(lineup.last())
-        played.clear()
+        val tuner = onChannel(20L)
         var ends = 0
 
         tuner.zap(1) { ends++ }
@@ -85,14 +109,51 @@ class LiveTunerTest {
     }
 
     @Test
-    fun `the last channel shown is the one the zaps stopped at`() = runTest {
-        val tuner = tuner(this)
-        tuner.tune(lineup[0])
+    fun `only the channel the zaps stopped at is tuned, once the switch wait is over`() = runTest {
+        val tuner = onChannel(10L)
+
+        repeat(3) { tuner.zap(1) {} }
+        testScheduler.runCurrent()
+        assertThat(tuned).isEmpty()
+        testScheduler.advanceUntilIdle()
+
+        assertThat(tuned).containsExactly(13L)
+    }
+
+    @Test
+    fun `leaving during the switch wait tunes nothing new`() = runTest {
+        // The player screen's own scope, which leaving cancels.
+        val screen = CoroutineScope(coroutineContext + Job())
+        val tuner = onChannel(10L, screen)
+
+        tuner.zap(1) {}
+        testScheduler.runCurrent()
+        screen.cancel()
+        testScheduler.advanceUntilIdle()
+
+        assertThat(tuned).isEmpty()
+    }
+
+    @Test
+    fun `Last channel is the one on before the zaps, not one passed on the way`() = runTest {
+        val tuner = onChannel(10L)
 
         repeat(3) { tuner.zap(1) {} }
         testScheduler.advanceUntilIdle()
 
-        assertThat(shown.last()).isEqualTo(13L)
+        assertThat(tuner.previousId).isEqualTo(10L)
+    }
+
+    @Test
+    fun `zapping again after landing makes the landed channel the last one`() = runTest {
+        val tuner = onChannel(10L)
+        repeat(3) { tuner.zap(1) {} }
+        testScheduler.advanceUntilIdle()
+
+        tuner.zap(1) {}
+        testScheduler.advanceUntilIdle()
+
+        assertThat(tuner.previousId).isEqualTo(13L)
     }
 
     private fun row(id: Long) = Channel(
@@ -106,4 +167,8 @@ class LiveTunerTest {
         number = null,
         streamUrl = "http://example.com/live/u/p/$id.ts",
     )
+
+    private companion object {
+        const val SWITCH_WAIT_MILLIS = 350L
+    }
 }

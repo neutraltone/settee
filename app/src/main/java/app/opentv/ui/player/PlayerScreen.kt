@@ -214,9 +214,15 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
     val tuner = remember {
         LiveTuner(
             scope,
+            // As one Quality of its Channel, so the switch and Record cover the Channel's.
+            find = { id ->
+                graph.channelLineup.channelOf(id)
+                    // Hidden or locked since it was picked: still play what was asked for, on its own.
+                    ?: graph.catalogRepository.channel(id)?.let { LineupChannel(it, listOf(it)) }
+            },
             step = graph.channelLineup::zap,
             play = { request, debounce -> currentController.play(request, debounce = debounce) },
-            onShown = { quality ->
+            onTuned = { quality ->
                 settings.lastChannelId = quality.id
                 settled.tunedTo(quality)
             },
@@ -224,20 +230,6 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
     }
     val channel = tuner.channel
     val currentId = tuner.currentId
-
-    /** Plays row [id] as one Quality of its Channel, so the switch and Record cover the Channel's. */
-    suspend fun play(id: Long, wait: Boolean = false) {
-        val playing = graph.channelLineup.channelOf(id)
-            // Hidden or locked since it was picked: still play what was asked for, on its own.
-            ?: graph.catalogRepository.channel(id)?.let { LineupChannel(it, listOf(it)) }
-            ?: return
-        tuner.tune(playing, playing.qualities.first { it.id == id }, wait = wait)
-    }
-
-    /** [wait] for a channel the viewer may be passing on the way to another, as a dialled number. */
-    fun playChannelId(id: Long, wait: Boolean = false) {
-        scope.launch { play(id, wait) }
-    }
 
     // Any Quality's: switching Quality mid-recording mustn't offer to record the Channel again.
     fun activeRecording() = activeRecordings.firstOrNull { recording ->
@@ -269,12 +261,12 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
     }
 
     LaunchedEffect(channelId) {
-        play(channelId ?: return@LaunchedEffect)
+        tuner.pick(channelId ?: return@LaunchedEffect)
     }
     // Switching live pause on rebuilds the controller; pick the channel straight back up on it.
     LaunchedEffect(controller) {
         if (controller.state.value == PlayerController.State.Idle) {
-            channel?.qualities?.firstOrNull { it.id == currentId }?.let { tuner.tune(channel, it, lower = emptyList()) }
+            tuner.channel?.qualities?.firstOrNull { it.id == tuner.currentId }?.let(tuner::pickQuality)
         }
     }
 
@@ -282,7 +274,7 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
     LaunchedEffect(controller) {
         controller.steppedDownTo.collect { key ->
             val id = (key as? MediaKey.Live)?.channelId
-            tuner.channel?.qualities?.firstOrNull { it.id == id }?.let(tuner::show)
+            tuner.channel?.qualities?.firstOrNull { it.id == id }?.let(tuner::followStepDown)
         }
     }
 
@@ -311,10 +303,10 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
         recordingThis = activeRecording() != null,
         livePause = livePause,
         pausePromptDismissed = pausePromptDismissed,
-        onPlayChannel = { playChannelId(it) },
-        onDialChannel = { playChannelId(it, wait = true) },
+        onPlayChannel = tuner::pick,
+        onDialChannel = tuner::dial,
         onZap = tuner::zap,
-        onTune = tuner::tuneQuality,
+        onTune = tuner::pickQuality,
         onToggleRecord = ::toggleRecord,
         favourite = favourite,
         onToggleFavourite = ::toggleFavourite,
@@ -519,7 +511,7 @@ fun LivePlayerContent(
     }
 
     /** Picking the Channel that's on doesn't change it, so nothing else would announce it. */
-    fun playPicked(item: PlaybackQueue.Item, play: (Long) -> Unit = onPlayChannel) {
+    fun playPicked(item: PlaybackQueue.Item, play: (Long) -> Unit) {
         play(item.id)
         if (currentId in item.qualityIds) announceChannel()
     }
@@ -528,7 +520,7 @@ fun LivePlayerContent(
     fun pickFromList(item: PlaybackQueue.Item) {
         val pick = {
             channelListVisible = false
-            playPicked(item)
+            playPicked(item, onPlayChannel)
         }
         // The Channel already on opens no new stream, so there's no recording to warn about.
         if (currentId in item.qualityIds) pick() else confirmLive(pick)

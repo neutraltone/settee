@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.media3.common.util.UnstableApi
@@ -61,9 +62,12 @@ class LivePlayerZapTest {
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val lineup = (1..7).map { n -> row(9L + n, n).let { LineupChannel(it, listOf(it)) } }
+    private val lineup = (1..7).map { n -> row(9L + n, n).let { LineupChannel(it, listOf(it)) } } +
+        // One Channel in two Qualities, for the Quality picker.
+        listOf(row(30L, 8, "FHD"), row(31L, 8, "HD")).let { LineupChannel(it[0], it) }
     private val tuner = LiveTuner(
         scope,
+        find = { id -> lineup.firstOrNull { it.has(id) } },
         step = { from, delta -> lineup.indexOfFirst { it.has(from) }.let { lineup.getOrNull(it + delta) } },
         play = { request, debounce -> controller.play(request, debounce = debounce) },
     )
@@ -74,8 +78,6 @@ class LivePlayerZapTest {
         controller.release()
         players.close()
     }
-
-    private fun lineupChannel(id: Long) = lineup.first { it.has(id) }
 
     private fun showChannel(id: Long) {
         val queue = lineup.map {
@@ -95,10 +97,10 @@ class LivePlayerZapTest {
                 recordingThis = false,
                 livePause = true,
                 pausePromptDismissed = true,
-                onPlayChannel = { tuner.tune(lineupChannel(it)) },
-                onDialChannel = { tuner.tune(lineupChannel(it), wait = true) },
+                onPlayChannel = tuner::pick,
+                onDialChannel = tuner::dial,
                 onZap = tuner::zap,
-                onTune = tuner::tuneQuality,
+                onTune = tuner::pickQuality,
                 onToggleRecord = {},
                 favourite = false,
                 onToggleFavourite = {},
@@ -108,7 +110,7 @@ class LivePlayerZapTest {
                 onBack = {},
             )
         }
-        compose.runOnIdle { tuner.tune(lineupChannel(id)) }
+        compose.runOnIdle { tuner.pick(id) }
         compose.waitForIdle()
         compose.mainClock.advanceTimeBy(CARD_TIMEOUT_MILLIS)
         opened.clear()
@@ -127,7 +129,6 @@ class LivePlayerZapTest {
             press(Key.DirectionDown)
             compose.onNodeWithText("Channel ${9 + n}").assertExists()
         }
-        captureScreen("live_player_zapping")
         assertThat(opened).isEmpty()
 
         players.advance(SWITCH_WAIT_MILLIS)
@@ -165,18 +166,30 @@ class LivePlayerZapTest {
     }
 
     @Test
+    fun `a Quality picked from the qualities plays without waiting`() {
+        showChannel(30L)
+
+        press(Key.DirectionRight)
+        compose.mainClock.advanceTimeBy(FOCUS_MILLIS)
+        compose.onNodeWithText("HD").performClick()
+        compose.waitForIdle()
+
+        assertThat(opened).containsExactly(31L)
+    }
+
+    @Test
     fun `past the end of the lineup the banner shows the channel again and nothing new opens`() {
-        showChannel(16L)
+        showChannel(30L)
 
         press(Key.DirectionDown)
         players.advance(SWITCH_WAIT_MILLIS)
         compose.waitForIdle()
 
-        compose.onNodeWithText("Channel 16").assertExists()
+        compose.onNodeWithText("Channel 30").assertExists()
         assertThat(opened).isEmpty()
     }
 
-    private fun row(id: Long, number: Int) = Channel(
+    private fun row(id: Long, number: Int, quality: String = "") = Channel(
         id = id,
         sourceId = 1,
         streamId = "$id",
@@ -186,6 +199,7 @@ class LivePlayerZapTest {
         epgChannelId = null,
         number = number,
         streamUrl = "http://example.com/live/u/p/$id.ts",
+        qualityLabel = quality,
     )
 
     private companion object {
