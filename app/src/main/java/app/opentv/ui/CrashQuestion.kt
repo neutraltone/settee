@@ -6,7 +6,6 @@
 package app.opentv.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -27,8 +26,7 @@ import app.opentv.ui.design.SidePanel
  * The Highlight starts on Send, unlike Setup's "Not now": this is about the one report of a crash the
  * viewer just saw, not a standing yes. Back answers nothing, and the question comes back next launch.
  *
- * Asking stops [journeys] timing the cold start: Home goes on drawing under the question, and the
- * time the viewer spends answering isn't Settee's (#684).
+ * Showing it stops [journeys] timing the cold start ([AskingBeforeHome]).
  */
 @Composable
 fun CrashQuestion(
@@ -37,8 +35,7 @@ fun CrashQuestion(
 ) {
     val ask by crashReports.askAboutHeld.collectAsState()
     if (!ask) return
-    // Once it's on screen, before the remote can answer: a LaunchedEffect would wait for a frame.
-    SideEffect { journeys.cancel(JourneyTimer.Journey.COLD_START) }
+    AskingBeforeHome(journeys)
     SidePanel(onBack = crashReports::askLater) {
         PanelTitle(stringResource(R.string.crash_question_title))
         // What a report holds is the Privacy pane's own sentence, so the two can't promise different things.

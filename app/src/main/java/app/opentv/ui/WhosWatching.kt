@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,8 +95,7 @@ object WhosWatchingAsked {
  * its own; nothing sits behind it, so Back leaves the app as it does from Home. [stills] holds a frame
  * from what each Profile last played, by Profile id, to sit behind their initial.
  *
- * Showing it stops [journeys] timing the cold start: the time a viewer spends choosing isn't
- * Settee's, and choosing opens Home in a new navigation that nothing else would cancel it in (#684).
+ * Showing it stops [journeys] timing the cold start ([AskingBeforeHome]).
  */
 @Composable
 fun WhosWatchingScreen(
@@ -107,8 +105,7 @@ fun WhosWatchingScreen(
     journeys: JourneyTimer = ServiceLocator.get(LocalContext.current).journeys,
     onChoose: (Long) -> Unit,
 ) {
-    // Once it's on screen, before the remote can answer: a LaunchedEffect would wait for a frame.
-    SideEffect { journeys.cancel(JourneyTimer.Journey.COLD_START) }
+    AskingBeforeHome(journeys)
     val start = profiles.indexOfFirst { it.id == lastActiveId }.coerceAtLeast(0)
     val row = rememberLazyListState(initialFirstVisibleItemIndex = start)
     val highlight = remember { FocusRequester() }

@@ -96,7 +96,14 @@ class CrashQuestionTest {
     }
 
     @Test
-    fun `a launch that asks about a crash doesn't time a cold start, answered or not`() {
+    fun `a launch that asks about a crash doesn't time a cold start, once answered`() =
+        askingStopsTheColdStart { compose.pressKeyOnPanel(KeyEvent.KEYCODE_DPAD_CENTER) }
+
+    @Test
+    fun `a launch that asks about a crash doesn't time a cold start, once dismissed`() =
+        askingStopsTheColdStart { compose.pressBackOnPanel() }
+
+    private fun askingStopsTheColdStart(leave: () -> Unit) {
         val journeys = testGraph.graph.journeys
         // Started as the process starts, as the app does.
         journeys.start(Journey.COLD_START)
@@ -104,7 +111,8 @@ class CrashQuestionTest {
         show(launchAfterCrash())
         assertThat(journeys.running(Journey.COLD_START)).isFalse()
 
-        compose.pressBackOnPanel()
+        leave()
+        compose.onNodeWithText("Send a crash report?").assertDoesNotExist()
         assertThat(journeys.running(Journey.COLD_START)).isFalse()
     }
 
