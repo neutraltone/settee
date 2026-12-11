@@ -7,6 +7,7 @@ package app.opentv
 
 import android.app.Application
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ViewGroup
 import androidx.compose.ui.test.IdlingResource
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -269,15 +270,37 @@ class TestGraph(
         check(body.isCompleted) { "The test was still waiting once the graph's work had finished" }
     }
 
-    /** Moves the clock on by [millis] once nothing is running, then waits for what that sets off. */
+    /**
+     * Moves the clock on by [millis] once nothing is running, then waits for what that sets off. In
+     * real time it steps from one main-thread timer to the next, waiting for the graph's work at each:
+     * one jump would fire every timer due in it back to back, so work one hands to a real thread could
+     * be cancelled by a later one before that thread had started it (HomeSnapshotOnStartTest's save).
+     */
     fun advanceBy(millis: Long) {
         awaitIdle()
         if (dispatcher != null) {
             dispatcher.scheduler.advanceTimeBy(millis)
         } else {
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
+            stepMainLooper(millis)
         }
         awaitIdle()
+    }
+
+    private fun stepMainLooper(millis: Long) {
+        val looper = shadowOf(Looper.getMainLooper())
+        val end = SystemClock.uptimeMillis() + millis
+        var steps = 0
+        while (true) {
+            // Duration.ZERO when nothing is scheduled.
+            val next = looper.nextScheduledTaskTime.toMillis()
+            if (next == 0L || next > end) break
+            check(++steps <= MAX_ADVANCE_STEPS) {
+                "advanceBy($millis) passed $MAX_ADVANCE_STEPS main-thread timers: one reschedules itself without end"
+            }
+            looper.idleFor(Duration.ofMillis(maxOf(0L, next - SystemClock.uptimeMillis())))
+            awaitIdle()
+        }
+        looper.idleFor(Duration.ofMillis(maxOf(0L, end - SystemClock.uptimeMillis())))
     }
 
     /** [kotlinx.coroutines.test.runTest] on [dispatcher], for virtual time. */
@@ -465,6 +488,9 @@ class TestGraph(
 
         /** Far longer than any test's work takes to stop; only work that never stops reaches it. */
         const val STOP_SECONDS = 10L
+
+        /** Far more timers than any test's advance passes; only a timer that keeps rescheduling reaches it. */
+        const val MAX_ADVANCE_STEPS = 10_000
     }
 }
 
