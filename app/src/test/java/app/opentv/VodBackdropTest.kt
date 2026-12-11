@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.repo.CoverStatus
+import app.opentv.data.repo.TitleKind
 import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.ui.Backdrop
 import app.opentv.ui.VodViewModel
@@ -137,7 +138,7 @@ class VodBackdropTest {
         year = 1995,
         genres = listOf("Crime"),
         runtimeSeconds = 10_200,
-        logo = logo ?: TitleLogoSubject(isMovie = true, id, logos = "/heat.svg", chosen = "/heat.svg"),
+        logo = logo ?: TitleLogoSubject(TitleKind.MOVIE, id, logos = "/heat.svg", chosen = "/heat.svg"),
     )
 
     @Test

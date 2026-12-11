@@ -131,7 +131,7 @@ private fun Waiting(page: SeriesPage, series: Series?, titleLogo: ImageBitmap?) 
 internal fun SeriesDetailWaiting(series: Series, titleLogo: ImageBitmap? = null) {
     ScreenFrame(backdrop = { HeroBackdrop(series.backdropUrl, series.posterUrl, HeroFade.AboveRows) }) {
         Column(Modifier.fillMaxWidth()) {
-            HeroTitle(HeroHeading(series.displayTitle, titleLogo), lines = 2)
+            HeroTitle(HeroHeading(series.displayTitle, titleLogo), lines = DETAILS_TITLE_LINES)
             // No season count yet: the seasons come with the stored episodes.
             ShowHeroText(series, seasonCount = 0, status = null)
             HeldButtonRow()

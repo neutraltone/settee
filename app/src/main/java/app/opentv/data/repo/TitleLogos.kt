@@ -17,15 +17,30 @@ import java.util.Locale
  * instead would mean downloading a logo for every title in the catalogue, on a 1 GB Stick.
  */
 
+/** Which table a title with Title Logos is a row of. */
+enum class TitleKind { MOVIE, SERIES }
+
 /**
- * A Movie's or Series' Title Logos as a Hero asks for them: which title ([isMovie], [id]), its stored
+ * A Movie's or Series' Title Logos as a Hero asks for them: which title ([kind], [id]), its stored
  * candidates ([logos]) and the choice remembered among them ([chosen]), as on its row.
  */
-data class TitleLogoSubject(val isMovie: Boolean, val id: Long, val logos: String?, val chosen: String?)
+data class TitleLogoSubject(val kind: TitleKind, val id: Long, val logos: String?, val chosen: String?)
 
-val Movie.titleLogoSubject: TitleLogoSubject get() = TitleLogoSubject(isMovie = true, id, titleLogos, titleLogo)
+val Movie.titleLogoSubject: TitleLogoSubject get() = TitleLogoSubject(TitleKind.MOVIE, id, titleLogos, titleLogo)
 
-val Series.titleLogoSubject: TitleLogoSubject get() = TitleLogoSubject(isMovie = false, id, titleLogos, titleLogo)
+val Series.titleLogoSubject: TitleLogoSubject get() = TitleLogoSubject(TitleKind.SERIES, id, titleLogos, titleLogo)
+
+/** A title's stored Title Logos and the Hero's choice among them, as a TMDB answer leaves them. */
+internal data class StoredTitleLogos(val logos: String, val chosen: String?)
+
+/**
+ * What a title stores of TMDB's latest [fresh] logos, it having stored [logos] and the Hero's [chosen] among
+ * them: TMDB's latest, as with its recommendations, and the choice only while they're the same ones.
+ */
+internal fun titleLogosAfterTmdb(fresh: List<String>, logos: String?, chosen: String?): StoredTitleLogos {
+    val now = joinTitleLogos(fresh)
+    return StoredTitleLogos(now, chosen.takeIf { logos == now })
+}
 
 /** How a title stores its candidate logo paths: comma-separated, empty for none, null for TMDB not asked. */
 fun joinTitleLogos(paths: List<String>): String = paths.joinToString(",")
@@ -85,42 +100,6 @@ suspend fun chooseTitleLogo(candidates: List<String>, look: suspend (url: String
     }
     return if (unavailable) TitleLogoChoice.Undecided else TitleLogoChoice.NoneSuitable
 }
-
-/**
- * Whether a logo, as ARGB [pixels], is light enough to read over Settee's dark backdrops: the average
- * brightness of its visible pixels (at least half opaque) is at least [LIGHT_LOGO_BRIGHTNESS]. Brightness is
- * Rec. 601 luma on the stored sRGB values, roughly how light a colour looks rather than how much light it
- * gives off, so a gold logo counts as light and a navy one dark. The clear space round the lettering is left
- * out, or a wordmark's transparent black pixels would make every logo dark. A logo whose white lettering
- * has a thin dark outline is still light; one that's mostly black or a deep colour isn't.
- */
-fun isLightLogo(pixels: IntArray): Boolean {
-    var visible = 0
-    var brightness = 0.0
-    for (pixel in pixels) {
-        if (pixel ushr ALPHA_SHIFT < HALF_OPAQUE) continue
-        val r = pixel shr RED_SHIFT and CHANNEL
-        val g = pixel shr GREEN_SHIFT and CHANNEL
-        val b = pixel and CHANNEL
-        brightness += (LUMA_RED * r + LUMA_GREEN * g + LUMA_BLUE * b) / CHANNEL
-        visible++
-    }
-    return visible > 0 && brightness / visible >= LIGHT_LOGO_BRIGHTNESS
-}
-
-/**
- * The lowest average brightness a light logo has. Pure red (0.30) and navy fall below it; orange, gold,
- * mid-grey and anything paler are above it.
- */
-private const val LIGHT_LOGO_BRIGHTNESS = 0.4
-private const val HALF_OPAQUE = 128
-private const val ALPHA_SHIFT = 24
-private const val RED_SHIFT = 16
-private const val GREEN_SHIFT = 8
-private const val CHANNEL = 0xFF
-private const val LUMA_RED = 0.299
-private const val LUMA_GREEN = 0.587
-private const val LUMA_BLUE = 0.114
 
 /**
  * The language in use, as TMDB's two-letter `iso_639_1`: the app's language [tag], or the [device]'s when

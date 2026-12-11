@@ -9,11 +9,13 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.data.repo.TitleKind
 import app.opentv.data.repo.TitleLogoChoice
 import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.ui.vod.CoilTitleLogos
 import coil.ImageLoader
 import coil.decode.DataSource
+import coil.memory.MemoryCache
 import coil.request.ErrorResult
 import coil.request.SuccessResult
 import coil.test.FakeImageLoaderEngine
@@ -63,7 +65,7 @@ class CoilTitleLogosTest {
 
     private val logos = CoilTitleLogos(context, { loader }) { _, choice -> remembered += choice }
 
-    private fun film(logos: String?, chosen: String? = null) = TitleLogoSubject(isMovie = true, 7, logos, chosen)
+    private fun film(logos: String?, chosen: String? = null) = TitleLogoSubject(TitleKind.MOVIE, 7, logos, chosen)
 
     @Test
     fun `an SVG that won't decode falls back to the PNG of the same logo, which is remembered and loaded`() =
@@ -95,6 +97,19 @@ class CoilTitleLogosTest {
 
         assertThat(remembered).containsExactly(TitleLogoChoice.Chosen("/light.svg"))
     }
+
+    @Test
+    fun `a title handed over without its logo fields is ready once its Heroes have got its logo ready`() =
+        runBlocking<Unit> {
+            val url = "https://image.tmdb.org/t/p/original/a.svg"
+            logos.prepare(film("/a.svg", chosen = "/a.svg"))
+            // The fake engine skips Coil's memory cache, so the loaded logo is put there as Coil would.
+            val logo = Bitmap.createBitmap(60, 10, Bitmap.Config.ARGB_8888)
+            loader.memoryCache!![MemoryCache.Key(url)] = MemoryCache.Value(logo)
+
+            assertThat(logos.ready(film(logos = null))).isNotNull()
+            assertThat(logos.ready(film(logos = null).copy(id = 8))).isNull()
+        }
 
     @Test
     fun `a title already decided isn't looked at again, and one with no light logo loads nothing`() =

@@ -207,6 +207,7 @@ internal fun Movie.filledFrom(info: XtreamApi.VodInfo): Movie = copy(
 internal fun Movie.withTmdb(meta: TmdbMeta?, at: Long): Movie = if (meta == null) {
     copy(tmdbAnsweredAt = at)
 } else {
+    val stored = titleLogosAfterTmdb(meta.logos, titleLogos, titleLogo)
     copy(
         posterUrl = posterUrl ?: meta.posterUrl,
         backdropUrl = backdropUrl ?: meta.backdropUrl,
@@ -220,8 +221,8 @@ internal fun Movie.withTmdb(meta: TmdbMeta?, at: Long): Movie = if (meta == null
         tmdbAnsweredAt = at,
         // TMDB's latest answer, unlike the fields above: nothing else says what's like a title.
         tmdbRecommendations = joinRecommendations(meta.recommendations),
-        titleLogos = joinTitleLogos(meta.logos),
-        titleLogo = titleLogo.takeIf { titleLogos == joinTitleLogos(meta.logos) },
+        titleLogos = stored.logos,
+        titleLogo = stored.chosen,
     ).withPeopleFrom(meta)
 }
 

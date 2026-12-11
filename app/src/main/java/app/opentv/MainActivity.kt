@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         val titleLogos = remember(graph) {
                             CoilTitleLogos(applicationContext, { applicationContext.imageLoader }) { subject, choice ->
-                                graph.catalogRepository.rememberTitleLogo(subject, choice)
+                                graph.catalogRepository.saveTitleLogoChoice(subject, choice)
                             }
                         }
                         CompositionLocalProvider(LocalTitleLogos provides titleLogos) {

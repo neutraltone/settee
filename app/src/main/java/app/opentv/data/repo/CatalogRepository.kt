@@ -354,13 +354,12 @@ class CatalogRepository(
      * nothing for [TitleLogoChoice.Undecided], and nothing if TMDB has given it other logos since [subject]
      * was read.
      */
-    suspend fun rememberTitleLogo(subject: TitleLogoSubject, choice: TitleLogoChoice) = withContext(dispatchers.io) {
+    suspend fun saveTitleLogoChoice(subject: TitleLogoSubject, choice: TitleLogoChoice) = withContext(dispatchers.io) {
         val logos = subject.logos ?: return@withContext
         val remembered = choice.remembered() ?: return@withContext
-        if (subject.isMovie) {
-            movieDao.rememberTitleLogo(subject.id, logos, remembered)
-        } else {
-            seriesDao.rememberTitleLogo(subject.id, logos, remembered)
+        when (subject.kind) {
+            TitleKind.MOVIE -> movieDao.saveTitleLogoChoice(subject.id, logos, remembered)
+            TitleKind.SERIES -> seriesDao.saveTitleLogoChoice(subject.id, logos, remembered)
         }
     }
 

@@ -180,7 +180,8 @@ internal fun SeriesDetailContent(
     ScreenFrame(backdrop = backdrop) {
         Column(Modifier.fillMaxWidth().onFocusChanged { nav.pageHasFocus = it.hasFocus }) {
             // The compact title, while the Episode List has the Highlight, is always the written one.
-            HeroTitle(HeroHeading(series.displayTitle, titleLogo.takeUnless { nav.heroAway }), lines = 2)
+            val logo = titleLogo.takeUnless { nav.heroAway }
+            HeroTitle(HeroHeading(series.displayTitle, logo), lines = DETAILS_TITLE_LINES)
             if (!nav.heroAway) {
                 val more = moreButtonLabels(versions.showsPill, cast.isNotEmpty())
                 val hero = ShowHeroState(series, shown, status, favourite, versions.cantPlay, awaitingEpisodes)

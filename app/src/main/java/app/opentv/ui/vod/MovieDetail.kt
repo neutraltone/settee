@@ -483,7 +483,7 @@ private fun FirstHighlight(
 /** The film's title, or its Title Logo ([titleLogo]), meta line, synopsis and credits. */
 @Composable
 private fun MovieHero(movie: Movie, status: CoverStatus?, titleLogo: ImageBitmap?) {
-    HeroTitle(HeroHeading(movie.displayTitle, titleLogo), lines = 2)
+    HeroTitle(HeroHeading(movie.displayTitle, titleLogo), lines = DETAILS_TITLE_LINES)
     Spacer(Modifier.height(8.dp))
     HeroMetaLine(
         heroMeta(

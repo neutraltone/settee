@@ -22,10 +22,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import app.opentv.data.repo.LogoLook
+import app.opentv.data.repo.TitleKind
 import app.opentv.data.repo.TitleLogoChoice
 import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.data.repo.chooseTitleLogo
-import app.opentv.data.repo.isLightLogo
 import app.opentv.data.repo.splitTitleLogos
 import app.opentv.data.repo.titleLogoUrl
 import app.opentv.ui.design.SetteeType
@@ -68,17 +68,26 @@ val LocalTitleLogos = staticCompositionLocalOf<TitleLogos> { TitleLogos.None }
 class CoilTitleLogos(
     private val context: Context,
     private val loader: () -> ImageLoader,
-    /** Saves a Hero's choice on the title's row ([app.opentv.data.repo.CatalogRepository.rememberTitleLogo]). */
-    private val remember: suspend (TitleLogoSubject, TitleLogoChoice) -> Unit,
+    /** Saves a Hero's choice on the title's row ([app.opentv.data.repo.CatalogRepository.saveTitleLogoChoice]). */
+    private val save: suspend (TitleLogoSubject, TitleLogoChoice) -> Unit,
 ) : TitleLogos {
 
-    override fun ready(subject: TitleLogoSubject): ImageBitmap? = subject.chosen?.takeIf { it.isNotEmpty() }
-        ?.let { loader().memoryCache?.get(MemoryCache.Key(titleLogoUrl(it)))?.bitmap?.asImageBitmap() }
+    /**
+     * The logo each title's Heroes have drawn or got ready since this screen was made, by title. A title
+     * handed to Details by a card or Home's saved rows carries no logo fields, and without this its Details
+     * would show the written title even with its logo in memory from the Listings' Hero. Only paths, not
+     * pictures, so it's no cache of its own; it goes with the activity, which a language change remakes.
+     */
+    private val known = java.util.concurrent.ConcurrentHashMap<Pair<TitleKind, Long>, String>()
+
+    override fun ready(subject: TitleLogoSubject): ImageBitmap? =
+        (subject.chosen ?: known[subject.kind to subject.id])?.takeIf { it.isNotEmpty() }
+            ?.let { loader().memoryCache?.get(MemoryCache.Key(titleLogoUrl(it)))?.bitmap?.asImageBitmap() }
 
     override suspend fun prepare(subject: TitleLogoSubject) {
-        val chosen = subject.chosen ?: choose(subject) ?: return
-        if (chosen.isEmpty() || ready(subject.copy(chosen = chosen)) != null) return
-        loader().execute(drawn(titleLogoUrl(chosen)))
+        val chosen = (subject.chosen ?: choose(subject))?.takeIf { it.isNotEmpty() } ?: return
+        known[subject.kind to subject.id] = chosen
+        if (ready(subject.copy(chosen = chosen)) == null) loader().execute(drawn(titleLogoUrl(chosen)))
     }
 
     /** Looks at [subject]'s candidates and remembers what it found: the path to draw, or null for the written title. */
@@ -86,7 +95,7 @@ class CoilTitleLogos(
         val candidates = splitTitleLogos(subject.logos)
         if (candidates.isEmpty()) return null
         val choice = chooseTitleLogo(candidates, ::look)
-        remember(subject, choice)
+        save(subject, choice)
         return (choice as? TitleLogoChoice.Chosen)?.path
     }
 
@@ -119,10 +128,12 @@ class CoilTitleLogos(
      */
     private fun drawn(url: String): ImageRequest {
         val density = context.resources.displayMetrics.density
+        // The box HeroTitle fits it in, at the font size in use, since Hero type's lines grow with it.
+        val lineHeight = SetteeType.Hero.lineHeight.value * context.resources.configuration.fontScale
         return ImageRequest.Builder(context)
             .data(url)
             .memoryCacheKey(url)
-            .size((TITLE_LOGO_MAX_WIDTH.value * density).toInt(), (DETAILS_LOGO_HEIGHT.value * density).toInt())
+            .size((TITLE_LOGO_MAX_WIDTH.value * density).toInt(), (lineHeight * DETAILS_TITLE_LINES * density).toInt())
             .scale(Scale.FIT)
             .precision(Precision.EXACT)
             .build()
@@ -143,7 +154,7 @@ class CoilTitleLogos(
 @Composable
 internal fun rememberTitleLogo(subject: TitleLogoSubject?): ImageBitmap? {
     val logos = LocalTitleLogos.current
-    val shown = remember(logos, subject?.isMovie, subject?.id) { subject?.let(logos::ready) }
+    val shown = remember(logos, subject?.kind, subject?.id) { subject?.let(logos::ready) }
     LaunchedEffect(logos, subject) { subject?.let { logos.prepare(it) } }
     return shown
 }
@@ -177,5 +188,5 @@ internal fun HeroTitle(heading: HeroHeading, lines: Int, modifier: Modifier = Mo
 /** As wide as a Title Logo gets: about half a 1080p TV's width, as far as the written title usually runs. */
 private val TITLE_LOGO_MAX_WIDTH = 480.dp
 
-/** Two lines of Hero type, the most a Details title takes. */
-private val DETAILS_LOGO_HEIGHT = 78.dp
+/** The most lines a Details title takes, and so the tallest box a Title Logo is fitted in. */
+internal const val DETAILS_TITLE_LINES = 2

@@ -1400,9 +1400,9 @@ interface MovieDao : LikeThisPicks {
     suspend fun saveLookedUp(id: Long, lookedUp: (Movie) -> Movie): Movie? =
         saveOnto(byId(id), lookedUp) { upsertAll(it) }
 
-    /** Remembers [choice] as the Title Logo film [id]'s Hero draws, unless its logos are no longer [logos]. */
+    /** Saves [choice] as the Title Logo film [id]'s Hero draws, unless its logos are no longer [logos]. */
     @Query("UPDATE movies SET titleLogo = :choice WHERE id = :id AND titleLogos = :logos")
-    suspend fun rememberTitleLogo(id: Long, logos: String, choice: String)
+    suspend fun saveTitleLogoChoice(id: Long, logos: String, choice: String)
 
     /** See [FORGET_LOGOS_SET]. */
     @Query(FORGET_MOVIE_LOGOS)
@@ -1671,17 +1671,17 @@ interface SeriesDao : LikeThisPicks {
     suspend fun lastSeenOf(sourceId: Long): Long?
 
     /** Saves what a look-up found for series [id] onto the row as it's stored now, as [MovieDao.saveLookedUp]. */
-    /** As [MovieDao.rememberTitleLogo]. */
+    @Transaction
+    suspend fun saveLookedUp(id: Long, lookedUp: (Series) -> Series): Series? =
+        saveOnto(byId(id), lookedUp) { upsertAll(it) }
+
+    /** As [MovieDao.saveTitleLogoChoice]. */
     @Query("UPDATE series SET titleLogo = :choice WHERE id = :id AND titleLogos = :logos")
-    suspend fun rememberTitleLogo(id: Long, logos: String, choice: String)
+    suspend fun saveTitleLogoChoice(id: Long, logos: String, choice: String)
 
     /** As [MovieDao.forgetTitleLogos]. */
     @Query(FORGET_SERIES_LOGOS)
     suspend fun forgetTitleLogos()
-
-    @Transaction
-    suspend fun saveLookedUp(id: Long, lookedUp: (Series) -> Series): Series? =
-        saveOnto(byId(id), lookedUp) { upsertAll(it) }
 }
 
 @Dao

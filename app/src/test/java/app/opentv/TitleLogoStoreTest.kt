@@ -95,7 +95,7 @@ class TitleLogoStoreTest {
     fun `the TMDB pass keeps a film's logos, and a refresh keeps them and the Hero's choice`() = testing {
         syncOneFilm()
         moviePass(listOf("/a.svg", "/b.png")).refresh(PANEL_SOURCE)
-        test.catalog.rememberTitleLogo(film().titleLogoSubject, TitleLogoChoice.Chosen("/b.png"))
+        test.catalog.saveTitleLogoChoice(film().titleLogoSubject, TitleLogoChoice.Chosen("/b.png"))
 
         test.syncVod()
 
@@ -107,7 +107,7 @@ class TitleLogoStoreTest {
     fun `a show's logos and the Hero's choice of none are kept the same way`() = testing {
         saveShow()
         seriesPass(listOf("/a.svg")).fillAll(PANEL_SOURCE)
-        test.catalog.rememberTitleLogo(show().titleLogoSubject, TitleLogoChoice.NoneSuitable)
+        test.catalog.saveTitleLogoChoice(show().titleLogoSubject, TitleLogoChoice.NoneSuitable)
 
         assertThat(show().titleLogos).isEqualTo("/a.svg")
         assertThat(show().titleLogo).isEqualTo(NO_TITLE_LOGO)
@@ -117,7 +117,7 @@ class TitleLogoStoreTest {
     fun `TMDB answering with the same logos keeps the choice, and with different ones looks again`() = testing {
         saveShow()
         seriesPass(listOf("/a.svg")).fillAll(PANEL_SOURCE)
-        test.catalog.rememberTitleLogo(show().titleLogoSubject, TitleLogoChoice.Chosen("/a.svg"))
+        test.catalog.saveTitleLogoChoice(show().titleLogoSubject, TitleLogoChoice.Chosen("/a.svg"))
 
         seriesPass(listOf("/a.svg"), now = NOW + 7 * 31 * DAY).fillAll(PANEL_SOURCE)
         assertThat(show().titleLogo).isEqualTo("/a.svg")
@@ -134,7 +134,7 @@ class TitleLogoStoreTest {
         val looked = show()
         seriesPass(listOf("/c.svg"), now = NOW + 7 * 31 * DAY).fillAll(PANEL_SOURCE)
 
-        test.catalog.rememberTitleLogo(looked.titleLogoSubject, TitleLogoChoice.Chosen("/a.svg"))
+        test.catalog.saveTitleLogoChoice(looked.titleLogoSubject, TitleLogoChoice.Chosen("/a.svg"))
 
         assertThat(show().titleLogo).isNull()
     }
@@ -144,7 +144,7 @@ class TitleLogoStoreTest {
         saveShow()
         seriesPass(listOf("/a.svg")).fillAll(PANEL_SOURCE)
 
-        test.catalog.rememberTitleLogo(show().titleLogoSubject, TitleLogoChoice.Undecided)
+        test.catalog.saveTitleLogoChoice(show().titleLogoSubject, TitleLogoChoice.Undecided)
 
         assertThat(show().titleLogo).isNull()
     }
@@ -165,10 +165,10 @@ class TitleLogoStoreTest {
     fun `changing the language in use clears the logos and choices and has TMDB asked again`() = testing {
         syncOneFilm()
         moviePass(listOf("/a.svg")).refresh(PANEL_SOURCE)
-        test.catalog.rememberTitleLogo(film().titleLogoSubject, TitleLogoChoice.Chosen("/a.svg"))
+        test.catalog.saveTitleLogoChoice(film().titleLogoSubject, TitleLogoChoice.Chosen("/a.svg"))
         saveShow()
         seriesPass(listOf("/s.svg")).fillAll(PANEL_SOURCE)
-        test.catalog.rememberTitleLogo(show().titleLogoSubject, TitleLogoChoice.NoneSuitable)
+        test.catalog.saveTitleLogoChoice(show().titleLogoSubject, TitleLogoChoice.NoneSuitable)
         language("en").check()
 
         language("de").check()

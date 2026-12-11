@@ -154,7 +154,11 @@ open class OpenTvApp :
      */
     fun opened() {
         // Every time: changing the app's language, or the device's, makes the activity again.
-        appScope.launch { runCatching { ServiceLocator.get(this@OpenTvApp).titleLogoLanguage.check() } }
+        // A failure only leaves logos in the old language until the next screen opens, so it's logged, not shown.
+        appScope.launch {
+            runCatching { ServiceLocator.get(this@OpenTvApp).titleLogoLanguage.check() }
+                .onFailure { Log.w(TAG, "Title Logo language check failed", it) }
+        }
         if (launchWorkStarted.compareAndSet(false, true)) onFirstOpen()
     }
 

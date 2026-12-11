@@ -18,6 +18,7 @@ import app.opentv.data.remote.XtreamApi
 internal fun Series.withTmdb(meta: TmdbMeta?, at: Long): Series = if (meta == null) {
     copy(tmdbAnsweredAt = at)
 } else {
+    val stored = titleLogosAfterTmdb(meta.logos, titleLogos, titleLogo)
     copy(
         posterUrl = posterUrl ?: meta.posterUrl,
         backdropUrl = backdropUrl ?: meta.backdropUrl,
@@ -29,9 +30,8 @@ internal fun Series.withTmdb(meta: TmdbMeta?, at: Long): Series = if (meta == nu
         year = year ?: meta.year,
         tmdbAnsweredAt = at,
         tmdbRecommendations = joinRecommendations(meta.recommendations),
-        // TMDB's latest logos, as its recommendations; the Hero's choice stands only among the same ones.
-        titleLogos = joinTitleLogos(meta.logos),
-        titleLogo = titleLogo.takeIf { titleLogos == joinTitleLogos(meta.logos) },
+        titleLogos = stored.logos,
+        titleLogo = stored.chosen,
     )
 }
 

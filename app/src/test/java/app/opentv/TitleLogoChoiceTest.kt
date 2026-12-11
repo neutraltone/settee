@@ -8,8 +8,8 @@ package app.opentv
 import app.opentv.data.repo.LogoLook
 import app.opentv.data.repo.TitleLogoChoice
 import app.opentv.data.repo.chooseTitleLogo
-import app.opentv.data.repo.isLightLogo
 import app.opentv.data.repo.titleLogoLanguage
+import app.opentv.ui.vod.isLightLogo
 import com.google.common.truth.Truth.assertThat
 import java.util.Locale
 import kotlinx.coroutines.test.runTest
