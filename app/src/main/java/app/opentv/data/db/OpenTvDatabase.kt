@@ -42,6 +42,7 @@ import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.data.model.StreamKind
 import app.opentv.data.model.TimingsSource
+import app.opentv.data.parser.SearchForm
 
 class Converters {
     @TypeConverter fun sourceKindToString(value: SourceKind): String = value.name
@@ -71,7 +72,7 @@ class Converters {
 }
 
 /** The schema's version, which anything kept outside the database can check its row ids against. */
-const val DATABASE_VERSION = 22
+const val DATABASE_VERSION = 23
 
 @Database(
     entities = [
@@ -400,6 +401,33 @@ abstract class OpenTvDatabase : RoomDatabase() {
         }
 
         /**
+         * 22 → 23: each channel's, film's and show's name in the form Search matches, folded by
+         * [SearchForm], so accents, case and curly quotes stop deciding what's found (#501). Filled
+         * here for every row, so nothing on the device is searched unfolded until the next refresh.
+         */
+        private val SEARCH_FORMS = object : Migration(22, 23) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `channels` ADD COLUMN `searchName` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `channels` ADD COLUMN `searchCustomName` TEXT")
+                db.execSQL("ALTER TABLE `movies` ADD COLUMN `searchName` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `series` ADD COLUMN `searchName` TEXT NOT NULL DEFAULT ''")
+                db.fillInPages("SELECT id, name, displayName, customName FROM channels") { row ->
+                    "UPDATE channels SET searchName = ?, searchCustomName = ? WHERE id = ?" to arrayOf(
+                        SearchForm.ofChannel(row.getString(1), row.getString(2)),
+                        if (row.isNull(3)) null else SearchForm.of(row.getString(3)),
+                        row.getLong(0),
+                    )
+                }
+                for (table in listOf("movies", "series")) {
+                    db.fillInPages("SELECT id, name FROM $table") { row ->
+                        "UPDATE $table SET searchName = ? WHERE id = ?" to
+                            arrayOf(SearchForm.of(row.getString(1)), row.getLong(0))
+                    }
+                }
+            }
+        }
+
+        /**
          * Every migration, in order. Shared with the migration test so neither list can lag. None
          * before 9: those schemas are wiped instead (see [WIPED_SCHEMAS]).
          */
@@ -417,6 +445,7 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 EPISODE_TIMINGS,
                 REFRESH_FAILURE,
                 CHANNEL_NAME_KEY,
+                SEARCH_FORMS,
             )
 
         /** The schemas opened empty rather than migrated; see [build]. */
@@ -450,3 +479,25 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 .build()
     }
 }
+
+/**
+ * Runs [update] for each row [select] reads, a page of [MIGRATION_PAGE] by id at a time: read whole, a
+ * big catalogue's names would overflow the cursor window a Fire TV Stick has. [select] reads `id`
+ * first and has no WHERE or ORDER BY; [update] gives the statement and its arguments for one row.
+ */
+private fun SupportSQLiteDatabase.fillInPages(
+    select: String,
+    update: (android.database.Cursor) -> Pair<String, Array<Any?>>,
+) {
+    var after = Long.MIN_VALUE
+    while (true) {
+        val writes = query("$select WHERE id > ? ORDER BY id LIMIT $MIGRATION_PAGE", arrayOf<Any?>(after)).use { row ->
+            buildList { while (row.moveToNext()) add(row.getLong(0) to update(row)) }
+        }
+        if (writes.isEmpty()) return
+        for ((_, write) in writes) execSQL(write.first, write.second)
+        after = writes.last().first
+    }
+}
+
+private const val MIGRATION_PAGE = 500
