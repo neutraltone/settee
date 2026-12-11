@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Laster kanalene dine</string>
     <string name="guide_fetching_desc">Henter kanallisten og guiden fra leverandøren din. Hos en stor leverandør kan dette ta et par minutter første gang.</string>
     <string name="guide_no_favourites_title">Ingen favoritter ennå</string>
-    <string name="guide_no_channels_title">Ingen kanaler ennå</string>
-    <string name="guide_add_provider_desc">Kanalene fra leverandøren din vises her. Legg til leverandøren din for å komme i gang.</string>
-    <string name="guide_add_provider_button">Legg til leverandør</string>
+    <string name="no_provider_title">Ingen kanaler ennå</string>
+    <string name="no_provider_desc">Kanalene fra leverandøren din vises her. Legg til leverandøren din for å komme i gang.</string>
+    <string name="add_provider_button">Legg til leverandør</string>
     <string name="guide_load_failed_title">Kunne ikke laste kanalene dine</string>
     <string name="guide_load_failed_title_named">Kunne ikke laste kanalene dine fra %1$s</string>
     <string name="guide_load_failed_desc">Prøv igjen om litt, eller sjekk leverandørdetaljene dine i Innstillinger.</string>

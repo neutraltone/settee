@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">กำลังโหลดช่องของคุณ</string>
     <string name="guide_fetching_desc">กำลังดึงรายชื่อช่องและผังรายการจากผู้ให้บริการของคุณ ผู้ให้บริการรายใหญ่อาจใช้เวลาสองสามนาทีในครั้งแรก</string>
     <string name="guide_no_favourites_title">ยังไม่มีรายการโปรด</string>
-    <string name="guide_no_channels_title">ยังไม่มีช่อง</string>
-    <string name="guide_add_provider_desc">ช่องจากผู้ให้บริการของคุณจะแสดงที่นี่ เพิ่มผู้ให้บริการของคุณเพื่อเริ่มต้นใช้งาน</string>
-    <string name="guide_add_provider_button">เพิ่มผู้ให้บริการ</string>
+    <string name="no_provider_title">ยังไม่มีช่อง</string>
+    <string name="no_provider_desc">ช่องจากผู้ให้บริการของคุณจะแสดงที่นี่ เพิ่มผู้ให้บริการของคุณเพื่อเริ่มต้นใช้งาน</string>
+    <string name="add_provider_button">เพิ่มผู้ให้บริการ</string>
     <string name="guide_load_failed_title">โหลดช่องของคุณไม่สำเร็จ</string>
     <string name="guide_load_failed_title_named">โหลดช่องของคุณจาก %1$s ไม่สำเร็จ</string>
     <string name="guide_load_failed_desc">ลองอีกครั้งในอีกสักครู่ หรือตรวจสอบรายละเอียดผู้ให้บริการของคุณในการตั้งค่า</string>

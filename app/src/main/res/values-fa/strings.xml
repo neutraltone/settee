@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">در حال بارگذاری کانال‌های شما</string>
     <string name="guide_fetching_desc">در حال دریافت فهرست کانال‌ها و راهنما از ارائه‌دهنده شما. برای ارائه‌دهنده‌های بزرگ، بار اول ممکن است چند دقیقه طول بکشد.</string>
     <string name="guide_no_favourites_title">هنوز علاقه‌مندی‌ای وجود ندارد</string>
-    <string name="guide_no_channels_title">هنوز کانالی وجود ندارد</string>
-    <string name="guide_add_provider_desc">کانال‌های ارائه‌دهنده شما اینجا نمایش داده می‌شوند. برای شروع، ارائه‌دهنده خود را اضافه کنید.</string>
-    <string name="guide_add_provider_button">افزودن ارائه‌دهنده</string>
+    <string name="no_provider_title">هنوز کانالی وجود ندارد</string>
+    <string name="no_provider_desc">کانال‌های ارائه‌دهنده شما اینجا نمایش داده می‌شوند. برای شروع، ارائه‌دهنده خود را اضافه کنید.</string>
+    <string name="add_provider_button">افزودن ارائه‌دهنده</string>
     <string name="guide_load_failed_title">بارگذاری کانال‌ها ممکن نشد</string>
     <string name="guide_load_failed_title_named">بارگذاری کانال‌ها از %1$s ممکن نشد</string>
     <string name="guide_load_failed_desc">کمی بعد دوباره تلاش کنید، یا اطلاعات ارائه‌دهنده خود را در تنظیمات بررسی کنید.</string>

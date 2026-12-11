@@ -40,9 +40,9 @@
     <string name="guide_loading_channels">Φόρτωση των καναλιών σας</string>
     <string name="guide_fetching_desc">Λήψη της λίστας καναλιών και του οδηγού από τον πάροχό σας. Ένας μεγάλος πάροχος μπορεί να χρειαστεί μερικά λεπτά την πρώτη φορά.</string>
     <string name="guide_no_favourites_title">Δεν υπάρχουν ακόμη αγαπημένα</string>
-    <string name="guide_no_channels_title">Δεν υπάρχουν ακόμη κανάλια</string>
-    <string name="guide_add_provider_desc">Τα κανάλια του παρόχου σας θα εμφανίζονται εδώ. Προσθέστε τον πάροχό σας για να ξεκινήσετε.</string>
-    <string name="guide_add_provider_button">Προσθήκη παρόχου</string>
+    <string name="no_provider_title">Δεν υπάρχουν ακόμη κανάλια</string>
+    <string name="no_provider_desc">Τα κανάλια του παρόχου σας θα εμφανίζονται εδώ. Προσθέστε τον πάροχό σας για να ξεκινήσετε.</string>
+    <string name="add_provider_button">Προσθήκη παρόχου</string>
     <string name="guide_load_failed_title">Δεν ήταν δυνατή η φόρτωση των καναλιών σας</string>
     <string name="guide_load_failed_title_named">Δεν ήταν δυνατή η φόρτωση των καναλιών σας από %1$s</string>
     <string name="guide_load_failed_desc">Δοκιμάστε ξανά σε λίγο ή ελέγξτε τα στοιχεία του παρόχου σας στις Ρυθμίσεις.</string>
