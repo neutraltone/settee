@@ -352,10 +352,10 @@ class NextEpisodeOverlayTest {
     }
 
     @Test
-    fun `after 3 unattended episodes the player asks whether anyone is still watching`() {
+    fun `the 5th unattended episode's card asks whether anyone is still watching`() {
         showPlayer()
 
-        runUnattended(4)
+        runUnattended(5)
 
         assertThat(playback.paused).isTrue()
         compose.onNodeWithText("Are you still watching?").assertExists()
@@ -366,7 +366,7 @@ class NextEpisodeOverlayTest {
     /** "Are you still watching?" one frame after it's asked, with the clock held there. */
     private fun stillWatchingArriving() {
         showPlayer()
-        runUnattended(3)
+        runUnattended(4)
         compose.mainClock.autoAdvance = false
         runUnattended(1)
         compose.mainClock.advanceTimeByFrame()
@@ -408,7 +408,7 @@ class NextEpisodeOverlayTest {
         // The press has landed mid-fade; the clock runs again only so the episode can start.
         compose.mainClock.autoAdvance = true
 
-        waitForEpisode(15)
+        waitForEpisode(16)
         compose.onNodeWithText("Are you still watching?").assertDoesNotExist()
     }
 
@@ -429,27 +429,27 @@ class NextEpisodeOverlayTest {
         runUnattended(2)
 
         press(Key.DirectionUp)
-        runUnattended(2)
+        runUnattended(3)
 
         compose.onNodeWithText("Are you still watching?").assertDoesNotExist()
-        assertThat(vm.current.value).isEqualTo(MediaKey.Episode(15))
+        assertThat(vm.current.value).isEqualTo(MediaKey.Episode(16))
     }
 
     @Test
     fun `Keep watching plays the Next Episode`() {
         showPlayer()
-        runUnattended(4)
+        runUnattended(5)
 
         press(Key.DirectionCenter)
 
-        waitForEpisode(15)
+        waitForEpisode(16)
         compose.onNodeWithText("Are you still watching?").assertDoesNotExist()
     }
 
     @Test
     fun `Stop leaves the player with the Next Episode not started`() {
         showPlayer()
-        runUnattended(4)
+        runUnattended(5)
 
         press(Key.DirectionRight)
         compose.onNodeWithText("Stop").assertIsFocused()
@@ -457,7 +457,7 @@ class NextEpisodeOverlayTest {
         compose.waitForIdle()
 
         assertThat(stopped).isTrue()
-        assertThat(vm.current.value).isEqualTo(MediaKey.Episode(14))
+        assertThat(vm.current.value).isEqualTo(MediaKey.Episode(15))
     }
 }
 
