@@ -157,7 +157,7 @@ class HomeSnapshotOnStartTest {
         home.whenDrawn { it.recentMovies.names() == listOf("Superbad") }
         // Into a player, long enough for Home's rows to stop, and for Home to keep what it finished.
         shown.cancel()
-        testGraph.advanceBy(15_000)
+        leaveHomeLongEnoughToStop()
         testGraph.hold()
 
         // The first Home drawn again, whatever it is: waiting for a particular one could miss it, as
@@ -174,7 +174,7 @@ class HomeSnapshotOnStartTest {
         val shown = testGraph.launch { home.state.collect {} }
         home.whenDrawn { it.loading.isEmpty() }
         shown.cancel()
-        testGraph.advanceBy(15_000)
+        leaveHomeLongEnoughToStop()
         // What Home last finished had all three, as before a player that has probably just changed them.
         runBlocking {
             db.channels().replaceCatalogue(1, listOf(bbcOne), syncStamp = 1)
@@ -319,8 +319,25 @@ class HomeSnapshotOnStartTest {
         streamUrl = "http://example.com/live/u/p/1.ts",
     )
 
+    /**
+     * Nothing collects Home long enough for its rows to stop, its finished rows kept first. In two
+     * steps: [TestGraph.advanceBy] waits for background work only before and after its jump, and in
+     * one jump the save, due at two seconds and run on a real thread, could be cancelled by the rows
+     * stopping at five before that thread had started it, leaving the Home saved before (flaky on CI).
+     */
+    private fun leaveHomeLongEnoughToStop() {
+        testGraph.advanceBy(PAST_SAVE_MILLIS)
+        testGraph.advanceBy(PAST_STOP_MILLIS)
+    }
+
     private companion object {
         const val FILM_MILLIS = 6_000_000L
+
+        // Past HomeViewModel's two-second pause before it keeps a settled Home, short of its rows' stop at five.
+        const val PAST_SAVE_MILLIS = 3_000L
+
+        // On past the rows' stop, fifteen seconds in all.
+        const val PAST_STOP_MILLIS = 12_000L
     }
 
     // Only in what was saved: the provider has since dropped it.

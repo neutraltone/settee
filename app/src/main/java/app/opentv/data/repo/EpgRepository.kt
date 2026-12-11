@@ -744,9 +744,8 @@ class EpgRepository(
 
     // ---- Matching --------------------------------------------------------------------------
 
-    /** Whether any of this channel's guide ids, or [newMatch], has programmes in [populated]. */
-    private fun ChannelMatchInput.hasWorkingGuide(populated: Set<String>, newMatch: String? = null) =
-        epgCandidates.any { it in populated } || (newMatch != null && newMatch in populated)
+    /** Whether any of this channel's guide ids, as stored, has programmes in [populated]. */
+    private fun ChannelMatchInput.hasWorkingGuide(populated: Set<String>) = epgCandidates.any { it in populated }
 
     /** What [runMatcher] returns, from the matches already stored: no names cleaned, nothing written. */
     private suspend fun countMatched(): Pair<Int, Int> = matching.withLock {
@@ -775,7 +774,9 @@ class EpgRepository(
         for (channel in channels) {
             val newMatch = index.match(channel.nameKey)
             if (newMatch != channel.matchedEpgId) changed += ChannelEpgMatch(channel.id, newMatch)
-            if (channel.hasWorkingGuide(populated, newMatch)) matched++
+            // As this run saves it, not as stored: an old match whose programmes haven't aged out yet
+            // would count a channel the guide no longer shows (#369).
+            if (channel.copy(matchedEpgId = newMatch).hasWorkingGuide(populated)) matched++
         }
         // All at once, unlike programmes: a match is cheap to work out again if this is interrupted,
         // and each separate transaction would make the lineup re-read every channel.
