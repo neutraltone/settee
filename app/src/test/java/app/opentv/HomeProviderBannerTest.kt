@@ -98,7 +98,7 @@ class HomeProviderBannerTest {
             viewModel<SourcesViewModel>().ui.collectAsState()
             KeptShell(
                 nav,
-                shell = {
+                shell = { entry ->
                     HomeScreen(
                         onResume = {},
                         onOpenSeries = {},
@@ -107,7 +107,7 @@ class HomeProviderBannerTest {
                         onOpenLive = {},
                         takeFocus = true,
                         onNothingToShow = {},
-                        onOpenProviders = { id -> nav.openProviders(memory, id) },
+                        onOpenProviders = { id -> nav.openProviders(entry, memory, id) },
                         viewModel = home,
                     )
                 },

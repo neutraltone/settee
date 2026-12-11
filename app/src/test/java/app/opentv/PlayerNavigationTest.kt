@@ -5,10 +5,14 @@
  */
 package app.opentv
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -18,6 +22,8 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.ui.Tab
 import app.opentv.ui.options.OptionsDestination
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import java.io.File
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -43,9 +49,19 @@ class PlayerNavigationTest {
         NavHost(nav, startDestination = Routes.MAIN) {
             composable(Routes.MAIN) { entry ->
                 val tab by entry.shellTab()
-                BasicText("Main: $tab")
+                Column {
+                    BasicText("Main: $tab")
+                    // As the real screens' cards are wired in MainActivity.
+                    BasicText("Cover", Modifier.clickable { nav.openFrom(entry, Routes.movieDetail(9)) })
+                    BasicText("Channel", Modifier.clickable { nav.openFrom(entry, Routes.player(5)) })
+                }
             }
-            composable(Routes.MOVIE_DETAIL) { entry -> BasicText("Movie ${entry.arguments?.getString("movieId")}") }
+            composable(Routes.MOVIE_DETAIL) { entry ->
+                Column {
+                    BasicText("Movie ${entry.arguments?.getString("movieId")}")
+                    BasicText("Play", Modifier.clickable { nav.openFrom(entry, playMovie()) })
+                }
+            }
             composable(Routes.SERIES_DETAIL) { entry -> BasicText("Series ${entry.arguments?.getString("seriesId")}") }
             composable(Routes.SEARCH) { BasicText("Search") }
             composable(Routes.PLAYER) { BasicText("Live player") }
@@ -328,5 +344,68 @@ class PlayerNavigationTest {
         }
 
         assertThat(second).isNull()
+    }
+
+    /**
+     * Two presses before the screen change has moved on: the clock is held, so the screen being left
+     * is still drawn and still takes the second press, as it does through the animation on a TV.
+     */
+    private fun pressTwiceQuickly(text: String) {
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText(text).performClick()
+        compose.onNodeWithText(text).performClick()
+        compose.mainClock.autoAdvance = true
+    }
+
+    /** The screen on top is [route], once: the one under it is something else. */
+    private fun onTopOnce(route: String) = compose.runOnIdle {
+        assertThat(nav.currentBackStackEntry?.destination?.route).isEqualTo(route)
+        assertThat(nav.previousBackStackEntry?.destination?.route).isNotEqualTo(route)
+    }
+
+    @Test
+    fun `pressing a cover twice quickly opens its page once, and one Back goes home`() {
+        setApp()
+
+        pressTwiceQuickly("Cover")
+
+        onTopOnce(Routes.MOVIE_DETAIL)
+        back()
+        showing("Main: HOME")
+    }
+
+    @Test
+    fun `pressing Play twice quickly opens one player, and one Back goes to the page`() {
+        setApp()
+        compose.onNodeWithText("Cover").performClick()
+
+        pressTwiceQuickly("Play")
+
+        onTopOnce(Routes.VOD_PLAYER)
+        back()
+        showing("Movie 9")
+    }
+
+    @Test
+    fun `pressing a channel twice quickly opens one live player`() {
+        setApp()
+
+        pressTwiceQuickly("Channel")
+
+        onTopOnce(Routes.PLAYER)
+        back()
+        showing("Main: HOME")
+    }
+
+    @Test
+    fun `every forward move from the app's screens goes through openFrom`() {
+        val wiring = listOf("MainActivity.kt", "SettingsRoutes.kt", "ProviderRoutes.kt")
+            .map { File("src/main/java/app/opentv/$it") }
+        val bare = Regex("""\b(nav|navController)\.navigate\(""")
+        wiring.forEach { file ->
+            val lines = file.readLines().withIndex().filter { bare.containsMatchIn(it.value) }
+            assertWithMessage("${file.name} lines ${lines.map { it.index + 1 }}").that(lines).isEmpty()
+        }
     }
 }

@@ -506,7 +506,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider()
+            nav.openAddProvider(nav.currentBackStackEntry!!)
         }
 
         savePlaylist()
@@ -524,7 +524,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider()
+            nav.openAddProvider(nav.currentBackStackEntry!!)
         }
         savePlaylist()
         saveFinishes(sources)
@@ -559,7 +559,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.selectShellTab(Tab.LIVE)
-            nav.openAddProvider()
+            nav.openAddProvider(nav.currentBackStackEntry!!)
         }
 
         savePlaylist()
@@ -577,7 +577,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider()
+            nav.openAddProvider(nav.currentBackStackEntry!!)
         }
 
         savePlaylist()
@@ -620,14 +620,14 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider()
+            nav.openAddProvider(nav.currentBackStackEntry!!)
         }
         savePlaylist()
         held(playlist)
 
         compose.runOnIdle {
             nav.popBackStack()
-            nav.openAddProvider()
+            nav.openAddProvider(nav.currentBackStackEntry!!)
         }
         playlist.release()
         saveFinishes(sources)
@@ -646,7 +646,7 @@ class ProviderRoutesTest {
         val screen = setRebuildableApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openAddProvider()
+            nav.openAddProvider(nav.currentBackStackEntry!!)
         }
         savePlaylist()
         held(playlist)
@@ -665,7 +665,7 @@ class ProviderRoutesTest {
         val channels = panel.hold("")
         val sources = testGraph.track(SourcesViewModel(app, graph))
         setApp(start = Routes.MAIN, sources = sources)
-        compose.runOnIdle { nav.openEditProvider(id) }
+        compose.runOnIdle { nav.openEditProvider(nav.currentBackStackEntry!!, id) }
 
         saveEdited()
         held(channels)
@@ -688,7 +688,7 @@ class ProviderRoutesTest {
         setApp(start = Routes.MAIN, sources = sources)
         compose.runOnIdle {
             nav.navigate(Routes.SETTINGS)
-            nav.openEditProvider(id)
+            nav.openEditProvider(nav.currentBackStackEntry!!, id)
         }
 
         saveEdited()
@@ -723,7 +723,7 @@ class ProviderRoutesTest {
         runBlocking { graph.database.sources().insert(PANEL_SOURCE) }
         setApp(start = Routes.MAIN, sources = testGraph.track(SourcesViewModel(app, graph)))
 
-        compose.runOnIdle { nav.openEditProvider(PANEL_SOURCE.id) }
+        compose.runOnIdle { nav.openEditProvider(nav.currentBackStackEntry!!, PANEL_SOURCE.id) }
 
         assertThat(route()).isEqualTo(Routes.EDIT_SOURCE)
         assertThat(compose.runOnIdle { nav.currentBackStackEntry?.arguments?.getString("sourceId") })
@@ -736,7 +736,7 @@ class ProviderRoutesTest {
     fun `Live TV's Add opens the same page`() {
         setApp(start = Routes.MAIN)
 
-        compose.runOnIdle { nav.openAddProvider() }
+        compose.runOnIdle { nav.openAddProvider(nav.currentBackStackEntry!!) }
 
         onThePage()
     }

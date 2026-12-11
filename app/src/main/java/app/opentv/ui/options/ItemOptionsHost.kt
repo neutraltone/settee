@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
@@ -105,11 +106,12 @@ val LocalRecordingStarted = staticCompositionLocalOf<() -> Unit> { {} }
 /**
  * Holds the app's one options panel. Cards anywhere below open it through [LocalOpenOptions]
  * rather than each screen threading a callback and a panel of its own down to every card.
- * [navigate] goes where an option that leaves the screen says.
+ * [navigateFrom] is asked as a panel opens for how to go where an option that leaves the screen says,
+ * so the app can tie the move to the screen the panel opened over and drop it once that has gone.
  */
 @Composable
 fun ItemOptionsHost(
-    navigate: (OptionsDestination) -> Unit = {},
+    navigateFrom: () -> (OptionsDestination) -> Unit = { {} },
     viewModel: ItemOptionsViewModel = viewModel(),
     content: @Composable () -> Unit,
 ) {
@@ -118,10 +120,19 @@ fun ItemOptionsHost(
     var scheduling by remember { mutableStateOf<Scheduling?>(null) }
     var showBackgroundPrompt by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val currentNavigateFrom by rememberUpdatedState(navigateFrom)
     val openOptions: (OptionsSubject, LeaveScreen) -> Unit = remember(viewModel, scope) {
         { subject, leave ->
+            // Asked at the press, while the screen the panel opens over is still the one on top.
+            val navigate = currentNavigateFrom()
             scope.launch {
-                open = OpenPanel(subject, viewModel.optionsFor(subject), viewModel.destinationsFor(subject), leave)
+                open = OpenPanel(
+                    subject,
+                    viewModel.optionsFor(subject),
+                    viewModel.destinationsFor(subject),
+                    leave,
+                    navigate,
+                )
             }
         }
     }
@@ -141,7 +152,7 @@ fun ItemOptionsHost(
             ItemOption.ScheduleLater -> scope.launch {
                 // The panel stays up, moving on to its next list.
                 val later = viewModel.channels.laterProgrammes(subject.channel).map(ItemOption::LaterProgramme)
-                open = OpenPanel(subject, later, destinations = emptyMap(), leave = LeaveDirectly)
+                open = OpenPanel(subject, later, destinations = emptyMap(), leave = LeaveDirectly, navigate = {})
             }
             is ItemOption.LaterProgramme -> {
                 open = null
@@ -200,7 +211,7 @@ fun ItemOptionsHost(
                         // to the card first, where a quick Select would navigate as well.
                         when (val destination = panel.destinations[option]) {
                             null -> viewModel.choose(subject, option)
-                            else -> panel.leave { navigate(destination) }
+                            else -> panel.leave { panel.navigate(destination) }
                         }
                     }
                 },
@@ -251,6 +262,7 @@ private class OpenPanel(
     val options: List<ItemOption>,
     val destinations: Map<ItemOption, OptionsDestination>,
     val leave: LeaveScreen,
+    val navigate: (OptionsDestination) -> Unit,
 )
 
 /** Where an option that leaves the screen goes; the app's navigation turns it into a route. */

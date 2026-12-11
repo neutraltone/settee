@@ -5,6 +5,7 @@
  */
 package app.opentv
 
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -18,7 +19,7 @@ import app.opentv.ui.settings.SettingsSection
 import app.opentv.ui.settings.providerRow
 
 /** Settings › Providers, with the Highlight on [sourceId]'s row, as Home's banner opens it. */
-fun NavController.openProviders(memory: SettingsMemory, sourceId: Long) {
+fun NavController.openProviders(from: NavBackStackEntry, memory: SettingsMemory, sourceId: Long) = ifStillOn(from) {
     memory.section = SettingsSection.Providers
     memory.openedRow = providerRow(sourceId)
     navigate(Routes.SETTINGS)
@@ -30,17 +31,17 @@ fun NavController.openProviders(memory: SettingsMemory, sourceId: Long) {
  * real screens and check where each row leads. The channel manager's route is the app's own.
  */
 fun NavGraphBuilder.settingsRoutes(nav: NavController, memory: SettingsMemory) {
-    composable(Routes.SETTINGS) {
+    composable(Routes.SETTINGS) { entry ->
         SettingsScreen(
             memory = memory,
             onBack = { nav.popBackStack() },
-            onAddProvider = { nav.openAddProvider() },
-            onEditProvider = { id -> nav.openEditProvider(id) },
-            onOpenChannels = { nav.navigate(Routes.CHANNELS) },
-            onOpenLockedCategories = { nav.navigate(Routes.LOCKED_CATEGORIES) },
-            onOpenLicences = { nav.navigate(Routes.LICENCES) },
-            onOpenHomeRows = { nav.navigate(Routes.HOME_ROWS) },
-            onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
+            onAddProvider = { nav.openAddProvider(entry) },
+            onEditProvider = { id -> nav.openEditProvider(entry, id) },
+            onOpenChannels = { nav.openFrom(entry, Routes.CHANNELS) },
+            onOpenLockedCategories = { nav.openFrom(entry, Routes.LOCKED_CATEGORIES) },
+            onOpenLicences = { nav.openFrom(entry, Routes.LICENCES) },
+            onOpenHomeRows = { nav.openFrom(entry, Routes.HOME_ROWS) },
+            onOpenDiagnostics = { nav.openFrom(entry, Routes.DIAGNOSTICS) },
         )
     }
 

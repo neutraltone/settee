@@ -111,7 +111,7 @@ class ItemOptionsHostTest {
 
     private fun openOptionsOn(card: ResumeItem) {
         compose.setTvContent {
-            ItemOptionsHost(navigate = { events += it }) {
+            ItemOptionsHost(navigateFrom = { { events += it } }) {
                 ContinueWatching(
                     listOf(card),
                     onResume = { events += "resume" },

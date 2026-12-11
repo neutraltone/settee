@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -457,7 +458,12 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
     // Every cover's badge, from its title's Versions (#181).
     val coverBadges = rememberCoverBadges(ServiceLocator.get(bootContext).titleIndex)
     CompositionLocalProvider(LocalCoverBadges provides coverBadges) {
-        ItemOptionsHost(navigate = { destination -> navController.navigate(Routes.of(destination)) }) {
+        ItemOptionsHost(
+            navigateFrom = {
+                val from = navController.currentBackStackEntry
+                { destination -> from?.let { navController.openFrom(it, Routes.of(destination)) } }
+            },
+        ) {
             Box(Modifier.fillMaxSize()) {
                 KeptShell(
                     navController,
@@ -468,23 +474,27 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                             providers = providersCarry(sourcesUi.sources),
                             isSyncing = sourcesUi.syncing,
                             loadFailure = sourcesUi.loadFailure,
-                            onPlayChannel = { channel -> navController.navigate(Routes.player(channel.id)) },
-                            onOpenMovie = { movie -> navController.openMovieDetails(movie, vodViewModel.handover) },
-                            onOpenSeries = { series -> navController.openSeriesDetails(series, vodViewModel.handover) },
-                            onResume = { key -> navController.navigate(Routes.vodPlayer(key)) },
-                            onAddSource = { navController.openAddProvider() },
-                            onEditProvider = { navController.openEditProvider(it) },
+                            onPlayChannel = { channel -> navController.openFrom(entry, Routes.player(channel.id)) },
+                            onOpenMovie = { movie ->
+                                navController.openMovieDetails(entry, movie, vodViewModel.handover)
+                            },
+                            onOpenSeries = { series ->
+                                navController.openSeriesDetails(entry, series, vodViewModel.handover)
+                            },
+                            onResume = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
+                            onAddSource = { navController.openAddProvider(entry) },
+                            onEditProvider = { navController.openEditProvider(entry, it) },
                             onRefresh = sourcesViewModel::refreshAll,
-                            onOpenSearch = { navController.navigate(Routes.SEARCH) },
-                            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                            onOpenProviders = { id -> navController.openProviders(settingsMemory, id) },
-                            onOpenProfiles = { navController.navigate(Routes.PROFILES) },
+                            onOpenSearch = { navController.openFrom(entry, Routes.SEARCH) },
+                            onOpenSettings = { navController.openFrom(entry, Routes.SETTINGS) },
+                            onOpenProviders = { id -> navController.openProviders(entry, settingsMemory, id) },
+                            onOpenProfiles = { navController.openFrom(entry, Routes.PROFILES) },
                             // The player works out where the recording is stored, and follows one still capturing.
                             onPlayRecording = { rec ->
-                                navController.navigate(Routes.vodPlayer(MediaKey.Recording(rec.id)))
+                                navController.openFrom(entry, Routes.vodPlayer(MediaKey.Recording(rec.id)))
                             },
                             // Catch-up is a seekable archive stream — plays through the VOD player.
-                            onPlayCatchup = { key -> navController.navigate(Routes.vodPlayer(key)) },
+                            onPlayCatchup = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
                             activeProfileName = activeProfileName,
                             tab = tab,
                             onSelectTab = { navController.selectShellTab(it) },
@@ -503,14 +513,14 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                             )
                         }
 
-                        composable(Routes.SEARCH) {
+                        composable(Routes.SEARCH) { entry ->
                             SearchScreen(
-                                onPlayChannel = { channel -> navController.navigate(Routes.player(channel.id)) },
+                                onPlayChannel = { channel -> navController.openFrom(entry, Routes.player(channel.id)) },
                                 onPlayMovie = { movie ->
-                                    navController.navigate(Routes.vodPlayer(MediaKey.Movie(movie.id)))
+                                    navController.openFrom(entry, Routes.vodPlayer(MediaKey.Movie(movie.id)))
                                 },
                                 onOpenSeries = { series ->
-                                    navController.openSeriesDetails(series, vodViewModel.handover)
+                                    navController.openSeriesDetails(entry, series, vodViewModel.handover)
                                 },
                                 onBack = { navController.popBackStack() },
                                 vodViewModel = vodViewModel,
@@ -538,9 +548,9 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                                 viewModel = vodViewModel,
                                 // Owned by this entry, so the page is kept while a player covers it (#758).
                                 pageViewModel = seriesPageViewModel(seriesId, vodViewModel),
-                                onPlayEpisode = { key -> navController.navigate(Routes.vodPlayer(key)) },
-                                onOpenPerson = { name -> navController.navigate(Routes.person(name)) },
-                                onOpenSeries = { id -> navController.navigate(Routes.seriesDetail(id)) },
+                                onPlayEpisode = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
+                                onOpenPerson = { name -> navController.openFrom(entry, Routes.person(name)) },
+                                onOpenSeries = { id -> navController.openFrom(entry, Routes.seriesDetail(id)) },
                                 onBack = { navController.popBackStack() },
                             )
                         }
@@ -553,16 +563,19 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                                 // Owned by this entry, so the page is kept while a player covers it (#758).
                                 pageViewModel = moviePageViewModel(movieId, vodViewModel),
                                 onPlay = { movie ->
-                                    navController.navigate(Routes.vodPlayer(MediaKey.Movie(movie.id)))
+                                    navController.openFrom(entry, Routes.vodPlayer(MediaKey.Movie(movie.id)))
                                 },
                                 onPlayFromStart = { movie ->
-                                    navController.navigate(
+                                    navController.openFrom(
+                                        entry,
                                         Routes.vodPlayer(MediaKey.Movie(movie.id), fromStart = true),
                                     )
                                 },
-                                onPlayAddonStream = { key -> navController.navigate(Routes.vodPlayer(key)) },
-                                onOpenMovie = { movie -> navController.openMovieDetails(movie, vodViewModel.handover) },
-                                onOpenPerson = { name -> navController.navigate(Routes.person(name)) },
+                                onPlayAddonStream = { key -> navController.openFrom(entry, Routes.vodPlayer(key)) },
+                                onOpenMovie = { movie ->
+                                    navController.openMovieDetails(entry, movie, vodViewModel.handover)
+                                },
+                                onOpenPerson = { name -> navController.openFrom(entry, Routes.person(name)) },
                                 onBack = { navController.popBackStack() },
                             )
                         }
@@ -573,9 +586,11 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
                             PersonScreen(
                                 name = name,
                                 viewModel = vodViewModel,
-                                onOpenMovie = { movie -> navController.openMovieDetails(movie, vodViewModel.handover) },
+                                onOpenMovie = { movie ->
+                                    navController.openMovieDetails(entry, movie, vodViewModel.handover)
+                                },
                                 onOpenSeries = { series ->
-                                    navController.openSeriesDetails(series, vodViewModel.handover)
+                                    navController.openSeriesDetails(entry, series, vodViewModel.handover)
                                 },
                             )
                         }
@@ -640,16 +655,19 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
 /**
  * Opens Movie Details for [movie], handing the row over so they draw its Hero on the first frame (#766).
  */
-private fun NavController.openMovieDetails(movie: Movie, handover: TitleHandover) {
-    handover.put(movie)
-    navigate(Routes.movieDetail(movie.id))
-}
+private fun NavController.openMovieDetails(from: NavBackStackEntry, movie: Movie, handover: TitleHandover) =
+    // Handed over only when the page opens: an ignored second press would leave a row behind.
+    ifStillOn(from) {
+        handover.put(movie)
+        navigate(Routes.movieDetail(movie.id))
+    }
 
 /** Opens Series Details for [series], handing the row over as [openMovieDetails] does. */
-private fun NavController.openSeriesDetails(series: Series, handover: TitleHandover) {
-    handover.put(series)
-    navigate(Routes.seriesDetail(series.id))
-}
+private fun NavController.openSeriesDetails(from: NavBackStackEntry, series: Series, handover: TitleHandover) =
+    ifStillOn(from) {
+        handover.put(series)
+        navigate(Routes.seriesDetail(series.id))
+    }
 
 /**
  * Detects a ten-foot device.
