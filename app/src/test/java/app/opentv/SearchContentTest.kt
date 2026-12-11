@@ -104,7 +104,7 @@ class SearchContentTest {
             // As a NavHost keeps a destination's saved state while another covers it.
             val saved = rememberSaveableStateHolder()
             CompositionLocalProvider(
-                LocalOpenOptions provides { subject, leave ->
+                LocalOpenOptions provides { subject, leave, _ ->
                     optionsOpenedOn += subject
                     leaveThroughOptions = leave
                 },

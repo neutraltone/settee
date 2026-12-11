@@ -154,7 +154,9 @@ catalogue refresh, playback or Xtream parsing. The big picture:
   screen but a player and Back finds it as it was. The selected tab lives on the
   main screen's back stack entry (`BackNavigation.kt`), not in `remember`, so it survives a player
   over it, and Android restoring the app comes back on the tab it was on. Where Back goes
-  from the players is decided there too.
+  from the players is decided there too. Every forward move goes through `FromScreen`
+  (`navController.from(entry).open(route)`), so a second OK during the screen change doesn't open a
+  page or player twice; never call `navigate` from a screen's callback (`docs/ARCHITECTURE.md`).
 - **Settings** are in `core/AppSettings.kt` (exposed as `StateFlow`s, e.g. `activeProfileId`).
 - **Look:** `ui/design` is Settee's design system (ADR 0006, values from `docs/LOOK.md`): tokens
   (`SetteeColors`, `SetteeType`, `SetteeShapes`, `SetteeSpace`, `SetteeMotion`), `SetteeTheme`, `HighlightSurface`, `Text`,

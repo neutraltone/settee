@@ -60,8 +60,8 @@ import app.opentv.ui.design.rememberShelfMemory
 import app.opentv.ui.design.shelfCard
 import app.opentv.ui.options.LeaveScreen
 import app.opentv.ui.options.LocalConfirmLive
-import app.opentv.ui.options.LocalOpenOptions
 import app.opentv.ui.options.OptionsSubject
+import app.opentv.ui.options.currentOpenOptions
 import app.opentv.ui.options.openOptionsOn
 import app.opentv.ui.options.rememberRowHighlight
 import app.opentv.ui.vod.CardFocus
@@ -577,7 +577,7 @@ internal fun ScreenFrameScope.ContinueWatchingShelf(
     onHighlight: (index: Int, card: ResumeItem) -> Unit = { _, _ -> },
 ) {
     val memory = rememberShelfMemory(remember(cards) { cards.map { it.titleKey } })
-    val openOptions = LocalOpenOptions.current
+    val openOptions = currentOpenOptions()
     val rowState = rememberRowState(focus)
     // A card removed while highlighted (Remove from Continue Watching, Mark watched) hands the
     // Highlight to the one taking its place, not the row's first.

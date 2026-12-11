@@ -18,11 +18,14 @@ import app.opentv.ui.settings.SettingsSection
 import app.opentv.ui.settings.providerRow
 
 /** Settings › Providers, with the Highlight on [sourceId]'s row, as Home's banner opens it. */
-fun NavController.openProviders(memory: SettingsMemory, sourceId: Long) {
-    memory.section = SettingsSection.Providers
-    memory.openedRow = providerRow(sourceId)
-    navigate(Routes.SETTINGS)
-}
+fun FromScreen.openProviders(memory: SettingsMemory, sourceId: Long) = open(
+    Routes.SETTINGS,
+    // Only when Settings opens, or an ignored second press would leave it remembered for later.
+    before = {
+        memory.section = SettingsSection.Providers
+        memory.openedRow = providerRow(sourceId)
+    },
+)
 
 /**
  * Settings, one route for every section, and the screens its rows open that aren't anyone else's.
@@ -30,17 +33,18 @@ fun NavController.openProviders(memory: SettingsMemory, sourceId: Long) {
  * real screens and check where each row leads. The channel manager's route is the app's own.
  */
 fun NavGraphBuilder.settingsRoutes(nav: NavController, memory: SettingsMemory) {
-    composable(Routes.SETTINGS) {
+    composable(Routes.SETTINGS) { entry ->
+        val go = nav.from(entry)
         SettingsScreen(
             memory = memory,
             onBack = { nav.popBackStack() },
-            onAddProvider = { nav.openAddProvider() },
-            onEditProvider = { id -> nav.openEditProvider(id) },
-            onOpenChannels = { nav.navigate(Routes.CHANNELS) },
-            onOpenLockedCategories = { nav.navigate(Routes.LOCKED_CATEGORIES) },
-            onOpenLicences = { nav.navigate(Routes.LICENCES) },
-            onOpenHomeRows = { nav.navigate(Routes.HOME_ROWS) },
-            onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
+            onAddProvider = { go.openAddProvider() },
+            onEditProvider = { id -> go.openEditProvider(id) },
+            onOpenChannels = { go.open(Routes.CHANNELS) },
+            onOpenLockedCategories = { go.open(Routes.LOCKED_CATEGORIES) },
+            onOpenLicences = { go.open(Routes.LICENCES) },
+            onOpenHomeRows = { go.open(Routes.HOME_ROWS) },
+            onOpenDiagnostics = { go.open(Routes.DIAGNOSTICS) },
         )
     }
 

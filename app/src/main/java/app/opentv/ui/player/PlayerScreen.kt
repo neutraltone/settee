@@ -97,10 +97,10 @@ import app.opentv.ui.formatPlaybackTime
 import app.opentv.ui.options.ItemOption
 import app.opentv.ui.options.LeaveDirectly
 import app.opentv.ui.options.LocalConfirmLive
-import app.opentv.ui.options.LocalOpenOptions
 import app.opentv.ui.options.LocalRecordingStarted
 import app.opentv.ui.options.OptionsFor
 import app.opentv.ui.options.OptionsSubject
+import app.opentv.ui.options.currentOpenOptions
 import app.opentv.ui.rememberErrorReport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -279,7 +279,7 @@ fun PlayerScreen(channelId: Long?, onBack: () -> Unit) {
     }
 
     val subtitlePicks = rememberProfileSubtitles(controller, graph.profileSettings, scope)
-    val openOptions = LocalOpenOptions.current
+    val openOptions = currentOpenOptions()
 
     LivePlayerContent(
         controller = controller,
