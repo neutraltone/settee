@@ -148,7 +148,10 @@ fun MoviesScreen(
             CoverGrid(
                 covers,
                 empty = stringResource(R.string.vod_empty_category_movies),
-                onHighlight = onHighlight,
+                onHighlight = { id ->
+                    viewModel.movieCoverHighlighted(id)
+                    onHighlight(id)
+                },
                 onOpen = { id -> scope.launch { viewModel.movie(id)?.let(onOpenMovie) } },
                 onOptions = openOptions?.let { open ->
                     { id ->
@@ -237,7 +240,10 @@ fun SeriesScreen(
             CoverGrid(
                 covers,
                 empty = stringResource(R.string.vod_empty_category_shows),
-                onHighlight = onHighlight,
+                onHighlight = { id ->
+                    viewModel.seriesCoverHighlighted(id)
+                    onHighlight(id)
+                },
                 onOpen = { id -> scope.launch { viewModel.series(id)?.let(onOpenSeries) } },
                 onOptions = openOptions?.let { open ->
                     { id ->

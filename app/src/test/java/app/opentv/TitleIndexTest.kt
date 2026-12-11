@@ -11,12 +11,14 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.Category
+import app.opentv.data.model.CoverRow
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.StreamKind
 import app.opentv.data.repo.TitleIndex
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.regroupGapMillis
+import app.opentv.data.repo.titleCovers
 import app.opentv.player.DecoderSize
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -166,6 +168,17 @@ class TitleIndexTest {
     }
 
     @Test
+    fun `once grouped, the Version the viewer is on stays the cover for its title`(): Unit = runBlocking {
+        val names = listOf("NF - Superbad (2007)", "EN - Superbad (2007)")
+        db.movies().upsertAll(listOf(movie(1, names[0], "nf"), movie(2, names[1], "en")))
+        val rows = names.mapIndexed { i, name -> CoverRow(i + 1L, name, null, null) }
+        val titles = index.movies.filterNotNull().first()
+
+        assertThat(titleCovers(rows, titles, stick).map { it.id }).containsExactly(1L)
+        assertThat(titleCovers(rows, titles, stick, keep = 2).map { it.id }).containsExactly(2L)
+    }
+
+    @Test
     fun `a cover's badge counts every Version and what its category says`(): Unit = runBlocking {
         db.categories().upsertAll(listOf(Category("cam", 1, "CAM MOVIES", StreamKind.MOVIE)))
         db.movies().upsertAll(listOf(movie(1, "4K-EN - New Film (2026)", "4k"), movie(2, "New Film (2026)", "cam")))
@@ -240,6 +253,20 @@ class TitleIndexTest {
         val shown = withTimeoutOrNull(60_000) { stalled.distinctTitles(flowOf(films)).first() }
 
         assertThat(shown).isEqualTo(films)
+    }
+
+    @Test
+    fun `a category's grid doesn't wait for ever on titles that haven't been grouped`() = runTest {
+        // A scope that never runs: the grouping never starts.
+        val stalled = TitleIndex(db, stick, scope = CoroutineScope(StandardTestDispatcher()))
+
+        val films = withTimeoutOrNull(60_000) { stalled.groupedMovies.first() }
+        val shows = withTimeoutOrNull(60_000) { stalled.groupedSeries.first() }
+
+        // Every row its own title, until the grouping comes.
+        assertThat(films?.of(1)).isNull()
+        assertThat(films).isNotNull()
+        assertThat(shows).isNotNull()
     }
 
     @Test

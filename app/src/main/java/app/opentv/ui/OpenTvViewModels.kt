@@ -1750,10 +1750,28 @@ class VodViewModel @JvmOverloads constructor(
     }
 
     /**
+     * The cover last highlighted in a category's grid, which stays the one standing for its title when
+     * the titles are grouped again ([titleCovers]). Read, not combined: moving the Highlight mustn't
+     * parse every name in the category again.
+     */
+    @Volatile private var highlightedMovieCover: Long? = null
+
+    @Volatile private var highlightedSeriesCover: Long? = null
+
+    fun movieCoverHighlighted(id: Long) {
+        highlightedMovieCover = id
+    }
+
+    fun seriesCoverHighlighted(id: Long) {
+        highlightedSeriesCover = id
+    }
+
+    /**
      * The picked category's grid as covers, one per film however many of its Versions are there
-     * ([titleCovers]), or null while it loads. Off the main thread: it parses every name, again each
-     * time a refresh touches the movies table, and done while composing it froze a Fire TV Stick long
-     * enough for Android to close the app (#180).
+     * ([titleCovers]), or null while it loads. It waits for the titles' first grouping only as long as
+     * Home's rows do, then shows every Version until the grouping comes (#767). Off the main thread:
+     * it parses every name, again each time a refresh touches the movies table, and done while
+     * composing it froze a Fire TV Stick long enough for Android to close the app (#180).
      *
      * No category means For you, which doesn't read this: observing every row for nothing would
      * hold the whole catalogue in memory (#180).
@@ -1761,8 +1779,8 @@ class VodViewModel @JvmOverloads constructor(
     val movieGrid: StateFlow<List<TitleCover>?> =
         grid(movieCategory, StreamKind.MOVIE) { category ->
             graph.catalogRepository.observeMovieCovers(category.sourceId, category.id)
-                .combine(graph.titleIndex.movies.filterNotNull()) { rows, titles ->
-                    titleCovers(rows, titles, graph.decoders)
+                .combine(graph.titleIndex.groupedMovies) { rows, titles ->
+                    titleCovers(rows, titles, graph.decoders, keep = highlightedMovieCover)
                 }
         }
 
@@ -1770,8 +1788,8 @@ class VodViewModel @JvmOverloads constructor(
     val seriesGrid: StateFlow<List<TitleCover>?> =
         grid(seriesCategory, StreamKind.SERIES) { category ->
             graph.catalogRepository.observeSeriesCovers(category.sourceId, category.id)
-                .combine(graph.titleIndex.series.filterNotNull()) { rows, titles ->
-                    titleCovers(rows, titles, graph.decoders)
+                .combine(graph.titleIndex.groupedSeries) { rows, titles ->
+                    titleCovers(rows, titles, graph.decoders, keep = highlightedSeriesCover)
                 }
         }
 
