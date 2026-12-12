@@ -156,11 +156,11 @@ private fun NextEpisodeCardView(
             Text(stringResource(R.string.player_next_episode_label), SetteeType.Body, color = SetteeColors.Accent)
             Spacer(Modifier.height(4.dp))
             Text(
-                stringResource(R.string.player_next_episode_number, card.season, card.episode),
+                stringResource(R.string.common_season_episode, card.season, card.episode),
                 SetteeType.Body,
                 color = SetteeColors.QuietText,
             )
-            Text(card.title, SetteeType.RowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(card.title.ifBlank { stringResource(R.string.episode_untitled) }, SetteeType.RowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
             Text(
                 if (showing.counting) {

@@ -44,6 +44,7 @@ class PlaybackSourcesTest {
         XtreamApi(test.panel.http),
         StalkerApi(test.panel.http),
         test.lineup,
+        context,
         clock = { NOW },
         torrentsOn = { torrentsOn },
     )
@@ -219,8 +220,50 @@ class PlaybackSourcesTest {
                 url = "https://example.com/1-2.mkv",
                 userAgent = "Panel/1",
                 source = ReportedSource.XTREAM,
-                title = "S1E2 · Episode 2",
+                title = "S1 E2 · Episode 2",
                 isLive = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `an episode the provider gave no title plays as just Episode, after its season and number`() = testing {
+        db.sources().insert(PANEL_SOURCE)
+        db.episodes().upsertAll(listOf(testEpisode(1, 2).copy(title = "")))
+
+        val playable = sources.forWatching(MediaKey.Episode(12)) as Playable.Ready
+
+        assertThat(playable.title).isEqualTo("S1 E2 · Episode")
+    }
+
+    @Test
+    fun `an episode the panel lists without a title plays as Episode in the app's words`() = testing {
+        db.sources().insert(PANEL_SOURCE)
+        test.panel.replies["get_series_info"] = """{"info": {}, "episodes": {"1": [{"id": "1-1", "episode_num": 1}]}}"""
+        test.catalog.ensureEpisodes(PANEL_SOURCE, "7")
+        val episode = db.episodes().forSeries(PANEL_SOURCE.id, "7").single()
+
+        val playable = sources.forWatching(MediaKey.Episode(episode.id)) as Playable.Ready
+
+        assertThat(playable.title).isEqualTo("S1 E1 · Episode")
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `in German, an episode's title line is worded by the German resources`() = testing {
+        db.sources().insert(PANEL_SOURCE)
+        db.episodes().upsertAll(listOf(testEpisode(1, 2), testEpisode(1, 3).copy(title = "")))
+
+        val titled = sources.forWatching(MediaKey.Episode(12)) as Playable.Ready
+        val untitled = sources.forWatching(MediaKey.Episode(13)) as Playable.Ready
+
+        val code = context.getString(R.string.common_season_episode, 1, 2)
+        assertThat(titled.title).isEqualTo(context.getString(R.string.player_title_episode, code, "Episode 2"))
+        assertThat(untitled.title).isEqualTo(
+            context.getString(
+                R.string.player_title_episode,
+                context.getString(R.string.common_season_episode, 1, 3),
+                context.getString(R.string.episode_untitled),
             ),
         )
     }
@@ -244,7 +287,7 @@ class PlaybackSourcesTest {
                     key,
                     "https://example.org/addon/s1e2.mp4",
                     "OpenTV/0.1 (Android)",
-                    "S1E2 · Episode 2",
+                    "S1 E2 · Episode 2",
                     isLive = false,
                     source = ReportedSource.STREMIO,
                     requestHeaders = mapOf("Referer" to "https://example.org/"),
@@ -307,6 +350,18 @@ class PlaybackSourcesTest {
                 isLive = false,
             ),
         )
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `in German, catch-up's title line is worded by the German resources`() = testing {
+        db.sources().insert(PANEL_SOURCE)
+        val id = channel(streamUrl = "http://example.com/live/u/p/9.m3u8")
+        db.programmes().insertOrReplace(listOf(news()))
+
+        val playable = inUtc { sources.forWatching(MediaKey.Catchup(id, NEWS_START)) } as Playable.Ready
+
+        assertThat(playable.title).isEqualTo(context.getString(R.string.player_title_catchup, "BBC One", "News"))
     }
 
     @Test

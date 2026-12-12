@@ -22,6 +22,14 @@
     <string name="common_try_again">Try again</string>
     <string name="common_not_now">Not now</string>
     <string name="common_percent">%1$d%%</string>
+    <!-- Text the app puts together (#811): each language owns the order and the separators. -->
+    <string name="common_season_episode">S%1$d E%2$d</string>
+    <!-- What an episode the provider gave no title is called. -->
+    <string name="episode_untitled">Episode</string>
+    <!-- The player's title line: the season and episode (common_season_episode), then the episode's title. -->
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <!-- The player's title line for catch-up: the channel, then the programme. -->
+    <string name="player_title_catchup">%1$s · %2$s</string>
 
     <!-- ============================ Navigation rail ============================ -->
     <string name="nav_home">Home</string>
@@ -318,7 +326,6 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
     <string name="player_next_episode_label">Up Next</string>
-    <string name="player_next_episode_number">S%1$d E%2$d</string>
     <string name="player_next_episode_in">Next episode in %1$d</string>
     <string name="player_next_episode_press_ok">Press OK to play</string>
     <string name="player_watch_credits">Watch credits</string>
@@ -615,7 +622,6 @@
     <string name="home_live_now">Now: %1$s</string>
     <string name="home_live_next">Next: %1$s</string>
     <!-- A show's season and episode on a cover's status line, e.g. "S4 E3". -->
-    <string name="home_cover_episode">S%1$d E%2$d</string>
     <string name="home_live_gone">No longer in your channel list</string>
     <string name="home_empty_hint">What you watch and favourite will show up here.</string>
     <string name="home_rows_title">Home rows</string>
@@ -656,8 +662,9 @@
     <string name="vod_language_play_unnamed">Play it anyway</string>
     <string name="vod_language_keep">Not now</string>
     <!-- The series page's main button: season and episode numbers. -->
-    <string name="vod_resume_episode">Resume S%1$d E%2$d</string>
-    <string name="vod_play_episode">Play S%1$d E%2$d</string>
+    <!-- %1$s is the season and episode, as common_season_episode words them. -->
+    <string name="vod_resume_episode">Resume %1$s</string>
+    <string name="vod_play_episode">Play %1$s</string>
     <string name="vod_addon_sources">Add-on sources</string>
     <string name="vod_addon_pick_title">Choose a stream</string>
     <string name="vod_addon_loading">Finding streams from your add-ons…</string>

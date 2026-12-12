@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -39,6 +40,7 @@ import app.opentv.data.model.Episode
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.WatchStatus
 import app.opentv.data.repo.playerTitle
+import app.opentv.data.repo.shownTitle
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.Icon
@@ -70,7 +72,7 @@ internal fun EpisodeRow(
         onClick = { onPlay(MediaKey.Episode(ep.id)) },
         style = HighlightStyle.Row,
         modifier = modifier.fillMaxWidth(),
-        onOptions = openOptionsOn(OptionsSubject.OfEpisode(ep, ep.playerTitle, onAddonSources)),
+        onOptions = openOptionsOn(OptionsSubject.OfEpisode(ep, ep.playerTitle(LocalContext.current), onAddonSources)),
     ) { highlighted -> EpisodeRowBody(ep, status, seriesArt, highlighted) }
 }
 
@@ -115,9 +117,9 @@ private fun EpisodeRowBody(ep: Episode, status: WatchStatus, seriesArt: List<Str
     ) {
         EpisodeThumbnail(ep, status, seriesArt)
         Column(Modifier.weight(1f)) {
-            Text(ep.title, style = SetteeType.RowTitle, color = main, maxLines = 1)
+            Text(ep.shownTitle(LocalContext.current), style = SetteeType.RowTitle, color = main, maxLines = 1)
             Text(
-                stringResource(R.string.home_cover_episode, ep.season, ep.episodeNumber),
+                stringResource(R.string.common_season_episode, ep.season, ep.episodeNumber),
                 style = SetteeType.Body,
                 color = quiet,
                 maxLines = 1,
