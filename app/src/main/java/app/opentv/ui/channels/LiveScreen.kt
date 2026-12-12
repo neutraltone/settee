@@ -80,6 +80,7 @@ import app.opentv.ui.design.SidebarEntry
 import app.opentv.ui.design.TextField
 import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.focusDirection
+import app.opentv.ui.design.towardsEnd
 import app.opentv.ui.options.LocalConfirmLive
 import app.opentv.ui.rememberErrorReport
 import app.opentv.ui.rememberOpeningPlace
@@ -384,7 +385,8 @@ private fun LiveBrowse(
                 .testTag("live-content")
                 .graphicsLayer {
                     val travel = CategoriesSidebarWidth.toPx()
-                    translationX = slide.progress.value * travel - if (slide.contentLaidOutOpen) travel else 0f
+                    val moved = slide.progress.value * travel - if (slide.contentLaidOutOpen) travel else 0f
+                    translationX = moved * layoutDirection.towardsEnd
                 }
                 .focusRequester(guide)
                 // Touch can put the Highlight back in the guide without passing Right or Left.
@@ -410,7 +412,10 @@ private fun LiveBrowse(
                 onLeave = { slide.open = false },
                 Modifier
                     .zIndex(1f)
-                    .graphicsLayer { translationX = (slide.progress.value - 1f) * CategoriesSidebarWidth.toPx() }
+                    .graphicsLayer {
+                        val hidden = (1f - slide.progress.value) * CategoriesSidebarWidth.toPx()
+                        translationX = -hidden * layoutDirection.towardsEnd
+                    }
                     .focusRequester(sidebar),
             )
         }
