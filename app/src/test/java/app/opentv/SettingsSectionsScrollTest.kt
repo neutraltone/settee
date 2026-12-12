@@ -176,7 +176,12 @@ class SettingsSectionsScrollTest {
             environment = "test",
         )
         compose.setTvContent {
-            SettingsScreen(memory = SettingsMemory(), onBack = {}, openSubtitles = openSubtitles, crashReports = crashReports)
+            SettingsScreen(
+                memory = SettingsMemory(),
+                onBack = {},
+                openSubtitles = openSubtitles,
+                crashReports = crashReports,
+            )
         }
     }
 
