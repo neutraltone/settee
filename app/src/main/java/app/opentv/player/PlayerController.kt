@@ -566,7 +566,8 @@ class PlayerController(
             onPlayer = playable
             states.publish(State.Buffering(playable.title))
 
-            val mediaItem = playable.mediaItem()
+            // No live offset of our own: the stream's is longer, and rides over a provider's pauses (ARCHITECTURE.md).
+            val mediaItem = MediaItem.fromUri(playable.url)
 
             with(player) {
                 // stop() rather than release(): keeps the codec and the surface alive.
@@ -802,25 +803,9 @@ private fun Player.seekBy(deltaMillis: Long) {
     seekTo((currentPosition + deltaMillis).coerceIn(0L, end))
 }
 
-private fun Playable.Ready.mediaItem(): MediaItem = MediaItem.Builder()
-    .setUri(url)
-    .apply {
-        // Only meaningful for live streams; setting it on VOD skews seeking.
-        if (isLive) {
-            setLiveConfiguration(
-                MediaItem.LiveConfiguration.Builder()
-                    .setTargetOffsetMs(LIVE_TARGET_OFFSET_MILLIS)
-                    .build(),
-            )
-        }
-    }
-    .build()
-
 /** Every header the stream is fetched with: what an add-on asks for, and the User-Agent. */
 private val Playable.Ready.headersSent: Map<String, String> get() = requestHeaders + ("User-Agent" to userAgent)
 
 /** Whether [Playable.Ready.url] is fetched over the web, rather than from a file or a NAS. */
 private val Playable.Ready.isWebAddress: Boolean
     get() = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
-
-private const val LIVE_TARGET_OFFSET_MILLIS = 10_000L
