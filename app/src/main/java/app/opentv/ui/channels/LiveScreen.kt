@@ -456,8 +456,7 @@ private fun LiveSidebar(
                 val moved = when (event.key.alongLine(layoutDirection)) {
                     // With no cell to go back to (a category was just picked), the guide takes it.
                     LineKey.End ->
-                        railReturn.enter(layoutDirection) ||
-                            runCatching { guide.requestFocus() }.getOrDefault(false)
+                        railReturn.enter(layoutDirection) || railReturn.enterContent(guide, layoutDirection)
                     // Every row is at the sidebar's start edge, so the key that way leaves it, for the rail.
                     LineKey.Start -> focusManager.moveFocus(LineKey.Start.focusDirection(layoutDirection))
                     null -> return@onKeyEvent false
