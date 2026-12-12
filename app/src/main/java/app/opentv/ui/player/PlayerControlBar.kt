@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,6 +68,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberButtonRow
 import app.opentv.ui.design.rememberTextHeight
+import app.opentv.ui.design.rememberPillsFit
 import app.opentv.ui.design.rememberWholeLabels
 import app.opentv.ui.formatPlaybackTime
 
@@ -425,9 +428,10 @@ private class LastHighlight {
  * The pills, with Up back to the row above ([up]) and the remote kept inside the row's ends. [each]
  * is a pill's own modifier.
  *
- * One row, never scrolled or wrapped (#507), and no label ever cut: where they don't all fit, as in
- * German or Russian at a larger font size, the pill with the Highlight keeps its whole label and the
- * others all show their icon alone ([rememberButtonRow]). It follows the Highlight by
+ * One row, never wrapped (#507), and no label ever cut: where they don't all fit, as in German or
+ * Russian at a larger font size, the pill with the Highlight keeps its whole label and the others all
+ * show their icon alone ([rememberButtonRow]). Only where even that has no room, on a phone held
+ * upright, does the row scroll, every label whole ([rememberPillsFit]). It follows the Highlight by
  * the pill's kind, as Record's label changes to Stop under it.
  */
 @Composable
@@ -449,11 +453,22 @@ private fun PillRow(
                 iconGap = PillIconGap,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(PillGap)) {
+        val fits = rememberPillsFit(
+            pills.map { it.label },
+            rowWidth = constraints.maxWidth,
+            gap = PillGap,
+            padding = PillPadding,
+            icon = PillIconSize,
+            iconGap = PillIconGap,
+        )
+        Row(
+            (if (fits) Modifier else Modifier.horizontalScroll(rememberScrollState())),
+            horizontalArrangement = Arrangement.spacedBy(PillGap),
+        ) {
             pills.forEachIndexed { index, pill ->
                 Pill(
                     pill,
-                    label = row.fit(pill.kind.name),
+                    label = if (fits) row.fit(pill.kind.name) else PillLabel.Whole,
                     modifier = each(pill)
                         .then(row.tracking(pill.kind.name))
                         .then(if (index == 0) Modifier.focusRequester(firstPill) else Modifier)

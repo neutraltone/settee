@@ -71,6 +71,9 @@ const val ARABIC = "+ar-ldrtl"
  */
 const val SIDEWAYS_PHONE = "w740dp-h360dp-normal-long-land-xxhdpi"
 
+/** A phone held upright (411 x 891dp), in place of [TV_1080P] as [SIDEWAYS_PHONE] is: `"de-$UPRIGHT_PHONE"`. */
+const val UPRIGHT_PHONE = "w411dp-h891dp-normal-long-port-xxhdpi"
+
 private val screenNamePattern = Regex("[a-z0-9_]+")
 
 /**

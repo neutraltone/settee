@@ -8,6 +8,8 @@ package app.opentv
 import android.content.pm.PackageManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -23,6 +25,7 @@ import app.opentv.player.PlaybackQueue
 import app.opentv.ui.player.LivePlayerContent
 import app.opentv.ui.player.SubtitlePicks
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -83,6 +86,25 @@ class LivePlayerPillsTest {
         compose.assertNoLabelCut(RUSSIAN)
         compose.assertInOneRow(RUSSIAN, screenRight = compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
         captureScreen("live_player_pills_ru_phone")
+    }
+
+    @Test
+    @Config(qualifiers = "de-$UPRIGHT_PHONE")
+    fun `in German on an upright phone each pill is whole and on the screen as the Highlight reaches it`() {
+        showPills()
+        captureScreen("live_player_pills_de_upright")
+
+        assertEachPillWholeWhenHighlighted(GERMAN)
+        captureScreen("live_player_pills_de_upright_options")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-$UPRIGHT_PHONE")
+    fun `in Russian on an upright phone each pill is whole and on the screen as the Highlight reaches it`() {
+        showPills()
+        captureScreen("live_player_pills_ru_upright")
+
+        assertEachPillWholeWhenHighlighted(RUSSIAN)
     }
 
     @Test
@@ -169,6 +191,23 @@ class LivePlayerPillsTest {
             val bounds = pill.fetchSemanticsNode().boundsInRoot
             assertThat(bounds.width).isGreaterThan(0f)
             assertThat(bounds.right).isAtMost(screen.right)
+        }
+    }
+
+    /**
+     * From the first pill along to the last, each in turn has the Highlight with its whole label, all of
+     * the pill on the screen and none of it squeezed.
+     */
+    private fun assertEachPillWholeWhenHighlighted(labels: List<String>) {
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        press(Key.DirectionDown)
+        labels.forEachIndexed { index, label ->
+            if (index > 0) press(Key.DirectionRight)
+            compose.onNode(hasText(label) and isFocused()).assertExists()
+            compose.onNodeWithText(label, useUnmergedTree = true).assertShownWhole()
+            val bounds = compose.pill(label).fetchSemanticsNode().boundsInRoot
+            assertWithMessage("$label at $bounds").that(bounds.left).isAtLeast(screen.left)
+            assertWithMessage("$label at $bounds").that(bounds.right).isAtMost(screen.right)
         }
     }
 
