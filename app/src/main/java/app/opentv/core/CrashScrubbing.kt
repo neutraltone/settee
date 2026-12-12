@@ -60,7 +60,10 @@ internal object CrashScrubbing {
     /** The kind of Source a report is about: `xtream`, `m3u`, `stalker` or `stremio`, never which one. */
     const val SOURCE_KIND_TAG = "source-kind"
 
-    /** The tags an event may carry besides [SCREEN_TAG], each value [scrub]bed. Every other tag is dropped. */
+    /**
+     * The tags an event may carry besides [SCREEN_TAG], each value [scrub]bed. Every other tag is dropped.
+     * With them, a slow Back's thread samples' summaries, `db-3s` and `db-10s` (#799).
+     */
     private val TAGS_KEPT = setOf(
         SERVICE_TAG,
         OPERATION_TAG,
@@ -75,6 +78,15 @@ internal object CrashScrubbing {
         ERROR_DETAIL_TAG,
         SENT_BY_TAG,
         SOURCE_KIND_TAG,
+    ) + ThreadSamples.AT_SECONDS.map(ThreadSamples::tag)
+
+    /**
+     * A slow Back's sampled thread's name ([HandledEvents]): the sample, the thread, what it was doing,
+     * each from a fixed list, such as `db-3s arch_disk_io_0 writer`.
+     */
+    private val SAMPLED_THREAD = Regex(
+        "db-\\d+s (main|arch_disk_io_\\d+|${ThreadSamples.OTHER_THREAD}) " +
+            "(${ThreadSamples.Kind.entries.joinToString("|") { it.tag }})",
     )
 
     /** Breadcrumbs: none are on the list. Even a navigation one can carry a route's arguments. */
@@ -168,11 +180,11 @@ internal object CrashScrubbing {
         }
     }
 
-    // Names only for the main thread: any other can be named after what it's doing, as OkHttp's are
-    // after the address they're fetching.
+    // Names only for the main thread and a slow Back's sampled threads, whose names are made of fixed
+    // values: any other can be named after what it's doing, as OkHttp's are after the address they're fetching.
     private fun thread(from: SentryThread) = SentryThread().apply {
         id = from.id
-        name = from.name?.takeIf { it == "main" }
+        name = from.name?.takeIf { it == "main" || SAMPLED_THREAD.matches(it) }
         isCrashed = from.isCrashed
         isCurrent = from.isCurrent
         isMain = from.isMain

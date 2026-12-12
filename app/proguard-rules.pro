@@ -64,3 +64,9 @@
 # The detail line under an error names the exception's type (ErrorWording.codeOf, docs/ERRORS.md),
 # so throwables keep their class names; renamed, "UnknownHost" would read as "c".
 -keepnames class * extends java.lang.Throwable
+
+# A slow Back's thread samples (#799, ThreadSamples) keep only frames of these packages, and tell
+# what a thread was waiting on partly by them. R8 would otherwise move Settee's, Room's and the
+# coroutine library's classes to short top-level names; only the class names in them are renamed
+# now, which Sentry maps back with the uploaded mapping.
+-keeppackagenames app.opentv,app.opentv.**,androidx.room,androidx.room.**,androidx.sqlite.**,kotlinx.coroutines,kotlinx.coroutines.**

@@ -169,6 +169,12 @@ class CrashReports(
     private val reporting: Boolean get() = available && on.value && Sentry.isEnabled()
 
     /**
+     * Whether a handled report would go now, by the same gate [report] uses: what [ThreadSamples] checks
+     * before sampling a slow Back's threads (#799), so nothing is sampled for a report that can't go.
+     */
+    val sending: Boolean get() = reporting
+
+    /**
      * Called once, from `OpenTvApp.onCreate`: starts Sentry if the build and the viewer allow it, or
      * else starts holding crashes and checks for one held last time.
      */
