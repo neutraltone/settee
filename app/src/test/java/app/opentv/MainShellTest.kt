@@ -184,6 +184,26 @@ class MainShellTest {
         assertThat(opened).isEqualTo("Shows 11")
     }
 
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Right from a title enters the rail on the right, and Left goes back to the same row`() {
+        setShellWithTitles()
+        val shows = compose.activity.getString(Tab.SHOWS.labelRes)
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertThat(opened).isEqualTo("$shows 11")
+
+        press(Key.DirectionRight)
+        railItem(shows).assertIsFocused()
+        val screenWidth = compose.onRoot().getUnclippedBoundsInRoot().right
+        assertThat(railItem(shows).getUnclippedBoundsInRoot().left).isGreaterThan(screenWidth / 2)
+        captureScreen("main_rail_open_rtl")
+
+        press(Key.DirectionLeft)
+        press(Key.DirectionCenter)
+        assertThat(opened).isEqualTo("$shows 11")
+    }
+
     @After
     fun clearStatus() = StatusBus.set(null)
 

@@ -42,13 +42,13 @@ internal fun HelpBesideRow(error: ViewerError, row: @Composable (Modifier) -> Un
     // A Help that goes with the Highlight on it (its error cleared) mustn't keep Left.
     DisposableEffect(paneLeft) { onDispose { if (paneLeft?.value === back) paneLeft.value = null } }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        row(Modifier.weight(1f).focusRequester(back).focusProperties { right = help })
+        row(Modifier.weight(1f).focusRequester(back).focusProperties { end = help })
         Spacer(Modifier.width(ROW_GAP))
         HelpButton(
             error,
             Modifier
                 .focusRequester(help)
-                .focusProperties { left = back }
+                .focusProperties { start = back }
                 .onFocusChanged {
                     if (paneLeft == null) return@onFocusChanged
                     if (it.isFocused) {
