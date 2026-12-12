@@ -21,6 +21,8 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isSelected
@@ -191,6 +193,21 @@ class SettingsScreenTest {
 
         press(KeyEvent.KEYCODE_DPAD_CENTER)
         highlighted().assertTextContains("Subtitles")
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Left moves into the pane on that side, and Right comes back to the section`() {
+        show(SettingsMemory(SettingsSection.Display))
+        val section = testGraph.app.getString(SettingsSection.Display.title)
+        val sectionRow = compose.onNode(hasText(section) and hasClickAction()).getUnclippedBoundsInRoot()
+
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
+        assertThat(highlighted().getUnclippedBoundsInRoot().right).isLessThan(sectionRow.left)
+        captureScreen("settings_display_rtl")
+
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        highlighted().assertTextContains(section)
     }
 
     @Test

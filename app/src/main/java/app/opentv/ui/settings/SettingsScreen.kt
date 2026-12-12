@@ -57,12 +57,12 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -73,10 +73,12 @@ import app.opentv.data.repo.OpenSubtitles
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.Icon
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.alongLine
 
 /** Settings' sections, in the order the left pane lists them. */
 enum class SettingsSection(@StringRes val title: Int, @StringRes val hint: Int, val icon: ImageVector) {
@@ -258,7 +260,7 @@ fun SettingsScreen(
                     onHighlighted = { memory.highlightSection(section) },
                     onClick = { runCatching { pane.requestFocus() } },
                     modifier = (if (section == memory.section) Modifier.focusRequester(current) else Modifier)
-                        .focusProperties { right = pane },
+                        .focusProperties { end = pane },
                 )
             }
         }
@@ -266,6 +268,7 @@ fun SettingsScreen(
         // next, which opened scrolled past its title with nothing above its first row to bring it back.
         val paneScroll = key(memory.section) { rememberScrollState() }
         val paneLeft = remember { mutableStateOf<FocusRequester?>(null) }
+        val layoutDirection = LocalLayoutDirection.current
         Column(
             Modifier
                 .weight(1f)
@@ -276,10 +279,11 @@ fun SettingsScreen(
                     inPane = it.hasFocus
                     if (it.hasFocus) lastIn.pane = true
                 }
-                // Left goes back to the sections: the nearest section by position is rarely the one
-                // being shown. Only a Help beside its row (HelpBesideRow) has something to its left.
+                // Left (Right in right-to-left) goes back to the sections: the nearest section by
+                // position is rarely the one being shown. Only a Help beside its row (HelpBesideRow)
+                // has something before it.
                 .onPreviewKeyEvent { event ->
-                    if (event.key != Key.DirectionLeft) return@onPreviewKeyEvent false
+                    if (event.key.alongLine(layoutDirection) != LineKey.Start) return@onPreviewKeyEvent false
                     if (event.type == KeyEventType.KeyDown) {
                         val beside = paneLeft.value
                         if (beside == null || runCatching { beside.requestFocus() }.isFailure) {
