@@ -152,7 +152,28 @@
     <string name="player_aspect_ratio_title">Kuvasuhde</string>
     <string name="player_none_available">Ei saatavilla</string>
     <string name="player_subtitles_off">Pois</string>
+    <string name="settings_pane_providers">Palveluntarjoajat</string>
+    <string name="settings_pane_providers_hint">Palvelut, joista jo maksat ja joista kanavasi, elokuvasi ja sarjasi tulevat</string>
+    <string name="settings_pane_guide">TV-opas</string>
+    <string name="settings_pane_guide_hint">Mistä TV-oppaasi tulee</string>
+    <string name="settings_pane_channels">Kanavat</string>
+    <string name="settings_pane_channels_hint">Mitkä kanavat näkyvät ja mitkä ovat Suosikeissa</string>
+    <string name="settings_pane_display">Näyttö ja toisto</string>
+    <string name="settings_pane_display_hint">Mitä näkyy ja miten asiat toistetaan</string>
+    <string name="settings_pane_recording">Tallennus</string>
+    <string name="settings_pane_recording_hint">Minne tallenteet tallennetaan: tähän televisioon tai omalle verkkolevyllesi</string>
+    <string name="settings_pane_parental">Lapsilukko</string>
+    <string name="settings_pane_parental_hint">Piilota kategoriat PIN-koodin taakse, tässä televisiossa kaikilta</string>
+    <string name="settings_pane_devices">Laitteesi</string>
+    <string name="settings_pane_devices_hint">Pidä katsomasi ja Suosikkeihin lisäämäsi samana muissa televisioissasi ja puhelimissasi</string>
     <string name="settings_pane_addons">Lisäosat</string>
+    <string name="settings_pane_addons_hint">Itse määrittämäsi Stremio-lisäosat</string>
+    <string name="settings_pane_manager">Hallitse puhelimella tai läppärillä</string>
+    <string name="settings_pane_manager_hint">Järjestä kanavat ja tallenteet selaimessa näppäimistöllä</string>
+    <string name="settings_pane_privacy">Yksityisyys</string>
+    <string name="settings_pane_privacy_hint">Mitä tämä laite saa lähettää, kun Settee menee vikaan, ja vain jos sallit sen</string>
+    <string name="settings_privacy_crash_reports">Lähetä kaatumis- ja virheraportit</string>
+    <string name="settings_privacy_crash_reports_note">Kun Settee kaatuu, jumiutuu, toimii liian hitaasti tai näyttää virheen, joka voi olla sen omaa syytä, raportti kertoo version, laitteen, näkymän ja virheen tyypin. Ei koskaan palveluntarjoajaasi, sen kirjautumistietoja, profiilejasi tai sitä, mitä katsot.</string>
     <string name="addons_checking">Tarkistetaan…</string>
     <string name="addons_added">Lisätty %1$s</string>
     <string name="settings_language_system">Järjestelmän oletus</string>
@@ -176,11 +197,18 @@
     <string name="settings_sleep_timer">Uniajastin</string>
     <string name="settings_sleep_off">Pois</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d minuuttia</item>
+        <item quantity="one">%1$d minuutti</item>
         <item quantity="other">%1$d minuuttia</item>
     </plurals>
+    <string name="parental_lock_sync_note">Tässä lukitsemasi kategoriat lukitaan synkronoitaessa myös muilla laitteillasi. Lukituksen avaaminen koskee vain tätä laitetta.</string>
     <string name="parental_no_categories">Ei vielä kategorioita. Lisää palveluntarjoaja, niin sen kategoriat näkyvät täällä.</string>
     <string name="parental_remove_pin">Poista PIN</string>
+    <string name="parental_locked_categories">Lukitut kategoriat</string>
+    <string name="parental_locked_none">Ei yhtään</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d lukittu</item>
+        <item quantity="other">%d lukittua</item>
+    </plurals>
     <string name="profiles_new_heading">Uuden profiilin nimi</string>
     <string name="profiles_rename_heading">Nimeä profiili uudelleen</string>
     <string name="profiles_title">Kuka katsoo?</string>
@@ -448,6 +476,7 @@
     <string name="rec_live_warn_keep">Jatka tallennusta</string>
     <string name="rec_switch_channel_name">Tallennuksen automaattinen vaihto</string>
     <string name="rec_switch_channel_desc">Varoittaa ennen näytön vaihtamista ajastettuun tallennukseen</string>
+    <string name="settings_pane_opensubtitles_hint">Tekstitykset elokuviin ja jaksoihin, joissa niitä ei ole</string>
     <string name="opensubtitles_qr_desc">QR-koodi OpenSubtitlesiin kirjautumiseen puhelimella</string>
     <string name="tmdb_attribution">Tämä tuote käyttää TMDB:n rajapintaa, mutta TMDB ei ole hyväksynyt tai sertifioinut sitä.</string>
     <string name="timings_attribution">Alkutunnusten ja lopputekstien ajat TheIntroDB:stä (theintrodb.org) ja IntroDB:stä (introdb.app) Open Database License -lisenssillä.</string>
@@ -492,7 +521,35 @@
     <string name="error_no_first_frame_device">Tämä laite ei pystynyt näyttämään videota. Yritä uudelleen tai valitse jotain muuta.</string>
     <string name="error_login">Palveluntarjoajasi ei hyväksynyt kirjautumistasi. Tarkista palveluntarjoajasi tiedot Asetuksista.</string>
     <string name="refresh_save_failed">Palveluntarjoajaa ei voitu tallentaa.</string>
+    <string name="refresh_loading_channels">Ladataan kanavia</string>
+    <string name="refresh_refreshing">Päivitetään</string>
     <string name="status_syncing_devices">Synkronoidaan muiden laitteidesi kanssa</string>
+    <string name="refresh_step_channels">Päivitetään kanaviasi</string>
+    <string name="refresh_step_guide">Päivitetään TV-opasta</string>
+    <string name="refresh_step_movies_and_shows">Päivitetään elokuvia ja sarjoja</string>
+    <string name="refresh_downloading_guides">Ladataan oppaita</string>
+    <string name="refresh_guide_unmatched">Kanavat valmiina. Oppaan tietoja ei ole vielä yhdistetty. Lisää ilmainen opas kohdassa Asetukset › TV-opas.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">Päivitettiin %1$d kanava, opas yhdistettiin %2$d/%3$d kanavaan.</item>
+        <item quantity="other">Päivitettiin %1$d kanavaa, opas yhdistettiin %2$d/%3$d kanavaan.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">Päivitettiin %1$d kanava, %2$s. Katso Asetukset › TV-opas.</item>
+        <item quantity="other">Päivitettiin %1$d kanavaa, %2$s. Katso Asetukset › TV-opas.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">Päivitettiin %1$d kanava, %2$s. Katso Palveluntarjoajat.</item>
+        <item quantity="other">Päivitettiin %1$d kanavaa, %2$s. Katso Palveluntarjoajat.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">Päivitettiin %1$d kanava, %2$s. Katso Palveluntarjoajat ja Asetukset › TV-opas.</item>
+        <item quantity="other">Päivitettiin %1$d kanavaa, %2$s. Katso Palveluntarjoajat ja Asetukset › TV-opas.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d ongelma</item>
+        <item quantity="other">%d ongelmaa</item>
+    </plurals>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Koodi ei vastaa television koodia. %d yritys jäljellä.</item>
         <item quantity="other">Koodi ei vastaa television koodia. %d yritystä jäljellä.</item>
@@ -500,6 +557,22 @@
     <plurals name="test_ok_xtream_connections">
         <item quantity="one">Katso %d näytöllä kerrallaan.</item>
         <item quantity="other">Katso %d näytöllä samanaikaisesti.</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">Ladattiin %d kanava. Opas latautuu taustalla; Elokuvat ja Sarjat latautuvat, kun avaat ne.</item>
+        <item quantity="other">Ladattiin %d kanavaa. Opas latautuu taustalla; Elokuvat ja Sarjat latautuvat, kun avaat ne.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Opas valmis. Yhdistettiin %1$d/%2$d kanava.</item>
+        <item quantity="other">Opas valmis. Yhdistettiin %1$d/%2$d kanavaa.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Opas yhdistettiin %1$d/%2$d kanavaan</item>
+        <item quantity="other">Opas yhdistettiin %1$d/%2$d kanavaan</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d lähde epäonnistui</item>
+        <item quantity="other">%d lähdettä epäonnistui</item>
     </plurals>
     <string name="error_catalogue">Palveluntarjoajasi kanavia ei voitu ladata. Yritä hetken päästä uudelleen.</string>
     <string name="error_movies_list">Palveluntarjoajasi elokuvaluettelo ei tullut perille. Yritä hetken päästä uudelleen.</string>
@@ -607,6 +680,7 @@
     <string name="error_out_of_memory_tv">Tämä lähetys tarvitsee enemmän muistia kuin tässä televisiossa on.</string>
     <string name="error_out_of_memory_device">Tämä lähetys tarvitsee enemmän muistia kuin tässä laitteessa on.</string>
     <string name="playback_try_other_quality">Toinen laatu saattaa toimia.</string>
+    <string name="refresh_saving_source">Tallennetaan palveluntarjoajaa</string>
     <string name="onboarding_xtream_or_playlist_help">Jos palveluntarjoajasi antoi sinulle yhden pitkän linkin kirjautumistietojen sijaan, lisää se soittolistana.</string>
     <string name="providers_empty">Ei vielä palveluntarjoajia. Aloita lisäämällä palvelu, josta jo maksat.</string>
     <string name="addons_empty">Ei vielä lisäosia. Lisää lisäosa liittämällä sen linkki yllä olevaan kenttään.</string>
@@ -683,7 +757,7 @@
     <string name="opensubtitles_timing_hint">Vasemmalle aiemmaksi, oikealle myöhemmäksi</string>
     <string name="opensubtitles_fetched">Tekstitykset OpenSubtitlesista</string>
     <string name="crash_reports_step_title">Lähetetäänkö kaatumis- ja virheraportit?</string>
-    <string name="crash_reports_step_later">Voit muuttaa tätä milloin tahansa kohdassa Asetukset, Tietosuoja.</string>
+    <string name="crash_reports_step_later">Voit muuttaa tätä milloin tahansa kohdassa Asetukset › Yksityisyys.</string>
     <string name="opensubtitles_sign_out">Kirjaudu ulos</string>
     <string name="opensubtitles_sign_in_here">Kirjaudu tällä televisiolla</string>
     <string name="opensubtitles_sign_in_again">Kirjaudu uudelleen</string>
@@ -707,11 +781,35 @@
     <string name="pairing_phone_opensubtitles_saved_body">Televisiosi on kirjautunut OpenSubtitlesiin. Voit laskea puhelimen käsistäsi.</string>
     <string name="error_not_a_guide">Osoite ei ole ohjelmaopas. Tarkista, että linkki on oikea, tai kirjaudu Wi-Fi-verkkoon, jos se pyytää.</string>
     <string name="settings_guide_bad_address">Tämä ei ole verkko-osoite. Tarkista, että se on kirjoitettu kuten oppaan linkki sen näyttää, esimerkiksi example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Oma opas</string>
+    <string name="settings_guide_use">Käytä tätä opasta</string>
+    <string name="settings_row_channels">Näytä, piilota ja lisää kanavia Suosikkeihin</string>
+    <string name="settings_row_not_set">Ei asetettu</string>
+    <string name="settings_row_saved">Tallennettu</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_rec_internal">Tämä televisio</string>
+    <string name="settings_rec_nas">Verkkolevysi</string>
+    <string name="settings_rec_usb">USB-asema</string>
+    <string name="settings_rec_usb_folder">Kansio USB-asemalla</string>
+    <string name="settings_rec_server">Palvelin</string>
+    <string name="settings_rec_share">Jaettu kansio</string>
+    <string name="settings_rec_folder">Kansio sen sisällä</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%2$d tallenne vie %1$s · %3$s vapaana</item>
+        <item quantity="other">%2$d tallennetta vie %1$s · %3$s vapaana</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Siirry tallenteeseen, kun se alkaa</string>
+    <string name="settings_rec_autoswitch_note">Kun palveluntarjoajaan on vain yksi yhteys, näyttö siirtyy tallenteeseen sen alkaessa 30 sekunnin varoituksen jälkeen, jotta se ei katkea</string>
+    <string name="settings_rec_livepause_note">Säilyttää pari minuuttia suoraa lähetystä, jotta voit tauottaa ja kelata taaksepäin. Vie enemmän muistia.</string>
+    <string name="settings_rec_background_note">Android voi pysäyttää tallennuksen, kun televisio menee lepotilaan tai poistut Setteestä. Paina OK, niin se jatkuu.</string>
+    <string name="settings_parental_enter_pin">Anna PIN-koodisi</string>
     <string name="diagnostics_database_failed">Settee ei voinut lukea tietokantaansa, joten nämä luvut puuttuvat.</string>
     <string name="diagnostics_table_failed">Tätä taulukkoa ei voitu laskea, joten osa tietokannasta voi olla vaurioitunut.</string>
     <string name="diagnostics_storage_failed">Settee ei voinut mitata tallennustilaansa.</string>
     <string name="diagnostics_memory_failed">Settee ei voinut mitata muistiaan.</string>
     <string name="diagnostics_log_failed">Settee ei voinut lukea muistiinpanojaan, joten tämä luettelo puuttuu.</string>
+    <string name="settings_pane_diagnostics">Diagnostiikka</string>
+    <string name="settings_pane_diagnostics_hint">Miten Settee voi tällä laitteella, lähetettäväksi, kun se oikuttelee.</string>
     <string name="report_button">Raportoi</string>
     <string name="report_sent_to_settee">Lähetetty Setteelle</string>
     <string name="report_question_title">Lähetetäänkö raportti?</string>
@@ -729,6 +827,29 @@
     <string name="help_settings">Mitä kukin asetus tekee.</string>
     <string name="help_scan">Skannaa koodi puhelimellasi tai kirjoita tämä osoite sen selaimeen.</string>
     <string name="help_qr_desc">Tämän ohjesivun QR-koodi</string>
+    <string name="settings_pane_about">Tietoja</string>
+    <string name="settings_pane_about_hint">Setteen versio, päivitykset ja lisenssit</string>
+    <string name="settings_row_on">Päällä</string>
+    <string name="settings_row_off">Pois</string>
+    <string name="settings_row_for_profile">Profiilille %1$s</string>
+    <string name="settings_row_subtitles">Tekstitys</string>
+    <string name="settings_row_sleep_timer">Uniajastin</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">%1$d min jäljellä</item>
+        <item quantity="other">%1$d min jäljellä</item>
+    </plurals>
+    <string name="settings_row_play_next">Toista seuraava jakso itsestään</string>
+    <string name="settings_row_skip_intros">Ohita alkutunnarit ja lopputekstit</string>
+    <string name="settings_row_skip_intros_note">Käyttää TheIntroDB:tä ja IntroDB:tä, yhteisön ilmaisia listoja siitä, milloin alkutunnarit ja lopputekstit alkavat. Ne saavat tietää, mitä jaksoa katsot, eivät muuta.</string>
+    <string name="settings_row_guide_preview">Toista korostettu kanava TV-oppaassa</string>
+    <string name="settings_row_guide_preview_sound">TV-oppaan esikatselun ääni</string>
+    <string name="settings_row_language">Kieli</string>
+    <string name="settings_row_refresh_content">Hae palveluntarjoajiesi listat uudelleen</string>
+    <string name="settings_row_add_provider">Lisää palveluntarjoaja</string>
+    <string name="settings_guide_update">Päivitä TV-opas nyt</string>
+    <string name="settings_guide_updating">Päivitetään TV-opasta…</string>
+    <string name="settings_guide_add_own">Lisää oma opas</string>
+    <string name="settings_guide_own_address">Oppaasi osoite</string>
     <string name="error_torrents_off">Torrentit ovat pois päältä. Laita ne päälle kohdassa Asetukset, Lisäosat, niin voit toistaa nämä.</string>
     <string name="error_torrent_nobody_sharing">Kukaan ei jaa tätä torrentia juuri nyt, joten sitä ei voi toistaa. Valitse toinen striimi.</string>
     <string name="error_torrent_no_space_tv">Tämä televisio on liian täynnä tämän torrentin toistamiseen. Vapauta tilaa ja yritä uudelleen.</string>
@@ -773,8 +894,40 @@
         <item quantity="one">Liian monta väärää PIN-koodia. Yritä uudelleen %d minuutin kuluttua.</item>
         <item quantity="other">Liian monta väärää PIN-koodia. Yritä uudelleen %d minuutin kuluttua.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Aseta PIN-koodi</string>
+    <string name="settings_parental_change_pin">Vaihda PIN-koodi</string>
+    <string name="settings_parental_choose_pin">Valitse 4-numeroinen PIN-koodi</string>
+    <string name="settings_parental_confirm_pin">Kirjoita PIN-koodi uudelleen</string>
+    <string name="settings_parental_pin_mismatch">Se ei vastaa ensimmäistä.</string>
+    <string name="settings_parental_show_hidden">Näytä piilotetut kategoriat nyt</string>
+    <string name="settings_parental_show_hidden_note">Kunnes Settee suljetaan. Piilota kategoria lukitsemalla se kohdassa Lukitut kategoriat.</string>
+    <string name="settings_devices_share">Jaa tältä laitteelta</string>
+    <string name="settings_devices_share_note">Muutaman minuutin ajan, koodin takana, omassa wifissäsi. Mikään ei lähde kotoa.</string>
+    <string name="settings_devices_type_this">Siirry toisella laitteella kohtaan Laitteesi, valitse Hae toiselta laitteelta ja kirjoita:</string>
+    <string name="settings_devices_get">Hae toiselta laitteelta</string>
+    <string name="settings_devices_get_title">Mitä toinen laite näyttää</string>
+    <string name="settings_devices_get_hint">Sen osoite ja koodi, esimerkiksi 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Lisää # ja koodi, jonka toinen laite näyttää.</string>
+    <string name="settings_rec_test_needs_details">Kirjoita ensin palvelin ja jaettu kansio.</string>
+    <string name="settings_size_gb">%1$.1f Gt</string>
+    <string name="settings_size_mb">%1$.0f Mt</string>
+    <string name="settings_devices_nas_now">Synkronoi verkkolevyn kautta nyt</string>
+    <string name="settings_devices_nas_note">Jokaisella samalla levyllä määrittämälläsi laitteella on samat Suosikit ja sama katseluhistoria.</string>
+    <string name="settings_devices_nas_needs_setup">Määritä verkkolevy ensin kohdassa Tallennus.</string>
+    <string name="settings_devices_nas_auto">Synkronoi verkkolevyn kautta, kun Settee avataan</string>
+    <string name="settings_addons_add">Lisää lisäosa</string>
+    <string name="settings_addons_add_note">Sen manifestin osoitteella. Jos se käyttää debrid-palvelua, määritä avaimesi ensin lisäosan omalla sivustolla.</string>
+    <string name="settings_addons_address">Lisäosasi osoite</string>
+    <string name="settings_addons_address_hint">Linkki sen manifestiin, päättyy manifest.json</string>
+    <string name="settings_manager_scan">Skannaa tämä puhelimesi kameralla tai kirjoita osoite selaimeen samassa wifissä:</string>
+    <string name="settings_manager_new_address">Hae uusi osoite</string>
+    <string name="settings_manager_new_address_note">Jos kirjoitettu osoite on lakannut toimimasta muutaman väärän yrityksen jälkeen</string>
     <string name="profiles_hint">Jokainen, joka katsoo tällä televisiolla, pitää oman kohtansa katsomassaan ja omat Suosikkinsa.</string>
     <string name="profiles_watching_now">Katsoo nyt</string>
     <string name="profiles_add_row">Lisää profiili</string>
     <string name="profiles_watch_as">Katso nimellä %1$s</string>
+    <string name="settings_remove_yes">Kyllä, poista %1$s</string>
+    <string name="settings_remove_keep">Pidä se</string>
+    <string name="settings_row_from_phone">Voit asettaa tämän myös puhelimella kohdassa Hallitse puhelimella tai läppärillä</string>
+    <string name="settings_edit_provider_title">Muokkaa palveluntarjoajaa</string>
 </resources>

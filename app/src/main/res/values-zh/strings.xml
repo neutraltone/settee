@@ -149,7 +149,28 @@
     <string name="player_aspect_ratio_title">画面比例</string>
     <string name="player_none_available">无可用项</string>
     <string name="player_subtitles_off">关闭</string>
+    <string name="settings_pane_providers">提供商</string>
+    <string name="settings_pane_providers_hint">你已付费的服务，你的频道、电影和剧集都来自这里</string>
+    <string name="settings_pane_guide">节目指南</string>
+    <string name="settings_pane_guide_hint">你的节目指南来自哪里</string>
+    <string name="settings_pane_channels">频道</string>
+    <string name="settings_pane_channels_hint">显示哪些频道，以及哪些已加入收藏</string>
+    <string name="settings_pane_display">显示与播放</string>
+    <string name="settings_pane_display_hint">显示什么，以及如何播放</string>
+    <string name="settings_pane_recording">录制</string>
+    <string name="settings_pane_recording_hint">录制内容保存在哪里：这台电视，或你自己的网络硬盘</string>
+    <string name="settings_pane_parental">家长锁</string>
+    <string name="settings_pane_parental_hint">用 PIN 隐藏分类，在这台电视上对所有人生效</string>
+    <string name="settings_pane_devices">你的设备</string>
+    <string name="settings_pane_devices_hint">让你看过的和收藏的内容在其他电视和手机上保持一致</string>
     <string name="settings_pane_addons">插件</string>
+    <string name="settings_pane_addons_hint">你自己设置的 Stremio 插件</string>
+    <string name="settings_pane_manager">在手机或电脑上管理</string>
+    <string name="settings_pane_manager_hint">在浏览器中用键盘整理频道和录制</string>
+    <string name="settings_pane_privacy">隐私</string>
+    <string name="settings_pane_privacy_hint">Settee 出问题时这台设备可以发送什么，且仅在你同意时发送</string>
+    <string name="settings_privacy_crash_reports">发送崩溃和错误报告</string>
+    <string name="settings_privacy_crash_reports_note">当 Settee 崩溃、卡住、运行太慢，或显示可能是它自身问题的错误时，报告会说明版本、设备、屏幕以及错误类型。绝不包括你的提供商、其登录信息、你的个人资料或你在看什么。</string>
     <string name="addons_checking">检查中…</string>
     <string name="addons_added">已添加 %1$s</string>
     <string name="settings_language_system">系统默认</string>
@@ -174,8 +195,14 @@
     <plurals name="settings_sleep_minutes">
         <item quantity="other">%1$d 分钟</item>
     </plurals>
+    <string name="parental_lock_sync_note">你在这里锁定的分类，同步时也会在你的其他设备上锁定。解锁只对这台设备生效。</string>
     <string name="parental_no_categories">还没有分类。添加提供商后，它的分类会显示在这里。</string>
     <string name="parental_remove_pin">移除 PIN</string>
+    <string name="parental_locked_categories">已锁定的分类</string>
+    <string name="parental_locked_none">无</string>
+    <plurals name="parental_locked_count">
+        <item quantity="other">已锁定 %d 个</item>
+    </plurals>
     <string name="profiles_new_heading">新个人资料名称</string>
     <string name="profiles_rename_heading">重命名个人资料</string>
     <string name="profiles_title">谁在看？</string>
@@ -428,6 +455,7 @@
     <string name="rec_live_warn_keep">继续录制</string>
     <string name="rec_switch_channel_name">录制自动切换</string>
     <string name="rec_switch_channel_desc">在画面切换到预约录制前发出提醒</string>
+    <string name="settings_pane_opensubtitles_hint">为没有字幕的电影和剧集提供字幕</string>
     <string name="opensubtitles_qr_desc">用手机登录 OpenSubtitles 的二维码</string>
     <string name="tmdb_attribution">本产品使用 TMDB API，但未获得 TMDB 的认可或认证。</string>
     <string name="timings_attribution">片头和片尾时间来自 TheIntroDB（theintrodb.org）和 IntroDB（introdb.app），依据 Open Database License 授权。</string>
@@ -472,12 +500,47 @@
     <string name="error_no_first_frame_device">本设备无法显示此视频。请重试，或选择其他内容。</string>
     <string name="error_login">你的提供商未接受你的登录。请在“设置”中检查提供商信息。</string>
     <string name="refresh_save_failed">无法保存提供商。</string>
+    <string name="refresh_loading_channels">正在加载频道</string>
+    <string name="refresh_refreshing">正在刷新</string>
     <string name="status_syncing_devices">正在与你的其他设备同步</string>
+    <string name="refresh_step_channels">正在刷新你的频道</string>
+    <string name="refresh_step_guide">正在刷新节目指南</string>
+    <string name="refresh_step_movies_and_shows">正在刷新电影和剧集</string>
+    <string name="refresh_downloading_guides">正在下载节目指南</string>
+    <string name="refresh_guide_unmatched">频道已就绪。还没有匹配到节目指南数据。请在“设置 › 节目指南”中添加一个免费的节目指南。</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="other">已刷新 %1$d 个频道，节目指南匹配了 %3$d 个中的 %2$d 个。</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="other">已刷新 %1$d 个频道，%2$s。请查看“设置 › 节目指南”。</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="other">已刷新 %1$d 个频道，%2$s。请查看“提供商”。</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="other">已刷新 %1$d 个频道，%2$s。请查看“提供商”和“设置 › 节目指南”。</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="other">%d 个问题</item>
+    </plurals>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="other">此代码与电视上的代码不符。还剩 %d 次机会。</item>
     </plurals>
     <plurals name="test_ok_xtream_connections">
         <item quantity="other">可同时在 %d 个屏幕上观看。</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="other">已加载 %d 个频道。节目指南正在后台加载；电影和剧集会在你打开时加载。</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="other">节目指南已就绪。%2$d 个频道中匹配了 %1$d 个。</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="other">节目指南匹配了 %2$d 个频道中的 %1$d 个</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="other">%d 个来源失败</item>
     </plurals>
     <string name="error_catalogue">无法加载你的提供商的频道。请稍后重试。</string>
     <string name="error_movies_list">未收到你的提供商的电影列表。请稍后重试。</string>
@@ -585,6 +648,7 @@
     <string name="error_out_of_memory_tv">此直播流所需的内存超出了这台电视的内存。</string>
     <string name="error_out_of_memory_device">此直播流所需的内存超出了本设备的内存。</string>
     <string name="playback_try_other_quality">换一种画质也许可以播放。</string>
+    <string name="refresh_saving_source">正在保存提供商</string>
     <string name="onboarding_xtream_or_playlist_help">如果你的提供商给你的是一个长链接而不是登录信息，请改为将其添加为播放列表。</string>
     <string name="providers_empty">还没有提供商。添加你已经付费的服务以开始使用。</string>
     <string name="addons_empty">还没有插件。在上方粘贴插件链接即可添加。</string>
@@ -682,11 +746,34 @@
     <string name="pairing_phone_opensubtitles_saved_body">你的电视已登录 OpenSubtitles。你可以放下手机了。</string>
     <string name="error_not_a_guide">该地址不是节目指南。请检查链接是否正确，或在 Wi-Fi 要求时登录。</string>
     <string name="settings_guide_bad_address">这不是网址。请检查是否按指南链接所示输入，例如 example.com/guide.xml。</string>
+    <string name="settings_guide_own_name">你自己的节目指南</string>
+    <string name="settings_guide_use">使用这个节目指南</string>
+    <string name="settings_row_channels">显示、隐藏和收藏频道</string>
+    <string name="settings_row_not_set">未设置</string>
+    <string name="settings_row_saved">已保存</string>
+    <string name="settings_minutes">%1$d 分钟</string>
+    <string name="settings_rec_internal">这台电视</string>
+    <string name="settings_rec_nas">你的网络硬盘</string>
+    <string name="settings_rec_usb">U 盘或 USB 硬盘</string>
+    <string name="settings_rec_usb_folder">USB 设备上的文件夹</string>
+    <string name="settings_rec_server">服务器</string>
+    <string name="settings_rec_share">共享文件夹</string>
+    <string name="settings_rec_folder">其中的文件夹</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="other">%2$d 个录制占用 %1$s · 剩余 %3$s</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">录制开始时切换过去</string>
+    <string name="settings_rec_autoswitch_note">如果你与提供商只有一个连接，录制开始时，画面会在 30 秒提醒后切换到录制，以免被中断</string>
+    <string name="settings_rec_livepause_note">保留几分钟的直播，方便你暂停和倒回。会占用更多内存。</string>
+    <string name="settings_rec_background_note">电视休眠或你离开 Settee 时，Android 可能会停止录制。按 OK 让它继续。</string>
+    <string name="settings_parental_enter_pin">输入你的 PIN</string>
     <string name="diagnostics_database_failed">Settee 无法读取自己的数据库，因此缺少这些数字。</string>
     <string name="diagnostics_table_failed">无法统计此表，数据库的一部分可能已损坏。</string>
     <string name="diagnostics_storage_failed">Settee 无法测量自己的存储空间。</string>
     <string name="diagnostics_memory_failed">Settee 无法测量自己的内存。</string>
     <string name="diagnostics_log_failed">Settee 无法读取自己记下的内容，因此缺少此列表。</string>
+    <string name="settings_pane_diagnostics">诊断</string>
+    <string name="settings_pane_diagnostics_hint">Settee 在这台设备上的运行情况，出问题时可以发送。</string>
     <string name="report_button">报告</string>
     <string name="report_sent_to_settee">已发送给 Settee</string>
     <string name="report_question_title">发送报告？</string>
@@ -704,6 +791,28 @@
     <string name="help_settings">各项设置的作用。</string>
     <string name="help_scan">用手机扫描二维码，或在手机浏览器中输入此地址。</string>
     <string name="help_qr_desc">此帮助页面的二维码</string>
+    <string name="settings_pane_about">关于</string>
+    <string name="settings_pane_about_hint">Settee 的版本、更新和许可证</string>
+    <string name="settings_row_on">开</string>
+    <string name="settings_row_off">关</string>
+    <string name="settings_row_for_profile">适用于 %1$s</string>
+    <string name="settings_row_subtitles">字幕</string>
+    <string name="settings_row_sleep_timer">睡眠定时</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="other">还剩 %1$d 分钟</item>
+    </plurals>
+    <string name="settings_row_play_next">自动播放下一集</string>
+    <string name="settings_row_skip_intros">跳过片头和片尾</string>
+    <string name="settings_row_skip_intros_note">使用 TheIntroDB 和 IntroDB，这是记录片头和片尾何时开始的免费社区列表。它们只会知道你在看哪一集，别的都不知道。</string>
+    <string name="settings_row_guide_preview">在节目指南中播放选中的频道</string>
+    <string name="settings_row_guide_preview_sound">节目指南预览的声音</string>
+    <string name="settings_row_language">语言</string>
+    <string name="settings_row_refresh_content">重新获取提供商的列表</string>
+    <string name="settings_row_add_provider">添加提供商</string>
+    <string name="settings_guide_update">立即更新节目指南</string>
+    <string name="settings_guide_updating">正在更新节目指南…</string>
+    <string name="settings_guide_add_own">添加你自己的节目指南</string>
+    <string name="settings_guide_own_address">你的节目指南地址</string>
     <string name="error_torrents_off">种子已关闭。在设置的附加组件中开启后即可播放这些。</string>
     <string name="error_torrent_nobody_sharing">现在没有人分享这个种子，所以无法播放。请选择其他流。</string>
     <string name="error_torrent_no_space_tv">这台电视空间不足，无法播放这个种子。请释放一些空间，然后重试。</string>
@@ -744,8 +853,40 @@
     <plurals name="settings_parental_pin_wait">
         <item quantity="other">错误的 PIN 次数过多。请在 %d 分钟后重试。</item>
     </plurals>
+    <string name="settings_parental_set_pin">设置 PIN</string>
+    <string name="settings_parental_change_pin">更改 PIN</string>
+    <string name="settings_parental_choose_pin">选择一个 4 位 PIN</string>
+    <string name="settings_parental_confirm_pin">再次输入 PIN</string>
+    <string name="settings_parental_pin_mismatch">与第一次输入的不一致。</string>
+    <string name="settings_parental_show_hidden">立即显示隐藏的分类</string>
+    <string name="settings_parental_show_hidden_note">直到 Settee 关闭。要隐藏某个分类，请在“已锁定的分类”中锁定它。</string>
+    <string name="settings_devices_share">从这台设备分享</string>
+    <string name="settings_devices_share_note">持续几分钟，由代码保护，通过你自己的 Wi-Fi。不会有任何内容离开你家。</string>
+    <string name="settings_devices_type_this">在另一台设备上，前往“你的设备”，选择“从其他设备获取”，然后输入：</string>
+    <string name="settings_devices_get">从其他设备获取</string>
+    <string name="settings_devices_get_title">另一台设备显示的内容</string>
+    <string name="settings_devices_get_hint">它的地址和代码，例如 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">加上 # 和另一台设备显示的代码。</string>
+    <string name="settings_rec_test_needs_details">请先输入服务器和共享文件夹。</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">立即通过网络硬盘同步</string>
+    <string name="settings_devices_nas_note">用同一个硬盘设置的每台设备，收藏和观看记录都保持一致。</string>
+    <string name="settings_devices_nas_needs_setup">请先在“录制”中设置网络硬盘。</string>
+    <string name="settings_devices_nas_auto">Settee 打开时通过网络硬盘同步</string>
+    <string name="settings_addons_add">添加插件</string>
+    <string name="settings_addons_add_note">通过其清单地址添加。如果它使用 debrid 服务，请先在插件自己的网站上设置你的密钥。</string>
+    <string name="settings_addons_address">你的插件地址</string>
+    <string name="settings_addons_address_hint">指向其清单的链接，以 manifest.json 结尾</string>
+    <string name="settings_manager_scan">用手机相机扫描，或在同一 Wi-Fi 下的浏览器中输入地址：</string>
+    <string name="settings_manager_new_address">获取新地址</string>
+    <string name="settings_manager_new_address_note">如果输错几次后，输入的地址不再可用</string>
     <string name="profiles_hint">在这台电视上观看的每个人都有自己的观看进度和收藏。</string>
     <string name="profiles_watching_now">正在观看</string>
     <string name="profiles_add_row">添加个人资料</string>
     <string name="profiles_watch_as">以 %1$s 的身份观看</string>
+    <string name="settings_remove_yes">是，移除 %1$s</string>
+    <string name="settings_remove_keep">保留</string>
+    <string name="settings_row_from_phone">你也可以在手机上的“在手机或电脑上管理”中设置</string>
+    <string name="settings_edit_provider_title">编辑提供商</string>
 </resources>

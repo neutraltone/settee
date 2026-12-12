@@ -152,7 +152,28 @@
     <string name="player_aspect_ratio_title">Αναλογία διαστάσεων</string>
     <string name="player_none_available">Καμία διαθέσιμη</string>
     <string name="player_subtitles_off">Απενεργοποιημένοι</string>
+    <string name="settings_pane_providers">Πάροχοι</string>
+    <string name="settings_pane_providers_hint">Οι υπηρεσίες που ήδη πληρώνετε, από όπου έρχονται τα κανάλια, οι ταινίες και οι σειρές σας</string>
+    <string name="settings_pane_guide">Οδηγός προγράμματος</string>
+    <string name="settings_pane_guide_hint">Από πού έρχεται ο οδηγός προγράμματός σας</string>
+    <string name="settings_pane_channels">Κανάλια</string>
+    <string name="settings_pane_channels_hint">Ποια κανάλια εμφανίζονται και ποια είναι στα Αγαπημένα</string>
+    <string name="settings_pane_display">Οθόνη και αναπαραγωγή</string>
+    <string name="settings_pane_display_hint">Τι εμφανίζεται και πώς αναπαράγονται όλα</string>
+    <string name="settings_pane_recording">Εγγραφή</string>
+    <string name="settings_pane_recording_hint">Πού αποθηκεύονται οι εγγραφές: σε αυτή την τηλεόραση ή στον δικό σας δίσκο δικτύου</string>
+    <string name="settings_pane_parental">Γονικό κλείδωμα</string>
+    <string name="settings_pane_parental_hint">Αποκρύψτε κατηγορίες πίσω από ένα PIN, σε αυτή την τηλεόραση για όλους</string>
+    <string name="settings_pane_devices">Οι συσκευές σας</string>
+    <string name="settings_pane_devices_hint">Ό,τι έχετε δει και προσθέσει στα Αγαπημένα, ίδιο στις άλλες τηλεοράσεις και τα τηλέφωνά σας</string>
     <string name="settings_pane_addons">Πρόσθετα</string>
+    <string name="settings_pane_addons_hint">Πρόσθετα Stremio που ρυθμίσατε μόνοι σας</string>
+    <string name="settings_pane_manager">Διαχείριση από κινητό ή laptop</string>
+    <string name="settings_pane_manager_hint">Τακτοποιήστε κανάλια και εγγραφές σε ένα πρόγραμμα περιήγησης, με πληκτρολόγιο</string>
+    <string name="settings_pane_privacy">Απόρρητο</string>
+    <string name="settings_pane_privacy_hint">Τι μπορεί να στείλει αυτή η συσκευή όταν κάτι πάει στραβά στο Settee, και μόνο αν το επιτρέψετε</string>
+    <string name="settings_privacy_crash_reports">Αποστολή αναφορών κατάρρευσης και σφαλμάτων</string>
+    <string name="settings_privacy_crash_reports_note">Όταν το Settee κλείνει απότομα, παγώνει, είναι πολύ αργό ή δείχνει ένα σφάλμα που μπορεί να φταίει το ίδιο, μια αναφορά λέει την έκδοση, τη συσκευή, την οθόνη και το είδος του σφάλματος. Ποτέ τον πάροχό σας, τα στοιχεία σύνδεσής του, τα προφίλ σας ή τι βλέπετε.</string>
     <string name="addons_checking">Έλεγχος…</string>
     <string name="addons_added">Προστέθηκε %1$s</string>
     <string name="settings_language_system">Προεπιλογή συστήματος</string>
@@ -176,11 +197,18 @@
     <string name="settings_sleep_timer">Χρονοδιακόπτης ύπνου</string>
     <string name="settings_sleep_off">Απενεργοποιημένο</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d λεπτά</item>
+        <item quantity="one">%1$d λεπτό</item>
         <item quantity="other">%1$d λεπτά</item>
     </plurals>
+    <string name="parental_lock_sync_note">Οι κατηγορίες που κλειδώνετε εδώ κλειδώνουν και στις άλλες συσκευές σας όταν συγχρονίζονται. Το ξεκλείδωμα ισχύει μόνο σε αυτή τη συσκευή.</string>
     <string name="parental_no_categories">Δεν υπάρχουν ακόμη κατηγορίες. Προσθέστε έναν πάροχο και οι κατηγορίες του θα εμφανιστούν εδώ.</string>
     <string name="parental_remove_pin">Αφαίρεση PIN</string>
+    <string name="parental_locked_categories">Κλειδωμένες κατηγορίες</string>
+    <string name="parental_locked_none">Καμία</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d κλειδωμένη</item>
+        <item quantity="other">%d κλειδωμένες</item>
+    </plurals>
     <string name="profiles_new_heading">Όνομα νέου προφίλ</string>
     <string name="profiles_rename_heading">Μετονομασία προφίλ</string>
     <string name="profiles_title">Ποιος παρακολουθεί;</string>
@@ -448,6 +476,7 @@
     <string name="rec_live_warn_keep">Συνέχιση εγγραφής</string>
     <string name="rec_switch_channel_name">Αυτόματη εναλλαγή εγγραφής</string>
     <string name="rec_switch_channel_desc">Προειδοποιεί πριν από τη μετάβαση της οθόνης σε μια προγραμματισμένη εγγραφή</string>
+    <string name="settings_pane_opensubtitles_hint">Υπότιτλοι για ταινίες και επεισόδια που δεν έχουν</string>
     <string name="opensubtitles_qr_desc">Κωδικός QR για σύνδεση στο OpenSubtitles από το τηλέφωνό σας</string>
     <string name="tmdb_attribution">Αυτό το προϊόν χρησιμοποιεί το API του TMDB, αλλά δεν έχει εγκριθεί ή πιστοποιηθεί από το TMDB.</string>
     <string name="timings_attribution">Χρόνοι εισαγωγών και τίτλων τέλους από το TheIntroDB (theintrodb.org) και το IntroDB (introdb.app) με την άδεια Open Database License.</string>
@@ -492,7 +521,35 @@
     <string name="error_no_first_frame_device">Αυτή η συσκευή δεν μπόρεσε να προβάλει αυτό το βίντεο. Δοκιμάστε ξανά ή επιλέξτε κάτι άλλο.</string>
     <string name="error_login">Ο πάροχός σας δεν δέχτηκε τα στοιχεία σύνδεσής σας. Ελέγξτε τα στοιχεία του παρόχου σας στις Ρυθμίσεις.</string>
     <string name="refresh_save_failed">Δεν ήταν δυνατή η αποθήκευση του παρόχου.</string>
+    <string name="refresh_loading_channels">Φόρτωση καναλιών</string>
+    <string name="refresh_refreshing">Ανανέωση</string>
     <string name="status_syncing_devices">Συγχρονισμός με τις άλλες συσκευές σας</string>
+    <string name="refresh_step_channels">Ανανέωση των καναλιών σας</string>
+    <string name="refresh_step_guide">Ανανέωση του οδηγού προγράμματος</string>
+    <string name="refresh_step_movies_and_shows">Ανανέωση ταινιών και σειρών</string>
+    <string name="refresh_downloading_guides">Λήψη οδηγών</string>
+    <string name="refresh_guide_unmatched">Τα κανάλια είναι έτοιμα. Δεν ταίριαξαν ακόμα δεδομένα οδηγού. Προσθέστε έναν δωρεάν οδηγό στις Ρυθμίσεις › Οδηγός προγράμματος.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">Ανανεώθηκε %1$d κανάλι, ο οδηγός ταίριαξε %2$d από %3$d.</item>
+        <item quantity="other">Ανανεώθηκαν %1$d κανάλια, ο οδηγός ταίριαξε %2$d από %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">Ανανεώθηκε %1$d κανάλι, %2$s. Δείτε Ρυθμίσεις › Οδηγός προγράμματος.</item>
+        <item quantity="other">Ανανεώθηκαν %1$d κανάλια, %2$s. Δείτε Ρυθμίσεις › Οδηγός προγράμματος.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">Ανανεώθηκε %1$d κανάλι, %2$s. Δείτε Πάροχοι.</item>
+        <item quantity="other">Ανανεώθηκαν %1$d κανάλια, %2$s. Δείτε Πάροχοι.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">Ανανεώθηκε %1$d κανάλι, %2$s. Δείτε Πάροχοι και Ρυθμίσεις › Οδηγός προγράμματος.</item>
+        <item quantity="other">Ανανεώθηκαν %1$d κανάλια, %2$s. Δείτε Πάροχοι και Ρυθμίσεις › Οδηγός προγράμματος.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d πρόβλημα</item>
+        <item quantity="other">%d προβλήματα</item>
+    </plurals>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Αυτός ο κωδικός δεν ταιριάζει με αυτόν της τηλεόρασης. Απομένει %d προσπάθεια.</item>
         <item quantity="other">Αυτός ο κωδικός δεν ταιριάζει με αυτόν της τηλεόρασης. Απομένουν %d προσπάθειες.</item>
@@ -500,6 +557,22 @@
     <plurals name="test_ok_xtream_connections">
         <item quantity="one">Παρακολούθηση σε %d οθόνη τη φορά.</item>
         <item quantity="other">Παρακολούθηση σε %d οθόνες ταυτόχρονα.</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">Φορτώθηκε %d κανάλι. Ο οδηγός φορτώνει στο παρασκήνιο· οι Ταινίες και οι Σειρές φορτώνουν όταν τις ανοίξετε.</item>
+        <item quantity="other">Φορτώθηκαν %d κανάλια. Ο οδηγός φορτώνει στο παρασκήνιο· οι Ταινίες και οι Σειρές φορτώνουν όταν τις ανοίξετε.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Ο οδηγός είναι έτοιμος. Ταίριαξαν %1$d από %2$d κανάλι.</item>
+        <item quantity="other">Ο οδηγός είναι έτοιμος. Ταίριαξαν %1$d από %2$d κανάλια.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Ο οδηγός ταίριαξε %1$d από %2$d κανάλι</item>
+        <item quantity="other">Ο οδηγός ταίριαξε %1$d από %2$d κανάλια</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d πηγή απέτυχε</item>
+        <item quantity="other">%d πηγές απέτυχαν</item>
     </plurals>
     <string name="error_catalogue">Δεν ήταν δυνατή η φόρτωση των καναλιών του παρόχου σας. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="error_movies_list">Η λίστα ταινιών του παρόχου σας δεν έφτασε. Δοκιμάστε ξανά σε λίγο.</string>
@@ -607,6 +680,7 @@
     <string name="error_out_of_memory_tv">Αυτή η ροή χρειάζεται περισσότερη μνήμη από όση έχει αυτή η τηλεόραση.</string>
     <string name="error_out_of_memory_device">Αυτή η ροή χρειάζεται περισσότερη μνήμη από όση έχει αυτή η συσκευή.</string>
     <string name="playback_try_other_quality">Μια άλλη ποιότητα ίσως λειτουργήσει.</string>
+    <string name="refresh_saving_source">Αποθήκευση παρόχου</string>
     <string name="onboarding_xtream_or_playlist_help">Αν ο πάροχός σας σάς έδωσε έναν μεγάλο σύνδεσμο αντί για στοιχεία σύνδεσης, προσθέστε τον ως λίστα αναπαραγωγής.</string>
     <string name="providers_empty">Δεν υπάρχουν ακόμη πάροχοι. Προσθέστε την υπηρεσία που ήδη πληρώνετε για να ξεκινήσετε.</string>
     <string name="addons_empty">Δεν υπάρχουν ακόμη πρόσθετα. Επικολλήστε τον σύνδεσμο ενός πρόσθετου παραπάνω για να το προσθέσετε.</string>
@@ -707,11 +781,35 @@
     <string name="pairing_phone_opensubtitles_saved_body">Η τηλεόρασή σας είναι συνδεδεμένη στο OpenSubtitles. Μπορείτε να αφήσετε το τηλέφωνο.</string>
     <string name="error_not_a_guide">Αυτή η διεύθυνση δεν είναι οδηγός προγράμματος. Ελέγξτε ότι είναι ο σωστός σύνδεσμος ή συνδεθείτε στο Wi-Fi, αν σας το ζητά.</string>
     <string name="settings_guide_bad_address">Αυτή δεν είναι διεύθυνση ιστού. Ελέγξτε ότι είναι γραμμένη όπως τη δείχνει ο σύνδεσμος του οδηγού, π.χ. example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Ο δικός σας οδηγός</string>
+    <string name="settings_guide_use">Χρήση αυτού του οδηγού</string>
+    <string name="settings_row_channels">Εμφάνιση, απόκρυψη και προσθήκη καναλιών στα Αγαπημένα</string>
+    <string name="settings_row_not_set">Δεν έχει οριστεί</string>
+    <string name="settings_row_saved">Αποθηκεύτηκε</string>
+    <string name="settings_minutes">%1$d λεπ.</string>
+    <string name="settings_rec_internal">Αυτή η τηλεόραση</string>
+    <string name="settings_rec_nas">Ο δίσκος δικτύου σας</string>
+    <string name="settings_rec_usb">Μια μονάδα USB</string>
+    <string name="settings_rec_usb_folder">Φάκελος στη μονάδα USB</string>
+    <string name="settings_rec_server">Διακομιστής</string>
+    <string name="settings_rec_share">Κοινόχρηστος φάκελος</string>
+    <string name="settings_rec_folder">Φάκελος μέσα σε αυτόν</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s σε %2$d εγγραφή · %3$s ελεύθερα</item>
+        <item quantity="other">%1$s σε %2$d εγγραφές · %3$s ελεύθερα</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Μετάβαση σε μια εγγραφή όταν ξεκινά</string>
+    <string name="settings_rec_autoswitch_note">Με μία μόνο σύνδεση στον πάροχό σας, η οθόνη μεταβαίνει σε μια εγγραφή όταν ξεκινά, μετά από προειδοποίηση 30 δευτερολέπτων, ώστε να μην κοπεί</string>
+    <string name="settings_rec_livepause_note">Κρατά μερικά λεπτά ζωντανής τηλεόρασης, ώστε να μπορείτε να κάνετε παύση και επιστροφή. Χρησιμοποιεί περισσότερη μνήμη.</string>
+    <string name="settings_rec_background_note">Το Android μπορεί να σταματήσει μια εγγραφή όταν η τηλεόραση πέσει σε αναστολή ή φύγετε από το Settee. Πατήστε OK για να συνεχιστεί.</string>
+    <string name="settings_parental_enter_pin">Εισαγάγετε το PIN σας</string>
     <string name="diagnostics_database_failed">Το Settee δεν μπόρεσε να διαβάσει τη βάση δεδομένων του, γι\' αυτό λείπουν αυτοί οι αριθμοί.</string>
     <string name="diagnostics_table_failed">Δεν ήταν δυνατή η καταμέτρηση αυτού του πίνακα, μέρος της βάσης δεδομένων ίσως έχει καταστραφεί.</string>
     <string name="diagnostics_storage_failed">Το Settee δεν μπόρεσε να μετρήσει τον αποθηκευτικό του χώρο.</string>
     <string name="diagnostics_memory_failed">Το Settee δεν μπόρεσε να μετρήσει τη μνήμη του.</string>
     <string name="diagnostics_log_failed">Το Settee δεν μπόρεσε να διαβάσει όσα είχε σημειώσει, γι\' αυτό λείπει αυτή η λίστα.</string>
+    <string name="settings_pane_diagnostics">Διαγνωστικά</string>
+    <string name="settings_pane_diagnostics_hint">Πώς τα πάει το Settee σε αυτή τη συσκευή, για να το στείλετε όταν κάνει νάζια.</string>
     <string name="report_button">Αναφορά</string>
     <string name="report_sent_to_settee">Στάλθηκε στο Settee</string>
     <string name="report_question_title">Αποστολή αναφοράς;</string>
@@ -729,6 +827,29 @@
     <string name="help_settings">Τι κάνει κάθε ρύθμιση.</string>
     <string name="help_scan">Σαρώστε τον κωδικό με το τηλέφωνό σας ή πληκτρολογήστε αυτή τη διεύθυνση στο πρόγραμμα περιήγησής του.</string>
     <string name="help_qr_desc">Κωδικός QR για αυτή τη σελίδα βοήθειας</string>
+    <string name="settings_pane_about">Σχετικά</string>
+    <string name="settings_pane_about_hint">Έκδοση του Settee, ενημερώσεις και άδειες</string>
+    <string name="settings_row_on">Ενεργό</string>
+    <string name="settings_row_off">Ανενεργό</string>
+    <string name="settings_row_for_profile">Για %1$s</string>
+    <string name="settings_row_subtitles">Υπότιτλοι</string>
+    <string name="settings_row_sleep_timer">Χρονοδιακόπτης ύπνου</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">Απομένει %1$d λεπτό</item>
+        <item quantity="other">Απομένουν %1$d λεπτά</item>
+    </plurals>
+    <string name="settings_row_play_next">Αυτόματη αναπαραγωγή του επόμενου επεισοδίου</string>
+    <string name="settings_row_skip_intros">Παράλειψη εισαγωγών και τίτλων τέλους</string>
+    <string name="settings_row_skip_intros_note">Χρησιμοποιεί τα TheIntroDB και IntroDB, δωρεάν λίστες της κοινότητας για το πότε αρχίζουν οι εισαγωγές και οι τίτλοι τέλους. Μαθαίνουν ποιο επεισόδιο βλέπετε, τίποτε άλλο.</string>
+    <string name="settings_row_guide_preview">Αναπαραγωγή του επισημασμένου καναλιού στον οδηγό</string>
+    <string name="settings_row_guide_preview_sound">Ήχος προεπισκόπησης στον οδηγό</string>
+    <string name="settings_row_language">Γλώσσα</string>
+    <string name="settings_row_refresh_content">Νέα λήψη των λιστών των παρόχων σας</string>
+    <string name="settings_row_add_provider">Προσθήκη παρόχου</string>
+    <string name="settings_guide_update">Ενημέρωση του οδηγού τώρα</string>
+    <string name="settings_guide_updating">Ενημέρωση του οδηγού…</string>
+    <string name="settings_guide_add_own">Προσθήκη δικού σας οδηγού</string>
+    <string name="settings_guide_own_address">Διεύθυνση του οδηγού σας</string>
     <string name="error_torrents_off">Τα torrent είναι απενεργοποιημένα. Ενεργοποιήστε τα στις Ρυθμίσεις, Πρόσθετα, για να τα παίξετε.</string>
     <string name="error_torrent_nobody_sharing">Κανείς δεν μοιράζεται αυτό το torrent αυτή τη στιγμή, οπότε δεν μπορεί να παιχτεί. Διαλέξτε άλλη ροή.</string>
     <string name="error_torrent_no_space_tv">Αυτή η τηλεόραση είναι πολύ γεμάτη για να αναπαραγάγει αυτό το torrent. Ελευθερώστε χώρο και δοκιμάστε ξανά.</string>
@@ -773,8 +894,40 @@
         <item quantity="one">Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά σε %d λεπτό.</item>
         <item quantity="other">Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά σε %d λεπτά.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Ορισμός PIN</string>
+    <string name="settings_parental_change_pin">Αλλαγή PIN</string>
+    <string name="settings_parental_choose_pin">Επιλέξτε ένα 4ψήφιο PIN</string>
+    <string name="settings_parental_confirm_pin">Πληκτρολογήστε ξανά το PIN</string>
+    <string name="settings_parental_pin_mismatch">Δεν ταιριάζει με το πρώτο.</string>
+    <string name="settings_parental_show_hidden">Εμφάνιση κρυφών κατηγοριών τώρα</string>
+    <string name="settings_parental_show_hidden_note">Μέχρι να κλείσει το Settee. Κλειδώστε μια κατηγορία στις Κλειδωμένες κατηγορίες για να την αποκρύψετε.</string>
+    <string name="settings_devices_share">Κοινοποίηση από αυτή τη συσκευή</string>
+    <string name="settings_devices_share_note">Για λίγα λεπτά, πίσω από έναν κωδικό, μέσω του δικού σας Wi-Fi. Τίποτα δεν βγαίνει από το σπίτι.</string>
+    <string name="settings_devices_type_this">Στην άλλη συσκευή, μεταβείτε στις Οι συσκευές σας, επιλέξτε Λήψη από άλλη συσκευή και πληκτρολογήστε:</string>
+    <string name="settings_devices_get">Λήψη από άλλη συσκευή</string>
+    <string name="settings_devices_get_title">Τι δείχνει η άλλη συσκευή</string>
+    <string name="settings_devices_get_hint">Η διεύθυνση και ο κωδικός της, π.χ. 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Προσθέστε # και τον κωδικό που δείχνει η άλλη συσκευή.</string>
+    <string name="settings_rec_test_needs_details">Πληκτρολογήστε πρώτα τον διακομιστή και τον κοινόχρηστο φάκελο.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Συγχρονισμός μέσω του δίσκου δικτύου τώρα</string>
+    <string name="settings_devices_nas_note">Κάθε συσκευή που ρυθμίζετε με τον ίδιο δίσκο έχει τα ίδια Αγαπημένα και το ίδιο ιστορικό παρακολούθησης.</string>
+    <string name="settings_devices_nas_needs_setup">Ρυθμίστε πρώτα τον δίσκο δικτύου στην Εγγραφή.</string>
+    <string name="settings_devices_nas_auto">Συγχρονισμός μέσω του δίσκου δικτύου όταν ανοίγει το Settee</string>
+    <string name="settings_addons_add">Προσθήκη πρόσθετου</string>
+    <string name="settings_addons_add_note">Με τη διεύθυνση του manifest του. Αν χρησιμοποιεί υπηρεσία debrid, ρυθμίστε πρώτα το κλειδί σας στον ιστότοπο του πρόσθετου.</string>
+    <string name="settings_addons_address">Διεύθυνση του πρόσθετού σας</string>
+    <string name="settings_addons_address_hint">Ο σύνδεσμος προς το manifest του, που τελειώνει σε manifest.json</string>
+    <string name="settings_manager_scan">Σαρώστε αυτό με την κάμερα του κινητού σας ή πληκτρολογήστε τη διεύθυνση σε ένα πρόγραμμα περιήγησης στο ίδιο Wi-Fi:</string>
+    <string name="settings_manager_new_address">Νέα διεύθυνση</string>
+    <string name="settings_manager_new_address_note">Αν η διεύθυνση που πληκτρολογήσατε σταμάτησε να λειτουργεί μετά από μερικές λάθος προσπάθειες</string>
     <string name="profiles_hint">Όποιος βλέπει σε αυτή την τηλεόραση κρατά το δικό του σημείο σε ό,τι παρακολουθεί και τα δικά του Αγαπημένα.</string>
     <string name="profiles_watching_now">Παρακολουθεί τώρα</string>
     <string name="profiles_add_row">Προσθήκη προφίλ</string>
     <string name="profiles_watch_as">Παρακολούθηση ως %1$s</string>
+    <string name="settings_remove_yes">Ναι, αφαίρεση %1$s</string>
+    <string name="settings_remove_keep">Διατήρηση</string>
+    <string name="settings_row_from_phone">Μπορείτε να το ρυθμίσετε και από το κινητό σας, στη Διαχείριση από κινητό ή laptop</string>
+    <string name="settings_edit_provider_title">Επεξεργασία παρόχου</string>
 </resources>

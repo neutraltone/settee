@@ -545,6 +545,36 @@ class SettingsScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "+pl")
+    fun `in Polish, Locked categories are counted as Polish counts them at 1, 2 to 4 and 5 or more`() {
+        graph.settings.clearPin()
+        val provider = saveProvider("Provider A")
+        val names = listOf("News", "Sport", "Kids", "Films", "Music")
+        runBlocking {
+            graph.database.categories().upsertAll(
+                names.mapIndexed { i, name -> Category("${10 + i}", provider, name, StreamKind.LIVE, sortIndex = i) },
+            )
+        }
+        val keys = names.map { it.lowercase() }
+        try {
+            graph.settings.setHiddenCategories(keys.take(1).toSet())
+            show(SettingsMemory(SettingsSection.Parental))
+            press(KeyEvent.KEYCODE_DPAD_RIGHT)
+            compose.onNodeWithText("Zablokowane kategorie").assertExists()
+            waitFor("1 zablokowana")
+
+            graph.settings.setHiddenCategories(keys.take(3).toSet())
+            waitFor("3 zablokowane")
+
+            graph.settings.setHiddenCategories(keys.toSet())
+            waitFor("5 zablokowanych")
+            captureScreen("settings_parental_locked_count_pl")
+        } finally {
+            graph.settings.setHiddenCategories(emptySet())
+        }
+    }
+
+    @Test
     fun `Your devices gets what another device shares from an address typed on an entry screen`() {
         show(SettingsMemory(SettingsSection.Devices))
         press(KeyEvent.KEYCODE_DPAD_RIGHT)

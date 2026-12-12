@@ -152,7 +152,28 @@
     <string name="player_aspect_ratio_title">Съотношение на страните</string>
     <string name="player_none_available">Няма налични</string>
     <string name="player_subtitles_off">Изключени</string>
+    <string name="settings_pane_providers">Доставчици</string>
+    <string name="settings_pane_providers_hint">Услугите, за които вече плащате, откъдето идват вашите канали, филми и сериали</string>
+    <string name="settings_pane_guide">ТВ справочник</string>
+    <string name="settings_pane_guide_hint">Откъде идва вашият ТВ справочник</string>
+    <string name="settings_pane_channels">Канали</string>
+    <string name="settings_pane_channels_hint">Кои канали се показват и кои са в Любими</string>
+    <string name="settings_pane_display">Екран и възпроизвеждане</string>
+    <string name="settings_pane_display_hint">Какво се показва и как се възпроизвежда</string>
+    <string name="settings_pane_recording">Запис</string>
+    <string name="settings_pane_recording_hint">Къде се запазват записите: на този телевизор или на вашия мрежов диск</string>
+    <string name="settings_pane_parental">Родителски контрол</string>
+    <string name="settings_pane_parental_hint">Скрийте категории зад ПИН, на този телевизор за всички</string>
+    <string name="settings_pane_devices">Вашите устройства</string>
+    <string name="settings_pane_devices_hint">Гледаното и Любими да са еднакви на другите ви телевизори и телефони</string>
     <string name="settings_pane_addons">Добавки</string>
+    <string name="settings_pane_addons_hint">Добавки за Stremio, които сте настроили сами</string>
+    <string name="settings_pane_manager">Управление от телефон или лаптоп</string>
+    <string name="settings_pane_manager_hint">Подреждайте канали и записи в браузър, с клавиатура</string>
+    <string name="settings_pane_privacy">Поверителност</string>
+    <string name="settings_pane_privacy_hint">Какво може да изпрати това устройство, когато нещо в Settee се обърка, и само ако разрешите</string>
+    <string name="settings_privacy_crash_reports">Изпращане на доклади за сривове и грешки</string>
+    <string name="settings_privacy_crash_reports_note">Когато Settee се срине, замръзне, работи твърде бавно или покаже грешка, която може да е по негова вина, докладът казва версията, устройството, екрана и вида на грешката. Никога вашия доставчик, данните му за вход, профилите ви или какво гледате.</string>
     <string name="addons_checking">Проверка…</string>
     <string name="addons_added">%1$s е добавена</string>
     <string name="settings_language_system">По подразбиране от системата</string>
@@ -176,11 +197,18 @@
     <string name="settings_sleep_timer">Таймер за сън</string>
     <string name="settings_sleep_off">Изключен</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d минути</item>
+        <item quantity="one">%1$d минута</item>
         <item quantity="other">%1$d минути</item>
     </plurals>
+    <string name="parental_lock_sync_note">Категориите, които заключите тук, се заключват и на другите ви устройства при синхронизиране. Отключването важи само за това устройство.</string>
     <string name="parental_no_categories">Все още няма категории. Добавете доставчик и категориите му ще се появят тук.</string>
     <string name="parental_remove_pin">Премахване на PIN</string>
+    <string name="parental_locked_categories">Заключени категории</string>
+    <string name="parental_locked_none">Няма</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d заключена</item>
+        <item quantity="other">%d заключени</item>
+    </plurals>
     <string name="profiles_new_heading">Име на нов профил</string>
     <string name="profiles_rename_heading">Преименуване на профил</string>
     <string name="profiles_title">Кой гледа?</string>
@@ -448,6 +476,7 @@
     <string name="rec_live_warn_keep">Продължи записа</string>
     <string name="rec_switch_channel_name">Автоматично превключване при запис</string>
     <string name="rec_switch_channel_desc">Предупреждава преди превключване на екрана към насрочен запис</string>
+    <string name="settings_pane_opensubtitles_hint">Субтитри за филми и епизоди, които нямат</string>
     <string name="opensubtitles_qr_desc">QR код за вход в OpenSubtitles от телефона ви</string>
     <string name="tmdb_attribution">Този продукт използва API на TMDB, но не е одобрен или сертифициран от TMDB.</string>
     <string name="timings_attribution">Времена на интрота и надписи от TheIntroDB (theintrodb.org) и от IntroDB (introdb.app) под лиценза Open Database License.</string>
@@ -492,7 +521,35 @@
     <string name="error_no_first_frame_device">Това устройство не успя да покаже това видео. Опитайте отново или изберете нещо друго.</string>
     <string name="error_login">Доставчикът ви не прие данните за вход. Проверете данните на доставчика в Настройки.</string>
     <string name="refresh_save_failed">Доставчикът не можа да бъде запазен.</string>
+    <string name="refresh_loading_channels">Зареждане на канали</string>
+    <string name="refresh_refreshing">Обновяване</string>
     <string name="status_syncing_devices">Синхронизиране с другите ви устройства</string>
+    <string name="refresh_step_channels">Обновяване на каналите ви</string>
+    <string name="refresh_step_guide">Обновяване на ТВ справочника</string>
+    <string name="refresh_step_movies_and_shows">Обновяване на филми и сериали</string>
+    <string name="refresh_downloading_guides">Изтегляне на справочници</string>
+    <string name="refresh_guide_unmatched">Каналите са готови. Още няма съвпаднали данни от справочника. Добавете безплатен справочник в Настройки › ТВ справочник.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">Обновен е %1$d канал, справочникът съвпадна за %2$d от %3$d.</item>
+        <item quantity="other">Обновени са %1$d канала, справочникът съвпадна за %2$d от %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">Обновен е %1$d канал, %2$s. Вижте Настройки › ТВ справочник.</item>
+        <item quantity="other">Обновени са %1$d канала, %2$s. Вижте Настройки › ТВ справочник.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">Обновен е %1$d канал, %2$s. Вижте Доставчици.</item>
+        <item quantity="other">Обновени са %1$d канала, %2$s. Вижте Доставчици.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">Обновен е %1$d канал, %2$s. Вижте Доставчици и Настройки › ТВ справочник.</item>
+        <item quantity="other">Обновени са %1$d канала, %2$s. Вижте Доставчици и Настройки › ТВ справочник.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d проблем</item>
+        <item quantity="other">%d проблема</item>
+    </plurals>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Този код не съвпада с кода на телевизора. Остава %d опит.</item>
         <item quantity="other">Този код не съвпада с кода на телевизора. Остават %d опита.</item>
@@ -500,6 +557,22 @@
     <plurals name="test_ok_xtream_connections">
         <item quantity="one">Гледайте на %d екран наведнъж.</item>
         <item quantity="other">Гледайте на %d екрана едновременно.</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">Зареден е %d канал. Справочникът се зарежда във фонов режим; Филми и Сериали се зареждат, когато ги отворите.</item>
+        <item quantity="other">Заредени са %d канала. Справочникът се зарежда във фонов режим; Филми и Сериали се зареждат, когато ги отворите.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Справочникът е готов. Съвпаднаха %1$d от %2$d канал.</item>
+        <item quantity="other">Справочникът е готов. Съвпаднаха %1$d от %2$d канала.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Справочникът съвпадна за %1$d от %2$d канал</item>
+        <item quantity="other">Справочникът съвпадна за %1$d от %2$d канала</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d източник не успя</item>
+        <item quantity="other">%d източника не успяха</item>
     </plurals>
     <string name="error_catalogue">Каналите на доставчика ви не можаха да се заредят. Опитайте отново след малко.</string>
     <string name="error_movies_list">Списъкът с филми от доставчика ви не пристигна. Опитайте отново след малко.</string>
@@ -607,6 +680,7 @@
     <string name="error_out_of_memory_tv">Този поток се нуждае от повече памет, отколкото има този телевизор.</string>
     <string name="error_out_of_memory_device">Този поток се нуждае от повече памет, отколкото има това устройство.</string>
     <string name="playback_try_other_quality">Друго качество може да проработи.</string>
+    <string name="refresh_saving_source">Запазване на доставчика</string>
     <string name="onboarding_xtream_or_playlist_help">Ако доставчикът ви е дал една дълга връзка вместо данни за вход, добавете я като плейлист.</string>
     <string name="providers_empty">Все още няма доставчици. Добавете услугата, за която вече плащате, за да започнете.</string>
     <string name="addons_empty">Все още няма добавки. Поставете връзката към добавка по-горе, за да я добавите.</string>
@@ -707,11 +781,35 @@
     <string name="pairing_phone_opensubtitles_saved_body">Телевизорът е влязъл в OpenSubtitles. Можете да оставите телефона.</string>
     <string name="error_not_a_guide">Този адрес не е програма. Проверете дали връзката е правилна или влезте в Wi-Fi мрежата, ако ви поиска.</string>
     <string name="settings_guide_bad_address">Това не е уеб адрес. Проверете дали е въведен както в връзката на програмата, например example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Вашият ТВ справочник</string>
+    <string name="settings_guide_use">Използване на този ТВ справочник</string>
+    <string name="settings_row_channels">Показване, скриване и добавяне на канали в Любими</string>
+    <string name="settings_row_not_set">Не е зададено</string>
+    <string name="settings_row_saved">Запазено</string>
+    <string name="settings_minutes">%1$d мин</string>
+    <string name="settings_rec_internal">Този телевизор</string>
+    <string name="settings_rec_nas">Вашият мрежов диск</string>
+    <string name="settings_rec_usb">USB устройство</string>
+    <string name="settings_rec_usb_folder">Папка на USB устройството</string>
+    <string name="settings_rec_server">Сървър</string>
+    <string name="settings_rec_share">Споделена папка</string>
+    <string name="settings_rec_folder">Папка в нея</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%2$d запис заема %1$s · свободни %3$s</item>
+        <item quantity="other">%2$d записа заемат %1$s · свободни %3$s</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Превключване към запис, когато започне</string>
+    <string name="settings_rec_autoswitch_note">Когато имате само една връзка с доставчика, екранът превключва към запис, когато започне, след предупреждение от 30 секунди, за да не бъде прекъснат</string>
+    <string name="settings_rec_livepause_note">Пази няколко минути от предаването на живо, за да можете да го паузирате и превъртите назад. Използва повече памет.</string>
+    <string name="settings_rec_background_note">Android може да спре запис, когато телевизорът заспи или излезете от Settee. Натиснете OK, за да продължи.</string>
+    <string name="settings_parental_enter_pin">Въведете своя ПИН</string>
     <string name="diagnostics_database_failed">Settee не можа да прочете базата си данни, затова тези числа липсват.</string>
     <string name="diagnostics_table_failed">Тази таблица не можа да бъде преброена, затова част от базата данни може да е повредена.</string>
     <string name="diagnostics_storage_failed">Settee не можа да измери хранилището си.</string>
     <string name="diagnostics_memory_failed">Settee не можа да измери паметта си.</string>
     <string name="diagnostics_log_failed">Settee не можа да прочете записаното, затова този списък липсва.</string>
+    <string name="settings_pane_diagnostics">Диагностика</string>
+    <string name="settings_pane_diagnostics_hint">Как се справя Settee на това устройство, за да го изпратите, когато нещо не е наред.</string>
     <string name="report_button">Докладвай</string>
     <string name="report_sent_to_settee">Изпратено до Settee</string>
     <string name="report_question_title">Да изпратя ли доклад?</string>
@@ -729,6 +827,29 @@
     <string name="help_settings">Какво прави всяка настройка.</string>
     <string name="help_scan">Сканирайте кода с телефона си или въведете този адрес в браузъра му.</string>
     <string name="help_qr_desc">QR код за тази помощна страница</string>
+    <string name="settings_pane_about">За Settee</string>
+    <string name="settings_pane_about_hint">Версия на Settee, актуализации и лицензи</string>
+    <string name="settings_row_on">Вкл.</string>
+    <string name="settings_row_off">Изкл.</string>
+    <string name="settings_row_for_profile">За %1$s</string>
+    <string name="settings_row_subtitles">Субтитри</string>
+    <string name="settings_row_sleep_timer">Таймер за заспиване</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">Остава %1$d мин</item>
+        <item quantity="other">Остават %1$d мин</item>
+    </plurals>
+    <string name="settings_row_play_next">Следващият епизод да започва сам</string>
+    <string name="settings_row_skip_intros">Пропускане на въведения и надписи</string>
+    <string name="settings_row_skip_intros_note">Използва TheIntroDB и IntroDB, безплатни списъци от общността кога започват въведенията и надписите. Те разбират кой епизод гледате и нищо друго.</string>
+    <string name="settings_row_guide_preview">Пускане на маркирания канал в ТВ справочника</string>
+    <string name="settings_row_guide_preview_sound">Звук на прегледа в ТВ справочника</string>
+    <string name="settings_row_language">Език</string>
+    <string name="settings_row_refresh_content">Изтегляне отново на списъците на доставчиците ви</string>
+    <string name="settings_row_add_provider">Добавяне на доставчик</string>
+    <string name="settings_guide_update">Обновяване на ТВ справочника сега</string>
+    <string name="settings_guide_updating">ТВ справочникът се обновява…</string>
+    <string name="settings_guide_add_own">Добавяне на ваш ТВ справочник</string>
+    <string name="settings_guide_own_address">Адрес на вашия ТВ справочник</string>
     <string name="error_torrents_off">Торентите са изключени. Включете ги от Настройки, Добавки, за да пуснете тези.</string>
     <string name="error_torrent_nobody_sharing">В момента никой не споделя този торент, така че не може да се пусне. Изберете друг поток.</string>
     <string name="error_torrent_no_space_tv">Този телевизор е твърде пълен, за да възпроизведе този торент. Освободете място и опитайте отново.</string>
@@ -773,8 +894,40 @@
         <item quantity="one">Твърде много грешни ПИН кодове. Опитайте отново след %d минута.</item>
         <item quantity="other">Твърде много грешни ПИН кодове. Опитайте отново след %d минути.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Задаване на ПИН</string>
+    <string name="settings_parental_change_pin">Промяна на ПИН</string>
+    <string name="settings_parental_choose_pin">Изберете 4-цифрен ПИН</string>
+    <string name="settings_parental_confirm_pin">Въведете ПИН отново</string>
+    <string name="settings_parental_pin_mismatch">Не съвпада с първия.</string>
+    <string name="settings_parental_show_hidden">Показване на скритите категории сега</string>
+    <string name="settings_parental_show_hidden_note">Докато Settee не се затвори. Заключете категория в Заключени категории, за да я скриете.</string>
+    <string name="settings_devices_share">Споделяне от това устройство</string>
+    <string name="settings_devices_share_note">За няколко минути, зад код, през собствения ви Wi-Fi. Нищо не излиза от дома.</string>
+    <string name="settings_devices_type_this">На другото устройство отидете във Вашите устройства, изберете Вземане от друго устройство и въведете:</string>
+    <string name="settings_devices_get">Вземане от друго устройство</string>
+    <string name="settings_devices_get_title">Какво показва другото устройство</string>
+    <string name="settings_devices_get_hint">Адресът и кодът му, например 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Добавете # и кода, който показва другото устройство.</string>
+    <string name="settings_rec_test_needs_details">Първо въведете сървъра и споделената папка.</string>
+    <string name="settings_size_gb">%1$.1f ГБ</string>
+    <string name="settings_size_mb">%1$.0f МБ</string>
+    <string name="settings_devices_nas_now">Синхронизиране през мрежовия диск сега</string>
+    <string name="settings_devices_nas_note">Всяко устройство, настроено със същия диск, има същите Любими и история на гледане.</string>
+    <string name="settings_devices_nas_needs_setup">Първо настройте мрежовия си диск в Запис.</string>
+    <string name="settings_devices_nas_auto">Синхронизиране през мрежовия диск при отваряне на Settee</string>
+    <string name="settings_addons_add">Добавяне на добавка</string>
+    <string name="settings_addons_add_note">По адреса на манифеста ѝ. Ако използва debrid услуга, първо настройте ключа си на сайта на добавката.</string>
+    <string name="settings_addons_address">Адрес на вашата добавка</string>
+    <string name="settings_addons_address_hint">Връзката към манифеста ѝ, завършваща на manifest.json</string>
+    <string name="settings_manager_scan">Сканирайте това с камерата на телефона си или въведете адреса в браузър в същата Wi-Fi мрежа:</string>
+    <string name="settings_manager_new_address">Нов адрес</string>
+    <string name="settings_manager_new_address_note">Ако въведеният адрес е спрял да работи след няколко грешни опита</string>
     <string name="profiles_hint">Всеки, който гледа на този телевизор, пази своето място в това, което гледа, и своите Любими.</string>
     <string name="profiles_watching_now">Гледа в момента</string>
     <string name="profiles_add_row">Добави профил</string>
     <string name="profiles_watch_as">Гледай като %1$s</string>
+    <string name="settings_remove_yes">Да, премахни %1$s</string>
+    <string name="settings_remove_keep">Запази</string>
+    <string name="settings_row_from_phone">Можете да зададете това и от телефона си, в Управление от телефон или лаптоп</string>
+    <string name="settings_edit_provider_title">Редактиране на доставчик</string>
 </resources>

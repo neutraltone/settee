@@ -155,7 +155,28 @@
     <string name="player_aspect_ratio_title">Format slike</string>
     <string name="player_none_available">Ništa dostupno</string>
     <string name="player_subtitles_off">Isključeno</string>
+    <string name="settings_pane_providers">Pružatelji usluge</string>
+    <string name="settings_pane_providers_hint">Usluge koje već plaćate, odakle dolaze vaši kanali, filmovi i serije</string>
+    <string name="settings_pane_guide">TV vodič</string>
+    <string name="settings_pane_guide_hint">Odakle dolazi vaš TV vodič</string>
+    <string name="settings_pane_channels">Kanali</string>
+    <string name="settings_pane_channels_hint">Koji se kanali prikazuju, a koji su u Favoritima</string>
+    <string name="settings_pane_display">Prikaz i reprodukcija</string>
+    <string name="settings_pane_display_hint">Što se prikazuje i kako se reproducira</string>
+    <string name="settings_pane_recording">Snimanje</string>
+    <string name="settings_pane_recording_hint">Gdje se spremaju snimke: na ovaj TV ili na vaš mrežni disk</string>
+    <string name="settings_pane_parental">Roditeljska zaštita</string>
+    <string name="settings_pane_parental_hint">Sakrijte kategorije iza PIN-a, na ovom TV-u za sve</string>
+    <string name="settings_pane_devices">Vaši uređaji</string>
+    <string name="settings_pane_devices_hint">Ono što ste gledali i dodali u Favorite isto je na vašim drugim TV-ima i telefonima</string>
     <string name="settings_pane_addons">Dodaci</string>
+    <string name="settings_pane_addons_hint">Stremio dodaci koje ste sami postavili</string>
+    <string name="settings_pane_manager">Upravljanje s telefona ili laptopa</string>
+    <string name="settings_pane_manager_hint">Posložite kanale i snimke u pregledniku, tipkovnicom</string>
+    <string name="settings_pane_privacy">Privatnost</string>
+    <string name="settings_pane_privacy_hint">Što ovaj uređaj smije poslati kad Settee zakaže, i samo ako vi to dopustite</string>
+    <string name="settings_privacy_crash_reports">Šalji izvješća o rušenjima i pogreškama</string>
+    <string name="settings_privacy_crash_reports_note">Kad se Settee sruši, zamrzne, radi presporo ili prikaže pogrešku za koju bi mogao biti kriv, izvješće navodi verziju, uređaj, zaslon i vrstu pogreške. Nikad vašeg pružatelja usluge, njegovu prijavu, vaše profile ni ono što gledate.</string>
     <string name="addons_checking">Provjera…</string>
     <string name="addons_added">Dodano: %1$s</string>
     <string name="settings_language_system">Zadano sustavom</string>
@@ -181,11 +202,19 @@
     <string name="settings_sleep_off">Isključeno</string>
     <plurals name="settings_sleep_minutes">
         <item quantity="one">%1$d minuta</item>
-        <item quantity="few">%1$d minuta</item>
+        <item quantity="few">%1$d minute</item>
         <item quantity="other">%1$d minuta</item>
     </plurals>
+    <string name="parental_lock_sync_note">Kategorije koje ovdje zaključate zaključavaju se i na vašim drugim uređajima kad se sinkroniziraju. Otključavanje vrijedi samo na ovom uređaju.</string>
     <string name="parental_no_categories">Još nema kategorija. Dodajte pružatelja usluge i njegove kategorije pojavit će se ovdje.</string>
     <string name="parental_remove_pin">Ukloni PIN</string>
+    <string name="parental_locked_categories">Zaključane kategorije</string>
+    <string name="parental_locked_none">Nijedna</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d zaključana</item>
+        <item quantity="few">%d zaključane</item>
+        <item quantity="other">%d zaključanih</item>
+    </plurals>
     <string name="profiles_new_heading">Naziv novog profila</string>
     <string name="profiles_rename_heading">Preimenuj profil</string>
     <string name="profiles_title">Tko gleda?</string>
@@ -468,6 +497,7 @@
     <string name="rec_live_warn_keep">Nastavi snimati</string>
     <string name="rec_switch_channel_name">Automatski prijelaz snimanja</string>
     <string name="rec_switch_channel_desc">Upozorava prije prebacivanja zaslona na zakazano snimanje</string>
+    <string name="settings_pane_opensubtitles_hint">Titlovi za filmove i epizode koji ih nemaju</string>
     <string name="opensubtitles_qr_desc">QR kod za prijavu na OpenSubtitles s telefona</string>
     <string name="tmdb_attribution">Ovaj proizvod koristi TMDB API, ali ga TMDB nije odobrio ni certificirao.</string>
     <string name="timings_attribution">Vremena uvoda i odjavne špice iz TheIntroDB (theintrodb.org) i iz IntroDB (introdb.app) pod licencom Open Database License.</string>
@@ -512,7 +542,40 @@
     <string name="error_no_first_frame_device">Ovaj uređaj nije mogao prikazati ovaj video. Pokušajte ponovno ili odaberite nešto drugo.</string>
     <string name="error_login">Vaš pružatelj usluge nije prihvatio vašu prijavu. Provjerite podatke pružatelja usluge u Postavkama.</string>
     <string name="refresh_save_failed">Pružatelja usluge nije bilo moguće spremiti.</string>
+    <string name="refresh_loading_channels">Učitavanje kanala</string>
+    <string name="refresh_refreshing">Osvježavanje</string>
     <string name="status_syncing_devices">Sinkronizacija s vašim ostalim uređajima</string>
+    <string name="refresh_step_channels">Osvježavanje vaših kanala</string>
+    <string name="refresh_step_guide">Osvježavanje TV vodiča</string>
+    <string name="refresh_step_movies_and_shows">Osvježavanje filmova i serija</string>
+    <string name="refresh_downloading_guides">Preuzimanje vodiča</string>
+    <string name="refresh_guide_unmatched">Kanali su spremni. Podaci vodiča još se ni s čim ne podudaraju. Dodajte besplatni vodič u Postavke › TV vodič.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">Osvježen %1$d kanal, vodič se podudara za %2$d od %3$d.</item>
+        <item quantity="few">Osvježena %1$d kanala, vodič se podudara za %2$d od %3$d.</item>
+        <item quantity="other">Osvježeno %1$d kanala, vodič se podudara za %2$d od %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">Osvježen %1$d kanal, %2$s. Pogledajte Postavke › TV vodič.</item>
+        <item quantity="few">Osvježena %1$d kanala, %2$s. Pogledajte Postavke › TV vodič.</item>
+        <item quantity="other">Osvježeno %1$d kanala, %2$s. Pogledajte Postavke › TV vodič.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">Osvježen %1$d kanal, %2$s. Pogledajte Pružatelji usluge.</item>
+        <item quantity="few">Osvježena %1$d kanala, %2$s. Pogledajte Pružatelji usluge.</item>
+        <item quantity="other">Osvježeno %1$d kanala, %2$s. Pogledajte Pružatelji usluge.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">Osvježen %1$d kanal, %2$s. Pogledajte Pružatelji usluge i Postavke › TV vodič.</item>
+        <item quantity="few">Osvježena %1$d kanala, %2$s. Pogledajte Pružatelji usluge i Postavke › TV vodič.</item>
+        <item quantity="other">Osvježeno %1$d kanala, %2$s. Pogledajte Pružatelji usluge i Postavke › TV vodič.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d problem</item>
+        <item quantity="few">%d problema</item>
+        <item quantity="other">%d problema</item>
+    </plurals>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Taj se kôd ne podudara s onim na televizoru. Preostao je još %d pokušaj.</item>
         <item quantity="few">Taj se kôd ne podudara s onim na televizoru. Preostala su još %d pokušaja.</item>
@@ -522,6 +585,26 @@
         <item quantity="one">Gledajte na %d zaslonu istodobno.</item>
         <item quantity="few">Gledajte na %d zaslona istodobno.</item>
         <item quantity="other">Gledajte na %d zaslona istodobno.</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">Učitan %d kanal. Vodič se učitava u pozadini; Filmovi i Serije učitavaju se kad ih otvorite.</item>
+        <item quantity="few">Učitana %d kanala. Vodič se učitava u pozadini; Filmovi i Serije učitavaju se kad ih otvorite.</item>
+        <item quantity="other">Učitano %d kanala. Vodič se učitava u pozadini; Filmovi i Serije učitavaju se kad ih otvorite.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Vodič je spreman. Podudara se %1$d od %2$d kanala.</item>
+        <item quantity="few">Vodič je spreman. Podudara se %1$d od %2$d kanala.</item>
+        <item quantity="other">Vodič je spreman. Podudara se %1$d od %2$d kanala.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Vodič se podudara za %1$d od %2$d kanala</item>
+        <item quantity="few">Vodič se podudara za %1$d od %2$d kanala</item>
+        <item quantity="other">Vodič se podudara za %1$d od %2$d kanala</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d izvor nije uspio</item>
+        <item quantity="few">%d izvora nisu uspjela</item>
+        <item quantity="other">%d izvora nije uspjelo</item>
     </plurals>
     <string name="error_catalogue">Nije moguće učitati kanale vašeg pružatelja usluge. Pokušajte ponovno za trenutak.</string>
     <string name="error_movies_list">Popis filmova vašeg pružatelja usluge nije stigao. Pokušajte ponovno za trenutak.</string>
@@ -629,6 +712,7 @@
     <string name="error_out_of_memory_tv">Ovaj stream treba više memorije nego što ovaj TV ima.</string>
     <string name="error_out_of_memory_device">Ovaj stream treba više memorije nego što ovaj uređaj ima.</string>
     <string name="playback_try_other_quality">Druga kvaliteta mogla bi raditi.</string>
+    <string name="refresh_saving_source">Spremanje pružatelja usluge</string>
     <string name="onboarding_xtream_or_playlist_help">Ako vam je pružatelj dao jednu dugu poveznicu umjesto podataka za prijavu, dodajte je kao popis za reprodukciju.</string>
     <string name="providers_empty">Još nema pružatelja usluga. Dodajte uslugu koju već plaćate za početak.</string>
     <string name="addons_empty">Još nema dodataka. Zalijepite poveznicu dodatka iznad da ga dodate.</string>
@@ -732,11 +816,36 @@
     <string name="pairing_phone_opensubtitles_saved_body">Televizor je prijavljen na OpenSubtitles. Telefon možete odložiti.</string>
     <string name="error_not_a_guide">Ta adresa nije vodič. Provjerite je li poveznica ispravna ili se prijavite na Wi-Fi ako to traži.</string>
     <string name="settings_guide_bad_address">To nije web-adresa. Provjerite je li upisana onako kako je prikazuje poveznica vodiča, npr. example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Vaš vlastiti TV vodič</string>
+    <string name="settings_guide_use">Koristi ovaj TV vodič</string>
+    <string name="settings_row_channels">Prikaži, sakrij i dodaj kanale u Favorite</string>
+    <string name="settings_row_not_set">Nije postavljeno</string>
+    <string name="settings_row_saved">Spremljeno</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_rec_internal">Ovaj TV</string>
+    <string name="settings_rec_nas">Vaš mrežni disk</string>
+    <string name="settings_rec_usb">USB disk</string>
+    <string name="settings_rec_usb_folder">Mapa na USB disku</string>
+    <string name="settings_rec_server">Poslužitelj</string>
+    <string name="settings_rec_share">Dijeljena mapa</string>
+    <string name="settings_rec_folder">Mapa u njoj</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%2$d snimka zauzima %1$s · slobodno %3$s</item>
+        <item quantity="few">%2$d snimke zauzimaju %1$s · slobodno %3$s</item>
+        <item quantity="other">%2$d snimki zauzima %1$s · slobodno %3$s</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Prebaci na snimku kad počne</string>
+    <string name="settings_rec_autoswitch_note">Uz samo jednu vezu s pružateljem usluge, zaslon se prebacuje na snimku kad počne, nakon upozorenja od 30 sekundi, da se ne prekine</string>
+    <string name="settings_rec_livepause_note">Čuva nekoliko minuta programa uživo da ga možete pauzirati i premotati. Troši više memorije.</string>
+    <string name="settings_rec_background_note">Android može zaustaviti snimanje kad TV prijeđe u stanje mirovanja ili napustite Settee. Pritisnite OK da se nastavi.</string>
+    <string name="settings_parental_enter_pin">Unesite svoj PIN</string>
     <string name="diagnostics_database_failed">Settee nije mogao pročitati svoju bazu podataka, pa ovi brojevi nedostaju.</string>
     <string name="diagnostics_table_failed">Ova tablica nije se mogla prebrojati, pa je dio baze podataka možda oštećen.</string>
     <string name="diagnostics_storage_failed">Settee nije mogao izmjeriti svoju pohranu.</string>
     <string name="diagnostics_memory_failed">Settee nije mogao izmjeriti svoju memoriju.</string>
     <string name="diagnostics_log_failed">Settee nije mogao pročitati što je zabilježio, pa ovaj popis nedostaje.</string>
+    <string name="settings_pane_diagnostics">Dijagnostika</string>
+    <string name="settings_pane_diagnostics_hint">Kako Settee radi na ovom uređaju, za slanje kad zapne.</string>
     <string name="report_button">Prijavi</string>
     <string name="report_sent_to_settee">Poslano u Settee</string>
     <string name="report_question_title">Poslati izvješće?</string>
@@ -754,6 +863,30 @@
     <string name="help_settings">Što radi svaka postavka.</string>
     <string name="help_scan">Skenirajte kod telefonom ili upišite ovu adresu u njegov preglednik.</string>
     <string name="help_qr_desc">QR kod ove stranice pomoći</string>
+    <string name="settings_pane_about">O Settee</string>
+    <string name="settings_pane_about_hint">Verzija Settee, ažuriranja i licence</string>
+    <string name="settings_row_on">Uključeno</string>
+    <string name="settings_row_off">Isključeno</string>
+    <string name="settings_row_for_profile">Za %1$s</string>
+    <string name="settings_row_subtitles">Titlovi</string>
+    <string name="settings_row_sleep_timer">Mjerač vremena za spavanje</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">Preostala %1$d min</item>
+        <item quantity="few">Preostale %1$d min</item>
+        <item quantity="other">Preostalo %1$d min</item>
+    </plurals>
+    <string name="settings_row_play_next">Sama pokreni sljedeću epizodu</string>
+    <string name="settings_row_skip_intros">Preskoči uvode i odjavne špice</string>
+    <string name="settings_row_skip_intros_note">Koristi TheIntroDB i IntroDB, besplatne popise zajednice o tome kad počinju uvodi i odjavne špice. Saznaju koju epizodu gledate, ništa drugo.</string>
+    <string name="settings_row_guide_preview">Reproduciraj istaknuti kanal u TV vodiču</string>
+    <string name="settings_row_guide_preview_sound">Zvuk pregleda u TV vodiču</string>
+    <string name="settings_row_language">Jezik</string>
+    <string name="settings_row_refresh_content">Ponovno dohvati popise vaših pružatelja usluge</string>
+    <string name="settings_row_add_provider">Dodaj pružatelja usluge</string>
+    <string name="settings_guide_update">Ažuriraj TV vodič sada</string>
+    <string name="settings_guide_updating">Ažuriranje TV vodiča…</string>
+    <string name="settings_guide_add_own">Dodaj vlastiti TV vodič</string>
+    <string name="settings_guide_own_address">Adresa vašeg TV vodiča</string>
     <string name="error_torrents_off">Torrenti su isključeni. Uključite ih u Postavke, Dodaci, da biste ih reproducirali.</string>
     <string name="error_torrent_nobody_sharing">Trenutačno nitko ne dijeli ovaj torrent pa se ne može reproducirati. Odaberite drugi stream.</string>
     <string name="error_torrent_no_space_tv">Ovaj televizor je prepun za reprodukciju ovog torrenta. Oslobodite malo prostora pa pokušajte ponovno.</string>
@@ -802,8 +935,40 @@
         <item quantity="few">Previše pogrešnih PIN-ova. Pokušajte ponovno za %d minute.</item>
         <item quantity="other">Previše pogrešnih PIN-ova. Pokušajte ponovno za %d minuta.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Postavi PIN</string>
+    <string name="settings_parental_change_pin">Promijeni PIN</string>
+    <string name="settings_parental_choose_pin">Odaberite četveroznamenkasti PIN</string>
+    <string name="settings_parental_confirm_pin">Ponovno unesite PIN</string>
+    <string name="settings_parental_pin_mismatch">Ne podudara se s prvim.</string>
+    <string name="settings_parental_show_hidden">Prikaži skrivene kategorije sada</string>
+    <string name="settings_parental_show_hidden_note">Dok se Settee ne zatvori. Zaključajte kategoriju u Zaključanim kategorijama da biste je sakrili.</string>
+    <string name="settings_devices_share">Dijeli s ovog uređaja</string>
+    <string name="settings_devices_share_note">Nekoliko minuta, iza koda, preko vašeg vlastitog Wi-Fija. Ništa ne izlazi iz kuće.</string>
+    <string name="settings_devices_type_this">Na drugom uređaju idite na Vaši uređaji, odaberite Preuzmi s drugog uređaja i upišite:</string>
+    <string name="settings_devices_get">Preuzmi s drugog uređaja</string>
+    <string name="settings_devices_get_title">Što prikazuje drugi uređaj</string>
+    <string name="settings_devices_get_hint">Njegova adresa i kod, npr. 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Dodajte # i kod koji prikazuje drugi uređaj.</string>
+    <string name="settings_rec_test_needs_details">Najprije upišite poslužitelj i dijeljenu mapu.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Sinkroniziraj preko mrežnog diska sada</string>
+    <string name="settings_devices_nas_note">Svaki uređaj koji postavite s istim diskom ima iste Favorite i povijest gledanja.</string>
+    <string name="settings_devices_nas_needs_setup">Najprije postavite mrežni disk u Snimanju.</string>
+    <string name="settings_devices_nas_auto">Sinkroniziraj preko mrežnog diska kad se Settee otvori</string>
+    <string name="settings_addons_add">Dodaj dodatak</string>
+    <string name="settings_addons_add_note">Prema adresi njegova manifesta. Ako koristi debrid uslugu, najprije postavite svoj ključ na stranici dodatka.</string>
+    <string name="settings_addons_address">Adresa vašeg dodatka</string>
+    <string name="settings_addons_address_hint">Poveznica na njegov manifest, završava s manifest.json</string>
+    <string name="settings_manager_scan">Skenirajte ovo kamerom telefona ili upišite adresu u preglednik na istoj Wi-Fi mreži:</string>
+    <string name="settings_manager_new_address">Nabavi novu adresu</string>
+    <string name="settings_manager_new_address_note">Ako je upisana adresa prestala raditi nakon nekoliko pogrešnih pokušaja</string>
     <string name="profiles_hint">Svatko tko gleda na ovom televizoru ima svoje mjesto u onome što gleda i svoje Favorite.</string>
     <string name="profiles_watching_now">Upravo gleda</string>
     <string name="profiles_add_row">Dodaj profil</string>
     <string name="profiles_watch_as">Gledaj kao %1$s</string>
+    <string name="settings_remove_yes">Da, ukloni %1$s</string>
+    <string name="settings_remove_keep">Zadrži</string>
+    <string name="settings_row_from_phone">Ovo možete postaviti i s telefona, u Upravljanje s telefona ili laptopa</string>
+    <string name="settings_edit_provider_title">Uredi pružatelja usluge</string>
 </resources>

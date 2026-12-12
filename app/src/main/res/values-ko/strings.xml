@@ -149,7 +149,28 @@
     <string name="player_aspect_ratio_title">화면 비율</string>
     <string name="player_none_available">사용 가능한 항목 없음</string>
     <string name="player_subtitles_off">끄기</string>
+    <string name="settings_pane_providers">공급자</string>
+    <string name="settings_pane_providers_hint">이미 비용을 내고 있는 서비스로, 채널·영화·시리즈를 가져오는 곳이에요</string>
+    <string name="settings_pane_guide">TV 편성표</string>
+    <string name="settings_pane_guide_hint">TV 편성표를 가져오는 곳</string>
+    <string name="settings_pane_channels">채널</string>
+    <string name="settings_pane_channels_hint">표시할 채널과 즐겨찾기에 넣은 채널</string>
+    <string name="settings_pane_display">화면 및 재생</string>
+    <string name="settings_pane_display_hint">무엇을 표시하고 어떻게 재생할지</string>
+    <string name="settings_pane_recording">녹화</string>
+    <string name="settings_pane_recording_hint">녹화 저장 위치: 이 TV 또는 직접 마련한 네트워크 드라이브</string>
+    <string name="settings_pane_parental">자녀 보호 잠금</string>
+    <string name="settings_pane_parental_hint">카테고리를 PIN으로 숨겨요. 이 TV의 모든 사람에게 적용돼요</string>
+    <string name="settings_pane_devices">내 기기</string>
+    <string name="settings_pane_devices_hint">시청한 항목과 즐겨찾기를 다른 TV와 휴대폰에서도 똑같이 유지해요</string>
     <string name="settings_pane_addons">애드온</string>
+    <string name="settings_pane_addons_hint">직접 설정한 Stremio 애드온</string>
+    <string name="settings_pane_manager">휴대폰이나 노트북에서 관리</string>
+    <string name="settings_pane_manager_hint">브라우저에서 키보드로 채널과 녹화를 정리해요</string>
+    <string name="settings_pane_privacy">개인정보 보호</string>
+    <string name="settings_pane_privacy_hint">Settee에 문제가 생겼을 때 이 기기가 보낼 수 있는 것. 허락한 경우에만 보내요</string>
+    <string name="settings_privacy_crash_reports">충돌 및 오류 보고서 보내기</string>
+    <string name="settings_privacy_crash_reports_note">Settee가 충돌하거나 멈추거나 너무 느리거나 Settee 탓일 수 있는 오류를 보여 주면, 보고서에 버전, 기기, 화면, 오류 종류가 담겨요. 공급자, 그 로그인 정보, 프로필, 시청 내용은 절대 담기지 않아요.</string>
     <string name="addons_checking">확인 중…</string>
     <string name="addons_added">%1$s 추가됨</string>
     <string name="settings_language_system">시스템 기본값</string>
@@ -174,8 +195,14 @@
     <plurals name="settings_sleep_minutes">
         <item quantity="other">%1$d분</item>
     </plurals>
+    <string name="parental_lock_sync_note">여기서 잠근 카테고리는 동기화할 때 다른 기기에서도 잠겨요. 잠금 해제는 이 기기에만 적용돼요.</string>
     <string name="parental_no_categories">아직 카테고리가 없습니다. 공급자를 추가하면 카테고리가 여기에 표시됩니다.</string>
     <string name="parental_remove_pin">PIN 제거</string>
+    <string name="parental_locked_categories">잠긴 카테고리</string>
+    <string name="parental_locked_none">없음</string>
+    <plurals name="parental_locked_count">
+        <item quantity="other">%d개 잠김</item>
+    </plurals>
     <string name="profiles_new_heading">새 프로필 이름</string>
     <string name="profiles_rename_heading">프로필 이름 변경</string>
     <string name="profiles_title">누가 보고 있나요?</string>
@@ -428,6 +455,7 @@
     <string name="rec_live_warn_keep">계속 녹화</string>
     <string name="rec_switch_channel_name">녹화 자동 전환</string>
     <string name="rec_switch_channel_desc">예약된 녹화로 화면이 전환되기 전에 알려줍니다</string>
+    <string name="settings_pane_opensubtitles_hint">자막이 없는 영화와 에피소드의 자막</string>
     <string name="opensubtitles_qr_desc">휴대폰에서 OpenSubtitles에 로그인하기 위한 QR 코드</string>
     <string name="tmdb_attribution">이 제품은 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받지 않았습니다.</string>
     <string name="timings_attribution">오프닝과 엔딩 크레딧 시간은 TheIntroDB(theintrodb.org)와 IntroDB(introdb.app)에서 Open Database License에 따라 제공됩니다.</string>
@@ -472,12 +500,47 @@
     <string name="error_no_first_frame_device">이 기기에서 이 동영상을 표시하지 못했습니다. 다시 시도하거나 다른 항목을 선택하세요.</string>
     <string name="error_login">공급자가 로그인을 거부했습니다. 설정에서 공급자 정보를 확인하세요.</string>
     <string name="refresh_save_failed">공급자를 저장하지 못했습니다.</string>
+    <string name="refresh_loading_channels">채널 불러오는 중</string>
+    <string name="refresh_refreshing">새로고침 중</string>
     <string name="status_syncing_devices">다른 기기와 동기화 중</string>
+    <string name="refresh_step_channels">채널 새로고침 중</string>
+    <string name="refresh_step_guide">TV 편성표 새로고침 중</string>
+    <string name="refresh_step_movies_and_shows">영화와 시리즈 새로고침 중</string>
+    <string name="refresh_downloading_guides">편성표 다운로드 중</string>
+    <string name="refresh_guide_unmatched">채널이 준비됐어요. 아직 일치하는 편성표 데이터가 없어요. 설정 › TV 편성표에서 무료 편성표를 추가하세요.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="other">채널 %1$d개를 새로고침했고, 편성표는 %3$d개 중 %2$d개와 일치해요.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="other">채널 %1$d개를 새로고침했어요. %2$s. 설정 › TV 편성표를 확인하세요.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="other">채널 %1$d개를 새로고침했어요. %2$s. 공급자를 확인하세요.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="other">채널 %1$d개를 새로고침했어요. %2$s. 공급자와 설정 › TV 편성표를 확인하세요.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="other">문제 %d개</item>
+    </plurals>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="other">이 코드는 TV에 표시된 코드와 달라요. %d번 남았어요.</item>
     </plurals>
     <plurals name="test_ok_xtream_connections">
         <item quantity="other">화면 %d개에서 동시에 볼 수 있어요.</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="other">채널 %d개를 불러왔어요. 편성표는 백그라운드에서 불러오는 중이며, 영화와 시리즈는 열 때 불러와요.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="other">편성표가 준비됐어요. 채널 %2$d개 중 %1$d개가 일치해요.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="other">편성표가 채널 %2$d개 중 %1$d개와 일치</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="other">소스 %d개 실패</item>
     </plurals>
     <string name="error_catalogue">공급자의 채널을 불러오지 못했습니다. 잠시 후 다시 시도하세요.</string>
     <string name="error_movies_list">공급자의 영화 목록을 받지 못했습니다. 잠시 후 다시 시도하세요.</string>
@@ -585,6 +648,7 @@
     <string name="error_out_of_memory_tv">이 스트림에는 이 TV의 메모리보다 더 많은 메모리가 필요합니다.</string>
     <string name="error_out_of_memory_device">이 스트림에는 이 기기의 메모리보다 더 많은 메모리가 필요합니다.</string>
     <string name="playback_try_other_quality">다른 화질로 재생될 수도 있습니다.</string>
+    <string name="refresh_saving_source">공급자 저장 중</string>
     <string name="onboarding_xtream_or_playlist_help">제공업체가 로그인 정보 대신 긴 링크 하나를 주었다면 재생목록으로 추가하세요.</string>
     <string name="providers_empty">아직 공급자가 없습니다. 이미 이용 중인 서비스를 추가하여 시작하세요.</string>
     <string name="addons_empty">아직 애드온이 없습니다. 위에 애드온 링크를 붙여넣어 추가하세요.</string>
@@ -682,11 +746,34 @@
     <string name="pairing_phone_opensubtitles_saved_body">TV가 OpenSubtitles에 로그인했어요. 이제 휴대폰을 내려놓아도 돼요.</string>
     <string name="error_not_a_guide">이 주소는 편성표가 아닙니다. 올바른 링크인지 확인하거나, Wi-Fi 로그인을 요청하면 로그인하세요.</string>
     <string name="settings_guide_bad_address">웹 주소가 아닙니다. 편성표 링크에 표시된 대로 입력했는지 확인하세요(예: example.com/guide.xml).</string>
+    <string name="settings_guide_own_name">내 편성표</string>
+    <string name="settings_guide_use">이 편성표 사용</string>
+    <string name="settings_row_channels">채널 표시, 숨기기, 즐겨찾기</string>
+    <string name="settings_row_not_set">설정 안 됨</string>
+    <string name="settings_row_saved">저장됨</string>
+    <string name="settings_minutes">%1$d분</string>
+    <string name="settings_rec_internal">이 TV</string>
+    <string name="settings_rec_nas">네트워크 드라이브</string>
+    <string name="settings_rec_usb">USB 드라이브</string>
+    <string name="settings_rec_usb_folder">USB 드라이브의 폴더</string>
+    <string name="settings_rec_server">서버</string>
+    <string name="settings_rec_share">공유 폴더</string>
+    <string name="settings_rec_folder">그 안의 폴더</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="other">녹화 %2$d개가 %1$s 사용 · %3$s 남음</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">녹화가 시작되면 그 녹화로 전환</string>
+    <string name="settings_rec_autoswitch_note">공급자 연결이 하나뿐이면 녹화가 시작될 때 30초 경고 후 화면이 녹화로 전환돼 녹화가 끊기지 않아요</string>
+    <string name="settings_rec_livepause_note">실시간 방송을 몇 분간 보관해 일시정지하고 되감을 수 있어요. 메모리를 더 많이 사용해요.</string>
+    <string name="settings_rec_background_note">TV가 절전 모드가 되거나 Settee를 나가면 Android가 녹화를 멈출 수 있어요. 계속하려면 OK를 누르세요.</string>
+    <string name="settings_parental_enter_pin">PIN을 입력하세요</string>
     <string name="diagnostics_database_failed">Settee가 데이터베이스를 읽지 못해 이 숫자가 없습니다.</string>
     <string name="diagnostics_table_failed">이 표를 셀 수 없어 데이터베이스 일부가 손상되었을 수 있습니다.</string>
     <string name="diagnostics_storage_failed">Settee가 저장 공간을 측정하지 못했습니다.</string>
     <string name="diagnostics_memory_failed">Settee가 메모리를 측정하지 못했습니다.</string>
     <string name="diagnostics_log_failed">Settee가 기록해 둔 내용을 읽지 못해 이 목록이 없습니다.</string>
+    <string name="settings_pane_diagnostics">진단</string>
+    <string name="settings_pane_diagnostics_hint">이 기기에서 Settee가 어떤 상태인지 보여 주며, 문제가 있을 때 보낼 수 있어요.</string>
     <string name="report_button">보고</string>
     <string name="report_sent_to_settee">Settee에 보냈습니다</string>
     <string name="report_question_title">보고서를 보낼까요?</string>
@@ -704,6 +791,28 @@
     <string name="help_settings">각 설정의 기능입니다.</string>
     <string name="help_scan">휴대전화로 코드를 스캔하거나 브라우저에 이 주소를 입력하세요.</string>
     <string name="help_qr_desc">이 도움말 페이지의 QR 코드</string>
+    <string name="settings_pane_about">정보</string>
+    <string name="settings_pane_about_hint">Settee 버전, 업데이트, 라이선스</string>
+    <string name="settings_row_on">켜짐</string>
+    <string name="settings_row_off">꺼짐</string>
+    <string name="settings_row_for_profile">%1$s 프로필</string>
+    <string name="settings_row_subtitles">자막</string>
+    <string name="settings_row_sleep_timer">취침 타이머</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="other">%1$d분 남음</item>
+    </plurals>
+    <string name="settings_row_play_next">다음 에피소드 자동 재생</string>
+    <string name="settings_row_skip_intros">오프닝과 엔딩 크레딧 건너뛰기</string>
+    <string name="settings_row_skip_intros_note">오프닝과 크레딧이 언제 시작하는지 정리한 무료 커뮤니티 목록인 TheIntroDB와 IntroDB를 사용해요. 시청 중인 에피소드만 알려지고 그 밖에는 아무것도 알려지지 않아요.</string>
+    <string name="settings_row_guide_preview">편성표에서 선택된 채널 재생</string>
+    <string name="settings_row_guide_preview_sound">편성표 미리 보기 소리</string>
+    <string name="settings_row_language">언어</string>
+    <string name="settings_row_refresh_content">공급자 목록 다시 가져오기</string>
+    <string name="settings_row_add_provider">공급자 추가</string>
+    <string name="settings_guide_update">지금 편성표 업데이트</string>
+    <string name="settings_guide_updating">편성표 업데이트 중…</string>
+    <string name="settings_guide_add_own">내 편성표 추가</string>
+    <string name="settings_guide_own_address">편성표 주소</string>
     <string name="error_torrents_off">토렌트가 꺼져 있습니다. 재생하려면 설정, 애드온에서 켜세요.</string>
     <string name="error_torrent_nobody_sharing">지금 이 토렌트를 공유하는 사람이 없어 재생할 수 없습니다. 다른 스트림을 선택하세요.</string>
     <string name="error_torrent_no_space_tv">이 TV의 공간이 부족해 이 토렌트를 재생할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
@@ -744,8 +853,40 @@
     <plurals name="settings_parental_pin_wait">
         <item quantity="other">PIN을 너무 많이 틀렸습니다. %d분 후에 다시 시도하세요.</item>
     </plurals>
+    <string name="settings_parental_set_pin">PIN 설정</string>
+    <string name="settings_parental_change_pin">PIN 변경</string>
+    <string name="settings_parental_choose_pin">4자리 PIN을 정하세요</string>
+    <string name="settings_parental_confirm_pin">PIN을 한 번 더 입력하세요</string>
+    <string name="settings_parental_pin_mismatch">처음 입력한 PIN과 맞지 않아요.</string>
+    <string name="settings_parental_show_hidden">숨긴 카테고리 지금 표시</string>
+    <string name="settings_parental_show_hidden_note">Settee를 닫을 때까지예요. 카테고리를 숨기려면 잠긴 카테고리에서 잠그세요.</string>
+    <string name="settings_devices_share">이 기기에서 공유</string>
+    <string name="settings_devices_share_note">몇 분 동안, 코드로 보호해서, 집 Wi-Fi로 공유해요. 집 밖으로는 아무것도 나가지 않아요.</string>
+    <string name="settings_devices_type_this">다른 기기에서 내 기기로 가서 다른 기기에서 가져오기를 선택하고 다음을 입력하세요:</string>
+    <string name="settings_devices_get">다른 기기에서 가져오기</string>
+    <string name="settings_devices_get_title">다른 기기에 표시된 내용</string>
+    <string name="settings_devices_get_hint">주소와 코드(예: 192.168.1.20:41234#123456)</string>
+    <string name="settings_devices_get_needs_code">#와 다른 기기에 표시된 코드를 추가하세요.</string>
+    <string name="settings_rec_test_needs_details">먼저 서버와 공유 폴더를 입력하세요.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">지금 네트워크 드라이브로 동기화</string>
+    <string name="settings_devices_nas_note">같은 드라이브로 설정한 기기는 모두 같은 즐겨찾기와 시청 기록을 유지해요.</string>
+    <string name="settings_devices_nas_needs_setup">먼저 녹화에서 네트워크 드라이브를 설정하세요.</string>
+    <string name="settings_devices_nas_auto">Settee를 열 때 네트워크 드라이브로 동기화</string>
+    <string name="settings_addons_add">애드온 추가</string>
+    <string name="settings_addons_add_note">매니페스트 주소로 추가해요. debrid 서비스를 쓰는 애드온이라면 먼저 애드온 사이트에서 키를 설정하세요.</string>
+    <string name="settings_addons_address">애드온 주소</string>
+    <string name="settings_addons_address_hint">manifest.json으로 끝나는 매니페스트 링크</string>
+    <string name="settings_manager_scan">휴대폰 카메라로 스캔하거나, 같은 Wi-Fi에 연결된 브라우저에 주소를 입력하세요:</string>
+    <string name="settings_manager_new_address">새 주소 받기</string>
+    <string name="settings_manager_new_address_note">몇 번 잘못 입력해서 입력한 주소가 더 이상 작동하지 않을 때</string>
     <string name="profiles_hint">이 TV로 보는 사람마다 보던 곳과 즐겨찾기를 각자 따로 가집니다.</string>
     <string name="profiles_watching_now">지금 시청 중</string>
     <string name="profiles_add_row">프로필 추가</string>
     <string name="profiles_watch_as">%1$s(으)로 시청</string>
+    <string name="settings_remove_yes">네, %1$s 삭제</string>
+    <string name="settings_remove_keep">유지</string>
+    <string name="settings_row_from_phone">휴대폰의 휴대폰이나 노트북에서 관리에서도 설정할 수 있어요</string>
+    <string name="settings_edit_provider_title">공급자 편집</string>
 </resources>

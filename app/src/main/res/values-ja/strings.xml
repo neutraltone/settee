@@ -149,7 +149,28 @@
     <string name="player_aspect_ratio_title">アスペクト比</string>
     <string name="player_none_available">利用可能な項目はありません</string>
     <string name="player_subtitles_off">オフ</string>
+    <string name="settings_pane_providers">プロバイダー</string>
+    <string name="settings_pane_providers_hint">すでに料金を払っているサービスで、チャンネル、映画、TV番組の取得元です</string>
+    <string name="settings_pane_guide">番組表</string>
+    <string name="settings_pane_guide_hint">番組表の取得元</string>
+    <string name="settings_pane_channels">チャンネル</string>
+    <string name="settings_pane_channels_hint">表示するチャンネルと、お気に入りに入れたチャンネル</string>
+    <string name="settings_pane_display">表示と再生</string>
+    <string name="settings_pane_display_hint">何を表示し、どう再生するか</string>
+    <string name="settings_pane_recording">録画</string>
+    <string name="settings_pane_recording_hint">録画の保存先：このテレビか、自分のネットワークドライブ</string>
+    <string name="settings_pane_parental">ペアレンタルロック</string>
+    <string name="settings_pane_parental_hint">カテゴリをPINで隠します。このテレビのすべての人が対象です</string>
+    <string name="settings_pane_devices">自分のデバイス</string>
+    <string name="settings_pane_devices_hint">視聴したものとお気に入りを、ほかのテレビやスマートフォンと同じに保ちます</string>
     <string name="settings_pane_addons">アドオン</string>
+    <string name="settings_pane_addons_hint">自分で設定したStremioアドオン</string>
+    <string name="settings_pane_manager">スマートフォンやパソコンで管理</string>
+    <string name="settings_pane_manager_hint">ブラウザとキーボードでチャンネルや録画を整理できます</string>
+    <string name="settings_pane_privacy">プライバシー</string>
+    <string name="settings_pane_privacy_hint">Setteeで問題が起きたときにこのデバイスが送れるもの。許可した場合だけです</string>
+    <string name="settings_privacy_crash_reports">クラッシュとエラーのレポートを送信</string>
+    <string name="settings_privacy_crash_reports_note">Setteeがクラッシュ、フリーズしたり、動作が遅すぎたり、Settee自体の問題かもしれないエラーを表示したりしたとき、レポートにはバージョン、デバイス、画面、エラーの種類が含まれます。プロバイダー、そのログイン情報、プロフィール、視聴内容は決して含まれません。</string>
     <string name="addons_checking">確認中…</string>
     <string name="addons_added">%1$s を追加しました</string>
     <string name="settings_language_system">システムのデフォルト</string>
@@ -174,8 +195,14 @@
     <plurals name="settings_sleep_minutes">
         <item quantity="other">%1$d分</item>
     </plurals>
+    <string name="parental_lock_sync_note">ここでロックしたカテゴリは、同期するとほかのデバイスでもロックされます。ロック解除はこのデバイスだけに適用されます。</string>
     <string name="parental_no_categories">まだカテゴリがありません。プロバイダーを追加すると、そのカテゴリがここに表示されます。</string>
     <string name="parental_remove_pin">PINを削除</string>
+    <string name="parental_locked_categories">ロック中のカテゴリ</string>
+    <string name="parental_locked_none">なし</string>
+    <plurals name="parental_locked_count">
+        <item quantity="other">%d件ロック中</item>
+    </plurals>
     <string name="profiles_new_heading">新しいプロフィール名</string>
     <string name="profiles_rename_heading">プロフィール名を変更</string>
     <string name="profiles_title">誰が見ますか？</string>
@@ -428,6 +455,7 @@
     <string name="rec_live_warn_keep">録画を続ける</string>
     <string name="rec_switch_channel_name">録画の自動切り替え</string>
     <string name="rec_switch_channel_desc">予約録画に画面を切り替える前に通知します</string>
+    <string name="settings_pane_opensubtitles_hint">字幕のない映画やエピソードの字幕</string>
     <string name="opensubtitles_qr_desc">スマートフォンからOpenSubtitlesにログインするためのQRコード</string>
     <string name="tmdb_attribution">この製品はTMDB APIを使用していますが、TMDBによる推奨や認定は受けていません。</string>
     <string name="timings_attribution">オープニングとエンドクレジットの時間はTheIntroDB（theintrodb.org）とIntroDB（introdb.app）によるもので、Open Database Licenseで提供されています。</string>
@@ -472,12 +500,47 @@
     <string name="error_no_first_frame_device">この端末ではこの動画を表示できませんでした。もう一度お試しいただくか、別のものを選んでください。</string>
     <string name="error_login">プロバイダーがログインを受け付けませんでした。「設定」でプロバイダーの情報を確認してください。</string>
     <string name="refresh_save_failed">プロバイダーを保存できませんでした。</string>
+    <string name="refresh_loading_channels">チャンネルを読み込み中</string>
+    <string name="refresh_refreshing">更新中</string>
     <string name="status_syncing_devices">ほかのデバイスと同期しています</string>
+    <string name="refresh_step_channels">チャンネルを更新中</string>
+    <string name="refresh_step_guide">番組表を更新中</string>
+    <string name="refresh_step_movies_and_shows">映画とTV番組を更新中</string>
+    <string name="refresh_downloading_guides">番組表をダウンロード中</string>
+    <string name="refresh_guide_unmatched">チャンネルの準備ができました。番組表のデータはまだ一致していません。「設定 › 番組表」で無料の番組表を追加してください。</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="other">%1$dチャンネルを更新し、番組表は%3$d件中%2$d件に一致しました。</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="other">%1$dチャンネルを更新しました。%2$s。「設定 › 番組表」を確認してください。</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="other">%1$dチャンネルを更新しました。%2$s。「プロバイダー」を確認してください。</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="other">%1$dチャンネルを更新しました。%2$s。「プロバイダー」と「設定 › 番組表」を確認してください。</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="other">問題%d件</item>
+    </plurals>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="other">このコードはテレビのコードと一致しません。残り %d 回です。</item>
     </plurals>
     <plurals name="test_ok_xtream_connections">
         <item quantity="other">同時に %d 画面で視聴できます。</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="other">%dチャンネルを読み込みました。番組表はバックグラウンドで読み込み中です。映画とTV番組は開いたときに読み込まれます。</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="other">番組表の準備ができました。%2$dチャンネル中%1$dチャンネルが一致しました。</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="other">番組表は%2$dチャンネル中%1$dチャンネルに一致</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="other">%d件のソースが失敗</item>
     </plurals>
     <string name="error_catalogue">プロバイダーのチャンネルを読み込めませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_movies_list">プロバイダーの映画リストを受け取れませんでした。少し待ってからもう一度お試しください。</string>
@@ -585,6 +648,7 @@
     <string name="error_out_of_memory_tv">このストリームには、このテレビのメモリでは足りません。</string>
     <string name="error_out_of_memory_device">このストリームには、この端末のメモリでは足りません。</string>
     <string name="playback_try_other_quality">別の画質なら再生できるかもしれません。</string>
+    <string name="refresh_saving_source">プロバイダーを保存中</string>
     <string name="onboarding_xtream_or_playlist_help">プロバイダーからログイン情報ではなく長いリンクを1つ受け取った場合は、プレイリストとして追加してください。</string>
     <string name="providers_empty">まだプロバイダーがありません。すでに契約しているサービスを追加して始めましょう。</string>
     <string name="addons_empty">まだアドオンがありません。上にアドオンのリンクを貼り付けて追加してください。</string>
@@ -682,11 +746,34 @@
     <string name="pairing_phone_opensubtitles_saved_body">テレビが OpenSubtitles にログインしました。スマートフォンは置いてかまいません。</string>
     <string name="error_not_a_guide">そのアドレスは番組表ではありません。正しいリンクか確認するか、Wi-Fiのログインを求められた場合はログインしてください。</string>
     <string name="settings_guide_bad_address">ウェブアドレスではありません。番組表のリンクのとおりに入力されているか確認してください（例：example.com/guide.xml）。</string>
+    <string name="settings_guide_own_name">自分の番組表</string>
+    <string name="settings_guide_use">この番組表を使う</string>
+    <string name="settings_row_channels">チャンネルの表示、非表示、お気に入り</string>
+    <string name="settings_row_not_set">未設定</string>
+    <string name="settings_row_saved">保存済み</string>
+    <string name="settings_minutes">%1$d分</string>
+    <string name="settings_rec_internal">このテレビ</string>
+    <string name="settings_rec_nas">ネットワークドライブ</string>
+    <string name="settings_rec_usb">USBドライブ</string>
+    <string name="settings_rec_usb_folder">USBドライブのフォルダ</string>
+    <string name="settings_rec_server">サーバー</string>
+    <string name="settings_rec_share">共有フォルダ</string>
+    <string name="settings_rec_folder">その中のフォルダ</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="other">録画%2$d件で%1$s使用 · 空き%3$s</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">録画が始まったらその録画に切り替える</string>
+    <string name="settings_rec_autoswitch_note">プロバイダーへの接続が1つだけの場合、録画が始まると30秒の予告のあと画面がその録画に切り替わり、録画が途切れないようにします</string>
+    <string name="settings_rec_livepause_note">ライブ放送を数分間保持するので、一時停止や巻き戻しができます。メモリーを多く使います。</string>
+    <string name="settings_rec_background_note">テレビがスリープしたりSetteeを離れたりすると、Androidが録画を止めることがあります。続けるにはOKを押してください。</string>
+    <string name="settings_parental_enter_pin">PINを入力してください</string>
     <string name="diagnostics_database_failed">Settee がデータベースを読み込めなかったため、これらの数値はありません。</string>
     <string name="diagnostics_table_failed">この表を数えられませんでした。データベースの一部が破損している可能性があります。</string>
     <string name="diagnostics_storage_failed">Settee がストレージを測定できませんでした。</string>
     <string name="diagnostics_memory_failed">Settee がメモリを測定できませんでした。</string>
     <string name="diagnostics_log_failed">Settee が記録した内容を読み込めなかったため、この一覧はありません。</string>
+    <string name="settings_pane_diagnostics">診断</string>
+    <string name="settings_pane_diagnostics_hint">このデバイスでのSetteeの状態。調子が悪いときに送るためのものです。</string>
     <string name="report_button">報告</string>
     <string name="report_sent_to_settee">Settee に送信しました</string>
     <string name="report_question_title">レポートを送信しますか？</string>
@@ -704,6 +791,28 @@
     <string name="help_settings">各設定の説明です。</string>
     <string name="help_scan">スマートフォンでコードを読み取るか、ブラウザにこのアドレスを入力してください。</string>
     <string name="help_qr_desc">このヘルプページのQRコード</string>
+    <string name="settings_pane_about">Setteeについて</string>
+    <string name="settings_pane_about_hint">Setteeのバージョン、アップデート、ライセンス</string>
+    <string name="settings_row_on">オン</string>
+    <string name="settings_row_off">オフ</string>
+    <string name="settings_row_for_profile">%1$sの設定</string>
+    <string name="settings_row_subtitles">字幕</string>
+    <string name="settings_row_sleep_timer">スリープタイマー</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="other">残り%1$d分</item>
+    </plurals>
+    <string name="settings_row_play_next">次のエピソードを自動で再生</string>
+    <string name="settings_row_skip_intros">オープニングとエンディングをスキップ</string>
+    <string name="settings_row_skip_intros_note">オープニングとエンディングの開始位置をまとめた無料のコミュニティリスト、TheIntroDBとIntroDBを使います。伝わるのは視聴中のエピソードだけです。</string>
+    <string name="settings_row_guide_preview">番組表で選択中のチャンネルを再生</string>
+    <string name="settings_row_guide_preview_sound">番組表のプレビュー音声</string>
+    <string name="settings_row_language">言語</string>
+    <string name="settings_row_refresh_content">プロバイダーのリストを取得し直す</string>
+    <string name="settings_row_add_provider">プロバイダーを追加</string>
+    <string name="settings_guide_update">番組表を今すぐ更新</string>
+    <string name="settings_guide_updating">番組表を更新中…</string>
+    <string name="settings_guide_add_own">自分の番組表を追加</string>
+    <string name="settings_guide_own_address">番組表のアドレス</string>
     <string name="error_torrents_off">トレントはオフです。再生するには、設定のアドオンでオンにしてください。</string>
     <string name="error_torrent_nobody_sharing">今このトレントを共有している人がいないため、再生できません。別のストリームを選んでください。</string>
     <string name="error_torrent_no_space_tv">このテレビは空き容量が足りず、このトレントを再生できません。空き容量を増やしてから、もう一度お試しください。</string>
@@ -744,8 +853,40 @@
     <plurals name="settings_parental_pin_wait">
         <item quantity="other">PINの入力ミスが多すぎます。%d分後にもう一度お試しください。</item>
     </plurals>
+    <string name="settings_parental_set_pin">PINを設定</string>
+    <string name="settings_parental_change_pin">PINを変更</string>
+    <string name="settings_parental_choose_pin">4桁のPINを決めてください</string>
+    <string name="settings_parental_confirm_pin">もう一度PINを入力してください</string>
+    <string name="settings_parental_pin_mismatch">1回目のPINと一致しません。</string>
+    <string name="settings_parental_show_hidden">非表示のカテゴリを今すぐ表示</string>
+    <string name="settings_parental_show_hidden_note">Setteeを閉じるまでです。カテゴリを隠すには、「ロック中のカテゴリ」でロックしてください。</string>
+    <string name="settings_devices_share">このデバイスから共有</string>
+    <string name="settings_devices_share_note">数分間、コード付きで、自宅のWi-Fi経由で行います。家の外には何も出ません。</string>
+    <string name="settings_devices_type_this">もう一方のデバイスで「自分のデバイス」を開き、「ほかのデバイスから取得」を選んで次を入力してください：</string>
+    <string name="settings_devices_get">ほかのデバイスから取得</string>
+    <string name="settings_devices_get_title">もう一方のデバイスに表示されているもの</string>
+    <string name="settings_devices_get_hint">アドレスとコード（例：192.168.1.20:41234#123456）</string>
+    <string name="settings_devices_get_needs_code">もう一方のデバイスに表示されている#とコードを追加してください。</string>
+    <string name="settings_rec_test_needs_details">先にサーバーと共有フォルダを入力してください。</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">今すぐネットワークドライブで同期</string>
+    <string name="settings_devices_nas_note">同じドライブで設定したデバイスは、どれも同じお気に入りと視聴履歴になります。</string>
+    <string name="settings_devices_nas_needs_setup">先に「録画」でネットワークドライブを設定してください。</string>
+    <string name="settings_devices_nas_auto">Setteeを開いたときにネットワークドライブで同期</string>
+    <string name="settings_addons_add">アドオンを追加</string>
+    <string name="settings_addons_add_note">マニフェストのアドレスで追加します。debridサービスを使うアドオンなら、先にそのアドオンのサイトでキーを設定してください。</string>
+    <string name="settings_addons_address">アドオンのアドレス</string>
+    <string name="settings_addons_address_hint">manifest.jsonで終わる、マニフェストへのリンク</string>
+    <string name="settings_manager_scan">スマートフォンのカメラでスキャンするか、同じWi-Fiにつないだブラウザでアドレスを入力してください：</string>
+    <string name="settings_manager_new_address">新しいアドレスを取得</string>
+    <string name="settings_manager_new_address_note">何度か入力を間違えて、入力したアドレスが使えなくなった場合</string>
     <string name="profiles_hint">このテレビで見る人はそれぞれ、見ているものの続きと自分のお気に入りを別々に持てます。</string>
     <string name="profiles_watching_now">視聴中</string>
     <string name="profiles_add_row">プロフィールを追加</string>
     <string name="profiles_watch_as">%1$sとして見る</string>
+    <string name="settings_remove_yes">はい、%1$sを削除します</string>
+    <string name="settings_remove_keep">残す</string>
+    <string name="settings_row_from_phone">スマートフォンの「スマートフォンやパソコンで管理」からも設定できます</string>
+    <string name="settings_edit_provider_title">プロバイダーを編集</string>
 </resources>
