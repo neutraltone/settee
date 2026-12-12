@@ -707,6 +707,22 @@ already on top, and it would merge a reminder's live player into the one under i
 `PlayerNavigationTest` fails if a bare `navigate` appears in `MainActivity`, `SettingsRoutes` or
 `ProviderRoutes`.
 
+## Right-to-left: keys go by Start and End, drawing by Mirrored
+
+Arabic and Persian lay the screen out right to left. Compose mirrors layouts, `padding(start = …)`
+and `focusProperties { start / end }`, but not the remote's keys, `FocusDirection.Left`/`Right`,
+`moveFocus`, or anything drawn or moved by hand.
+
+- **Keys:** a handler reads Left and Right through `ui/design/LineKey.kt`: `key.alongLine(layoutDirection)`
+  gives `LineKey.Start` or `End` (null for Up and Down), and `LineKey.focusDirection` turns one back
+  into the physical `FocusDirection`. A plain `requestFocus()` enters a group at its leftmost child,
+  the far end of a row in right-to-left, so a row is entered with `enterRow`, from its start. The one
+  exception is the seek bar: a timeline runs left to right in every language, so Left is always back.
+- **Drawing:** `ui/design/Mirrored.kt` turns "towards the end" and "from the start" into screen
+  directions for a `translationX`, a clip, a gradient or a band drawn at an x: `towardsEnd`,
+  `startEdge`, `startToEndGradient`. Anything placed by a raw x in a `drawBehind` or `Canvas` goes
+  through it, or it stays on the left in right-to-left.
+
 ## Dependency injection
 
 `ServiceLocator` is a hand-rolled container. Hilt is the conventional choice and is
