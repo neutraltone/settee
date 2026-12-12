@@ -117,6 +117,23 @@ class EpisodeRowTest {
     }
 
     @Test
+    @Config(qualifiers = "+pl")
+    fun `in Polish, the minutes left are counted as Polish counts them at 1, 2 to 4 and 5 or more`() {
+        val status = show(WatchStatus.InProgress(progress = 0.9f, remainingMillis = MINUTE))
+        compose.onNodeWithText("Została 1 minuta", useUnmergedTree = true).assertExists()
+
+        status.value = WatchStatus.InProgress(progress = 0.8f, remainingMillis = 3 * MINUTE)
+        compose.onNodeWithText("Zostały 3 minuty", useUnmergedTree = true).assertExists()
+
+        status.value = WatchStatus.InProgress(progress = 0.5f, remainingMillis = 5 * MINUTE)
+        compose.onNodeWithText("Zostało 5 minut", useUnmergedTree = true).assertExists()
+
+        status.value = WatchStatus.InProgress(progress = 0.4f, remainingMillis = 22 * MINUTE)
+        compose.onNodeWithText("Zostały 22 minuty", useUnmergedTree = true).assertExists()
+        captureScreen("episode_row_in_progress_pl")
+    }
+
+    @Test
     fun `an In Progress episode with no known duration is labelled In progress`() {
         show(WatchStatus.InProgress(progress = 0f, remainingMillis = null))
 
@@ -218,5 +235,6 @@ class EpisodeRowTest {
     private companion object {
         const val BACKDROP = "https://example.com/backdrop.jpg"
         const val POSTER = "https://example.com/poster.jpg"
+        const val MINUTE = 60_000L
     }
 }
