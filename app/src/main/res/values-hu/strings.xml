@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Sikertelen · %1$s</string>
     <string name="rec_notification_one">1 műsor rögzítése</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">%1$d műsor rögzítése</item>
         <item quantity="other">%1$d műsor rögzítése</item>
     </plurals>
     <string name="rec_channel_name">Felvétel</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Elalváskapcsoló</string>
     <string name="settings_sleep_off">Kikapcsolva</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d perc</item>
         <item quantity="other">%1$d perc</item>
     </plurals>
     <string name="parental_no_categories">Még nincsenek kategóriák. Adjon hozzá egy szolgáltatót, és a kategóriái itt jelennek meg.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Megosztás leállítása</string>
     <string name="sync_connecting">Csatlakozás…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d elem szinkronizálva.</item>
         <item quantity="other">%1$d elem szinkronizálva.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Először állítsa be a NAS-t a Beállítások → Felvétel menüben, majd térjen vissza ide.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · várakozás a következő adásra</string>
     <string name="rec_series_next_at">%1$s · felvétel: %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Következő felvétel: %1$s · +%2$d további</item>
         <item quantity="other">Következő felvétel: %1$s · +%2$d további</item>
     </plurals>
     <string name="rec_series_remove">Sorozatfelvétel eltávolítása</string>

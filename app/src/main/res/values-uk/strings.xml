@@ -70,6 +70,9 @@
     <string name="rec_status_failed">Помилка · %1$s</string>
     <string name="rec_notification_one">Записується 1 передача</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Записується передач: %1$d</item>
+        <item quantity="few">Записується передач: %1$d</item>
+        <item quantity="many">Записується передач: %1$d</item>
         <item quantity="other">Записується передач: %1$d</item>
     </plurals>
     <string name="rec_channel_name">Запис</string>
@@ -113,6 +116,9 @@
     <string name="settings_sleep_timer">Таймер сну</string>
     <string name="settings_sleep_off">Вимкнено</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d хв</item>
+        <item quantity="few">%1$d хв</item>
+        <item quantity="many">%1$d хв</item>
         <item quantity="other">%1$d хв</item>
     </plurals>
     <string name="parental_no_categories">Категорій поки немає. Додайте провайдера, і його категорії з\'являться тут.</string>
@@ -144,6 +150,9 @@
     <string name="sync_stop_sharing">Зупинити передавання</string>
     <string name="sync_connecting">З\'єднання…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Синхронізовано об\'єктів: %1$d.</item>
+        <item quantity="few">Синхронізовано об\'єктів: %1$d.</item>
+        <item quantity="many">Синхронізовано об\'єктів: %1$d.</item>
         <item quantity="other">Синхронізовано об\'єктів: %1$d.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Спершу налаштуйте NAS у розділі «Налаштування → Запис», потім поверніться сюди.</string>
@@ -247,6 +256,9 @@
     <string name="rec_series_waiting">%1$s · очікування наступного виходу</string>
     <string name="rec_series_next_at">%1$s · записує %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Наступний запис %1$s · ще %2$d</item>
+        <item quantity="few">Наступний запис %1$s · ще %2$d</item>
+        <item quantity="many">Наступний запис %1$s · ще %2$d</item>
         <item quantity="other">Наступний запис %1$s · ще %2$d</item>
     </plurals>
     <string name="rec_series_remove">Видалити зв\'язок серіалу</string>

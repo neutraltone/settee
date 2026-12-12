@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Misslyckades · %1$s</string>
     <string name="rec_notification_one">Spelar in 1 program</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Spelar in %1$d program</item>
         <item quantity="other">Spelar in %1$d program</item>
     </plurals>
     <string name="rec_channel_name">Inspelning</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Insomningstimer</string>
     <string name="settings_sleep_off">Av</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minuter</item>
         <item quantity="other">%1$d minuter</item>
     </plurals>
     <string name="parental_no_categories">Inga kategorier än. Lägg till en leverantör så visas dess kategorier här.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Sluta dela</string>
     <string name="sync_connecting">Ansluter…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d objekt synkade.</item>
         <item quantity="other">%1$d objekt synkade.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Konfigurera din NAS under Inställningar → Inspelning först, kom sedan tillbaka hit.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · väntar på nästa sändning</string>
     <string name="rec_series_next_at">%1$s · spelar in %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Nästa spelar in %1$s · +%2$d till</item>
         <item quantity="other">Nästa spelar in %1$s · +%2$d till</item>
     </plurals>
     <string name="rec_series_remove">Ta bort serielänk</string>

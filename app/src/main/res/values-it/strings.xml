@@ -70,6 +70,8 @@
     <string name="rec_status_failed">Non riuscita · %1$s</string>
     <string name="rec_notification_one">Registrazione di 1 programma</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Registrazione di %1$d programmi</item>
+        <item quantity="many">Registrazione di %1$d programmi</item>
         <item quantity="other">Registrazione di %1$d programmi</item>
     </plurals>
     <string name="rec_channel_name">Registrazione</string>
@@ -113,6 +115,8 @@
     <string name="settings_sleep_timer">Timer di spegnimento</string>
     <string name="settings_sleep_off">Disattivato</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minuti</item>
+        <item quantity="many">%1$d minuti</item>
         <item quantity="other">%1$d minuti</item>
     </plurals>
     <string name="parental_no_categories">Ancora nessuna categoria. Aggiungi un provider e le sue categorie compariranno qui.</string>
@@ -144,6 +148,8 @@
     <string name="sync_stop_sharing">Interrompi condivisione</string>
     <string name="sync_connecting">Connessione in corso…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d elemento(i) sincronizzato(i).</item>
+        <item quantity="many">%1$d elemento(i) sincronizzato(i).</item>
         <item quantity="other">%1$d elemento(i) sincronizzato(i).</item>
     </plurals>
     <string name="sync_nas_needs_setup">Configura prima il tuo NAS in Impostazioni → Registrazione, poi torna qui.</string>
@@ -246,6 +252,8 @@
     <string name="rec_series_waiting">%1$s · in attesa della prossima messa in onda</string>
     <string name="rec_series_next_at">%1$s · registra %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Prossima registrazione %1$s · +%2$d altri</item>
+        <item quantity="many">Prossima registrazione %1$s · +%2$d altri</item>
         <item quantity="other">Prossima registrazione %1$s · +%2$d altri</item>
     </plurals>
     <string name="rec_series_remove">Rimuovi collegamento serie</string>

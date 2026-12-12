@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Epäonnistui · %1$s</string>
     <string name="rec_notification_one">Tallennetaan 1 ohjelma</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Tallennetaan %1$d ohjelmaa</item>
         <item quantity="other">Tallennetaan %1$d ohjelmaa</item>
     </plurals>
     <string name="rec_channel_name">Tallennus</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Uniajastin</string>
     <string name="settings_sleep_off">Pois</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minuuttia</item>
         <item quantity="other">%1$d minuuttia</item>
     </plurals>
     <string name="parental_no_categories">Ei vielä kategorioita. Lisää palveluntarjoaja, niin sen kategoriat näkyvät täällä.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Lopeta jakaminen</string>
     <string name="sync_connecting">Yhdistetään…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Synkronoitu %1$d kohdetta.</item>
         <item quantity="other">Synkronoitu %1$d kohdetta.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Määritä NAS-laitteesi kohdassa Asetukset → Tallennus ensin, ja palaa sitten tänne.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · odottaa seuraavaa lähetystä</string>
     <string name="rec_series_next_at">%1$s · tallentaa %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Seuraavaksi tallentaa %1$s · +%2$d lisää</item>
         <item quantity="other">Seuraavaksi tallentaa %1$s · +%2$d lisää</item>
     </plurals>
     <string name="rec_series_remove">Poista sarjalinkki</string>

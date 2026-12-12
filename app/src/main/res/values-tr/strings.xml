@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Başarısız · %1$s</string>
     <string name="rec_notification_one">1 program kaydediliyor</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">%1$d program kaydediliyor</item>
         <item quantity="other">%1$d program kaydediliyor</item>
     </plurals>
     <string name="rec_channel_name">Kayıt</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Uyku zamanlayıcısı</string>
     <string name="settings_sleep_off">Kapalı</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d dakika</item>
         <item quantity="other">%1$d dakika</item>
     </plurals>
     <string name="parental_no_categories">Henüz kategori yok. Bir sağlayıcı ekleyin, kategorileri burada görünür.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Paylaşımı durdur</string>
     <string name="sync_connecting">Bağlanıyor…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d öge senkronize edildi.</item>
         <item quantity="other">%1$d öge senkronize edildi.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Önce Ayarlar → Kayıt bölümünden NAS\'ınızı kurun, sonra buraya geri dönün.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · sıradaki yayın bekleniyor</string>
     <string name="rec_series_next_at">%1$s · kayıt: %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Sıradaki kayıt %1$s · +%2$d daha</item>
         <item quantity="other">Sıradaki kayıt %1$s · +%2$d daha</item>
     </plurals>
     <string name="rec_series_remove">Dizi aboneliğini kaldır</string>

@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Mislykkedes · %1$s</string>
     <string name="rec_notification_one">Optager 1 program</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Optager %1$d programmer</item>
         <item quantity="other">Optager %1$d programmer</item>
     </plurals>
     <string name="rec_channel_name">Optagelse</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Slumretimer</string>
     <string name="settings_sleep_off">Fra</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minutter</item>
         <item quantity="other">%1$d minutter</item>
     </plurals>
     <string name="parental_no_categories">Ingen kategorier endnu. Tilføj en udbyder, så vises dens kategorier her.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Stop deling</string>
     <string name="sync_connecting">Opretter forbindelse…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d element(er) synkroniseret.</item>
         <item quantity="other">%1$d element(er) synkroniseret.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Opsæt din NAS under Indstillinger → Optagelse først, og kom så tilbage hertil.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · venter på næste udsendelse</string>
     <string name="rec_series_next_at">%1$s · optager %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Næste optager %1$s · +%2$d mere</item>
         <item quantity="other">Næste optager %1$s · +%2$d mere</item>
     </plurals>
     <string name="rec_series_remove">Fjern serielink</string>

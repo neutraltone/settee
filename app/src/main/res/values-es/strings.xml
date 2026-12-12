@@ -70,6 +70,8 @@
     <string name="rec_status_failed">Fallida · %1$s</string>
     <string name="rec_notification_one">Grabando 1 programa</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Grabando %1$d programas</item>
+        <item quantity="many">Grabando %1$d programas</item>
         <item quantity="other">Grabando %1$d programas</item>
     </plurals>
     <string name="rec_channel_name">Grabación</string>
@@ -113,6 +115,8 @@
     <string name="settings_sleep_timer">Temporizador para dormir</string>
     <string name="settings_sleep_off">Desactivado</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minutos</item>
+        <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
     <string name="parental_no_categories">Todavía no hay categorías. Agrega un proveedor y sus categorías aparecerán aquí.</string>
@@ -144,6 +148,8 @@
     <string name="sync_stop_sharing">Dejar de compartir</string>
     <string name="sync_connecting">Conectando…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Se sincronizaron %1$d elementos.</item>
+        <item quantity="many">Se sincronizaron %1$d elementos.</item>
         <item quantity="other">Se sincronizaron %1$d elementos.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Configura primero tu NAS en Ajustes → Grabación y luego vuelve aquí.</string>
@@ -246,6 +252,8 @@
     <string name="rec_series_waiting">%1$s · esperando la próxima emisión</string>
     <string name="rec_series_next_at">%1$s · graba %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">La próxima graba %1$s · +%2$d más</item>
+        <item quantity="many">La próxima graba %1$s · +%2$d más</item>
         <item quantity="other">La próxima graba %1$s · +%2$d más</item>
     </plurals>
     <string name="rec_series_remove">Quitar enlace de serie</string>

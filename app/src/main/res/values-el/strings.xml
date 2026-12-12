@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Απέτυχε · %1$s</string>
     <string name="rec_notification_one">Εγγραφή 1 προγράμματος</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Εγγραφή %1$d προγραμμάτων</item>
         <item quantity="other">Εγγραφή %1$d προγραμμάτων</item>
     </plurals>
     <string name="rec_channel_name">Εγγραφή</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Χρονοδιακόπτης ύπνου</string>
     <string name="settings_sleep_off">Απενεργοποιημένο</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d λεπτά</item>
         <item quantity="other">%1$d λεπτά</item>
     </plurals>
     <string name="parental_no_categories">Δεν υπάρχουν ακόμη κατηγορίες. Προσθέστε έναν πάροχο και οι κατηγορίες του θα εμφανιστούν εδώ.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Διακοπή κοινής χρήσης</string>
     <string name="sync_connecting">Σύνδεση…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Συγχρονίστηκαν %1$d στοιχείο/α.</item>
         <item quantity="other">Συγχρονίστηκαν %1$d στοιχείο/α.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Ρυθμίστε πρώτα το NAS σας στις Ρυθμίσεις → Εγγραφή και μετά επιστρέψτε εδώ.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · αναμονή για την επόμενη προβολή</string>
     <string name="rec_series_next_at">%1$s · εγγραφή %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Επόμενη εγγραφή %1$s · +%2$d ακόμη</item>
         <item quantity="other">Επόμενη εγγραφή %1$s · +%2$d ακόμη</item>
     </plurals>
     <string name="rec_series_remove">Αφαίρεση σύνδεσης σειράς</string>

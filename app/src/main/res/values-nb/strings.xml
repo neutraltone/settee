@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Mislyktes · %1$s</string>
     <string name="rec_notification_one">Tar opp 1 program</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Tar opp %1$d programmer</item>
         <item quantity="other">Tar opp %1$d programmer</item>
     </plurals>
     <string name="rec_channel_name">Opptak</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Innsovningstimer</string>
     <string name="settings_sleep_off">Av</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minutter</item>
         <item quantity="other">%1$d minutter</item>
     </plurals>
     <string name="parental_no_categories">Ingen kategorier ennå. Legg til en leverandør, så vises kategoriene dens her.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Stopp deling</string>
     <string name="sync_connecting">Kobler til…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Synkroniserte %1$d element(er).</item>
         <item quantity="other">Synkroniserte %1$d element(er).</item>
     </plurals>
     <string name="sync_nas_needs_setup">Sett opp NAS-en din under Innstillinger → Opptak først, og kom så tilbake hit.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · venter på neste sending</string>
     <string name="rec_series_next_at">%1$s · tar opp %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Neste tar opp %1$s · +%2$d til</item>
         <item quantity="other">Neste tar opp %1$s · +%2$d til</item>
     </plurals>
     <string name="rec_series_remove">Fjern serielenke</string>

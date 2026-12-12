@@ -70,6 +70,8 @@
     <string name="rec_status_failed">Échec · %1$s</string>
     <string name="rec_notification_one">Enregistrement d\'1 programme</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Enregistrement de %1$d programmes</item>
+        <item quantity="many">Enregistrement de %1$d programmes</item>
         <item quantity="other">Enregistrement de %1$d programmes</item>
     </plurals>
     <string name="rec_channel_name">Enregistrement</string>
@@ -113,6 +115,8 @@
     <string name="settings_sleep_timer">Minuterie de veille</string>
     <string name="settings_sleep_off">Désactivée</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minutes</item>
+        <item quantity="many">%1$d minutes</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
     <string name="parental_no_categories">Aucune catégorie pour l\'instant. Ajoutez un fournisseur et ses catégories apparaîtront ici.</string>
@@ -144,6 +148,8 @@
     <string name="sync_stop_sharing">Arrêter le partage</string>
     <string name="sync_connecting">Connexion…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d élément(s) synchronisé(s).</item>
+        <item quantity="many">%1$d élément(s) synchronisé(s).</item>
         <item quantity="other">%1$d élément(s) synchronisé(s).</item>
     </plurals>
     <string name="sync_nas_needs_setup">Configurez d\'abord votre NAS dans Paramètres → Enregistrement, puis revenez ici.</string>
@@ -246,6 +252,8 @@
     <string name="rec_series_waiting">%1$s · en attente de la prochaine diffusion</string>
     <string name="rec_series_next_at">%1$s · enregistre %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Prochain enregistrement %1$s · +%2$d autres</item>
+        <item quantity="many">Prochain enregistrement %1$s · +%2$d autres</item>
         <item quantity="other">Prochain enregistrement %1$s · +%2$d autres</item>
     </plurals>
     <string name="rec_series_remove">Supprimer le lien de série</string>

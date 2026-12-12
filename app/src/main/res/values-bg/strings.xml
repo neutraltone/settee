@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Неуспешно · %1$s</string>
     <string name="rec_notification_one">Записва се 1 предаване</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Записват се %1$d предавания</item>
         <item quantity="other">Записват се %1$d предавания</item>
     </plurals>
     <string name="rec_channel_name">Запис</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Таймер за сън</string>
     <string name="settings_sleep_off">Изключен</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d минути</item>
         <item quantity="other">%1$d минути</item>
     </plurals>
     <string name="parental_no_categories">Все още няма категории. Добавете доставчик и категориите му ще се появят тук.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Спиране на споделянето</string>
     <string name="sync_connecting">Свързване…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Синхронизирани %1$d елемента.</item>
         <item quantity="other">Синхронизирани %1$d елемента.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Първо настройте своя NAS в Настройки → Запис, след което се върнете тук.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · изчаква следващото излъчване</string>
     <string name="rec_series_next_at">%1$s · записва %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Следващ запис %1$s · +%2$d още</item>
         <item quantity="other">Следващ запис %1$s · +%2$d още</item>
     </plurals>
     <string name="rec_series_remove">Премахване на връзка към сериал</string>

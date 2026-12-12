@@ -70,6 +70,7 @@
     <string name="rec_status_failed">ناموفق · %1$s</string>
     <string name="rec_notification_one">در حال ضبط ۱ برنامه</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">در حال ضبط %1$d برنامه</item>
         <item quantity="other">در حال ضبط %1$d برنامه</item>
     </plurals>
     <string name="rec_channel_name">ضبط</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">زمان‌سنج خواب</string>
     <string name="settings_sleep_off">خاموش</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d دقیقه</item>
         <item quantity="other">%1$d دقیقه</item>
     </plurals>
     <string name="parental_no_categories">هنوز دسته‌ای وجود ندارد. یک ارائه‌دهنده اضافه کنید تا دسته‌های آن اینجا نمایش داده شوند.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">توقف اشتراک‌گذاری</string>
     <string name="sync_connecting">در حال اتصال…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d مورد همگام‌سازی شد.</item>
         <item quantity="other">%1$d مورد همگام‌سازی شد.</item>
     </plurals>
     <string name="sync_nas_needs_setup">ابتدا NAS خود را در تنظیمات ← ضبط راه‌اندازی کنید، سپس به اینجا برگردید.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · در انتظار پخش بعدی</string>
     <string name="rec_series_next_at">%1$s · ضبط %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">ضبط بعدی %1$s · +%2$d مورد دیگر</item>
         <item quantity="other">ضبط بعدی %1$s · +%2$d مورد دیگر</item>
     </plurals>
     <string name="rec_series_remove">حذف پیوند مجموعه</string>

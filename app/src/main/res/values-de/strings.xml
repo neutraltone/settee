@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Fehlgeschlagen · %1$s</string>
     <string name="rec_notification_one">1 Sendung wird aufgenommen</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">%1$d Sendungen werden aufgenommen</item>
         <item quantity="other">%1$d Sendungen werden aufgenommen</item>
     </plurals>
     <string name="rec_channel_name">Aufnahme</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Sleep-Timer</string>
     <string name="settings_sleep_off">Aus</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d Minuten</item>
         <item quantity="other">%1$d Minuten</item>
     </plurals>
     <string name="parental_no_categories">Noch keine Kategorien. Füge einen Anbieter hinzu, dann erscheinen seine Kategorien hier.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Freigabe beenden</string>
     <string name="sync_connecting">Wird verbunden…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d Element(e) synchronisiert.</item>
         <item quantity="other">%1$d Element(e) synchronisiert.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Richte dein NAS zuerst unter Einstellungen → Aufnahme ein und komm dann hierher zurück.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · wartet auf die nächste Ausstrahlung</string>
     <string name="rec_series_next_at">%1$s · nimmt auf: %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Nächste Aufnahme %1$s · +%2$d weitere</item>
         <item quantity="other">Nächste Aufnahme %1$s · +%2$d weitere</item>
     </plurals>
     <string name="rec_series_remove">Serienverknüpfung entfernen</string>

@@ -70,6 +70,7 @@
     <string name="rec_status_failed">Mislukt · %1$s</string>
     <string name="rec_notification_one">1 programma wordt opgenomen</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">%1$d programma\'s worden opgenomen</item>
         <item quantity="other">%1$d programma\'s worden opgenomen</item>
     </plurals>
     <string name="rec_channel_name">Opname</string>
@@ -113,6 +114,7 @@
     <string name="settings_sleep_timer">Slaaptimer</string>
     <string name="settings_sleep_off">Uit</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minuten</item>
         <item quantity="other">%1$d minuten</item>
     </plurals>
     <string name="parental_no_categories">Nog geen categorieën. Voeg een provider toe, dan verschijnen de categorieën hier.</string>
@@ -144,6 +146,7 @@
     <string name="sync_stop_sharing">Delen stoppen</string>
     <string name="sync_connecting">Verbinden…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">%1$d item(en) gesynchroniseerd.</item>
         <item quantity="other">%1$d item(en) gesynchroniseerd.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Stel eerst je NAS in bij Instellingen → Opname en kom daarna hier terug.</string>
@@ -245,6 +248,7 @@
     <string name="rec_series_waiting">%1$s · wacht op volgende uitzending</string>
     <string name="rec_series_next_at">%1$s · neemt %2$s op</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Volgende neemt %1$s op · +%2$d meer</item>
         <item quantity="other">Volgende neemt %1$s op · +%2$d meer</item>
     </plurals>
     <string name="rec_series_remove">Serielink verwijderen</string>

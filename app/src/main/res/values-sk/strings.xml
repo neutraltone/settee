@@ -70,6 +70,9 @@
     <string name="rec_status_failed">Zlyhalo · %1$s</string>
     <string name="rec_notification_one">Nahráva sa 1 program</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Nahráva sa %1$d programov</item>
+        <item quantity="few">Nahráva sa %1$d programov</item>
+        <item quantity="many">Nahráva sa %1$d programov</item>
         <item quantity="other">Nahráva sa %1$d programov</item>
     </plurals>
     <string name="rec_channel_name">Nahrávanie</string>
@@ -113,6 +116,9 @@
     <string name="settings_sleep_timer">Časovač spánku</string>
     <string name="settings_sleep_off">Vypnutý</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minút</item>
+        <item quantity="few">%1$d minút</item>
+        <item quantity="many">%1$d minút</item>
         <item quantity="other">%1$d minút</item>
     </plurals>
     <string name="parental_no_categories">Zatiaľ žiadne kategórie. Pridajte poskytovateľa a jeho kategórie sa zobrazia tu.</string>
@@ -144,6 +150,9 @@
     <string name="sync_stop_sharing">Zastaviť zdieľanie</string>
     <string name="sync_connecting">Pripája sa…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Synchronizovaných %1$d položiek.</item>
+        <item quantity="few">Synchronizovaných %1$d položiek.</item>
+        <item quantity="many">Synchronizovaných %1$d položiek.</item>
         <item quantity="other">Synchronizovaných %1$d položiek.</item>
     </plurals>
     <string name="sync_nas_needs_setup">Najprv nastavte svoj NAS v Nastavenia → Nahrávanie a potom sa vráťte sem.</string>
@@ -247,6 +256,9 @@
     <string name="rec_series_waiting">%1$s · čaká sa na ďalšie vysielanie</string>
     <string name="rec_series_next_at">%1$s · nahráva %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Ďalšie nahráva %1$s · +%2$d ďalších</item>
+        <item quantity="few">Ďalšie nahráva %1$s · +%2$d ďalších</item>
+        <item quantity="many">Ďalšie nahráva %1$s · +%2$d ďalších</item>
         <item quantity="other">Ďalšie nahráva %1$s · +%2$d ďalších</item>
     </plurals>
     <string name="rec_series_remove">Odstrániť prepojenie seriálu</string>

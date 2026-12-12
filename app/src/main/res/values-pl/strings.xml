@@ -70,6 +70,9 @@
     <string name="rec_status_failed">Niepowodzenie · %1$s</string>
     <string name="rec_notification_one">Nagrywanie 1 programu</string>
     <plurals name="rec_notification_many">
+        <item quantity="one">Nagrywanie %1$d programów</item>
+        <item quantity="few">Nagrywanie %1$d programów</item>
+        <item quantity="many">Nagrywanie %1$d programów</item>
         <item quantity="other">Nagrywanie %1$d programów</item>
     </plurals>
     <string name="rec_channel_name">Nagrywanie</string>
@@ -113,6 +116,9 @@
     <string name="settings_sleep_timer">Wyłącznik czasowy</string>
     <string name="settings_sleep_off">Wyłączony</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="few">%1$d minut</item>
+        <item quantity="many">%1$d minut</item>
         <item quantity="other">%1$d minut</item>
     </plurals>
     <string name="parental_no_categories">Brak kategorii. Dodaj dostawcę, a jego kategorie pojawią się tutaj.</string>
@@ -144,6 +150,9 @@
     <string name="sync_stop_sharing">Zatrzymaj udostępnianie</string>
     <string name="sync_connecting">Łączenie…</string>
     <plurals name="sync_synced_items">
+        <item quantity="one">Zsynchronizowano %1$d element(ów).</item>
+        <item quantity="few">Zsynchronizowano %1$d element(ów).</item>
+        <item quantity="many">Zsynchronizowano %1$d element(ów).</item>
         <item quantity="other">Zsynchronizowano %1$d element(ów).</item>
     </plurals>
     <string name="sync_nas_needs_setup">Najpierw skonfiguruj swój NAS w Ustawienia → Nagrywanie, a potem wróć tutaj.</string>
@@ -247,6 +256,9 @@
     <string name="rec_series_waiting">%1$s · oczekiwanie na kolejną emisję</string>
     <string name="rec_series_next_at">%1$s · nagrywa %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="one">Następne nagranie %1$s · +%2$d więcej</item>
+        <item quantity="few">Następne nagranie %1$s · +%2$d więcej</item>
+        <item quantity="many">Następne nagranie %1$s · +%2$d więcej</item>
         <item quantity="other">Następne nagranie %1$s · +%2$d więcej</item>
     </plurals>
     <string name="rec_series_remove">Usuń powiązanie serialu</string>

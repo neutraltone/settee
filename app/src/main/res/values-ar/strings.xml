@@ -70,6 +70,11 @@
     <string name="rec_status_failed">فشل · %1$s</string>
     <string name="rec_notification_one">جارٍ تسجيل برنامج واحد</string>
     <plurals name="rec_notification_many">
+        <item quantity="zero">جارٍ تسجيل %1$d برنامج</item>
+        <item quantity="one">جارٍ تسجيل %1$d برنامج</item>
+        <item quantity="two">جارٍ تسجيل %1$d برنامج</item>
+        <item quantity="few">جارٍ تسجيل %1$d برنامج</item>
+        <item quantity="many">جارٍ تسجيل %1$d برنامج</item>
         <item quantity="other">جارٍ تسجيل %1$d برنامج</item>
     </plurals>
     <string name="rec_channel_name">التسجيل</string>
@@ -113,6 +118,11 @@
     <string name="settings_sleep_timer">مؤقت النوم</string>
     <string name="settings_sleep_off">إيقاف</string>
     <plurals name="settings_sleep_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">%1$d دقيقة</item>
+        <item quantity="two">%1$d دقيقة</item>
+        <item quantity="few">%1$d دقيقة</item>
+        <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d دقيقة</item>
     </plurals>
     <string name="parental_no_categories">لا توجد فئات بعد. أضف مزوّد خدمة وستظهر فئاته هنا.</string>
@@ -144,6 +154,11 @@
     <string name="sync_stop_sharing">إيقاف المشاركة</string>
     <string name="sync_connecting">جارٍ الاتصال…</string>
     <plurals name="sync_synced_items">
+        <item quantity="zero">تمت مزامنة %1$d عنصر.</item>
+        <item quantity="one">تمت مزامنة %1$d عنصر.</item>
+        <item quantity="two">تمت مزامنة %1$d عنصر.</item>
+        <item quantity="few">تمت مزامنة %1$d عنصر.</item>
+        <item quantity="many">تمت مزامنة %1$d عنصر.</item>
         <item quantity="other">تمت مزامنة %1$d عنصر.</item>
     </plurals>
     <string name="sync_nas_needs_setup">أعدّ وحدة NAS من الإعدادات ← التسجيل أولًا، ثم عد إلى هنا.</string>
@@ -249,6 +264,11 @@
     <string name="rec_series_waiting">%1$s · في انتظار الحلقة القادمة</string>
     <string name="rec_series_next_at">%1$s · تسجيل: %2$s</string>
     <plurals name="rec_series_next_more">
+        <item quantity="zero">التسجيل التالي %1$s · و%2$d أخرى</item>
+        <item quantity="one">التسجيل التالي %1$s · و%2$d أخرى</item>
+        <item quantity="two">التسجيل التالي %1$s · و%2$d أخرى</item>
+        <item quantity="few">التسجيل التالي %1$s · و%2$d أخرى</item>
+        <item quantity="many">التسجيل التالي %1$s · و%2$d أخرى</item>
         <item quantity="other">التسجيل التالي %1$s · و%2$d أخرى</item>
     </plurals>
     <string name="rec_series_remove">إزالة اشتراك المسلسل</string>
