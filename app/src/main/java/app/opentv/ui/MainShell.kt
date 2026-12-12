@@ -73,6 +73,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.enterRow
+import app.opentv.ui.design.startStripLeft
 import app.opentv.ui.design.towardsEnd
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -203,7 +204,7 @@ internal fun MainShell(
                 .width(if (slide.railLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                 .drawWithContent {
                     val shown = (RAIL_CLOSED + travel * slide.open()).toPx()
-                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - shown else 0f
+                    val left = layoutDirection.startStripLeft(size.width, shown)
                     clipRect(left = left, right = left + shown) {
                         this@drawWithContent.drawContent()
                     }

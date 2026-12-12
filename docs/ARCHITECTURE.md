@@ -720,7 +720,7 @@ and `focusProperties { start / end }`, but not the remote's keys, `FocusDirectio
   exception is the seek bar: a timeline runs left to right in every language, so Left is always back.
 - **Drawing:** `ui/design/Mirrored.kt` turns "towards the end" and "from the start" into screen
   directions for a `translationX`, a clip, a gradient or a band drawn at an x: `towardsEnd`,
-  `startEdge`, `startToEndGradient`. Anything placed by a raw x in a `drawBehind` or `Canvas` goes
+  `startEdge`, `startStripLeft`, `startToEndGradient`. Anything placed by a raw x in a `drawBehind` or `Canvas` goes
   through it, or it stays on the left in right-to-left.
 
 ## Dependency injection

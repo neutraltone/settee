@@ -36,7 +36,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -155,7 +154,7 @@ private fun Modifier.fadeBehindTheMargin() = drawWithContent {
     drawRect(
         startToEndGradient(layoutDirection, size.width, *fade, length = width),
         // At the start edge, which is the right in right-to-left.
-        topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f),
+        topLeft = Offset(layoutDirection.startStripLeft(size.width, width), 0f),
         size = Size(width, size.height),
     )
 }
