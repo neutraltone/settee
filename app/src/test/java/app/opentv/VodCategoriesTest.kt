@@ -99,15 +99,15 @@ class VodCategoriesTest {
         }
         viewModel.selectMovieCategory(films.browseKey)
 
-        val covers = viewModel.movieGrid.names({ "${it.id} ${it.title} ${it.badge} ${it.posterUrl}" }) {
+        val covers = viewModel.movieGrid.names({ "${it.id} ${it.name} ${it.badge} ${it.posterUrl}" }) {
             it.size ==
                 2
         }
 
         // Robolectric lists no decoders, so as on a 1080p Stick the 4K Version isn't the one shown.
         assertThat(covers).containsExactly(
-            "2 Superbad 2007 HD https://example.com/2.jpg",
-            "3 Ronin 1998 HD https://example.com/3.jpg",
+            "2 Superbad 2007 HD HD https://example.com/2.jpg",
+            "3 Ronin 1998 HD HD https://example.com/3.jpg",
         )
     }
 
@@ -138,7 +138,7 @@ class VodCategoriesTest {
         }
         viewModel.selectMovieCategory(films.browseKey)
 
-        assertThat(viewModel.movieGrid.names(TitleCover::title) { it.isNotEmpty() }).containsExactly("Heat 1995")
+        assertThat(viewModel.movieGrid.names(TitleCover::name) { it.isNotEmpty() }).containsExactly("Heat 1995")
     }
 
     @Test
@@ -146,7 +146,7 @@ class VodCategoriesTest {
         runBlocking { graph.database.categories().upsertAll(listOf(films)) }
         viewModel.selectMovieCategory(films.browseKey)
 
-        assertThat(viewModel.movieGrid.names(TitleCover::title) { true }).isEmpty()
+        assertThat(viewModel.movieGrid.names(TitleCover::name) { true }).isEmpty()
     }
 
     @Test
@@ -158,6 +158,6 @@ class VodCategoriesTest {
         graph.settings.setCategoryLocked(categoryGroupKey(films, SourceDirectory(emptyList())), locked = true)
         viewModel.selectMovieCategory(films.browseKey)
 
-        assertThat(viewModel.movieGrid.names(TitleCover::title) { true }).isEmpty()
+        assertThat(viewModel.movieGrid.names(TitleCover::name) { true }).isEmpty()
     }
 }

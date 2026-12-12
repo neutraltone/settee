@@ -39,8 +39,6 @@ import app.opentv.data.parser.VodTitleCleaner
 import app.opentv.data.remote.StalkerApi
 import app.opentv.data.remote.TmdbClient
 import app.opentv.data.remote.XtreamApi
-import app.opentv.player.DecoderList
-import app.opentv.player.playsQualityRanked
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -100,21 +98,28 @@ sealed interface VodTitle {
 
 /**
  * One cover on Movies or Shows, in a row or a category's grid: a film or show, however many of its
- * Versions are listed. [name] is the provider's, where a Quality is written, [title] the cleaned one the
- * card shows, and [badge] what its Versions say of its Quality ([titleBadge]). Compose infers it's stable
- * from its fields, so the data layer needs no Compose annotation.
+ * Versions are listed. [name] is the provider's, where a Quality is written; the card shows it cleaned
+ * ([VodTitleCleaner]), worked out when drawn, as a category's grid has thousands of covers and shows
+ * twenty (#767). [badge] is what its Versions say of its Quality ([titleBadge]), or when [badgeFromName],
+ * what its own name says, also worked out when drawn: a row the titles haven't been grouped with yet.
+ * [titleKey] tells its title apart whichever Version stands for it. Compose infers it's stable from its
+ * fields, so the data layer needs no Compose annotation.
  */
 data class TitleCover(
     val id: Long,
     val name: String,
-    val title: String,
     val posterUrl: String?,
     val badge: String? = null,
+    val titleKey: Long = id,
+    val badgeFromName: Boolean = false,
 )
 
 /**
  * A category's films or shows as grid covers, one per title however many of its Versions the category
- * holds (ADR 0007), in the order the rows came. The first Version this device plays stands for it.
+ * holds (ADR 0007), in the order the rows came. The first Version this device plays stands for it, as
+ * the titles' grouping found ([TitleIndex.Title.plays]): this parses no names, which on a Stick took four
+ * seconds for a category of 6,700 films (#767). A row not grouped yet stands for itself, even a 4K one
+ * the device can't play, until the grouping comes.
  *
  * Except the Version [highlighted], the highlighted cover's, which stands for its title and keeps its
  * place in the list: the grid keys covers by id, and a grouping that arrived while the Highlight was on
@@ -124,24 +129,27 @@ data class TitleCover(
 internal fun titleCovers(
     rows: List<CoverRow>,
     titles: TitleIndex.Titles,
-    decoders: DecoderList,
     highlighted: Long? = null,
 ): List<TitleCover> = rows.withIndex()
-    .groupBy { titles.of(it.value.id) ?: it.value.id }.values
-    .sortedBy { versions -> (versions.firstOrNull { it.value.id == highlighted } ?: versions.first()).index }
-    .map { indexed ->
+    .groupBy { titles.of(it.value.id) ?: it.value.id }
+    .map { (title, indexed) ->
         val versions = indexed.map { it.value }
+        val grouped = title as? TitleIndex.Title
         val shown = versions.firstOrNull { it.id == highlighted }
-            ?: versions.firstOrNull { decoders.playsQualityRanked(versionTraits(it.name, null).qualityRank) }
+            ?: grouped?.let { t -> versions.firstOrNull { t.plays(it.id) } }
             ?: versions.first()
-        TitleCover(
+        val at = indexed.first { it.value === shown }.takeIf { shown.id == highlighted } ?: indexed.first()
+        at.index to TitleCover(
             id = shown.id,
             name = shown.name,
-            title = VodTitleCleaner.clean(shown.name),
             posterUrl = shown.posterUrl ?: versions.firstNotNullOfOrNull { it.posterUrl },
-            badge = titles.badgeFor(shown.id, shown.name),
+            badge = grouped?.badge,
+            titleKey = grouped?.key ?: shown.id,
+            badgeFromName = grouped == null,
         )
     }
+    .sortedBy { it.first }
+    .map { it.second }
 
 /**
  * Channels, movies and series.

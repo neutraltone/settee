@@ -42,7 +42,7 @@ class SeriesSeasonPillsTest {
     private val episodes = (1..2).flatMap { s -> (1..12).map { testEpisode(s, it) } }
 
     private val likeThis = listOf("Harbour", "Lighthouse").mapIndexed { i, name ->
-        TitleCover(id = 100L + i, name = name, title = name, posterUrl = "https://example.com/$i.jpg")
+        TitleCover(id = 100L + i, name = name, posterUrl = "https://example.com/$i.jpg")
     }
 
     private fun show(initial: SeriesMainAction, suggestions: List<TitleCover> = emptyList()) {

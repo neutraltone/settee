@@ -36,7 +36,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import app.opentv.data.parser.VodTitleCleaner
 import app.opentv.data.repo.TitleCover
+import app.opentv.data.repo.nameBadge
 import app.opentv.ui.OnShellReturn
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
@@ -82,11 +84,11 @@ internal fun ScreenFrameScope.CoverGrid(
  * after the grid was built again under a player, and the first cover when it has gone (#384).
  * Without this nothing in Movies or Shows answered, and the Highlight fell to the rail.
  *
- * By id, and failing that by title: a cover's id is the first of its Versions this device plays
- * ([TitleCover]), which can change while the title's page is open.
+ * By id, and failing that by its title's key: a cover's id is the first of its Versions this device
+ * plays ([TitleCover]), which can change while the title's page is open.
  */
 @Stable
-private class CoverReturn(private val lastId: MutableState<Long?>, private val lastTitle: MutableState<String?>) {
+private class CoverReturn(private val lastId: MutableState<Long?>, private val lastTitle: MutableState<Long?>) {
     /** The cover [requester] is on while the Highlight goes back. */
     var target: Long? by mutableStateOf(null)
 
@@ -94,19 +96,19 @@ private class CoverReturn(private val lastId: MutableState<Long?>, private val l
 
     fun highlighted(cover: TitleCover) {
         lastId.value = cover.id
-        lastTitle.value = cover.title
+        lastTitle.value = cover.titleKey
     }
 
     /** Where in [covers] the Highlight goes back to. */
     fun indexIn(covers: List<TitleCover>): Int = covers.indexOfFirst { it.id == lastId.value }.takeIf { it >= 0 }
-        ?: covers.indexOfFirst { it.title == lastTitle.value }.coerceAtLeast(0)
+        ?: covers.indexOfFirst { it.titleKey == lastTitle.value }.coerceAtLeast(0)
 }
 
 /** Saved, so it outlives the grid being built again under a player. */
 @Composable
 private fun rememberCoverReturn(state: LazyGridState, covers: List<TitleCover>): CoverReturn {
     val lastId = rememberSaveable { mutableStateOf<Long?>(null) }
-    val lastTitle = rememberSaveable { mutableStateOf<String?>(null) }
+    val lastTitle = rememberSaveable { mutableStateOf<Long?>(null) }
     val coverReturn = remember(lastId, lastTitle) { CoverReturn(lastId, lastTitle) }
     val latestCovers by rememberUpdatedState(covers)
     OnShellReturn {
@@ -207,13 +209,16 @@ internal fun TitleArt(
     onOpen: () -> Unit,
     onOptions: (() -> Unit)?,
 ) {
+    // Worked out here rather than for every cover in a category, most of which are never drawn (#767).
+    val title = remember(cover.name) { VodTitleCleaner.clean(cover.name) }
+    val badge = if (cover.badgeFromName) remember(cover.name) { nameBadge(cover.name) } else cover.badge
     ArtCard(
-        title = cover.title,
+        title = title,
         artworkUrl = cover.posterUrl,
         onClick = onOpen,
         size = ArtCardSize.Portrait,
         modifier = modifier.onFocusChanged { if (it.isFocused) onHighlight(cover.id) },
-        badge = badgeText(cover.badge),
+        badge = badgeText(badge),
         onOptions = onOptions,
     )
 }

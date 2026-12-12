@@ -220,7 +220,7 @@ class KeptShellTest {
                 grid(),
                 empty = "Empty",
                 onHighlight = {},
-                onOpen = { id -> open(movie(id, grid().first { it.id == id }.title)) },
+                onOpen = { id -> open(movie(id, grid().first { it.id == id }.name)) },
                 onOptions = null,
             )
         } else {
@@ -508,13 +508,46 @@ class KeptShellTest {
         assertThat(opened).isEqualTo("Grid 3")
         compose.onAllNodes(isFocused() and hasTestTag("Movie option 1")).onFirst().assertExists()
         playAndLeave(3)
-        grid = grid.filterNot { it.title == "Grid 3" }
+        grid = grid.filterNot { it.name == "Grid 3" }
         compose.waitForIdle()
 
         back()
 
         gridCover("Grid 1").assertIsFocused()
         captureScreen("movies_grid_back_title_gone")
+    }
+
+    @Test
+    fun `Back to a category's grid when another Version now stands for the title opened puts the highlight on it`() {
+        var grid by mutableStateOf(gridCovers(1L..24L))
+        setApp(grid = { grid })
+        openGrid()
+        gridCover("Grid 1").requestFocus()
+        press(Key.DirectionRight, times = 2)
+        press(Key.DirectionCenter)
+        assertThat(opened).isEqualTo("Grid 3")
+        compose.onAllNodes(isFocused() and hasTestTag("Movie option 1")).onFirst().assertExists()
+        playAndLeave(3)
+        // The titles were grouped while it played: Grid 3's cover is now another of its Versions.
+        grid = grid.map { if (it.id == 3L) TitleCover(99, "4K-EN - Grid 3", it.posterUrl, titleKey = 3) else it }
+        compose.waitForIdle()
+
+        back()
+
+        gridCover("Grid 3").assertIsFocused()
+    }
+
+    @Test
+    fun `a grid's cover not grouped into its title yet shows its cleaned name and its name's Quality`() {
+        setApp(grid = {
+            listOf(TitleCover(1, "4K-EN - Barbie (2023)", null, badgeFromName = true)) + gridCovers(2L..12L)
+        })
+        homeShowing()
+        compose.runOnIdle { nav.selectShellTab(Tab.MOVIES) }
+
+        gridCover("Barbie (2023)").assertExists()
+        compose.onAllNodes(hasText("4K")).onFirst().assertExists()
+        captureScreen("movies_grid_ungrouped")
     }
 
     @Test
@@ -775,7 +808,7 @@ class KeptShellTest {
     )
 
     private fun gridCovers(ids: LongRange) = ids.map {
-        TitleCover(it, "Grid $it", "Grid $it", "https://example.com/$it.jpg")
+        TitleCover(it, "Grid $it", "https://example.com/$it.jpg")
     }
 
     private fun covers(name: String, ids: LongRange) = ids.map { Cover(VodTitle.OfMovie(movie(it, "$name $it"))) }

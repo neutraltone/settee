@@ -68,7 +68,7 @@ class ShowPageBackTest {
     private val episodes = listOf(1, 2).flatMap { season -> (1..5).map { testEpisode(season, it) } }
 
     private fun likeThis(count: Int) = (1..count).map { i ->
-        TitleCover(id = 100L + i, name = "Show $i", title = "Show $i", posterUrl = "https://example.com/$i.jpg")
+        TitleCover(id = 100L + i, name = "Show $i", posterUrl = "https://example.com/$i.jpg")
     }
 
     private val likeThis = likeThis(6)

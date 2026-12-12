@@ -1713,7 +1713,13 @@ class VodViewModel @JvmOverloads constructor(
             .filter { own == null || titles.of(it.id) !== own }
             .map {
                 SuggestedShow(
-                    TitleCover(it.id, it.name, it.displayTitle, it.posterUrl, titles.badgeFor(it.id, it.name)),
+                    TitleCover(
+                        it.id,
+                        it.name,
+                        it.posterUrl,
+                        titles.badgeFor(it.id, it.name),
+                        titles.of(it.id)?.key ?: it.id,
+                    ),
                     it,
                 )
             }
@@ -1787,7 +1793,7 @@ class VodViewModel @JvmOverloads constructor(
         grid(movieCategory, StreamKind.MOVIE) { category ->
             graph.catalogRepository.observeMovieCovers(category.sourceId, category.id)
                 .combine(graph.titleIndex.moviesOrUngrouped) { rows, titles ->
-                    titleCovers(rows, titles, graph.decoders, highlighted = highlightedCovers[StreamKind.MOVIE])
+                    titleCovers(rows, titles, highlighted = highlightedCovers[StreamKind.MOVIE])
                 }
         }
 
@@ -1796,7 +1802,7 @@ class VodViewModel @JvmOverloads constructor(
         grid(seriesCategory, StreamKind.SERIES) { category ->
             graph.catalogRepository.observeSeriesCovers(category.sourceId, category.id)
                 .combine(graph.titleIndex.seriesOrUngrouped) { rows, titles ->
-                    titleCovers(rows, titles, graph.decoders, highlighted = highlightedCovers[StreamKind.SERIES])
+                    titleCovers(rows, titles, highlighted = highlightedCovers[StreamKind.SERIES])
                 }
         }
 

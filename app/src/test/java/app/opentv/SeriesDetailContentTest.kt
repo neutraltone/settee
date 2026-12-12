@@ -177,7 +177,7 @@ class SeriesDetailContentTest {
     private fun cover(title: String) = compose.onNode(hasText(title) and hasClickAction())
 
     private val likeThis = listOf("Harbour", "Lighthouse", "Tides").mapIndexed { i, name ->
-        TitleCover(id = 100L + i, name = name, title = name, posterUrl = "https://example.com/$i.jpg")
+        TitleCover(id = 100L + i, name = name, posterUrl = "https://example.com/$i.jpg")
     }
 
     private fun SemanticsNodeInteraction.assertNotShown() {

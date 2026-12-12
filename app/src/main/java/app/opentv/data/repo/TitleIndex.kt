@@ -17,6 +17,7 @@ import app.opentv.data.model.SourceCategoryName
 import app.opentv.data.model.StreamKind
 import app.opentv.data.model.VersionRow
 import app.opentv.player.DecoderList
+import app.opentv.player.playsQualityRanked
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
@@ -67,8 +68,18 @@ class TitleIndex(
     /** How many rows one read returns at most; see [CATALOGUE_PAGE_SIZE]. */
     private val pageSize: Int = CATALOGUE_PAGE_SIZE,
 ) {
-    /** One title: its Versions' row ids, and its cover's badge (see [titleBadge]). */
-    class Title internal constructor(val versionIds: LongArray, val badge: String?)
+    /**
+     * One title: its Versions' row ids, and its cover's badge (see [titleBadge]). [unplayable] holds those
+     * of its Versions this device can't play, null when it plays them all, as nearly every title: kept from
+     * grouping, which parses every name anyway, so a category's grid needn't parse its names again (#767).
+     */
+    class Title internal constructor(val versionIds: LongArray, val badge: String?, val unplayable: LongArray? = null) {
+        /** What tells the title apart whichever of its Versions stands for it: its first Version's id. */
+        val key: Long get() = versionIds.first()
+
+        /** Whether this device plays the Version [id], as far as its name and category say. */
+        fun plays(id: Long): Boolean = unplayable?.contains(id) != true
+    }
 
     /** One kind's titles, by any of their Versions' row ids. */
     class Titles internal constructor(private val byId: Map<Long, Title>) {
@@ -236,7 +247,12 @@ class TitleIndex(
             val traits = versions.map {
                 versionTraits(it.name, it.categoryId?.let { c -> categoryNames[it.sourceId to c] })
             }
-            val title = Title(LongArray(versions.size) { versions[it].id }, titleBadge(traits, decoders))
+            val unplayable = versions.filterIndexed { v, _ -> !decoders.playsQualityRanked(traits[v].qualityRank) }
+            val title = Title(
+                LongArray(versions.size) { versions[it].id },
+                titleBadge(traits, decoders),
+                unplayable.takeIf { it.isNotEmpty() }?.let { gone -> LongArray(gone.size) { gone[it].id } },
+            )
             versions.forEach { byId[it.id] = title }
         }
         return Titles(byId)
