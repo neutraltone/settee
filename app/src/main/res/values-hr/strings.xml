@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Odbrojavanje za spavanje</string>
     <string name="settings_sleep_off">Isključeno</string>
-    <string name="settings_sleep_minutes">%1$d minuta</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minuta</item>
+    </plurals>
     <string name="parental_no_categories">Još nema kategorija. Dodajte pružatelja usluge i njegove kategorije pojavit će se ovdje.</string>
     <string name="parental_remove_pin">Ukloni PIN</string>
     <string name="profiles_new_heading">Naziv novog profila</string>

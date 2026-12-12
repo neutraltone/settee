@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Таймер за сън</string>
     <string name="settings_sleep_off">Изключен</string>
-    <string name="settings_sleep_minutes">%1$d минути</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d минути</item>
+    </plurals>
     <string name="parental_no_categories">Все още няма категории. Добавете доставчик и категориите му ще се появят тук.</string>
     <string name="parental_remove_pin">Премахване на PIN</string>
     <string name="profiles_new_heading">Име на нов профил</string>

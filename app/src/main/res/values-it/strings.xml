@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Timer di spegnimento</string>
     <string name="settings_sleep_off">Disattivato</string>
-    <string name="settings_sleep_minutes">%1$d minuti</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
     <string name="parental_no_categories">Ancora nessuna categoria. Aggiungi un provider e le sue categorie compariranno qui.</string>
     <string name="parental_remove_pin">Rimuovi PIN</string>
     <string name="profiles_new_heading">Nome del nuovo profilo</string>

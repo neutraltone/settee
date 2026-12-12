@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Časovač spánku</string>
     <string name="settings_sleep_off">Vypnutý</string>
-    <string name="settings_sleep_minutes">%1$d minút</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minút</item>
+    </plurals>
     <string name="parental_no_categories">Zatiaľ žiadne kategórie. Pridajte poskytovateľa a jeho kategórie sa zobrazia tu.</string>
     <string name="parental_remove_pin">Odstrániť PIN</string>
     <string name="profiles_new_heading">Názov nového profilu</string>

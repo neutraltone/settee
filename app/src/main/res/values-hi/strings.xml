@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">स्लीप टाइमर</string>
     <string name="settings_sleep_off">बंद</string>
-    <string name="settings_sleep_minutes">%1$d मिनट</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d मिनट</item>
+    </plurals>
     <string name="parental_no_categories">अभी तक कोई श्रेणी नहीं। एक प्रदाता जोड़ें और उसकी श्रेणियां यहां दिखेंगी।</string>
     <string name="parental_remove_pin">PIN हटाएं</string>
     <string name="profiles_new_heading">नए प्रोफ़ाइल का नाम</string>

@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">スリープタイマー</string>
     <string name="settings_sleep_off">オフ</string>
-    <string name="settings_sleep_minutes">%1$d分</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d分</item>
+    </plurals>
     <string name="parental_no_categories">まだカテゴリがありません。プロバイダーを追加すると、そのカテゴリがここに表示されます。</string>
     <string name="parental_remove_pin">PINを削除</string>
     <string name="profiles_new_heading">新しいプロフィール名</string>

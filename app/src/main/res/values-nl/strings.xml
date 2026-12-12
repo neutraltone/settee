@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Slaaptimer</string>
     <string name="settings_sleep_off">Uit</string>
-    <string name="settings_sleep_minutes">%1$d minuten</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
     <string name="parental_no_categories">Nog geen categorieën. Voeg een provider toe, dan verschijnen de categorieën hier.</string>
     <string name="parental_remove_pin">PIN verwijderen</string>
     <string name="profiles_new_heading">Naam van nieuw profiel</string>

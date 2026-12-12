@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.core.SleepTimer
@@ -37,13 +38,17 @@ internal fun PlayerOptions(options: List<ItemOption>, onChoose: (ItemOption) -> 
     }
     // Read once as the list opens: it's only up for a moment, and a minute's drift doesn't matter.
     val minutesLeft = remember { SleepTimer.minutesRemaining() }
-    val sleepLeft = minutesLeft?.let { stringResource(R.string.player_sleep_left, it) }
+    val sleepLeft = minutesLeft?.let { pluralStringResource(R.plurals.player_sleep_left, it, it) }
     OptionsPanel(
         title = stringResource(R.string.player_options),
         options = options,
         labelOf = { option ->
             val name = option.label()
-            if (option == ItemOption.SleepTimer && sleepLeft != null) "$name · $sleepLeft" else name
+            if (option == ItemOption.SleepTimer && sleepLeft != null) {
+                stringResource(R.string.player_option_with_value, name, sleepLeft)
+            } else {
+                name
+            }
         },
         onChoose = { option ->
             if (option == ItemOption.SleepTimer) choosingSleep = true else onChoose(option)
@@ -62,7 +67,7 @@ internal fun SleepTimerPanel(onDone: () -> Unit) {
             if (minutes == null) {
                 stringResource(R.string.settings_sleep_off)
             } else {
-                stringResource(R.string.settings_sleep_minutes, minutes)
+                pluralStringResource(R.plurals.settings_sleep_minutes, minutes, minutes)
             }
         },
         onChoose = { minutes ->

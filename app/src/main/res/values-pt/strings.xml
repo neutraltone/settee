@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Temporizador de suspensão</string>
     <string name="settings_sleep_off">Desligado</string>
-    <string name="settings_sleep_minutes">%1$d minutos</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
     <string name="parental_no_categories">Ainda sem categorias. Adicione um fornecedor e as categorias dele aparecem aqui.</string>
     <string name="parental_remove_pin">Remover PIN</string>
     <string name="profiles_new_heading">Nome do novo perfil</string>

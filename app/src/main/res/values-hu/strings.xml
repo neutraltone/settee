@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Elalváskapcsoló</string>
     <string name="settings_sleep_off">Kikapcsolva</string>
-    <string name="settings_sleep_minutes">%1$d perc</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d perc</item>
+    </plurals>
     <string name="parental_no_categories">Még nincsenek kategóriák. Adjon hozzá egy szolgáltatót, és a kategóriái itt jelennek meg.</string>
     <string name="parental_remove_pin">PIN kód eltávolítása</string>
     <string name="profiles_new_heading">Új profil neve</string>

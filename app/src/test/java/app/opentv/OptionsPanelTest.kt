@@ -5,12 +5,14 @@
  */
 package app.opentv
 
+import android.app.Application
 import android.view.KeyEvent as NativeKeyEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -24,10 +26,15 @@ import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ApplicationProvider
+import app.opentv.core.SleepTimer
 import app.opentv.data.model.Programme
+import app.opentv.ui.clockTime
 import app.opentv.ui.options.ItemOption
 import app.opentv.ui.options.OptionsPanel
+import app.opentv.ui.player.PlayerOptions
 import com.google.common.truth.Truth.assertThat
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -139,6 +146,52 @@ class OptionsPanelTest {
         last.assertIsFocused()
         last.assertIsDisplayed()
     }
+
+    @Test
+    fun `a later programme starts with its time, then its title`() {
+        var expected = ""
+        compose.setTvContent {
+            expected = "${clockTime(0)}   Quiz"
+            OptionsPanel(title = "BBC One", options = listOf(later("Quiz")), onChoose = {}, onDismiss = {})
+        }
+
+        compose.onNodeWithText(expected).assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun `in German, a later programme's time and title are put together by the German resources`() {
+        var expected = ""
+        compose.setTvContent {
+            expected = stringResource(R.string.common_time_and_title, clockTime(0), "Quiz")
+            OptionsPanel(title = "BBC One", options = listOf(later("Quiz")), onChoose = {}, onDismiss = {})
+        }
+
+        compose.onNodeWithText(expected).assertIsFocused()
+    }
+
+    @Test
+    fun `the player's Sleep timer says how long is left`() {
+        SleepTimer.armMinutes(1)
+        compose.setTvContent { PlayerOptions(listOf(ItemOption.SleepTimer), onChoose = {}, onDismiss = {}) }
+
+        compose.onNodeWithText("Sleep timer · 1 min left").assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun `in German, the player's Sleep timer label is put together by the German resources`() {
+        SleepTimer.armMinutes(1)
+        compose.setTvContent { PlayerOptions(listOf(ItemOption.SleepTimer), onChoose = {}, onDismiss = {}) }
+
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val left = context.resources.getQuantityString(R.plurals.player_sleep_left, 1, 1)
+        val label = context.getString(R.string.player_option_with_value, context.getString(R.string.settings_sleep_timer), left)
+        compose.onNodeWithText(label).assertIsFocused()
+    }
+
+    @After
+    fun clearSleepTimer() = SleepTimer.clear()
 
     @Test
     fun `moving on to a new list highlights its first option`() {

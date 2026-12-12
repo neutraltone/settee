@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">睡眠定时器</string>
     <string name="settings_sleep_off">关闭</string>
-    <string name="settings_sleep_minutes">%1$d 分钟</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
     <string name="parental_no_categories">还没有分类。添加提供商后，它的分类会显示在这里。</string>
     <string name="parental_remove_pin">移除 PIN</string>
     <string name="profiles_new_heading">新个人资料名称</string>

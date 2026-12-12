@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Uniajastin</string>
     <string name="settings_sleep_off">Pois</string>
-    <string name="settings_sleep_minutes">%1$d minuuttia</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minuuttia</item>
+    </plurals>
     <string name="parental_no_categories">Ei vielä kategorioita. Lisää palveluntarjoaja, niin sen kategoriat näkyvät täällä.</string>
     <string name="parental_remove_pin">Poista PIN</string>
     <string name="profiles_new_heading">Uuden profiilin nimi</string>

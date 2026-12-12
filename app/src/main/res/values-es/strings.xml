@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Temporizador para dormir</string>
     <string name="settings_sleep_off">Desactivado</string>
-    <string name="settings_sleep_minutes">%1$d minutos</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
     <string name="parental_no_categories">Todavía no hay categorías. Agrega un proveedor y sus categorías aparecerán aquí.</string>
     <string name="parental_remove_pin">Quitar PIN</string>
     <string name="profiles_new_heading">Nombre del nuevo perfil</string>

@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Innsovningstimer</string>
     <string name="settings_sleep_off">Av</string>
-    <string name="settings_sleep_minutes">%1$d minutter</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minutter</item>
+    </plurals>
     <string name="parental_no_categories">Ingen kategorier ennå. Legg til en leverandør, så vises kategoriene dens her.</string>
     <string name="parental_remove_pin">Fjern PIN</string>
     <string name="profiles_new_heading">Navn på ny profil</string>

@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">수면 타이머</string>
     <string name="settings_sleep_off">꺼짐</string>
-    <string name="settings_sleep_minutes">%1$d분</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d분</item>
+    </plurals>
     <string name="parental_no_categories">아직 카테고리가 없습니다. 공급자를 추가하면 카테고리가 여기에 표시됩니다.</string>
     <string name="parental_remove_pin">PIN 제거</string>
     <string name="profiles_new_heading">새 프로필 이름</string>

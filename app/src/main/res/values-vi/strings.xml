@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Hẹn giờ tắt</string>
     <string name="settings_sleep_off">Tắt</string>
-    <string name="settings_sleep_minutes">%1$d phút</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d phút</item>
+    </plurals>
     <string name="parental_no_categories">Chưa có danh mục nào. Thêm nhà cung cấp và các danh mục của họ sẽ hiện ở đây.</string>
     <string name="parental_remove_pin">Xóa PIN</string>
     <string name="profiles_new_heading">Tên hồ sơ mới</string>

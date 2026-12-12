@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">زمان‌سنج خواب</string>
     <string name="settings_sleep_off">خاموش</string>
-    <string name="settings_sleep_minutes">%1$d دقیقه</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d دقیقه</item>
+    </plurals>
     <string name="parental_no_categories">هنوز دسته‌ای وجود ندارد. یک ارائه‌دهنده اضافه کنید تا دسته‌های آن اینجا نمایش داده شوند.</string>
     <string name="parental_remove_pin">حذف PIN</string>
     <string name="profiles_new_heading">نام پروفایل جدید</string>

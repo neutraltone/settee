@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Таймер сну</string>
     <string name="settings_sleep_off">Вимкнено</string>
-    <string name="settings_sleep_minutes">%1$d хв</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d хв</item>
+    </plurals>
     <string name="parental_no_categories">Категорій поки немає. Додайте провайдера, і його категорії з\'являться тут.</string>
     <string name="parental_remove_pin">Видалити PIN</string>
     <string name="profiles_new_heading">Назва нового профілю</string>

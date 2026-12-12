@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Uyku zamanlayıcısı</string>
     <string name="settings_sleep_off">Kapalı</string>
-    <string name="settings_sleep_minutes">%1$d dakika</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
     <string name="parental_no_categories">Henüz kategori yok. Bir sağlayıcı ekleyin, kategorileri burada görünür.</string>
     <string name="parental_remove_pin">PIN\'i kaldır</string>
     <string name="profiles_new_heading">Yeni profil adı</string>

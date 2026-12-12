@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">ตัวจับเวลาปิดอัตโนมัติ</string>
     <string name="settings_sleep_off">ปิดใช้งาน</string>
-    <string name="settings_sleep_minutes">%1$d นาที</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d นาที</item>
+    </plurals>
     <string name="parental_no_categories">ยังไม่มีหมวดหมู่ เพิ่มผู้ให้บริการแล้วหมวดหมู่ของผู้ให้บริการจะแสดงที่นี่</string>
     <string name="parental_remove_pin">ลบ PIN</string>
     <string name="profiles_new_heading">ชื่อโปรไฟล์ใหม่</string>

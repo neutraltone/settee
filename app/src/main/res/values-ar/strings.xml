@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">مؤقت النوم</string>
     <string name="settings_sleep_off">إيقاف</string>
-    <string name="settings_sleep_minutes">%1$d دقيقة</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
     <string name="parental_no_categories">لا توجد فئات بعد. أضف مزوّد خدمة وستظهر فئاته هنا.</string>
     <string name="parental_remove_pin">إزالة رمز PIN</string>
     <string name="profiles_new_heading">اسم الملف الشخصي الجديد</string>

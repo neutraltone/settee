@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Minuterie de veille</string>
     <string name="settings_sleep_off">Désactivée</string>
-    <string name="settings_sleep_minutes">%1$d minutes</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <string name="parental_no_categories">Aucune catégorie pour l\'instant. Ajoutez un fournisseur et ses catégories apparaîtront ici.</string>
     <string name="parental_remove_pin">Supprimer le PIN</string>
     <string name="profiles_new_heading">Nom du nouveau profil</string>

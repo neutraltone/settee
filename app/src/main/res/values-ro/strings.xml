@@ -111,7 +111,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Cronometru de oprire</string>
     <string name="settings_sleep_off">Dezactivat</string>
-    <string name="settings_sleep_minutes">%1$d minute</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d minute</item>
+    </plurals>
     <string name="parental_no_categories">Încă nu există categorii. Adaugă un furnizor și categoriile lui vor apărea aici.</string>
     <string name="parental_remove_pin">Elimină PIN-ul</string>
     <string name="profiles_new_heading">Nume profil nou</string>

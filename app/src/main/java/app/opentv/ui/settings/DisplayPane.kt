@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.core.AppSettings
@@ -61,7 +62,7 @@ internal fun DisplayPane(onOpenHomeRows: () -> Unit = {}) {
     ListRow(
         stringResource(R.string.settings_row_sleep_timer),
         onClick = { choosing = Choice.Sleep },
-        value = minutesLeft?.let { stringResource(R.string.settings_row_sleep_left, it) } ?: off,
+        value = minutesLeft?.let { pluralStringResource(R.plurals.settings_row_sleep_left, it, it) } ?: off,
     )
     ListRow(
         stringResource(R.string.settings_row_play_next),
@@ -146,7 +147,7 @@ private fun ChoicePanel(choice: Choice, subtitlesOn: Boolean, sleeping: Boolean,
                     close()
                 })
                 SleepTimer.presets.forEach { minutes ->
-                    PanelRow(stringResource(R.string.settings_sleep_minutes, minutes), onClick = {
+                    PanelRow(pluralStringResource(R.plurals.settings_sleep_minutes, minutes, minutes), onClick = {
                         SleepTimer.armMinutes(minutes)
                         close()
                     })
