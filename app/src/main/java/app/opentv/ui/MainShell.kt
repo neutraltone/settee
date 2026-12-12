@@ -73,6 +73,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.enterRow
+import app.opentv.ui.design.towardsEnd
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -141,6 +142,7 @@ internal fun MainShell(
         }
     }
     val travel = RAIL_OPEN - RAIL_CLOSED
+    val layoutDirection = LocalLayoutDirection.current
     Box(
         modifier
             .fillMaxWidth()
@@ -155,7 +157,7 @@ internal fun MainShell(
                     .padding(start = if (slide.contentLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                     .graphicsLayer {
                         val settled = if (slide.contentLaidOutOpen) travel.toPx() else 0f
-                        translationX = slide.open() * travel.toPx() - settled
+                        translationX = (slide.open() * travel.toPx() - settled) * layoutDirection.towardsEnd
                     }
                     .fillMaxHeight()
                     .onFocusChanged { shellReturn.contentHasFocus = it.hasFocus }
@@ -194,12 +196,15 @@ internal fun MainShell(
             currentItem = currentItem,
             railReturn = railReturn,
             entry = entry,
-            // Drawn last, over the tab's left edge while it slides, and clipped to the sliding edge.
+            // Drawn last, over the tab's near edge while it slides, and clipped to the sliding edge:
+            // the part beside the screen's edge shows, which is its right part in right-to-left.
             modifier = Modifier
                 .zIndex(1f)
                 .width(if (slide.railLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                 .drawWithContent {
-                    clipRect(right = (RAIL_CLOSED + travel * slide.open()).toPx()) {
+                    val shown = (RAIL_CLOSED + travel * slide.open()).toPx()
+                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - shown else 0f
+                    clipRect(left = left, right = left + shown) {
                         this@drawWithContent.drawContent()
                     }
                 }

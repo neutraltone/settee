@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -56,6 +58,7 @@ import app.opentv.ui.HomeContent
 import app.opentv.ui.MainShell
 import app.opentv.ui.Tab
 import app.opentv.ui.design.ScreenFrame
+import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.recordings.RecordingsContent
 import app.opentv.ui.recordings.recordingsSections
 import app.opentv.ui.visibleTabs
@@ -518,6 +521,32 @@ class MainShellTest {
     }
 
     @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, the rail slides open from the right edge and pushes the tab to the left`() {
+        setPlainShell()
+        compose.onNodeWithText("Title").assertIsFocused()
+        compose.mainClock.autoAdvance = false
+
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        repeat(MID_SLIDE_FRAMES) { compose.mainClock.advanceTimeByFrame() }
+
+        // Partway open, the tab has moved left of where it sat beside the closed rail.
+        val content = compose.onNodeWithTag("content").getUnclippedBoundsInRoot()
+        assertThat(content.right).isLessThan(TV_WIDTH - 104.dp)
+        assertThat(content.right).isGreaterThan(TV_WIDTH - 236.dp)
+        // The rail's panel shows at the screen's right edge, and hasn't reached its far side yet.
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        val dp = pixels.width / TV_WIDTH.value
+        assertThat(pixels[(950 * dp).toInt(), (400 * dp).toInt()]).isEqualTo(SetteeColors.Surface)
+        assertThat(pixels[(728 * dp).toInt(), (400 * dp).toInt()]).isEqualTo(SetteeColors.Background)
+
+        settle()
+        railItem(compose.activity.getString(Tab.HOME.labelRes)).assertIsFocused()
+        compose.onNodeWithTag("content").assertLeftPositionInRootIsEqualTo(0.dp)
+        assertThat(compose.onNodeWithTag("content").getUnclippedBoundsInRoot().right).isEqualTo(TV_WIDTH - 236.dp)
+    }
+
+    @Test
     fun `the tab beside the rail changes width once as it opens and once as it closes, never on every frame`() {
         val widths = mutableListOf<Int>()
         compose.mainClock.autoAdvance = false
@@ -752,6 +781,9 @@ class MainShellTest {
 
         /** About a second of frames: longer than any slide. */
         const val SETTLE_FRAMES = 60
+
+        /** A few frames into the rail's slide, partway open. */
+        const val MID_SLIDE_FRAMES = 4
 
         const val NOW = 1_800_000_000_000L
         const val HOUR = 3_600_000L
