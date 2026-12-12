@@ -142,7 +142,6 @@ class VodPlayerPillsTest {
         const val MARK_WATCHED = "Отметить как просмотренное"
         const val SLEEP_TIMER = "Таймер сна"
 
-        // Quality and Options aren't translated yet, so they're English in every language.
-        val PILLS = listOf("Quality", SLEEP_TIMER, MARK_WATCHED, "Options")
+        val PILLS = listOf("Качество", SLEEP_TIMER, MARK_WATCHED, "Параметры")
     }
 }

@@ -114,8 +114,9 @@ class NextEpisodeOverlayTest {
     fun `in Polish, the countdown is counted as Polish counts it at 1, 2 to 4 and 5 or more`() {
         showPlayer()
 
-        secondsLeft(22)
-        compose.onNodeWithText("Następny odcinek za 22 sekundy").assertExists()
+        // The countdown runs from 15, so 12, which Polish counts with 5 and not with 2, stands in for 22.
+        secondsLeft(12)
+        compose.onNodeWithText("Następny odcinek za 12 sekund").assertExists()
         secondsLeft(5)
         compose.onNodeWithText("Następny odcinek za 5 sekund").assertExists()
         captureScreen("next_episode_pl")

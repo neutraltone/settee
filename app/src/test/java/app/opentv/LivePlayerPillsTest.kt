@@ -178,8 +178,8 @@ class LivePlayerPillsTest {
         const val FOCUS_MILLIS = 100L
 
         // Options isn't translated yet, so it's English in every language.
-        val GERMAN = listOf("Aufnehmen", "Qualität", "Seitenverhältnis", "Sleep-Timer", "Bild-im-Bild", "Options")
-        val RUSSIAN = listOf("Запись", "Качество", "Соотношение сторон", "Таймер сна", "Мини-плеер", "Options")
+        val GERMAN = listOf("Aufnehmen", "Qualität", "Seitenverhältnis", "Sleep-Timer", "Bild-im-Bild", "Optionen")
+        val RUSSIAN = listOf("Запись", "Качество", "Соотношение сторон", "Таймер сна", "Мини-плеер", "Параметры")
         val CHANNELS = listOf(
             PlaybackQueue.Item(11L, "Two", logoUrl = null, number = 2),
             PlaybackQueue.Item(12L, "Twelve", logoUrl = null, number = 12),
