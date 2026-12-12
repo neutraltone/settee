@@ -14,10 +14,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -188,7 +192,34 @@ class LiveBrowseRtlTest {
         channelCell("Channel One").assertIsFocused()
     }
 
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `the sidebar slides in from the right edge and pushes the guide to the left`() {
+        openLive()
+        compose.mainClock.autoAdvance = false
+        val allChannels = app.getString(R.string.guide_all_channels)
+        val guideRights = mutableListOf<Float>()
+        val sidebarRights = mutableListOf<Float>()
+
+        press(Key.DirectionRight)
+        repeat(SLIDE_FRAMES) {
+            compose.mainClock.advanceTimeByFrame()
+            guideRights += compose.onNodeWithTag("live-content").getUnclippedBoundsInRoot().right.value
+            if (compose.onAllNodesWithText(allChannels).fetchSemanticsNodes().isNotEmpty()) {
+                sidebarRights += compose.onNodeWithText(allChannels).getUnclippedBoundsInRoot().right.value
+            }
+        }
+
+        assertThat(sidebarRights.distinct().size).isAtLeast(3)
+        assertThat(sidebarRights.first()).isGreaterThan(sidebarRights.last())
+        assertThat(guideRights.max()).isAtMost(TV_WIDTH.value)
+        assertThat(guideRights.last()).isLessThan(guideRights.first())
+    }
+
     private companion object {
         const val HOUR = 60 * 60 * 1000L
+
+        /** Longer than the sidebar's slide. */
+        const val SLIDE_FRAMES = 40
     }
 }

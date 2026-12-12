@@ -87,6 +87,7 @@ import app.opentv.ui.design.Text
 import app.opentv.ui.design.TextField
 import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.focusDirection
+import app.opentv.ui.design.towardsEnd
 import app.opentv.ui.options.LeaveDirectly
 import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.currentOpenOptions
@@ -585,7 +586,8 @@ private fun VodBrowse(
                 .testTag("browse-content")
                 .graphicsLayer {
                     val travel = CategoriesSidebarWidth.toPx()
-                    translationX = slide.progress.value * travel - if (slide.contentLaidOutOpen) travel else 0f
+                    val moved = slide.progress.value * travel - if (slide.contentLaidOutOpen) travel else 0f
+                    translationX = moved * layoutDirection.towardsEnd
                 }
                 .focusRequester(content)
                 // Touch can put the Highlight back in the content without passing Right or Left.
@@ -622,7 +624,10 @@ private fun VodBrowse(
                 onLeave = { slide.open = false },
                 Modifier
                     .zIndex(1f)
-                    .graphicsLayer { translationX = (slide.progress.value - 1f) * CategoriesSidebarWidth.toPx() }
+                    .graphicsLayer {
+                        val hidden = (1f - slide.progress.value) * CategoriesSidebarWidth.toPx()
+                        translationX = -hidden * layoutDirection.towardsEnd
+                    }
                     .focusRequester(sidebar),
             )
         }
@@ -663,8 +668,7 @@ private fun BrowseSidebar(
                 val moved = when (event.key.alongLine(layoutDirection)) {
                     // With no row to go back to (a category was just picked), the content takes it.
                     LineKey.End ->
-                        railReturn.enter(layoutDirection) ||
-                            runCatching { content.requestFocus() }.getOrDefault(false)
+                        railReturn.enter(layoutDirection) || railReturn.enterContent(content, layoutDirection)
                     // Every row is at the sidebar's start edge, so the key that way leaves it, for the rail.
                     LineKey.Start -> focusManager.moveFocus(LineKey.Start.focusDirection(layoutDirection))
                     null -> return@onKeyEvent false

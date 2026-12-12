@@ -43,6 +43,7 @@ import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.ScreenFrameScope
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SkeletonGrid
+import app.opentv.ui.gridStart
 import app.opentv.ui.railReturnTarget
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -140,9 +141,12 @@ private fun ScreenFrameScope.CoverRows(
         modifier = Modifier.fillMaxSize().railReturnTarget(grid = true),
     ) {
         gridItems(covers, key = { it.id }, contentType = { "cover" }) { cover ->
+            val first = if (cover.id == covers.first().id) Modifier.gridStart() else Modifier
             TitleArt(
                 cover,
-                if (cover.id == coverReturn.target) Modifier.focusRequester(coverReturn.requester) else Modifier,
+                first.then(
+                    if (cover.id == coverReturn.target) Modifier.focusRequester(coverReturn.requester) else Modifier,
+                ),
                 { id ->
                     coverReturn.highlighted(cover)
                     onHighlight(id)

@@ -9,7 +9,6 @@ import android.view.KeyEvent
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.unit.dp
 import app.opentv.ui.design.SidePanelWidth
 import com.google.common.truth.Truth.assertThat
 import org.robolectric.shadows.ShadowDialog
@@ -33,5 +32,3 @@ fun ComposeContentTestRule.pressKeyOnPanel(keyCode: Int) {
     }
     waitForIdle()
 }
-
-private val TV_WIDTH = 960.dp
