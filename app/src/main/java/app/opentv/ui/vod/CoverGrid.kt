@@ -38,12 +38,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import app.opentv.data.repo.TitleCover
 import app.opentv.ui.OnShellReturn
+import app.opentv.ui.contentStart
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.ScreenFrameScope
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SkeletonGrid
-import app.opentv.ui.gridStart
 import app.opentv.ui.railReturnTarget
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -141,7 +141,7 @@ private fun ScreenFrameScope.CoverRows(
         modifier = Modifier.fillMaxSize().railReturnTarget(grid = true),
     ) {
         gridItems(covers, key = { it.id }, contentType = { "cover" }) { cover ->
-            val first = if (cover.id == covers.first().id) Modifier.gridStart() else Modifier
+            val first = if (cover.id == covers.first().id) Modifier.contentStart() else Modifier
             TitleArt(
                 cover,
                 first.then(

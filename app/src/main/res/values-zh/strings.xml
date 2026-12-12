@@ -621,6 +621,12 @@
     <string name="pairing_phone_too_many_body">在电视上重新开始用手机设置，以获取新代码。</string>
     <string name="pairing_phone_sent_title">已发送到电视</string>
     <string name="pairing_phone_sent_body">你可以放下手机了。请在电视上继续。</string>
+    <string name="pairing_phone_address_wrong_title">该地址无效</string>
+    <string name="pairing_phone_address_wrong_body">请将地址与电视上显示的核对后再试一次。</string>
+    <string name="pairing_phone_address_off_title">该地址已停用</string>
+    <string name="pairing_phone_address_off_body">尝试了太多错误地址，因此已停用。请改用相机扫描电视上的二维码。</string>
+    <string name="pairing_phone_not_found">此地址没有内容。</string>
+    <string name="pairing_phone_bad_request">未完整收到。请重新发送。</string>
     <string name="pairing_phone_privacy">此页面由你的电视通过你自己的网络提供。你输入的内容直接发送到电视，不会去往别处。Settee 没有账户，也没有自己的服务器。</string>
     <string name="pairing_starting">正在准备配对</string>
     <string name="vod_movies_load_failed">无法加载你的电影</string>

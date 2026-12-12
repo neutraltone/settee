@@ -22,6 +22,13 @@ val LayoutDirection.towardsEnd: Float get() = if (this == LayoutDirection.Rtl) -
 fun LayoutDirection.startEdge(width: Float): Float = if (this == LayoutDirection.Rtl) width else 0f
 
 /**
+ * Where a strip [length] wide against the start edge of something [width] wide begins, from its left:
+ * at 0, or [length] short of the right edge in right-to-left. For a clip or a rect drawn at an x.
+ */
+fun LayoutDirection.startStripLeft(width: Float, length: Float): Float =
+    if (this == LayoutDirection.Rtl) width - length else 0f
+
+/**
  * A horizontal gradient whose [colorStops] run from the start edge of something [width] wide, over
  * [length] towards its end: right to left in Arabic and Persian, so a fade stays under the text it
  * darkens.

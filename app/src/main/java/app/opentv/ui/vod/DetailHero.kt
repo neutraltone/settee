@@ -157,10 +157,6 @@ private val AcrossHero = arrayOf(
 )
 private val Clear = SetteeColors.Background.copy(alpha = 0f)
 
-/** A hero's meta line: the parts the provider gave, joined with middle dots. */
-@Composable
-internal fun heroMeta(vararg parts: String?): String = detailLine(parts.toList())
-
 /**
  * Where the Profile is with a title, worded as the covers word it, for the end of the hero's meta
  * line. An Up Next says nothing here: the main button already names the episode.
@@ -182,15 +178,17 @@ internal fun firstGenre(genre: String?): String? =
 @Composable
 internal fun heroCredits(cast: String?, director: String?): String? {
     val names = cast?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.take(CREDITED_CAST).orEmpty()
-    return heroMeta(
-        names.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.vod_credits_cast, nameList(it)) },
-        director?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.vod_credits_director, it) },
+    return detailLine(
+        listOf(
+            names.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.vod_credits_cast, nameList(it)) },
+            director?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.vod_credits_director, it) },
+        ),
     ).takeIf { it.isNotEmpty() }
 }
 
 private const val CREDITED_CAST = 3
 
-/** A hero's meta line, in Quiet text: see [heroMeta]. */
+/** A hero's meta line, the parts the provider gave as a [detailLine], in Quiet text. */
 @Composable
 internal fun HeroMetaLine(text: String) {
     Text(text, style = SetteeType.Body, color = SetteeColors.QuietText, maxLines = 1)

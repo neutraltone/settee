@@ -302,7 +302,7 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
     val focus = rememberRestoreFocus(target, start) { restoring = null }
 
     // Home opens on its first card, so OK straight away picks up what was last watched — unless
-    // [takeFocus] is false because Home was just picked in the side menu, where the highlight
+    // [takeFocus] is false because Home was just picked in the Rail, where the highlight
     // stays. The request lands on the list, which hands focus to its first card (the row's start
     // in right-to-left too: RailReturn.enterContent); it waits a frame
     // because a lazy list only composes its cards when it is first laid out. Coming back to a

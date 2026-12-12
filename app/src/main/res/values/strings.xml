@@ -607,7 +607,15 @@
     <string name="pairing_phone_too_many_body">Start setting up from your phone again on the TV to get a new code.</string>
     <string name="pairing_phone_sent_title">Sent to your TV</string>
     <string name="pairing_phone_sent_body">You can put your phone down. Carry on on your TV.</string>
-    <!-- The foot of every page the phone's setup address shows, in the TV's language. -->
+    <!-- The phone's page for a typed address that's wrong, from setup or Manage on phone or laptop. -->
+    <string name="pairing_phone_address_wrong_title">That address didn\'t work</string>
+    <string name="pairing_phone_address_wrong_body">Check the address against the one on the TV and try again.</string>
+    <string name="pairing_phone_address_off_title">That address has stopped working</string>
+    <string name="pairing_phone_address_off_body">Too many wrong addresses were tried, so it\'s switched off. Use the camera to scan the QR code on the TV instead.</string>
+    <!-- Plain replies to the phone: a path the TV doesn't serve, and a request that arrived cut off. -->
+    <string name="pairing_phone_not_found">There\'s nothing at this address.</string>
+    <string name="pairing_phone_bad_request">Not all of that arrived. Try sending it again.</string>
+    <!-- The foot of every page the phone's address shows, in the TV's language. -->
     <string name="pairing_phone_privacy">This page is served by your TV, over your own network. What you type goes straight to it and nowhere else. Settee has no accounts and no server of its own.</string>
     <string name="pairing_starting">Getting pairing ready</string>
     <string name="pairing_got_it">Got it. Connecting to your provider…</string>

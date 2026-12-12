@@ -657,6 +657,12 @@
     <string name="pairing_phone_too_many_body">Yeni bir kod almak için TV\'de telefondan kurulumu yeniden başlatın.</string>
     <string name="pairing_phone_sent_title">TV\'nize gönderildi</string>
     <string name="pairing_phone_sent_body">Telefonunuzu bırakabilirsiniz. TV\'nizde devam edin.</string>
+    <string name="pairing_phone_address_wrong_title">Bu adres işe yaramadı</string>
+    <string name="pairing_phone_address_wrong_body">Adresi TV\'dekiyle karşılaştırıp yeniden deneyin.</string>
+    <string name="pairing_phone_address_off_title">Bu adres artık çalışmıyor</string>
+    <string name="pairing_phone_address_off_body">Çok fazla yanlış adres denendi, bu yüzden kapatıldı. Bunun yerine TV\'deki QR kodunu kamerayla tarayın.</string>
+    <string name="pairing_phone_not_found">Bu adreste hiçbir şey yok.</string>
+    <string name="pairing_phone_bad_request">Hepsi ulaşmadı. Yeniden gönderin.</string>
     <string name="pairing_phone_privacy">Bu sayfa, kendi ağınız üzerinden TV\'niz tarafından sunuluyor. Yazdıklarınız doğrudan ona gider, başka hiçbir yere gitmez. Settee\'nin hesapları ya da kendi sunucusu yoktur.</string>
     <string name="pairing_starting">Eşleme hazırlanıyor</string>
     <string name="vod_movies_load_failed">Filmleriniz yüklenemedi</string>

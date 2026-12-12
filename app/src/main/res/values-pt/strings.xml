@@ -693,6 +693,12 @@
     <string name="pairing_phone_too_many_body">Na TV, comece de novo a configuração a partir do telemóvel para obter um código novo.</string>
     <string name="pairing_phone_sent_title">Enviado para a sua TV</string>
     <string name="pairing_phone_sent_body">Já pode pousar o telemóvel. Continue na TV.</string>
+    <string name="pairing_phone_address_wrong_title">Esse endereço não funcionou</string>
+    <string name="pairing_phone_address_wrong_body">Compare o endereço com o que aparece na TV e tente de novo.</string>
+    <string name="pairing_phone_address_off_title">Esse endereço deixou de funcionar</string>
+    <string name="pairing_phone_address_off_body">Foram tentados demasiados endereços errados, por isso foi desativado. Em vez disso, leia o código QR da TV com a câmara.</string>
+    <string name="pairing_phone_not_found">Não há nada neste endereço.</string>
+    <string name="pairing_phone_bad_request">Nem tudo chegou. Envie de novo.</string>
     <string name="pairing_phone_privacy">Esta página é servida pela sua TV, através da sua própria rede. O que escreve vai diretamente para ela e para mais lado nenhum. O Settee não tem contas nem servidor próprio.</string>
     <string name="pairing_starting">A preparar o emparelhamento</string>
     <string name="vod_movies_load_failed">Não foi possível carregar os seus filmes</string>

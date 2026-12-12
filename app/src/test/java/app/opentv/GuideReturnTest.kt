@@ -99,7 +99,7 @@ class GuideReturnTest {
     }
 
     @Test
-    fun `when Live is picked in the side menu, the guide scrolls to the channel but the menu keeps focus`() {
+    fun `when Live is picked in the Rail, the guide scrolls to the channel but the Rail keeps focus`() {
         setGuide(channelId = 30, takeFocus = false)
 
         compose.onNodeWithText("Channel 30").assertIsDisplayed().assertIsNotFocused()

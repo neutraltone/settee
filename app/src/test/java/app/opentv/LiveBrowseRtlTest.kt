@@ -194,6 +194,23 @@ class LiveBrowseRtlTest {
 
     @Test
     @Config(qualifiers = ARABIC)
+    fun `picking a category and pressing Left goes to its first channel, at the start of its row`() {
+        openLive()
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        compose.onNode(hasText("News") and hasClickAction()).assertIsFocused()
+
+        press(Key.DirectionCenter)
+        compose.waitForIdle()
+        press(Key.DirectionLeft)
+
+        channelCell("Channel One").assertIsFocused()
+        compose.onNode(hasText("News") and hasClickAction()).assertDoesNotExist()
+        captureScreen("live_category_picked_rtl")
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
     fun `the sidebar slides in from the right edge and pushes the guide to the left`() {
         openLive()
         compose.mainClock.autoAdvance = false

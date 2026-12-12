@@ -28,7 +28,8 @@
     <string name="common_list_comma">"، "</string>
     <string name="common_runtime_hours_minutes">%1$d س %2$d د</string>
     <string name="common_runtime_minutes">%1$d د</string>
-    <string name="common_time_and_title">"%1$s   %2$s"</string>
+    <!-- Starts with a right-to-left mark, so the time stays first, at the right, before a Latin title. -->
+    <string name="common_time_and_title">"\u200F%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
     <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
@@ -801,6 +802,12 @@
     <string name="pairing_phone_too_many_body">ابدأ الإعداد من هاتفك مجددًا على التلفزيون للحصول على رمز جديد.</string>
     <string name="pairing_phone_sent_title">أُرسل إلى التلفزيون</string>
     <string name="pairing_phone_sent_body">يمكنك وضع هاتفك جانبًا. تابع على التلفزيون.</string>
+    <string name="pairing_phone_address_wrong_title">لم يعمل هذا العنوان</string>
+    <string name="pairing_phone_address_wrong_body">قارن العنوان بالعنوان الظاهر على التلفزيون وحاول مجددًا.</string>
+    <string name="pairing_phone_address_off_title">توقف هذا العنوان عن العمل</string>
+    <string name="pairing_phone_address_off_body">جُرّبت عناوين خاطئة كثيرة، لذا أُوقف. امسح رمز QR الظاهر على التلفزيون بالكاميرا بدلًا من ذلك.</string>
+    <string name="pairing_phone_not_found">لا يوجد شيء على هذا العنوان.</string>
+    <string name="pairing_phone_bad_request">لم يصل كل شيء. أرسله مجددًا.</string>
     <string name="pairing_phone_privacy">يقدّم تلفزيونك هذه الصفحة عبر شبكتك الخاصة. ما تكتبه يذهب إليه مباشرةً ولا يذهب إلى أي مكان آخر. ليس لدى Settee حسابات ولا خادم خاص به.</string>
     <string name="pairing_starting">جارٍ تجهيز الاقتران</string>
     <string name="vod_movies_load_failed">تعذر تحميل أفلامك</string>

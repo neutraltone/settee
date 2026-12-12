@@ -70,6 +70,10 @@ class PairingServer(
 
     private val text: (Int) -> String = { resources().getString(it) }
 
+    /** A request that arrived cut off, refused in the TV's words. */
+    private val badRequest: ByteArray
+        get() = PairingHttp.httpResponse("400 Bad Request", "text/plain", text(R.string.pairing_phone_bad_request))
+
     /** Ends a session left listening, so a code on screen isn't left open on the network for ever. */
     private val timer = SessionTimer(scope, sessionTimeoutMillis, timerDispatcher) {
         if (running && _state.value is State.Listening) {
@@ -224,7 +228,7 @@ class PairingServer(
     }
 
     private fun open() {
-        val opened = when (val opening = PhoneAddress.open()) {
+        val opened = when (val opening = PhoneAddress.open(text)) {
             is PhoneAddress.Opening.Opened -> opening.address
             PhoneAddress.Opening.NoNetwork -> {
                 _state.value = State.Failed(ServerProblem.NO_NETWORK)
@@ -320,7 +324,7 @@ class PairingServer(
         // A form cut off partway is refused, not saved: its last field, a password or an address,
         // would be stored as if it were whole.
         if (!sent.complete) {
-            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", "Bad request."))
+            output.write(badRequest)
             return
         }
         val body = sent.text

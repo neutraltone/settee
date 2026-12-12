@@ -63,6 +63,7 @@ import app.opentv.data.model.shownName
 import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.clockTime
+import app.opentv.ui.contentStart
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.LineKey
@@ -459,6 +460,8 @@ private fun ChannelCell(
         onOptions = openOptionsOn(OptionsSubject.OfChannel(row.channel, onWatch = onWatch)),
         modifier = Modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            // The first channel is where the guide starts, at the right in right-to-left.
+            .then(if (index == 0) Modifier.contentStart() else Modifier)
             .then(highlight.modifier(index, row.key))
             .focusRequester(self)
             .onFocusChanged {

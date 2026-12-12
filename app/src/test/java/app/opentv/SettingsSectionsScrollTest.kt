@@ -166,6 +166,35 @@ class SettingsSectionsScrollTest {
         captureScreen("settings_sections_ru_phone")
     }
 
+    @Test
+    @Config(qualifiers = "de-$UPRIGHT_PHONE")
+    fun `in German on an upright phone the sections and the section beside them both fit`() {
+        showEverySection()
+
+        assertSectionTitlesShownWhole()
+        assertPaneHasRoom()
+        captureScreen("settings_sections_de_upright")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-$UPRIGHT_PHONE")
+    fun `in Russian on an upright phone the sections and the section beside them both fit`() {
+        showEverySection()
+
+        assertSectionTitlesShownWhole()
+        assertPaneHasRoom()
+        captureScreen("settings_sections_ru_upright")
+    }
+
+    /** The open section's title is whole, beside the sections, with at least 2 fifths of the screen to it. */
+    private fun assertPaneHasRoom() {
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val title = compose.onNodeWithTag(SettingsTags.PANE_TITLE, useUnmergedTree = true).assertShownWhole()
+        val bounds = title.fetchSemanticsNode().boundsInRoot
+        assertWithMessage("the pane's title at $bounds on a screen ${screen.width} wide")
+            .that(screen.right - bounds.left).isAtLeast(screen.width * 2 / 5)
+    }
+
     /** Settings with every section it can have, OpenSubtitles and Crash Reports included. */
     private fun showEverySection() {
         val openSubtitles = FakeOpenSubtitles().openSubtitles(testGraph.graph, testGraph.app.filesDir)

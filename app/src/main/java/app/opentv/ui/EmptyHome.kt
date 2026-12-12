@@ -23,7 +23,7 @@ import app.opentv.ui.design.Text
 
 /**
  * Home with no rows: with no provider, the way to add one, whose button takes the highlight; otherwise
- * a hint, which can't, so the highlight goes to the side menu rather than leave the remote with nothing
+ * a hint, which can't, so the highlight goes to the Rail rather than leave the remote with nothing
  * to move. Either waits a frame, as the request for the first card does in Home's rows.
  */
 @Composable

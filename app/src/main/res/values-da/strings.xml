@@ -657,6 +657,12 @@
     <string name="pairing_phone_too_many_body">Start opsætning fra telefonen igen på tv\'et for at få en ny kode.</string>
     <string name="pairing_phone_sent_title">Sendt til dit tv</string>
     <string name="pairing_phone_sent_body">Du kan lægge telefonen fra dig. Fortsæt på dit tv.</string>
+    <string name="pairing_phone_address_wrong_title">Den adresse virkede ikke</string>
+    <string name="pairing_phone_address_wrong_body">Sammenlign adressen med den på tv\'et, og prøv igen.</string>
+    <string name="pairing_phone_address_off_title">Den adresse virker ikke længere</string>
+    <string name="pairing_phone_address_off_body">Der blev prøvet for mange forkerte adresser, så den er slået fra. Scan i stedet QR-koden på tv\'et med kameraet.</string>
+    <string name="pairing_phone_not_found">Der er intet på denne adresse.</string>
+    <string name="pairing_phone_bad_request">Ikke det hele kom frem. Send det igen.</string>
     <string name="pairing_phone_privacy">Denne side kommer fra dit tv, over dit eget netværk. Det, du skriver, går direkte dertil og ingen andre steder. Settee har ingen konti og ingen egen server.</string>
     <string name="pairing_starting">Gør parring klar</string>
     <string name="vod_movies_load_failed">Dine film kunne ikke indlæses</string>

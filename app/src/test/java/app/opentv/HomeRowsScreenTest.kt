@@ -97,13 +97,13 @@ class HomeRowsScreenTest {
             FAVOURITE_CHANNELS,
         )
 
-    // A row to the left stands in for Settings' side menu, which Left must not reach with a row in hand.
+    // A row to the left stands in for Settings' section list, which Left must not reach with a row in hand.
     private fun show(initial: HomeArrangement = HomeArrangement.USUAL) {
         arrangement = initial
         compose.setTvContent {
             view = LocalView.current
             Row {
-                ListRow("Side menu", onClick = {}, modifier = Modifier.width(200.dp))
+                ListRow("Sections", onClick = {}, modifier = Modifier.width(200.dp))
                 HomeRowsContent(
                     arrangement = arrangement,
                     onArrange = {

@@ -73,6 +73,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.enterRow
+import app.opentv.ui.design.startStripLeft
 import app.opentv.ui.design.towardsEnd
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -203,7 +204,7 @@ internal fun MainShell(
                 .width(if (slide.railLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                 .drawWithContent {
                     val shown = (RAIL_CLOSED + travel * slide.open()).toPx()
-                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - shown else 0f
+                    val left = layoutDirection.startStripLeft(size.width, shown)
                     clipRect(left = left, right = left + shown) {
                         this@drawWithContent.drawContent()
                     }
@@ -375,31 +376,35 @@ internal class RailReturn {
             .getOrDefault(false)
     }
 
-    /** The first cover of the grid on show, if it's composed ([gridStart]). */
-    var gridStart: FocusRequester? = null
+    /** Where the tab on show starts, if composed ([contentStart]): a grid's first cover, the guide's first channel. */
+    var contentStart: FocusRequester? = null
 
     /**
      * Puts the Highlight in a tab's [content] with no row to go back to, at its first row's first
      * card. Compose enters content at its top-left card, which in right-to-left is the far end of
      * the first row: there the row it landed in is entered again from its start, and a grid's first
-     * cover is asked for by name, since no direction enters a grid at its top-right.
+     * cover or the guide's first channel is asked for by name ([contentStart]), since no direction
+     * enters a grid at its top-right.
      */
     fun enterContent(content: FocusRequester, layoutDirection: LayoutDirection): Boolean {
-        if (runCatching { gridStart?.requestFocus() }.getOrNull() == true) return true
+        if (runCatching { contentStart?.requestFocus() }.getOrNull() == true) return true
         val entered = runCatching { content.requestFocus() }.getOrDefault(false)
         if (entered && layoutDirection == LayoutDirection.Rtl && !targetIsGrid) enter(layoutDirection)
         return entered
     }
 }
 
-/** Marks a grid's first cover, where entering the tab lands when there's no row to go back to. */
+/**
+ * Marks where entering the tab lands when there's no row to go back to: a grid's first cover, or the
+ * guide's first channel.
+ */
 @Composable
-internal fun Modifier.gridStart(): Modifier {
+internal fun Modifier.contentStart(): Modifier {
     val railReturn = LocalRailReturn.current
     val requester = remember { FocusRequester() }
     DisposableEffect(railReturn, requester) {
-        railReturn.gridStart = requester
-        onDispose { if (railReturn.gridStart === requester) railReturn.gridStart = null }
+        railReturn.contentStart = requester
+        onDispose { if (railReturn.contentStart === requester) railReturn.contentStart = null }
     }
     return focusRequester(requester)
 }

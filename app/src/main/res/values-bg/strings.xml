@@ -657,6 +657,12 @@
     <string name="pairing_phone_too_many_body">На телевизора започнете отново настройка от телефона, за да получите нов код.</string>
     <string name="pairing_phone_sent_title">Изпратено към телевизора</string>
     <string name="pairing_phone_sent_body">Можете да оставите телефона. Продължете на телевизора.</string>
+    <string name="pairing_phone_address_wrong_title">Този адрес не проработи</string>
+    <string name="pairing_phone_address_wrong_body">Сравнете адреса с този на телевизора и опитайте отново.</string>
+    <string name="pairing_phone_address_off_title">Този адрес вече не работи</string>
+    <string name="pairing_phone_address_off_body">Опитани са твърде много грешни адреси, затова е изключен. Вместо това сканирайте с камерата QR кода на телевизора.</string>
+    <string name="pairing_phone_not_found">На този адрес няма нищо.</string>
+    <string name="pairing_phone_bad_request">Не пристигна всичко. Изпратете отново.</string>
     <string name="pairing_phone_privacy">Тази страница идва от вашия телевизор, през собствената ви мрежа. Каквото въведете, отива направо при него и никъде другаде. Settee няма профили и няма собствен сървър.</string>
     <string name="pairing_starting">Подготвяме сдвояването</string>
     <string name="vod_movies_load_failed">Филмите не можаха да се заредят</string>
