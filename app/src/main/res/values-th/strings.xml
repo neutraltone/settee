@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">S%1$d E%2$d</string>
     <string name="episode_untitled">ตอน</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d ชม. %2$d นาที</string>
     <string name="common_runtime_minutes">%1$d นาที</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s วินาที</string>
+    <string name="player_track_numbered">แทร็ก %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -64,6 +69,10 @@
     <string name="guide_loading_channels">กำลังโหลดช่องของคุณ</string>
     <string name="guide_fetching_desc">กำลังดึงรายชื่อช่องและผังรายการจากผู้ให้บริการของคุณ ผู้ให้บริการรายใหญ่อาจใช้เวลาสองสามนาทีในครั้งแรก</string>
     <string name="guide_no_favourites_title">ยังไม่มีรายการโปรด</string>
+    <string name="guide_no_favourites_hint">ช่องโปรดของคุณจะแสดงที่นี่ กดปุ่มเลือกค้างไว้บนช่องเพื่อเพิ่ม</string>
+    <string name="guide_choose_category">เลือกหมวดหมู่</string>
+    <string name="guide_empty_category_title">ไม่มีอะไรให้แสดงที่นี่</string>
+    <string name="guide_empty_category_hint">ช่องทั้งหมดที่นี่ถูกซ่อนอยู่ คุณแสดงช่องเหล่านี้อีกครั้งได้ในตัวจัดการช่อง ในการตั้งค่า</string>
     <string name="no_provider_title">ยังไม่มีช่อง</string>
     <string name="no_provider_desc">ช่องจากผู้ให้บริการของคุณจะแสดงที่นี่ เพิ่มผู้ให้บริการของคุณเพื่อเริ่มต้นใช้งาน</string>
     <string name="add_provider_button">เพิ่มผู้ให้บริการ</string>
@@ -84,6 +93,7 @@
     <string name="rec_record_now">บันทึกตอนนี้</string>
     <string name="rec_schedule_recording">ตั้งเวลาบันทึก</string>
     <string name="rec_scheduled_title">ตั้งเวลาไว้: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">ตั้งเวลาไว้: %1$s %2$s</string>
     <string name="rec_recording_channel">● กำลังบันทึก %1$s</string>
     <string name="rec_record_series">บันทึกทั้งซีรีส์</string>
     <string name="rec_record_series_named">บันทึกทั้งซีรีส์ — %1$s</string>
@@ -92,6 +102,7 @@
     <string name="rec_empty_state">ยังไม่มีการบันทึก กดบันทึกขณะที่คุณกำลังดู หรือเลือกรายการในผังรายการ</string>
     <string name="rec_reminder_autoswitch">สลับอัตโนมัติ</string>
     <string name="rec_cancel_reminder">ยกเลิกการแจ้งเตือน</string>
+    <string name="rec_cancel_recording">ยกเลิกการบันทึก</string>
     <string name="rec_status_failed">ล้มเหลว · %1$s</string>
     <string name="rec_notification_one">กำลังบันทึก 1 รายการ</string>
     <plurals name="rec_notification_many">
@@ -117,10 +128,18 @@
     <string name="rec_background_prompt_allow">อนุญาต</string>
     <string name="rec_background_prompt_not_now">ไว้ทีหลัง</string>
     <string name="player_pause">หยุดชั่วคราว</string>
+    <string name="player_close">ปิด</string>
+    <string name="player_previous_episode">ตอนก่อนหน้า</string>
+    <string name="player_next_episode">ตอนถัดไป</string>
+    <string name="player_paused_left">หยุดชั่วคราว · เหลือ %1$s</string>
     <string name="player_subtitles">คำบรรยาย</string>
     <string name="player_audio">เสียง</string>
     <string name="player_quality">คุณภาพ</string>
     <string name="player_record">บันทึก</string>
+    <string name="player_options">ตัวเลือก</string>
+    <plurals name="player_sleep_left">
+        <item quantity="other">เหลือ %1$d นาที</item>
+    </plurals>
     <string name="player_pop_out">หน้าต่างลอย</string>
     <string name="player_last">ล่าสุด</string>
     <string name="player_quality_standard">มาตรฐาน</string>
@@ -136,6 +155,20 @@
     <string name="settings_language_system">ค่าเริ่มต้นของระบบ</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">ถัดไป</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="other">ตอนถัดไปใน %1$d วินาที</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">กด OK เพื่อเล่น</string>
+    <string name="player_watch_credits">ดูเครดิตท้าย</string>
+    <string name="player_play_now">เล่นเลย</string>
+    <string name="player_skip_intro">ข้ามช่วงเปิด</string>
+    <string name="player_skip_recap">ข้ามสรุปตอนก่อน</string>
+    <string name="player_skip_recap_and_intro">ข้ามสรุปตอนก่อนและช่วงเปิด</string>
+    <string name="player_skip_intro_and_recap">ข้ามช่วงเปิดและสรุปตอนก่อน</string>
+    <string name="player_still_watching">ยังดูอยู่ไหม</string>
+    <string name="player_continue_watching">ดูต่อ</string>
+    <string name="player_stop">หยุด</string>
     <string name="settings_sleep_timer">ตัวจับเวลาปิดอัตโนมัติ</string>
     <string name="settings_sleep_off">ปิดใช้งาน</string>
     <plurals name="settings_sleep_minutes">
@@ -225,6 +258,7 @@
     <string name="webmanager_qr_desc">คิวอาร์โค้ดที่เชื่อมโยงไปยังตัวจัดการช่องบนอุปกรณ์นี้</string>
     <string name="webmanager_local_only">หน้านี้ให้บริการโดยโทรทัศน์เครื่องนี้ ผ่านเครือข่ายของคุณเอง — ไม่เคยออกจากบ้านของคุณ</string>
     <string name="channels_manager_title">ตัวจัดการช่อง</string>
+    <string name="channels_manager_search">ค้นหาช่อง</string>
     <string name="channels_manager_hint">ค้นหาเพื่อซ่อนหรือตั้งช่องเป็นรายการโปรด</string>
     <string name="channels_manager_search_hint">ค้นหาช่อง จากนั้นซ่อนช่องจากผังรายการหรือติดดาว</string>
     <string name="channels_manager_no_match">ไม่มีช่องที่ตรงกับ “%1$s” ลองใช้คำน้อยลงหรือคำอื่น</string>
@@ -277,12 +311,22 @@
     <string name="vod_play">เล่น</string>
     <string name="options_mark_watched">ทำเครื่องหมายว่าดูแล้ว</string>
     <string name="options_mark_unwatched">ทำเครื่องหมายว่ายังไม่ดู</string>
+    <string name="options_mark_watched_up_to_here">ทำเครื่องหมายว่าดูแล้วถึงตรงนี้</string>
+    <string name="options_mark_season_watched">ทำเครื่องหมายว่าดูซีซันนี้แล้ว</string>
+    <string name="options_mark_season_unwatched">ทำเครื่องหมายว่ายังไม่ดูซีซันนี้</string>
+    <string name="options_remove_continue_watching">นำออกจากดูต่อ</string>
+    <string name="options_add_favourite">เพิ่มในรายการโปรด</string>
+    <string name="options_remove_favourite">นำออกจากรายการโปรด</string>
+    <string name="options_hide_channel">ซ่อนช่อง</string>
+    <string name="options_channel_hidden">ซ่อน %1$s แล้ว นำกลับมาได้ใน การตั้งค่า → ตัวจัดการช่อง</string>
+    <string name="options_schedule_later">ตั้งเวลาบันทึกรอบออกอากาศถัดไป</string>
     <string name="watch_badge_in_progress">กำลังดู</string>
     <string name="watch_badge_new_episode">ตอนใหม่</string>
     <plurals name="watch_badge_minutes_left">
         <item quantity="other">เหลือ %1$d นาที</item>
     </plurals>
     <string name="options_play_from_start">เล่นตั้งแต่ต้น</string>
+    <string name="options_show_info">แสดงข้อมูล</string>
     <string name="vod_play_from_start_title">เล่นตั้งแต่ต้นไหม</string>
     <string name="vod_quality">คุณภาพ</string>
     <string name="vod_quality_other">อื่นๆ</string>
@@ -314,6 +358,7 @@
     <string name="reminder_channel_name">การแจ้งเตือนรายการ</string>
     <string name="reminder_channel_desc">แจ้งเตือนคุณเมื่อรายการที่คุณตั้งการแจ้งเตือนไว้เริ่มต้น</string>
     <string name="rec_record_from">บันทึกจาก</string>
+    <string name="programme_quality">คุณภาพ</string>
     <string name="rec_source_unknown">ผู้ให้บริการ</string>
     <string name="rec_clashes">ทับซ้อนกับการบันทึกอื่น</string>
     <string name="rec_section_series_links">การเชื่อมโยงซีรีส์</string>
@@ -325,14 +370,21 @@
     <string name="rec_series_remove">ลบการเชื่อมโยงซีรีส์</string>
     <string name="rec_section_recorded">บันทึกแล้ว</string>
     <string name="rec_for_profile">สำหรับ %1$s</string>
+    <string name="rec_watching_live_badge">กำลังบันทึก · สด</string>
     <string name="rec_switch_now_title">กำลังบันทึก %1$s</string>
     <string name="rec_switch_now_text">กำลังบันทึกทาง %1$s — แตะเพื่อรับชม</string>
     <string name="rec_switch_soon_title">กำลังจะบันทึก: %1$s</string>
     <string name="rec_switch_soon_text">เริ่มทาง %1$s ในอีก 30 วินาที — หน้าจอนี้จะสลับไปที่นั่น</string>
     <string name="rec_switch_keep_watching">ดูรายการนี้ต่อ</string>
+    <string name="rec_live_warn_title">กำลังบันทึกอยู่</string>
+    <string name="rec_live_warn_body">คุณมีการเชื่อมต่อเพียงช่องทางเดียว การดูสดตอนนี้จะหยุดการบันทึก “%1$s”</string>
+    <string name="rec_live_warn_watch">ดูสด (หยุดการบันทึก)</string>
+    <string name="rec_live_warn_keep">บันทึกต่อ</string>
     <string name="rec_switch_channel_name">การสลับอัตโนมัติของการบันทึก</string>
     <string name="rec_switch_channel_desc">เตือนก่อนสลับหน้าจอไปยังรายการที่ตั้งเวลาบันทึกไว้</string>
+    <string name="opensubtitles_qr_desc">คิวอาร์โค้ดสำหรับลงชื่อเข้าใช้ OpenSubtitles จากโทรศัพท์</string>
     <string name="tmdb_attribution">ผลิตภัณฑ์นี้ใช้ API ของ TMDB แต่ไม่ได้รับการรับรองหรือสนับสนุนจาก TMDB</string>
+    <string name="timings_attribution">เวลาของช่วงเปิดและเครดิตท้ายจาก TheIntroDB (theintrodb.org) และจาก IntroDB (introdb.app) ภายใต้ Open Database License</string>
     <string name="guide_next_prefix">ถัดไป  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">ไม่มีภาพยนตร์ในหมวดหมู่นี้</string>
     <string name="vod_empty_category_shows">ไม่มีซีรีส์ในหมวดหมู่นี้</string>
@@ -372,6 +424,7 @@
     <string name="error_no_first_frame_device">อุปกรณ์นี้แสดงวิดีโอนี้ไม่ได้ ลองอีกครั้ง หรือเลือกรายการอื่น</string>
     <string name="error_login">ผู้ให้บริการของคุณไม่ยอมรับการเข้าสู่ระบบ ตรวจสอบรายละเอียดผู้ให้บริการของคุณในการตั้งค่า</string>
     <string name="refresh_save_failed">บันทึกผู้ให้บริการไม่ได้</string>
+    <string name="status_syncing_devices">กำลังซิงค์กับอุปกรณ์อื่นของคุณ</string>
     <string name="error_catalogue">โหลดช่องจากผู้ให้บริการของคุณไม่สำเร็จ ลองอีกครั้งในอีกสักครู่</string>
     <string name="error_movies_list">ไม่ได้รับรายการภาพยนตร์จากผู้ให้บริการของคุณ ลองอีกครั้งในอีกสักครู่</string>
     <string name="error_shows_list">ไม่ได้รับรายการซีรีส์จากผู้ให้บริการของคุณ ลองอีกครั้งในอีกสักครู่</string>
@@ -439,6 +492,7 @@
     <string name="update_failed_tv">ดาวน์โหลดอัปเดตไม่สำเร็จ ตรวจสอบว่าทีวีเครื่องนี้ออนไลน์อยู่ แล้วลองอีกครั้ง</string>
     <string name="update_failed_device">ดาวน์โหลดอัปเดตไม่สำเร็จ ตรวจสอบว่าอุปกรณ์นี้ออนไลน์อยู่ แล้วลองอีกครั้ง</string>
     <string name="update_close">ปิด</string>
+    <string name="player_loading">กำลังโหลด</string>
     <string name="playback_link_refused">ผู้ให้บริการของคุณไม่ได้ให้ลิงก์สำหรับช่องนี้ ลองรีเฟรชผู้ให้บริการของคุณในการตั้งค่า</string>
     <string name="playback_no_catchup">ผู้ให้บริการของคุณไม่มีบริการดูย้อนหลัง จึงเล่นรายการที่ผ่านมาแล้วไม่ได้</string>
     <string name="error_video_format_tv">ทีวีเครื่องนี้เล่นวิดีโอรูปแบบนี้ไม่ได้</string>
@@ -449,6 +503,7 @@
     <string name="error_format_device">อุปกรณ์นี้เล่นรูปแบบนี้ไม่ได้</string>
     <string name="error_out_of_memory_tv">สตรีมนี้ต้องใช้หน่วยความจำมากกว่าที่ทีวีเครื่องนี้มี</string>
     <string name="error_out_of_memory_device">สตรีมนี้ต้องใช้หน่วยความจำมากกว่าที่อุปกรณ์นี้มี</string>
+    <string name="playback_try_other_quality">คุณภาพอื่นอาจใช้ได้</string>
     <string name="onboarding_xtream_or_playlist_help">หากผู้ให้บริการให้ลิงก์ยาวลิงก์เดียวแทนข้อมูลเข้าสู่ระบบ ให้เพิ่มเป็นเพลย์ลิสต์แทน</string>
     <string name="providers_empty">ยังไม่มีผู้ให้บริการ เพิ่มบริการที่คุณจ่ายเงินอยู่แล้วเพื่อเริ่มต้นใช้งาน</string>
     <string name="addons_empty">ยังไม่มีแอดออน วางลิงก์ของแอดออนด้านบนเพื่อเพิ่ม</string>
@@ -465,6 +520,17 @@
     <string name="player_stepped_down_for_sound_device">อุปกรณ์นี้เล่นเสียงรูปแบบนี้ไม่ได้ (%1$s) กำลังเล่นเวอร์ชันอื่นแทน หากทีวีหรือซาวด์บาร์ของคุณรองรับ การเปิดเสียงเซอร์ราวด์ในการตั้งค่าของอุปกรณ์นี้อาจช่วยได้</string>
     <string name="player_stepped_down_unnamed_tv">ทีวีนี้เล่นคุณภาพนั้นไม่ได้ กำลังเล่นคุณภาพอื่นแทน</string>
     <string name="player_stepped_down_unnamed_device">อุปกรณ์นี้เล่นคุณภาพนั้นไม่ได้ กำลังเล่นคุณภาพอื่นแทน</string>
+    <string name="player_back_to_live">หยุดชั่วคราวนานเกินไป กลับไปดูสด</string>
+    <string name="live_pause_prompt_title">หยุดทีวีสดชั่วคราวไหม</string>
+    <string name="live_pause_prompt_turn_on">เปิดและหยุดชั่วคราว</string>
+    <string name="live_pause_prompt_not_now">ไว้ทีหลัง</string>
+    <string name="live_pause_prompt_dont_ask">ไม่ต้องถามอีก</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="other">การหยุดรายการสดชั่วคราวจะเก็บ %1$d นาทีล่าสุดของช่องนี้ไว้ในหน่วยความจำ คุณจึงหยุดชั่วคราวได้นานสูงสุด %1$d นาทีและย้อนกลับไปถึงตอนที่เปิดใช้ได้ ฟีเจอร์นี้ใช้หน่วยความจำมากขึ้น บนอุปกรณ์อย่าง Fire TV Stick การเล่นอาจกระตุกหรือแอปอาจถูกปิด ภาพจะเริ่มใหม่ครู่หนึ่งเพื่อเปิดใช้ คุณปิดได้ใน การตั้งค่า › การบันทึก</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="other">การหยุดรายการสดชั่วคราวจะเก็บ %1$d วินาทีล่าสุดของช่องนี้ไว้ในหน่วยความจำ คุณจึงหยุดชั่วคราวได้นานสูงสุด %1$d วินาทีและย้อนกลับไปถึงตอนที่เปิดใช้ได้ อุปกรณ์นี้มีหน่วยความจำว่างน้อย การเล่นจึงอาจกระตุกหรือแอปอาจถูกปิด ภาพจะเริ่มใหม่ครู่หนึ่งเพื่อเปิดใช้ คุณปิดได้ใน การตั้งค่า › การบันทึก</item>
+    </plurals>
     <string name="vod_language_title">ที่นี่มีแค่ภาษา%1$s</string>
     <string name="vod_language_title_unnamed">ที่นี่มีแค่ภาษาอื่น</string>
     <string name="vod_language_body_tv">ทีวีนี้เล่นเวอร์ชันภาษาของคุณไม่ได้</string>
@@ -501,6 +567,31 @@
     <string name="error_opensubtitles_not_kept_device">อุปกรณ์นี้เก็บคำบรรยายนั้นไว้ไม่ได้ ลองอีกครั้ง หรือเลือกคำบรรยายอื่น</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles ยอมรับการลงชื่อเข้าใช้แล้ว แต่ทีวีเครื่องนี้บันทึกไว้ไม่ได้ รีสตาร์ททีวีเครื่องนี้ แล้วลงชื่อเข้าใช้อีกครั้ง</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles ยอมรับการลงชื่อเข้าใช้แล้ว แต่อุปกรณ์นี้บันทึกไว้ไม่ได้ รีสตาร์ทอุปกรณ์นี้ แล้วลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="opensubtitles_attribution">คำบรรยายจาก OpenSubtitles.com</string>
+    <string name="opensubtitles_find">ค้นหาคำบรรยายออนไลน์</string>
+    <string name="opensubtitles_searching">กำลังค้นหาคำบรรยาย…</string>
+    <string name="opensubtitles_downloading">กำลังดาวน์โหลด</string>
+    <string name="opensubtitles_hearing_impaired">สำหรับผู้บกพร่องทางการได้ยิน</string>
+    <string name="opensubtitles_forced">บังคับแสดง</string>
+    <string name="opensubtitles_downloaded">ดาวน์โหลดแล้ว</string>
+    <string name="opensubtitles_timing">จังหวะเวลา</string>
+    <string name="opensubtitles_timing_hint">ซ้ายเพื่อเร็วขึ้น ขวาเพื่อช้าลง</string>
+    <string name="opensubtitles_fetched">คำบรรยายจาก OpenSubtitles</string>
+    <string name="opensubtitles_sign_out">ออกจากระบบ</string>
+    <string name="opensubtitles_sign_in_here">ลงชื่อเข้าใช้บนทีวีเครื่องนี้</string>
+    <string name="opensubtitles_sign_in_again">ลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="opensubtitles_sign_in_phone">หรือสแกนด้วยโทรศัพท์เพื่อลงชื่อเข้าใช้ที่นั่น</string>
+    <string name="opensubtitles_username">ชื่อผู้ใช้</string>
+    <string name="opensubtitles_password">รหัสผ่าน</string>
+    <string name="opensubtitles_create_account">ยังไม่มีบัญชี สร้างบัญชีฟรีได้ที่ opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">ลงชื่อเข้าใช้เป็น %1$s</string>
+    <string name="opensubtitles_not_signed_in">ยังไม่ได้ลงชื่อเข้าใช้ ใช้ได้วันละ 5 คำบรรยายโดยไม่ต้องมีบัญชี</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="other">วันนี้ดาวน์โหลดได้อีก %1$d ครั้ง</item>
+    </plurals>
+    <string name="opensubtitles_auto">ดึงคำบรรยายที่ขาดไปให้เอง</string>
+    <string name="opensubtitles_auto_detail">เมื่อภาพยนตร์หรือตอนนั้นไม่มีคำบรรยายภาษาของคุณ</string>
+    <string name="opensubtitles_signing_in">กำลังลงชื่อเข้าใช้…</string>
     <string name="error_not_a_guide">ที่อยู่นั้นไม่ใช่ผังรายการ ตรวจสอบว่าเป็นลิงก์ที่ถูกต้อง หรือลงชื่อเข้าใช้ Wi-Fi หากระบบขอ</string>
     <string name="settings_guide_bad_address">นี่ไม่ใช่ที่อยู่เว็บ ตรวจสอบว่าพิมพ์ตามที่ลิงก์ของผังรายการแสดง เช่น example.com/guide.xml</string>
     <string name="diagnostics_database_failed">Settee อ่านฐานข้อมูลของตัวเองไม่ได้ จึงไม่มีตัวเลขเหล่านี้</string>
@@ -534,6 +625,15 @@
     <string name="error_torrent_unsupported">ทอร์เรนต์ต้องใช้ Android 8.0 ขึ้นไป เลือกสตรีมที่ไม่ใช่ทอร์เรนต์</string>
     <string name="error_torrent_failed">ทอร์เรนต์หยุดเพราะปัญหาของตัวเอง ลองอีกครั้ง หรือเลือกสตรีมอื่น</string>
     <string name="vod_addon_torrent">ทอร์เรนต์</string>
+    <string name="player_torrent_connecting">กำลังหาคนที่แชร์ทอร์เรนต์นี้</string>
+    <plurals name="player_torrent_found">
+        <item quantity="other">พบผู้แชร์ %1$d คน</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="other">กำลังดึงข้อมูลจาก %1$d คน</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">ส่วนนี้ถูกล้างออกเพื่อเพิ่มพื้นที่ จึงกำลังดึงมาใหม่</string>
+    <string name="player_torrent_too_slow">ข้อมูลมาช้ากว่าความเร็วที่เล่น จึงจะหยุดเป็นระยะ สำเนาที่เล็กกว่าอาจเล่นได้ลื่นไหล</string>
     <string name="settings_addons_torrents">ทอร์เรนต์</string>
     <string name="settings_addons_torrents_off">ปิด ทอร์เรนต์ที่แอดออนของคุณพบจะแสดงในรายการ แต่เล่นไม่ได้</string>
     <string name="settings_addons_torrents_on">เปิด ทุกคนที่แชร์ทอร์เรนต์ที่คุณเล่นจะเห็นที่อยู่อินเทอร์เน็ตของคุณ</string>
