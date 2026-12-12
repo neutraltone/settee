@@ -483,10 +483,10 @@
     <string name="licences_title">Licences</string>
     <string name="licences_fonts">Fonts</string>
     <string name="licences_fonts_note">Young Serif and Alegreya Sans, under the SIL Open Font License</string>
-    <string name="licences_ffmpeg">FFmpeg</string>
+    <string name="licences_ffmpeg" translatable="false">FFmpeg</string>
     <string name="licences_ffmpeg_note">Plays sound this device can\'t decode itself. It ships unmodified, under the GNU Lesser General Public License, version 2.1 or later.</string>
     <string name="licences_ffmpeg_source">Source: %1$s, tag v%2$s</string>
-    <string name="licences_torrent">anacrolix/torrent</string>
+    <string name="licences_torrent" translatable="false">anacrolix/torrent</string>
     <string name="licences_torrent_note">Fetches torrents. It ships unmodified, under the Mozilla Public License 2.0. The libraries it uses are listed below, each under its own licence.</string>
     <string name="licences_torrent_source">Source: %1$s, and each library below at the address and version beside its name</string>
     <string name="licences_tmdb" translatable="false">TMDB</string>
@@ -1139,7 +1139,7 @@
     <string name="diagnostics_seconds">%1$.1f s</string>
     <string name="diagnostics_report_title">Diagnostics report</string>
     <string name="diagnostics_app" translatable="false">Settee</string>
-    <string name="diagnostics_android">Android</string>
+    <string name="diagnostics_android" translatable="false">Android</string>
     <string name="diagnostics_build">Build</string>
     <string name="diagnostics_model">Model</string>
     <string name="diagnostics_files">Size on this device</string>

@@ -648,6 +648,21 @@ class RecordingsContentTest {
     }
 
     @Test
+    @Config(qualifiers = "+pl")
+    fun `in Polish, the room a booking has is counted as Polish counts it at 1, 2 to 4 and 5 or more`() {
+        show(
+            recordings = (1L..4L).map(::booking),
+            shortOfRoom = mapOf(1L to 1L, 2L to 3L, 3L to 5L, 4L to 120L),
+        )
+
+        row("Booking 1").assert(hasText("Miejsce na około 1 minutę, więc może się nie zmieścić", substring = true))
+        row("Booking 2").assert(hasText("Miejsce na około 3 minuty, więc może się nie zmieścić", substring = true))
+        row("Booking 3").assert(hasText("Miejsce na około 5 minut, więc może się nie zmieścić", substring = true))
+        row("Booking 4").assert(hasText("Miejsce na około 2 godziny, więc może się nie zmieścić", substring = true))
+        captureScreen("recordings_may_not_fit_pl")
+    }
+
+    @Test
     fun `with nothing booked, recorded or linked the screen says how to record`() {
         show()
         compose.onNodeWithText("No recordings yet", substring = true).assertExists()
