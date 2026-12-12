@@ -86,22 +86,23 @@ class VodBrowseTest {
     private lateinit var view: View
     private val device = DeviceKeyboard(compose) { view }
 
-    private fun movie(id: Long, name: String, category: String = "action", added: Long = id, wide: Boolean = false) = Movie(
-        id = id,
-        sourceId = 1,
-        streamId = "$id",
-        name = name,
-        categoryId = category,
-        posterUrl = "https://example.com/$id.jpg",
-        rating = null,
-        year = null,
-        plot = "What happens in $name.",
-        durationSeconds = null,
-        containerExtension = "mkv",
-        streamUrl = "https://example.com/$id",
-        addedMillis = added,
-        backdropUrl = if (wide) "https://example.com/wide/$id.jpg" else null,
-    )
+    private fun movie(id: Long, name: String, category: String = "action", added: Long = id, wide: Boolean = false) =
+        Movie(
+            id = id,
+            sourceId = 1,
+            streamId = "$id",
+            name = name,
+            categoryId = category,
+            posterUrl = "https://example.com/$id.jpg",
+            rating = null,
+            year = null,
+            plot = "What happens in $name.",
+            durationSeconds = null,
+            containerExtension = "mkv",
+            streamUrl = "https://example.com/$id",
+            addedMillis = added,
+            backdropUrl = if (wide) "https://example.com/wide/$id.jpg" else null,
+        )
 
     /** Movies' Recently added row runs newest first: "Heat" then "Ronin", "Alien", "Brazil". */
     /** [wide]: each film has wide art, for its backdrop. */

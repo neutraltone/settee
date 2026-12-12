@@ -119,7 +119,11 @@ internal fun BackdropArt(backdrop: Backdrop?) {
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
         )
-        Box(Modifier.matchParentSize().drawBehind { drawRect(startToEndGradient(layoutDirection, size.width, *AcrossFade)) })
+        Box(
+            Modifier.matchParentSize().drawBehind {
+                drawRect(startToEndGradient(layoutDirection, size.width, *AcrossFade))
+            },
+        )
         Box(Modifier.matchParentSize().background(DownFade))
     }
 }

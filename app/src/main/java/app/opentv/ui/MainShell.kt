@@ -386,9 +386,9 @@ internal class RailReturn {
      */
     fun enterContent(content: FocusRequester, layoutDirection: LayoutDirection): Boolean {
         if (runCatching { gridStart?.requestFocus() }.getOrNull() == true) return true
-        if (!runCatching { content.requestFocus() }.getOrDefault(false)) return false
-        if (layoutDirection == LayoutDirection.Rtl && !targetIsGrid) enter(layoutDirection)
-        return true
+        val entered = runCatching { content.requestFocus() }.getOrDefault(false)
+        if (entered && layoutDirection == LayoutDirection.Rtl && !targetIsGrid) enter(layoutDirection)
+        return entered
     }
 }
 
