@@ -166,10 +166,10 @@
     <string name="settings_sleep_timer">Wyłącznik czasowy</string>
     <string name="settings_sleep_off">Wyłączony</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d minut</item>
-        <item quantity="few">%1$d minut</item>
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
         <item quantity="many">%1$d minut</item>
-        <item quantity="other">%1$d minut</item>
+        <item quantity="other">%1$d minuty</item>
     </plurals>
     <string name="parental_lock_sync_note">Kategorie zablokowane tutaj są też blokowane na Twoich innych urządzeniach po synchronizacji. Odblokowanie działa tylko na tym urządzeniu.</string>
     <string name="parental_no_categories">Brak kategorii. Dodaj dostawcę, a jego kategorie pojawią się tutaj.</string>
