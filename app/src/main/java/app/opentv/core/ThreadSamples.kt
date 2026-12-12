@@ -28,7 +28,7 @@ class ThreadSamples(
     private val threads: () -> List<Stack> = ::allThreads,
     private val scheduler: Scheduler = Scheduler.background,
 ) {
-    /** Runs a task later, off the thread that asks. */
+    /** Where samples wait for their time: its own thread in the app, a fake clock in a test. */
     fun interface Scheduler {
         fun after(millis: Long, task: () -> Unit): Cancel
 
@@ -80,7 +80,18 @@ class ThreadSamples(
      * One kept thread: [name] is `main`, Room's `arch_disk_io_<n>`, or [OTHER_THREAD] for any other,
      * and [frames] only those of [KEPT_PACKAGES] and the top coroutine frame, at most [MOST_FRAMES].
      */
-    class SampledThread(val name: String, val state: Thread.State, val kind: Kind, val frames: List<StackTraceElement>)
+    class SampledThread(
+        val name: String,
+        val state: Thread.State,
+        val kind: Kind,
+        val frames: List<StackTraceElement>,
+    ) {
+        /**
+         * What it's called in a report, such as `db-3s arch_disk_io_0 writer`: when, which and what it
+         * was doing, all fixed values, so the scrubber can let it through ([SAMPLED_THREAD_NAME]).
+         */
+        fun reportedName(sample: Sample) = "${sample.tag} $name ${kind.tag}"
+    }
 
     /**
      * The threads kept [atSeconds] after the press, at most [MOST_THREADS] (Room's pool first), and
@@ -115,9 +126,6 @@ class ThreadSamples(
             synchronized(lock) { if (!stopped) taken += sample }
         }
 
-        /** The samples taken so far. */
-        fun taken(): List<Sample> = synchronized(lock) { taken.toList() }
-
         /** Takes no more: the samples taken, in the order they were. One being taken now is left out. */
         fun stop(): List<Sample> = synchronized(lock) {
             stopped = true
@@ -134,19 +142,35 @@ class ThreadSamples(
         /** When samples are taken, in seconds after the press: each becomes the tag `db-<n>s`. */
         val AT_SECONDS = listOf(3, 10)
 
+        const val MAIN = "main"
+
         /** A thread kept that is neither `main` nor Room's: its real name could say what it's fetching. */
         const val OTHER_THREAD = "thread"
 
+        /** Settee's own package. */
+        const val SETTEE = "app.opentv."
+        private const val ROOM = "androidx.room."
+        private const val ANDROIDX_SQLITE = "androidx.sqlite."
+        private const val SQLITE = "android.database.sqlite."
+
         /** Where frames are kept from: Settee, Room and SQLite. */
-        val KEPT_PACKAGES = listOf("app.opentv.", "androidx.room.", "androidx.sqlite.", "android.database.sqlite.")
+        val KEPT_PACKAGES = listOf(SETTEE, ROOM, ANDROIDX_SQLITE, SQLITE)
 
         private const val MILLIS = 1_000L
-        private const val MAIN = "main"
         private const val NONE = "none"
         private const val COROUTINES = "kotlinx.coroutines."
         private const val MOST_THREADS = 16
         private const val MOST_FRAMES = 24
         private val POOL = Regex("""arch_disk_io_\d+""")
+
+        /** Every name [SampledThread.reportedName] can give. */
+        val SAMPLED_THREAD_NAME = Regex(
+            listOf(
+                AT_SECONDS.joinToString("|") { tag(it) },
+                listOf(MAIN, POOL.pattern, OTHER_THREAD).joinToString("|"),
+                Kind.entries.joinToString("|") { it.tag },
+            ).joinToString(" ") { "($it)" },
+        )
 
         fun tag(atSeconds: Int) = "db-${atSeconds}s"
 
@@ -185,8 +209,8 @@ class ThreadSamples(
 
         /**
          * What a thread in [state] with [frames], top first, is doing. By Android's own SQLite frames,
-         * which R8 never renames, and otherwise by package alone, which the release build keeps
-         * (proguard-rules.pro): Room's and the coroutine library's class names are renamed in it.
+         * which R8 never renames, Room's, whose names the release build keeps, and otherwise by package,
+         * which it keeps for the coroutine library and Kotlin's (proguard-rules.pro).
          */
         fun classify(state: Thread.State, frames: Array<StackTraceElement>): Kind {
             val top = frames.firstOrNull()
@@ -206,23 +230,34 @@ class ThreadSamples(
             return when {
                 frames.any { it.className == POOL_CLASS && it.methodName == WAIT_FOR_CONNECTION } ->
                     if (frames.any { it.isWrite() }) Kind.WRITER else Kind.CONNECTION
-                asking.startsWith(ROOM) -> Kind.WRITER
+                ROOM_WRITER_WAITS.any { asking.startsWith(it) } -> Kind.WRITER
                 asking.startsWith(SCHEDULER) -> Kind.IDLE
                 frames.any { it.className == THREAD_POOL && it.methodName == GET_TASK } -> Kind.IDLE
                 else -> Kind.OTHER
             }
         }
 
-        private const val SQLITE = "android.database.sqlite."
         private const val POOL_CLASS = "${SQLITE}SQLiteConnectionPool"
         private const val SESSION = "${SQLITE}SQLiteSession"
+        private const val STATEMENT = "${SQLITE}SQLiteStatement"
         private const val WAIT_FOR_CONNECTION = "waitForConnection"
-        private const val ROOM = "androidx.room."
         private const val SCHEDULER = "kotlinx.coroutines.scheduling."
         private const val MESSAGE_QUEUE = "android.os.MessageQueue"
         private const val POLL = "nativePollOnce"
         private const val THREAD_POOL = "java.util.concurrent.ThreadPoolExecutor"
         private const val GET_TASK = "getTask"
+
+        /**
+         * Room's locks, and its syncing of invalidation, which waits for the writer: the only Room frames
+         * that put a parked thread down as waiting for it. Any other, such as a transaction parked in
+         * `runBlocking` on its own thread, already holds the writer, and is [Kind.OTHER]: that thread is
+         * what the others wait on, not one waiting.
+         */
+        private val ROOM_WRITER_WAITS = listOf(
+            "${ROOM}concurrent.",
+            "${ROOM}InvalidationTracker",
+            "${ROOM}TriggerBasedInvalidationTracker",
+        )
 
         /** What the JVM and the coroutine library wait with, so the frame above is the one that asked. */
         private val WAIT_MACHINERY = listOf("java.", "javax.", "sun.", "jdk.", "dalvik.", "libcore.", "kotlin.")
@@ -239,13 +274,16 @@ class ThreadSamples(
             (className.startsWith(COROUTINES) && !className.startsWith(SCHEDULER))
 
         private fun StackTraceElement.isNativeSql() =
-            (className.startsWith(SQLITE) || className.startsWith("androidx.sqlite.")) &&
+            (className.startsWith(SQLITE) || className.startsWith(ANDROIDX_SQLITE)) &&
                 methodName.startsWith("native") &&
                 ("Execute" in methodName || "Step" in methodName || "step" in methodName)
 
         private fun StackTraceElement.isWrite() = when {
             !className.startsWith(SQLITE) -> false
             methodName.startsWith("beginTransaction") -> true
+            // Compiling a statement asks for the writer unless it's a SELECT, and Room's compatibility
+            // driver compiles only its writes: its reads go through a cursor (SQLiteQuery).
+            className == STATEMENT && methodName == "<init>" -> true
             else -> className == SESSION && methodName in WRITES
         }
     }

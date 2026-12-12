@@ -20,8 +20,6 @@ import io.sentry.protocol.SentryThread
  */
 internal object HandledEvents {
     private const val TO_THE_NEAREST = 100
-    private const val MAIN = "main"
-    private const val SETTEE = "app.opentv."
 
     /** The titles of the kinds that aren't an exception's: Sentry groups each by its title. */
     const val SLOW_JOURNEY = "SLOW_JOURNEY"
@@ -72,23 +70,22 @@ internal object HandledEvents {
     }
 
     /**
-     * One thread of a sample, named `db-3s arch_disk_io_0 writer`: when, which and what it was doing, all
-     * fixed values, so [CrashScrubbing] can let the name through. Frames caller first, as Sentry has them.
+     * One thread of a sample, under its [ThreadSamples.SampledThread.reportedName]. Frames caller first,
+     * as Sentry has them, with class, method and line only.
      */
     private fun sampled(id: Long, sample: ThreadSamples.Sample, thread: ThreadSamples.SampledThread) =
         SentryThread().apply {
             this.id = id
-            name = "${sample.tag} ${thread.name} ${thread.kind.tag}"
+            name = thread.reportedName(sample)
             state = thread.state.name
-            isMain = thread.name == MAIN
+            isMain = thread.name == ThreadSamples.MAIN
             stacktrace = SentryStackTrace(
                 thread.frames.asReversed().map { from ->
                     SentryStackFrame().apply {
                         module = from.className
                         function = from.methodName
-                        filename = from.fileName
                         lineno = from.lineNumber.takeIf { it >= 0 }
-                        isInApp = from.className.startsWith(SETTEE)
+                        isInApp = from.className.startsWith(ThreadSamples.SETTEE)
                     }
                 },
             )

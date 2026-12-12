@@ -24,7 +24,7 @@ class BackFromPlayer(
     private val journeys: JourneyTimer,
     private val sinceProcessStart: () -> Long,
     private val busy: () -> List<Busy>,
-    private val samples: ThreadSamples? = null,
+    private val samples: ThreadSamples,
 ) {
     /** Whether the page is being looked up for a press, so a second press as the player goes changes nothing. */
     private var leaving = false
@@ -45,7 +45,7 @@ class BackFromPlayer(
         page = null
         since = SinceStart.of(sinceProcessStart())
         sampling?.stop()
-        sampling = samples?.start()
+        sampling = samples.start()
         journeys.start(Journey.BACK_FROM_PLAYER)
     }
 

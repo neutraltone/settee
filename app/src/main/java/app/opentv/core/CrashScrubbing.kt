@@ -80,15 +80,6 @@ internal object CrashScrubbing {
         SOURCE_KIND_TAG,
     ) + ThreadSamples.AT_SECONDS.map(ThreadSamples::tag)
 
-    /**
-     * A slow Back's sampled thread's name ([HandledEvents]): the sample, the thread, what it was doing,
-     * each from a fixed list, such as `db-3s arch_disk_io_0 writer`.
-     */
-    private val SAMPLED_THREAD = Regex(
-        "db-\\d+s (main|arch_disk_io_\\d+|${ThreadSamples.OTHER_THREAD}) " +
-            "(${ThreadSamples.Kind.entries.joinToString("|") { it.tag }})",
-    )
-
     /** Breadcrumbs: none are on the list. Even a navigation one can carry a route's arguments. */
     @Suppress("FunctionOnlyReturningConstant", "UnusedParameter") // The before-breadcrumb hook's shape.
     fun breadcrumb(breadcrumb: Breadcrumb): Breadcrumb? = null
@@ -184,7 +175,7 @@ internal object CrashScrubbing {
     // values: any other can be named after what it's doing, as OkHttp's are after the address they're fetching.
     private fun thread(from: SentryThread) = SentryThread().apply {
         id = from.id
-        name = from.name?.takeIf { it == "main" || SAMPLED_THREAD.matches(it) }
+        name = from.name?.takeIf { it == ThreadSamples.MAIN || ThreadSamples.SAMPLED_THREAD_NAME.matches(it) }
         isCrashed = from.isCrashed
         isCurrent = from.isCurrent
         isMain = from.isMain

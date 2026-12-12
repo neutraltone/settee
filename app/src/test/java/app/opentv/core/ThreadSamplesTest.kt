@@ -63,6 +63,34 @@ class ThreadSamplesTest {
         "java.lang.Thread.run",
     )
 
+    private val compilingWrite = frames(
+        "jdk.internal.misc.Unsafe.park",
+        "java.util.concurrent.locks.LockSupport.park",
+        "android.database.sqlite.SQLiteConnectionPool.waitForConnection",
+        "android.database.sqlite.SQLiteConnectionPool.acquireConnection",
+        "android.database.sqlite.SQLiteSession.acquireConnection",
+        "android.database.sqlite.SQLiteSession.prepare",
+        "android.database.sqlite.SQLiteProgram.<init>",
+        "android.database.sqlite.SQLiteStatement.<init>",
+        "android.database.sqlite.SQLiteDatabase.compileStatement",
+        "androidx.sqlite.db.framework.FrameworkSQLiteDatabase.compileStatement",
+        "app.opentv.data.db.ProgrammeDao_Impl.insertAll",
+        "java.lang.Thread.run",
+    )
+
+    // A coroutine transaction holds the writer on a thread of its own, parked in runBlocking while its
+    // block is suspended.
+    private val holdingTransaction = frames(
+        "jdk.internal.misc.Unsafe.park",
+        "java.util.concurrent.locks.LockSupport.parkNanos",
+        "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+        "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+        "kotlinx.coroutines.BuildersKt.runBlocking",
+        "androidx.room.RoomDatabaseKt__RoomDatabase_androidKt\$startTransactionCoroutine\$2\$1\$1.run",
+        "java.util.concurrent.ThreadPoolExecutor.runWorker",
+        "java.lang.Thread.run",
+    )
+
     private val runningSql = frames(
         "android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount",
         "android.database.sqlite.SQLiteConnection.executeForChangedRowCount",
@@ -120,6 +148,16 @@ class ThreadSamplesTest {
     @Test
     fun `a thread waiting in Room's lock to sync invalidation is put down as waiting for the writer`() {
         assertThat(ThreadSamples.classify(Thread.State.TIMED_WAITING, roomLockWait)).isEqualTo(Kind.WRITER)
+    }
+
+    @Test
+    fun `a write outside a transaction waiting to compile its statement is waiting for the writer`() {
+        assertThat(ThreadSamples.classify(Thread.State.WAITING, compilingWrite)).isEqualTo(Kind.WRITER)
+    }
+
+    @Test
+    fun `a transaction parked on its own thread holds the writer rather than waiting for it`() {
+        assertThat(ThreadSamples.classify(Thread.State.TIMED_WAITING, holdingTransaction)).isEqualTo(Kind.OTHER)
     }
 
     @Test
@@ -206,13 +244,17 @@ class ThreadSamplesTest {
     @Test
     fun `a Back still waiting at 3 s takes one sample, and at 10 s a second`() {
         val scheduler = FakeScheduler()
-        val samples = ThreadSamples(on = { true }, threads = { listOf(pool()) }, scheduler = scheduler)
+        var sampled = 0
+        val samples = ThreadSamples(on = { true }, threads = {
+            sampled++
+            listOf(pool())
+        }, scheduler = scheduler)
 
         val run = samples.start()
         scheduler.advance(2_999)
-        assertThat(run.taken()).isEmpty()
+        assertThat(sampled).isEqualTo(0)
         scheduler.advance(1)
-        assertThat(run.taken().map { it.tag }).containsExactly("db-3s")
+        assertThat(sampled).isEqualTo(1)
         scheduler.advance(7_000)
 
         assertThat(run.stop().map { it.tag }).containsExactly("db-3s", "db-10s").inOrder()
@@ -251,7 +293,7 @@ class ThreadSamplesTest {
         scheduler.advance(20_000)
 
         assertThat(sampled).isEqualTo(1)
-        assertThat(run.taken().map { it.tag }).containsExactly("db-3s")
+        assertThat(run.stop().map { it.tag }).containsExactly("db-3s")
     }
 
     @Test
