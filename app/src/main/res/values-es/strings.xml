@@ -134,7 +134,28 @@
     <string name="player_aspect_ratio_title">Relación de aspecto</string>
     <string name="player_none_available">Ninguno disponible</string>
     <string name="player_subtitles_off">Desactivado</string>
+    <string name="settings_pane_providers">Proveedores</string>
+    <string name="settings_pane_providers_hint">Los servicios que ya pagas, de donde vienen tus canales, películas y series</string>
+    <string name="settings_pane_guide">Guía</string>
+    <string name="settings_pane_guide_hint">De dónde viene tu guía</string>
+    <string name="settings_pane_channels">Canales</string>
+    <string name="settings_pane_channels_hint">Qué canales se ven y cuáles están en Favoritos</string>
+    <string name="settings_pane_display">Pantalla y reproducción</string>
+    <string name="settings_pane_display_hint">Qué se ve y cómo se reproduce todo</string>
+    <string name="settings_pane_recording">Grabación</string>
+    <string name="settings_pane_recording_hint">Dónde se guardan las grabaciones: en esta tele o en tu propio disco de red</string>
+    <string name="settings_pane_parental">Control parental</string>
+    <string name="settings_pane_parental_hint">Oculta categorías tras un PIN, en esta tele para todos</string>
+    <string name="settings_pane_devices">Tus dispositivos</string>
+    <string name="settings_pane_devices_hint">Mantén igual lo que has visto y añadido a Favoritos en tus otras teles y teléfonos</string>
     <string name="settings_pane_addons">Complementos</string>
+    <string name="settings_pane_addons_hint">Complementos de Stremio que has configurado tú</string>
+    <string name="settings_pane_manager">Gestionar desde el móvil o el portátil</string>
+    <string name="settings_pane_manager_hint">Ordena canales y grabaciones en un navegador, con teclado</string>
+    <string name="settings_pane_privacy">Privacidad</string>
+    <string name="settings_pane_privacy_hint">Qué puede enviar este dispositivo cuando algo falla en Settee, y solo si tú lo permites</string>
+    <string name="settings_privacy_crash_reports">Enviar informes de fallos y errores</string>
+    <string name="settings_privacy_crash_reports_note">Cuando Settee se cierra, se congela, va demasiado lento o muestra un error que podría ser culpa suya, un informe indica la versión, el dispositivo, la pantalla y qué tipo de error fue. Nunca tu proveedor, su inicio de sesión, tus perfiles ni lo que ves.</string>
     <string name="addons_checking">Comprobando…</string>
     <string name="addons_added">Se agregó %1$s</string>
     <string name="settings_language_system">Predeterminado del sistema</string>
@@ -143,12 +164,20 @@
     <string name="settings_sleep_timer">Temporizador para dormir</string>
     <string name="settings_sleep_off">Desactivado</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d minutos</item>
-        <item quantity="many">%1$d minutos</item>
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d de minutos</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
+    <string name="parental_lock_sync_note">Las categorías que bloquees aquí también se bloquean en tus otros dispositivos al sincronizar. Desbloquear una solo la desbloquea en este dispositivo.</string>
     <string name="parental_no_categories">Todavía no hay categorías. Agrega un proveedor y sus categorías aparecerán aquí.</string>
     <string name="parental_remove_pin">Quitar PIN</string>
+    <string name="parental_locked_categories">Categorías bloqueadas</string>
+    <string name="parental_locked_none">Ninguna</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d bloqueada</item>
+        <item quantity="many">%d bloqueadas</item>
+        <item quantity="other">%d bloqueadas</item>
+    </plurals>
     <string name="profiles_new_heading">Nombre del nuevo perfil</string>
     <string name="profiles_rename_heading">Cambiar nombre del perfil</string>
     <string name="profiles_title">¿Quién está viendo?</string>
@@ -348,6 +377,7 @@
     <string name="rec_switch_keep_watching">Seguir viendo</string>
     <string name="rec_switch_channel_name">Cambio automático de grabación</string>
     <string name="rec_switch_channel_desc">Avisa antes de cambiar la pantalla a una grabación programada</string>
+    <string name="settings_pane_opensubtitles_hint">Subtítulos para películas y episodios que no tienen</string>
     <string name="tmdb_attribution">Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</string>
     <string name="guide_next_prefix">Siguiente  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">No hay películas en esta categoría.</string>
@@ -388,6 +418,59 @@
     <string name="error_no_first_frame_device">Este dispositivo no pudo mostrar este video. Vuelve a intentarlo, o elige otra cosa.</string>
     <string name="error_login">Tu proveedor no aceptó tu inicio de sesión. Revisa los datos de tu proveedor en Ajustes.</string>
     <string name="refresh_save_failed">No se pudo guardar el proveedor.</string>
+    <string name="refresh_loading_channels">Cargando canales</string>
+    <string name="refresh_refreshing">Actualizando</string>
+    <string name="refresh_step_channels">Actualizando tus canales</string>
+    <string name="refresh_step_guide">Actualizando la guía</string>
+    <string name="refresh_step_movies_and_shows">Actualizando películas y series</string>
+    <string name="refresh_downloading_guides">Descargando guías</string>
+    <string name="refresh_guide_unmatched">Canales listos. Aún no coincide ningún dato de la guía. Añade una guía gratuita en Ajustes › Guía.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d canal actualizado, la guía coincide con %2$d de %3$d.</item>
+        <item quantity="many">%1$d de canales actualizados, la guía coincide con %2$d de %3$d.</item>
+        <item quantity="other">%1$d canales actualizados, la guía coincide con %2$d de %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d canal actualizado, %2$s. Consulta Ajustes › Guía.</item>
+        <item quantity="many">%1$d de canales actualizados, %2$s. Consulta Ajustes › Guía.</item>
+        <item quantity="other">%1$d canales actualizados, %2$s. Consulta Ajustes › Guía.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d canal actualizado, %2$s. Consulta Proveedores.</item>
+        <item quantity="many">%1$d de canales actualizados, %2$s. Consulta Proveedores.</item>
+        <item quantity="other">%1$d canales actualizados, %2$s. Consulta Proveedores.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d canal actualizado, %2$s. Consulta Proveedores y Ajustes › Guía.</item>
+        <item quantity="many">%1$d de canales actualizados, %2$s. Consulta Proveedores y Ajustes › Guía.</item>
+        <item quantity="other">%1$d canales actualizados, %2$s. Consulta Proveedores y Ajustes › Guía.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d problema</item>
+        <item quantity="many">%d de problemas</item>
+        <item quantity="other">%d problemas</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d canal cargado. La guía se carga en segundo plano; Películas y Series se cargan al abrirlas.</item>
+        <item quantity="many">%d de canales cargados. La guía se carga en segundo plano; Películas y Series se cargan al abrirlas.</item>
+        <item quantity="other">%d canales cargados. La guía se carga en segundo plano; Películas y Series se cargan al abrirlas.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Guía lista. Coinciden %1$d de %2$d canal.</item>
+        <item quantity="many">Guía lista. Coinciden %1$d de %2$d de canales.</item>
+        <item quantity="other">Guía lista. Coinciden %1$d de %2$d canales.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">La guía coincide con %1$d de %2$d canal</item>
+        <item quantity="many">La guía coincide con %1$d de %2$d de canales</item>
+        <item quantity="other">La guía coincide con %1$d de %2$d canales</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d fuente ha fallado</item>
+        <item quantity="many">%d de fuentes han fallado</item>
+        <item quantity="other">%d fuentes han fallado</item>
+    </plurals>
     <string name="error_catalogue">No se pudieron cargar los canales de tu proveedor. Vuelve a intentarlo en un momento.</string>
     <string name="error_movies_list">La lista de películas de tu proveedor no ha llegado. Vuelve a intentarlo en un momento.</string>
     <string name="error_shows_list">La lista de series de tu proveedor no ha llegado. Vuelve a intentarlo en un momento.</string>
@@ -465,6 +548,7 @@
     <string name="error_format_device">Este dispositivo no puede reproducir este formato.</string>
     <string name="error_out_of_memory_tv">Esta transmisión necesita más memoria de la que tiene este televisor.</string>
     <string name="error_out_of_memory_device">Esta transmisión necesita más memoria de la que tiene este dispositivo.</string>
+    <string name="refresh_saving_source">Guardando el proveedor</string>
     <string name="onboarding_xtream_or_playlist_help">Si tu proveedor te dio un solo enlace largo en lugar de un usuario y contraseña, agrégalo como lista de reproducción.</string>
     <string name="providers_empty">Todavía no hay proveedores. Agrega el servicio que ya pagas para empezar.</string>
     <string name="addons_empty">Todavía no hay complementos. Pega arriba el enlace de un complemento para agregarlo.</string>
@@ -519,11 +603,36 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles aceptó el inicio de sesión, pero este dispositivo no pudo guardarlo. Reinicia este dispositivo y vuelve a iniciar sesión.</string>
     <string name="error_not_a_guide">Esa dirección no es una guía. Comprueba que sea el enlace correcto, o inicia sesión en tu Wi-Fi si te lo pide.</string>
     <string name="settings_guide_bad_address">Eso no es una dirección web. Comprueba que esté escrita como la muestra el enlace de la guía, por ejemplo example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Tu propia guía</string>
+    <string name="settings_guide_use">Usar esta guía</string>
+    <string name="settings_row_channels">Mostrar, ocultar y añadir canales a Favoritos</string>
+    <string name="settings_row_not_set">Sin configurar</string>
+    <string name="settings_row_saved">Guardado</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_rec_internal">Esta tele</string>
+    <string name="settings_rec_nas">Tu disco de red</string>
+    <string name="settings_rec_usb">Una unidad USB</string>
+    <string name="settings_rec_usb_folder">Carpeta en la unidad USB</string>
+    <string name="settings_rec_server">Servidor</string>
+    <string name="settings_rec_share">Carpeta compartida</string>
+    <string name="settings_rec_folder">Carpeta dentro</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s usados por %2$d grabación · %3$s libres</item>
+        <item quantity="many">%1$s usados por %2$d de grabaciones · %3$s libres</item>
+        <item quantity="other">%1$s usados por %2$d grabaciones · %3$s libres</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Cambiar a una grabación cuando empiece</string>
+    <string name="settings_rec_autoswitch_note">Con una sola conexión a tu proveedor, la pantalla cambia a una grabación cuando empieza, tras un aviso de 30 segundos, para que no se corte</string>
+    <string name="settings_rec_livepause_note">Guarda un par de minutos de la TV en directo para que puedas pausar y rebobinar. Usa más memoria.</string>
+    <string name="settings_rec_background_note">Android puede detener una grabación cuando la tele entra en reposo o sales de Settee. Pulsa OK para que siga.</string>
+    <string name="settings_parental_enter_pin">Introduce tu PIN</string>
     <string name="diagnostics_database_failed">Settee no pudo leer su base de datos, así que faltan estas cifras.</string>
     <string name="diagnostics_table_failed">No se pudo contar esta tabla, así que parte de la base de datos puede estar dañada.</string>
     <string name="diagnostics_storage_failed">Settee no pudo medir su almacenamiento.</string>
     <string name="diagnostics_memory_failed">Settee no pudo medir su memoria.</string>
     <string name="diagnostics_log_failed">Settee no pudo leer lo que había anotado, así que falta esta lista.</string>
+    <string name="settings_pane_diagnostics">Diagnóstico</string>
+    <string name="settings_pane_diagnostics_hint">Cómo le va a Settee en este dispositivo, para enviarlo cuando da problemas.</string>
     <string name="report_button">Informar</string>
     <string name="report_sent_to_settee">Enviado a Settee</string>
     <string name="report_question_title">¿Enviar un informe?</string>
@@ -541,6 +650,30 @@
     <string name="help_settings">Qué hace cada ajuste.</string>
     <string name="help_scan">Escanea el código con tu teléfono o escribe esta dirección en su navegador.</string>
     <string name="help_qr_desc">Código QR de esta página de ayuda</string>
+    <string name="settings_pane_about">Acerca de</string>
+    <string name="settings_pane_about_hint">Versión de Settee, actualizaciones y licencias</string>
+    <string name="settings_row_on">Activado</string>
+    <string name="settings_row_off">Desactivado</string>
+    <string name="settings_row_for_profile">Para %1$s</string>
+    <string name="settings_row_subtitles">Subtítulos</string>
+    <string name="settings_row_sleep_timer">Temporizador de apagado</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">Queda %1$d min</item>
+        <item quantity="many">Quedan %1$d min</item>
+        <item quantity="other">Quedan %1$d min</item>
+    </plurals>
+    <string name="settings_row_play_next">Reproducir el siguiente episodio solo</string>
+    <string name="settings_row_skip_intros">Saltar intros y créditos</string>
+    <string name="settings_row_skip_intros_note">Usa TheIntroDB e IntroDB, listas gratuitas de la comunidad que indican cuándo empiezan las intros y los créditos. Se les dice qué episodio estás viendo, nada más.</string>
+    <string name="settings_row_guide_preview">Reproducir el canal resaltado en la guía</string>
+    <string name="settings_row_guide_preview_sound">Sonido de la vista previa en la guía</string>
+    <string name="settings_row_language">Idioma</string>
+    <string name="settings_row_refresh_content">Volver a obtener las listas de tus proveedores</string>
+    <string name="settings_row_add_provider">Añadir un proveedor</string>
+    <string name="settings_guide_update">Actualizar la guía ahora</string>
+    <string name="settings_guide_updating">Actualizando la guía…</string>
+    <string name="settings_guide_add_own">Añadir tu propia guía</string>
+    <string name="settings_guide_own_address">Dirección de tu guía</string>
     <string name="error_torrents_off">Los torrents están desactivados. Actívalos en Ajustes, Complementos, para reproducirlos.</string>
     <string name="error_torrent_nobody_sharing">Ahora mismo nadie comparte este torrent, así que no se puede reproducir. Elige otra fuente.</string>
     <string name="error_torrent_no_space_tv">Este televisor está demasiado lleno para reproducir este torrent. Libera algo de espacio y vuelve a intentarlo.</string>
@@ -574,8 +707,40 @@
         <item quantity="one">Demasiados PIN incorrectos. Inténtalo de nuevo en %d minuto.</item>
         <item quantity="other">Demasiados PIN incorrectos. Inténtalo de nuevo en %d minutos.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Establecer un PIN</string>
+    <string name="settings_parental_change_pin">Cambiar el PIN</string>
+    <string name="settings_parental_choose_pin">Elige un PIN de 4 cifras</string>
+    <string name="settings_parental_confirm_pin">Escribe el PIN otra vez</string>
+    <string name="settings_parental_pin_mismatch">No coincide con el primero.</string>
+    <string name="settings_parental_show_hidden">Mostrar ahora las categorías ocultas</string>
+    <string name="settings_parental_show_hidden_note">Hasta que se cierre Settee. Bloquea una categoría en Categorías bloqueadas para ocultarla.</string>
+    <string name="settings_devices_share">Compartir desde este dispositivo</string>
+    <string name="settings_devices_share_note">Durante unos minutos, tras un código, por tu propia wifi. Nada sale de casa.</string>
+    <string name="settings_devices_type_this">En el otro dispositivo, ve a Tus dispositivos, elige Recibir de otro dispositivo y escribe:</string>
+    <string name="settings_devices_get">Recibir de otro dispositivo</string>
+    <string name="settings_devices_get_title">Lo que muestra el otro dispositivo</string>
+    <string name="settings_devices_get_hint">Su dirección y código, por ejemplo 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Añade # y el código que muestra el otro dispositivo.</string>
+    <string name="settings_rec_test_needs_details">Escribe primero el servidor y la carpeta compartida.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Sincronizar ahora a través de tu disco de red</string>
+    <string name="settings_devices_nas_note">Cada dispositivo que configures con el mismo disco tendrá los mismos Favoritos e historial de visualización.</string>
+    <string name="settings_devices_nas_needs_setup">Configura primero tu disco de red en Grabación.</string>
+    <string name="settings_devices_nas_auto">Sincronizar a través de tu disco de red al abrir Settee</string>
+    <string name="settings_addons_add">Añadir un complemento</string>
+    <string name="settings_addons_add_note">Por la dirección de su manifiesto. Si usa un servicio debrid, configura antes tu clave en la web del propio complemento.</string>
+    <string name="settings_addons_address">Dirección de tu complemento</string>
+    <string name="settings_addons_address_hint">El enlace a su manifiesto, que acaba en manifest.json</string>
+    <string name="settings_manager_scan">Escanea esto con la cámara del móvil o escribe la dirección en un navegador en la misma wifi:</string>
+    <string name="settings_manager_new_address">Obtener una dirección nueva</string>
+    <string name="settings_manager_new_address_note">Si la dirección escrita ha dejado de funcionar tras unos intentos fallidos</string>
     <string name="profiles_hint">Cada persona que ve esta tele guarda por dónde va en lo que está viendo, y sus propios favoritos.</string>
     <string name="profiles_watching_now">Viendo ahora</string>
     <string name="profiles_add_row">Añadir un perfil</string>
     <string name="profiles_watch_as">Ver como %1$s</string>
+    <string name="settings_remove_yes">Sí, quitar %1$s</string>
+    <string name="settings_remove_keep">Conservarlo</string>
+    <string name="settings_row_from_phone">También puedes configurarlo desde el móvil, en Gestionar desde el móvil o el portátil</string>
+    <string name="settings_edit_provider_title">Editar proveedor</string>
 </resources>

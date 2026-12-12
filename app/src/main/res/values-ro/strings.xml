@@ -134,7 +134,28 @@
     <string name="player_aspect_ratio_title">Raport de aspect</string>
     <string name="player_none_available">Niciuna disponibilă</string>
     <string name="player_subtitles_off">Dezactivate</string>
+    <string name="settings_pane_providers">Furnizori</string>
+    <string name="settings_pane_providers_hint">Serviciile pe care le plătești deja, de unde vin canalele, filmele și serialele tale</string>
+    <string name="settings_pane_guide">Ghid TV</string>
+    <string name="settings_pane_guide_hint">De unde vine ghidul tău TV</string>
+    <string name="settings_pane_channels">Canale</string>
+    <string name="settings_pane_channels_hint">Ce canale se văd și care sunt la Favorite</string>
+    <string name="settings_pane_display">Afișare și redare</string>
+    <string name="settings_pane_display_hint">Ce se vede și cum se redă totul</string>
+    <string name="settings_pane_recording">Înregistrare</string>
+    <string name="settings_pane_recording_hint">Unde se salvează înregistrările: pe acest televizor sau pe propriul tău disc de rețea</string>
+    <string name="settings_pane_parental">Control parental</string>
+    <string name="settings_pane_parental_hint">Ascunde categorii în spatele unui PIN, pe acest televizor pentru toată lumea</string>
+    <string name="settings_pane_devices">Dispozitivele tale</string>
+    <string name="settings_pane_devices_hint">Păstrează la fel ce ai văzut și ai adăugat la Favorite pe celelalte televizoare și telefoane ale tale</string>
     <string name="settings_pane_addons">Suplimente</string>
+    <string name="settings_pane_addons_hint">Suplimente Stremio configurate de tine</string>
+    <string name="settings_pane_manager">Gestionează de pe telefon sau laptop</string>
+    <string name="settings_pane_manager_hint">Ordonează canalele și înregistrările într-un browser, cu tastatura</string>
+    <string name="settings_pane_privacy">Confidențialitate</string>
+    <string name="settings_pane_privacy_hint">Ce poate trimite acest dispozitiv când ceva nu merge în Settee, și doar dacă spui tu</string>
+    <string name="settings_privacy_crash_reports">Trimite rapoarte de blocare și eroare</string>
+    <string name="settings_privacy_crash_reports_note">Când Settee se blochează, îngheață, merge prea încet sau arată o eroare care ar putea fi din vina lui, un raport spune versiunea, dispozitivul, ecranul și ce fel de eroare a fost. Niciodată furnizorul tău, datele lui de autentificare, profilurile tale sau ce te uiți.</string>
     <string name="addons_checking">Se verifică…</string>
     <string name="addons_added">%1$s a fost adăugat</string>
     <string name="settings_language_system">Implicit sistem</string>
@@ -143,12 +164,20 @@
     <string name="settings_sleep_timer">Cronometru de oprire</string>
     <string name="settings_sleep_off">Dezactivat</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d minute</item>
+        <item quantity="one">%1$d minut</item>
         <item quantity="few">%1$d minute</item>
-        <item quantity="other">%1$d minute</item>
+        <item quantity="other">%1$d de minute</item>
     </plurals>
+    <string name="parental_lock_sync_note">Categoriile pe care le blochezi aici se blochează și pe celelalte dispozitive când se sincronizează. Deblocarea uneia contează doar pe acest dispozitiv.</string>
     <string name="parental_no_categories">Încă nu există categorii. Adaugă un furnizor și categoriile lui vor apărea aici.</string>
     <string name="parental_remove_pin">Elimină PIN-ul</string>
+    <string name="parental_locked_categories">Categorii blocate</string>
+    <string name="parental_locked_none">Niciuna</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d blocată</item>
+        <item quantity="few">%d blocate</item>
+        <item quantity="other">%d blocate</item>
+    </plurals>
     <string name="profiles_new_heading">Nume profil nou</string>
     <string name="profiles_rename_heading">Redenumește profilul</string>
     <string name="profiles_title">Cine urmărește?</string>
@@ -348,6 +377,7 @@
     <string name="rec_switch_keep_watching">Continuă vizionarea</string>
     <string name="rec_switch_channel_name">Comutare automată la înregistrare</string>
     <string name="rec_switch_channel_desc">Avertizează înainte de a comuta ecranul la o înregistrare programată</string>
+    <string name="settings_pane_opensubtitles_hint">Subtitrări pentru filme și episoade care nu au</string>
     <string name="tmdb_attribution">Acest produs folosește API-ul TMDB, dar nu este aprobat sau certificat de TMDB.</string>
     <string name="guide_next_prefix">Următorul  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Nu există filme în această categorie.</string>
@@ -388,6 +418,59 @@
     <string name="error_no_first_frame_device">Acest dispozitiv nu a putut afișa acest videoclip. Încearcă din nou sau alege altceva.</string>
     <string name="error_login">Furnizorul tău nu ți-a acceptat autentificarea. Verifică detaliile furnizorului în Setări.</string>
     <string name="refresh_save_failed">Furnizorul nu a putut fi salvat.</string>
+    <string name="refresh_loading_channels">Se încarcă canalele</string>
+    <string name="refresh_refreshing">Se reîmprospătează</string>
+    <string name="refresh_step_channels">Se reîmprospătează canalele tale</string>
+    <string name="refresh_step_guide">Se reîmprospătează ghidul TV</string>
+    <string name="refresh_step_movies_and_shows">Se reîmprospătează filmele și serialele</string>
+    <string name="refresh_downloading_guides">Se descarcă ghidurile</string>
+    <string name="refresh_guide_unmatched">Canalele sunt gata. Încă nu s-au potrivit date de ghid. Adaugă un ghid gratuit din Setări › Ghid TV.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d canal reîmprospătat, ghidul se potrivește pentru %2$d din %3$d.</item>
+        <item quantity="few">%1$d canale reîmprospătate, ghidul se potrivește pentru %2$d din %3$d.</item>
+        <item quantity="other">%1$d de canale reîmprospătate, ghidul se potrivește pentru %2$d din %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d canal reîmprospătat, %2$s. Vezi Setări › Ghid TV.</item>
+        <item quantity="few">%1$d canale reîmprospătate, %2$s. Vezi Setări › Ghid TV.</item>
+        <item quantity="other">%1$d de canale reîmprospătate, %2$s. Vezi Setări › Ghid TV.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d canal reîmprospătat, %2$s. Vezi Furnizori.</item>
+        <item quantity="few">%1$d canale reîmprospătate, %2$s. Vezi Furnizori.</item>
+        <item quantity="other">%1$d de canale reîmprospătate, %2$s. Vezi Furnizori.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d canal reîmprospătat, %2$s. Vezi Furnizori și Setări › Ghid TV.</item>
+        <item quantity="few">%1$d canale reîmprospătate, %2$s. Vezi Furnizori și Setări › Ghid TV.</item>
+        <item quantity="other">%1$d de canale reîmprospătate, %2$s. Vezi Furnizori și Setări › Ghid TV.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d problemă</item>
+        <item quantity="few">%d probleme</item>
+        <item quantity="other">%d de probleme</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d canal încărcat. Ghidul se încarcă în fundal; Filmele și Serialele se încarcă atunci când le deschizi.</item>
+        <item quantity="few">%d canale încărcate. Ghidul se încarcă în fundal; Filmele și Serialele se încarcă atunci când le deschizi.</item>
+        <item quantity="other">%d de canale încărcate. Ghidul se încarcă în fundal; Filmele și Serialele se încarcă atunci când le deschizi.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Ghidul e gata. S-au potrivit %1$d din %2$d canal.</item>
+        <item quantity="few">Ghidul e gata. S-au potrivit %1$d din %2$d canale.</item>
+        <item quantity="other">Ghidul e gata. S-au potrivit %1$d din %2$d de canale.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Ghidul se potrivește pentru %1$d din %2$d canal</item>
+        <item quantity="few">Ghidul se potrivește pentru %1$d din %2$d canale</item>
+        <item quantity="other">Ghidul se potrivește pentru %1$d din %2$d de canale</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d sursă a eșuat</item>
+        <item quantity="few">%d surse au eșuat</item>
+        <item quantity="other">%d de surse au eșuat</item>
+    </plurals>
     <string name="error_catalogue">Canalele furnizorului tău nu au putut fi încărcate. Încearcă din nou peste puțin timp.</string>
     <string name="error_movies_list">Lista de filme a furnizorului tău nu a sosit. Încearcă din nou peste puțin timp.</string>
     <string name="error_shows_list">Lista de seriale a furnizorului tău nu a sosit. Încearcă din nou peste puțin timp.</string>
@@ -465,6 +548,7 @@
     <string name="error_format_device">Acest dispozitiv nu poate reda acest format.</string>
     <string name="error_out_of_memory_tv">Acest stream are nevoie de mai multă memorie decât are acest televizor.</string>
     <string name="error_out_of_memory_device">Acest stream are nevoie de mai multă memorie decât are acest dispozitiv.</string>
+    <string name="refresh_saving_source">Se salvează furnizorul</string>
     <string name="onboarding_xtream_or_playlist_help">Dacă furnizorul ți-a dat un singur link lung în loc de date de autentificare, adaugă-l ca playlist.</string>
     <string name="providers_empty">Încă nu există furnizori. Adaugă serviciul pe care îl plătești deja ca să începi.</string>
     <string name="addons_empty">Încă nu există suplimente. Lipește mai sus linkul unui supliment ca să-l adaugi.</string>
@@ -519,11 +603,36 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles a acceptat conectarea, dar acest dispozitiv nu a putut-o salva. Repornește acest dispozitiv, apoi conectează-te din nou.</string>
     <string name="error_not_a_guide">Adresa nu este un ghid. Verifică dacă este linkul corect sau conectează-te la Wi-Fi dacă îți cere.</string>
     <string name="settings_guide_bad_address">Aceasta nu este o adresă web. Verifică dacă este scrisă așa cum o arată linkul ghidului, de exemplu example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Ghidul tău</string>
+    <string name="settings_guide_use">Folosește acest ghid</string>
+    <string name="settings_row_channels">Arată, ascunde și adaugă canale la Favorite</string>
+    <string name="settings_row_not_set">Nesetat</string>
+    <string name="settings_row_saved">Salvat</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_rec_internal">Acest televizor</string>
+    <string name="settings_rec_nas">Discul tău de rețea</string>
+    <string name="settings_rec_usb">O unitate USB</string>
+    <string name="settings_rec_usb_folder">Dosar pe unitatea USB</string>
+    <string name="settings_rec_server">Server</string>
+    <string name="settings_rec_share">Dosar partajat</string>
+    <string name="settings_rec_folder">Dosar în interior</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s folosiți de %2$d înregistrare · %3$s liberi</item>
+        <item quantity="few">%1$s folosiți de %2$d înregistrări · %3$s liberi</item>
+        <item quantity="other">%1$s folosiți de %2$d de înregistrări · %3$s liberi</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Treci la o înregistrare când începe</string>
+    <string name="settings_rec_autoswitch_note">Cu o singură conexiune la furnizor, ecranul trece la o înregistrare când începe, după un avertisment de 30 de secunde, ca să nu fie tăiată</string>
+    <string name="settings_rec_livepause_note">Păstrează câteva minute de TV în direct, ca să poți pune pauză și derula înapoi. Folosește mai multă memorie.</string>
+    <string name="settings_rec_background_note">Android poate opri o înregistrare când televizorul intră în repaus sau ieși din Settee. Apasă OK ca să continue.</string>
+    <string name="settings_parental_enter_pin">Introdu PIN-ul</string>
     <string name="diagnostics_database_failed">Settee nu și-a putut citi baza de date, așa că aceste cifre lipsesc.</string>
     <string name="diagnostics_table_failed">Acest tabel nu a putut fi numărat, așa că o parte din baza de date poate fi deteriorată.</string>
     <string name="diagnostics_storage_failed">Settee nu și-a putut măsura spațiul de stocare.</string>
     <string name="diagnostics_memory_failed">Settee nu și-a putut măsura memoria.</string>
     <string name="diagnostics_log_failed">Settee nu a putut citi ce notase, așa că această listă lipsește.</string>
+    <string name="settings_pane_diagnostics">Diagnosticare</string>
+    <string name="settings_pane_diagnostics_hint">Cum se descurcă Settee pe acest dispozitiv, ca să trimiți când face figuri.</string>
     <string name="report_button">Raportează</string>
     <string name="report_sent_to_settee">Trimis către Settee</string>
     <string name="report_question_title">Trimiți un raport?</string>
@@ -541,6 +650,30 @@
     <string name="help_settings">Ce face fiecare setare.</string>
     <string name="help_scan">Scanează codul cu telefonul sau scrie această adresă în browserul lui.</string>
     <string name="help_qr_desc">Codul QR al acestei pagini de ajutor</string>
+    <string name="settings_pane_about">Despre</string>
+    <string name="settings_pane_about_hint">Versiunea Settee, actualizări și licențe</string>
+    <string name="settings_row_on">Pornit</string>
+    <string name="settings_row_off">Oprit</string>
+    <string name="settings_row_for_profile">Pentru %1$s</string>
+    <string name="settings_row_subtitles">Subtitrări</string>
+    <string name="settings_row_sleep_timer">Temporizator de oprire</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">A mai rămas %1$d min</item>
+        <item quantity="few">Au mai rămas %1$d min</item>
+        <item quantity="other">Au mai rămas %1$d min</item>
+    </plurals>
+    <string name="settings_row_play_next">Redă singur episodul următor</string>
+    <string name="settings_row_skip_intros">Sari peste intro și generic</string>
+    <string name="settings_row_skip_intros_note">Folosește TheIntroDB și IntroDB, liste gratuite ale comunității despre când încep intro-urile și genericele. Află ce episod urmărești, nimic altceva.</string>
+    <string name="settings_row_guide_preview">Redă canalul evidențiat în ghid</string>
+    <string name="settings_row_guide_preview_sound">Sunetul previzualizării în ghid</string>
+    <string name="settings_row_language">Limbă</string>
+    <string name="settings_row_refresh_content">Preia din nou listele furnizorilor tăi</string>
+    <string name="settings_row_add_provider">Adaugă un furnizor</string>
+    <string name="settings_guide_update">Actualizează ghidul acum</string>
+    <string name="settings_guide_updating">Se actualizează ghidul…</string>
+    <string name="settings_guide_add_own">Adaugă propriul ghid</string>
+    <string name="settings_guide_own_address">Adresa ghidului tău</string>
     <string name="error_torrents_off">Torrentele sunt oprite. Pornește-le din Setări, Suplimente, ca să le redai.</string>
     <string name="error_torrent_nobody_sharing">Nimeni nu partajează acest torrent acum, așa că nu poate fi redat. Alege alt stream.</string>
     <string name="error_torrent_no_space_tv">Acest televizor este prea plin pentru a reda acest torrent. Eliberează spațiu, apoi încearcă din nou.</string>
@@ -576,8 +709,40 @@
         <item quantity="few">Prea multe PIN-uri greșite. Încearcă din nou peste %d minute.</item>
         <item quantity="other">Prea multe PIN-uri greșite. Încearcă din nou peste %d de minute.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Setează un PIN</string>
+    <string name="settings_parental_change_pin">Schimbă PIN-ul</string>
+    <string name="settings_parental_choose_pin">Alege un PIN din 4 cifre</string>
+    <string name="settings_parental_confirm_pin">Scrie din nou PIN-ul</string>
+    <string name="settings_parental_pin_mismatch">Nu se potrivește cu primul.</string>
+    <string name="settings_parental_show_hidden">Arată acum categoriile ascunse</string>
+    <string name="settings_parental_show_hidden_note">Până se închide Settee. Blochează o categorie în Categorii blocate ca s-o ascunzi.</string>
+    <string name="settings_devices_share">Partajează de pe acest dispozitiv</string>
+    <string name="settings_devices_share_note">Câteva minute, în spatele unui cod, prin propriul tău Wi-Fi. Nimic nu iese din casă.</string>
+    <string name="settings_devices_type_this">Pe celălalt dispozitiv, mergi la Dispozitivele tale, alege Preia de pe alt dispozitiv și scrie:</string>
+    <string name="settings_devices_get">Preia de pe alt dispozitiv</string>
+    <string name="settings_devices_get_title">Ce arată celălalt dispozitiv</string>
+    <string name="settings_devices_get_hint">Adresa și codul lui, de exemplu 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Adaugă # și codul pe care îl arată celălalt dispozitiv.</string>
+    <string name="settings_rec_test_needs_details">Scrie mai întâi serverul și dosarul partajat.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Sincronizează acum prin discul de rețea</string>
+    <string name="settings_devices_nas_note">Fiecare dispozitiv configurat cu același disc are aceleași Favorite și același istoric de vizionare.</string>
+    <string name="settings_devices_nas_needs_setup">Configurează mai întâi discul de rețea la Înregistrare.</string>
+    <string name="settings_devices_nas_auto">Sincronizează prin discul de rețea când se deschide Settee</string>
+    <string name="settings_addons_add">Adaugă un supliment</string>
+    <string name="settings_addons_add_note">Prin adresa manifestului său. Dacă folosește un serviciu debrid, configurează-ți mai întâi cheia pe site-ul suplimentului.</string>
+    <string name="settings_addons_address">Adresa suplimentului tău</string>
+    <string name="settings_addons_address_hint">Linkul către manifestul său, care se termină cu manifest.json</string>
+    <string name="settings_manager_scan">Scanează asta cu camera telefonului sau scrie adresa într-un browser din aceeași rețea Wi-Fi:</string>
+    <string name="settings_manager_new_address">Obține o adresă nouă</string>
+    <string name="settings_manager_new_address_note">Dacă adresa scrisă nu mai merge după câteva încercări greșite</string>
     <string name="profiles_hint">Fiecare persoană care se uită la acest televizor își păstrează locul în ce urmărește și propriile favorite.</string>
     <string name="profiles_watching_now">Se uită acum</string>
     <string name="profiles_add_row">Adaugă un profil</string>
     <string name="profiles_watch_as">Urmărește ca %1$s</string>
+    <string name="settings_remove_yes">Da, elimină %1$s</string>
+    <string name="settings_remove_keep">Păstrează</string>
+    <string name="settings_row_from_phone">Poți seta asta și de pe telefon, la Gestionează de pe telefon sau laptop</string>
+    <string name="settings_edit_provider_title">Editează furnizorul</string>
 </resources>
