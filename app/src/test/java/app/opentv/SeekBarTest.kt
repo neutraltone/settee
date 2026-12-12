@@ -153,6 +153,22 @@ class SeekBarTest {
     }
 
     @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Left still moves a picked-up bar back and Right on, as media controls do`() {
+        showBar()
+        bar().requestFocus()
+
+        bar().performKeyInput { pressKey(Key.DirectionCenter) }
+        bar().performKeyInput { pressKey(Key.DirectionLeft) }
+        assertThat(shownPosition()).isEqualTo(TEN_MINUTES - 10_000)
+        captureScreen("seek_bar_rtl")
+
+        bar().performKeyInput { pressKey(Key.DirectionRight) }
+        bar().performKeyInput { pressKey(Key.DirectionRight) }
+        assertThat(shownPosition()).isEqualTo(TEN_MINUTES + 10_000)
+    }
+
+    @Test
     fun `OK on a picked-up bar puts it down there, and the Highlight stays on it`() {
         showBar()
         bar().requestFocus()

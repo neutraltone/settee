@@ -137,6 +137,8 @@ private fun Modifier.scrubWhilePickedUp(
     length: Long,
     onScrub: (Long) -> Unit,
 ): Modifier = onPreviewKeyEvent { event ->
+    // The physical keys, not alongLine: a playback timeline runs left to right in right-to-left
+    // languages too, as Android's and other systems' media controls do, so Left is always back.
     val direction = when (event.key) {
         Key.DirectionRight -> 1
         Key.DirectionLeft -> -1

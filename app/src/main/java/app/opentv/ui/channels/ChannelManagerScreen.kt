@@ -36,11 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -53,6 +53,7 @@ import app.opentv.ui.SearchAnswer
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.Message
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
@@ -61,6 +62,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.SidebarEntry
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.TextField
+import app.opentv.ui.design.alongLine
 import app.opentv.ui.keptUntilDecided
 import app.opentv.ui.options.ItemOption
 import app.opentv.ui.options.OptionsPanel
@@ -196,6 +198,7 @@ internal fun ChannelManagerSearchPane(
     onExitLeft: () -> Boolean,
 ) {
     val searchBox = remember { FocusRequester() }
+    val layoutDirection = LocalLayoutDirection.current
     LaunchedEffect(Unit) {
         withFrameNanos {}
         runCatching { searchBox.requestFocus() }
@@ -207,14 +210,14 @@ internal fun ChannelManagerSearchPane(
             placeholder = stringResource(R.string.search_type_name),
             maxLength = MAX_SEARCH_LENGTH,
             imeAction = ImeAction.Search,
-            // Left with the cursor at the start has nothing to move over, so it goes to the sidebar;
-            // anywhere else it still moves the cursor.
+            // Left (Right in right-to-left) with the cursor at the start has nothing to move over, so
+            // it goes to the sidebar; anywhere else it still moves the cursor.
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(searchBox)
                 .onPreviewKeyEvent { e ->
                     e.type == KeyEventType.KeyDown &&
-                        e.key == Key.DirectionLeft &&
+                        e.key.alongLine(layoutDirection) == LineKey.Start &&
                         query.selection == TextRange.Zero &&
                         onExitLeft()
                 },
