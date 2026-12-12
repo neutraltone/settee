@@ -73,7 +73,7 @@ Three things a neighbouring product can't honestly copy:
   a sleep timer and PiP.
 - Recording to the device, USB or a network drive, with series links. Programme reminders.
 - Profiles, a parental PIN lock on categories, and device sync without a server.
-- Around 30 interface languages, falling back to English.
+- Around 30 interface languages, each complete: every string and count in every one.
 - **Constraints:** everything on-device in SQLite. D-pad first: every screen fully navigable by remote
   with an obvious Highlight. Always dark. No Material 3: the UI is built on Compose foundation and
   Settee's own `ui/design` system (ADR 0006). Clean-room: nothing copied or decompiled from another

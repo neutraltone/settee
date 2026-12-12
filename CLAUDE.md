@@ -245,8 +245,10 @@ changed error updates its entry too. `ErrorCodesTest` and the Site check fail wh
   separate suite; `app/src/test/java/app/opentv/Screenshots.kt` has the setup (1080p TV qualifiers,
   `setTvContent`, `PlaceholderArtwork` for Coil). Existing screens get coverage only when a ticket
   touches them.
-- User-facing strings go in `res/values/strings.xml`; ~30 `values-*` translations exist. Add new keys to
-  the base file (translations fall back to English).
+- User-facing strings go in `res/values/strings.xml`, and every new or changed string and plural goes into
+  all 30 offered `values-*` languages in the same change, each plural with every quantity its language
+  needs, using the terms in `app/src/main/translation-terms.md`. Nothing falls back to English: Lint's
+  `MissingTranslation` and `MissingQuantity` fail CI on a gap.
 - **Commits and PR titles** follow `type(#issue): description`, e.g. `feat(#12): add series rules`. The
   issue is required for `feat`, `fix`, `refactor` and `perf`, optional for `docs`, `chore`, `ci`, `test`
   and `build`; `!` before the colon marks a breaking change; release-please's `chore(main): release
