@@ -198,9 +198,13 @@
     <string name="onboarding_default_playlist_name">Oynatma listem</string>
     <string name="onboarding_add_provider_title">Sağlayıcınızı ekleyin</string>
     <string name="onboarding_add_provider_desc">Settee bir oynatıcıdır. Kanal sağlamaz — zaten ödeme yaptığınız hizmete bağlanırsınız.</string>
+    <string name="onboarding_phone_desc">Bir kodu tarayın, sonra bilgilerinizi telefonunuza yazın. Kumandadan çok daha kolay.</string>
     <string name="onboarding_xtream_login">Xtream Codes girişi</string>
+    <string name="onboarding_xtream_desc">Sağlayıcınızdan bir sunucu adresi, kullanıcı adı ve şifre.</string>
     <string name="onboarding_m3u_url">M3U oynatma listesi URL\'si</string>
+    <string name="onboarding_m3u_desc">Genellikle .m3u veya .m3u8 ile biten bir oynatma listesi bağlantısı.</string>
     <string name="onboarding_stalker_portal">Stalker portalı</string>
+    <string name="onboarding_stalker_desc">Bir portal adresi ve sağlayıcınızın hattınıza bağladığı MAC adresi.</string>
     <string name="onboarding_server_address">Sunucu adresi</string>
     <string name="onboarding_playlist_url">Oynatma listesi URL\'si</string>
     <string name="onboarding_portal_url">Portal URL\'si</string>
@@ -220,6 +224,58 @@
     <string name="pairing_stopped">Eşleştirme durduruldu</string>
     <string name="pairing_type_here">Bunun yerine burada yazın</string>
     <string name="progress_still_working">Hâlâ çalışıyor</string>
+    <string name="setup_wordplay">Minderler kabartılıyor.</string>
+    <string name="setup_loading">Kitaplığınız yükleniyor</string>
+    <string name="setup_step_channels">Kanallarınız ekleniyor</string>
+    <string name="setup_step_guide">Yayın akışı yükleniyor</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Yayın akışı yükleniyor: şimdiye kadar %s program</item>
+        <item quantity="other">Yayın akışı yükleniyor: şimdiye kadar %s program</item>
+    </plurals>
+    <string name="setup_step_movies">Filmler alınıyor</string>
+    <string name="setup_step_shows">Diziler alınıyor</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Filmler alınıyor: şimdiye kadar %s bulundu</item>
+        <item quantity="other">Filmler alınıyor: şimdiye kadar %s bulundu</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Diziler alınıyor: şimdiye kadar %s bulundu</item>
+        <item quantity="other">Diziler alınıyor: şimdiye kadar %s bulundu</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s kanal eklendi</item>
+        <item quantity="other">%s kanal eklendi</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">%2$s kanalınızın %1$s tanesi için yayın akışı bulundu</item>
+        <item quantity="other">%2$s kanalınızın %1$s tanesi için yayın akışı bulundu</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s film bulundu</item>
+        <item quantity="other">%s film bulundu</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s dizi bulundu</item>
+        <item quantity="other">%s dizi bulundu</item>
+    </plurals>
+    <string name="setup_watch_live">Şimdi Canlı TV izle</string>
+    <string name="setup_finished_title">Her şey hazır.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s kanal</item>
+        <item quantity="other">%s kanal</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="other">%s film</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s dizi</item>
+        <item quantity="other">%s dizi</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s ve %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s ve %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Siz izlerken film ayrıntıları dolmaya devam edecek.</string>
     <string name="pairing_got_it">Alındı — sağlayıcınıza bağlanılıyor…</string>
     <string name="pairing_qr_desc">Bu cihazdaki kurulum sayfasına bağlanan QR kodu</string>
     <string name="pairing_setup_title">Telefonunuzdan kurun</string>
@@ -341,6 +397,8 @@
     <string name="rec_switch_channel_name">Kayıt otomatik geçişi</string>
     <string name="rec_switch_channel_desc">Ekran planlanan bir kayda geçmeden önce uyarır</string>
     <string name="tmdb_attribution">Bu ürün TMDB API\'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.</string>
+    <string name="onboarding_carry_on">Devam et</string>
+    <string name="pairing_phone_skipped_title">Şimdilik atlandı</string>
     <string name="guide_next_prefix">Sıradaki  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Bu kategoride film yok.</string>
     <string name="vod_empty_category_shows">Bu kategoride dizi yok.</string>
@@ -380,12 +438,42 @@
     <string name="error_no_first_frame_device">Bu cihaz bu videoyu gösteremedi. Tekrar deneyin veya başka bir şey seçin.</string>
     <string name="error_login">Sağlayıcınız girişinizi kabul etmedi. Ayarlar\'dan sağlayıcı bilgilerinizi kontrol edin.</string>
     <string name="refresh_save_failed">Sağlayıcı kaydedilemedi.</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Bu kod TV\'nizdekiyle eşleşmiyor. %d deneme hakkınız kaldı.</item>
+        <item quantity="other">Bu kod TV\'nizdekiyle eşleşmiyor. %d deneme hakkınız kaldı.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Aynı anda %d ekranda izleyin.</item>
+        <item quantity="other">Aynı anda %d ekranda izleyin.</item>
+    </plurals>
     <string name="error_catalogue">Sağlayıcınızın kanalları yüklenemedi. Birazdan tekrar deneyin.</string>
     <string name="error_movies_list">Sağlayıcınızın film listesi gelmedi. Birazdan tekrar deneyin.</string>
     <string name="error_shows_list">Sağlayıcınızın dizi listesi gelmedi. Birazdan tekrar deneyin.</string>
     <string name="setup_failed_guide">TV rehberi yüklenmedi. Settee bir sonraki yenilemede tekrar deneyecek.</string>
     <string name="setup_failed_movies">Filmler yüklenmedi. Settee bir sonraki yenilemede veya Filmler\'i açtığınızda tekrar deneyecek.</string>
     <string name="setup_failed_shows">Diziler yüklenmedi. Settee bir sonraki yenilemede veya Diziler\'i açtığınızda tekrar deneyecek.</string>
+    <string name="setup_take_me_in">Settee\'ye geç</string>
+    <string name="pairing_phone_all_done_title">Tamamlandı</string>
+    <string name="pairing_phone_all_done_body">TV\'nizde devam edin.</string>
+    <string name="pairing_phone_stopped_title">TV\'nizde kurulum durdu</string>
+    <string name="pairing_phone_stopped_body">Bilgilerinizi göndermek için TV\'de telefondan kurulumu yeniden başlatın.</string>
+    <string name="pairing_phone_form_title">Settee\'yi kur</string>
+    <string name="pairing_phone_form_body">Bunu burada doldurmak kumandadan daha kolay.</string>
+    <string name="pairing_phone_name_optional">Ad, isteğe bağlı</string>
+    <string name="pairing_phone_name_example">Salon sağlayıcısı</string>
+    <string name="pairing_phone_server_help">Sağlayıcınızdan gelen satırın tamamını yapıştırabilirsiniz, fazlası kırpılır.</string>
+    <string name="pairing_phone_code">TV\'nizde gösterilen kod</string>
+    <string name="pairing_phone_code_help">Bu, TV\'nin önünde sizin olduğunuzu kanıtlar.</string>
+    <string name="pairing_phone_send">TV\'ye gönder</string>
+    <string name="pairing_phone_sending">TV\'nize gönderiliyor…</string>
+    <string name="pairing_phone_local_only">Bu sayfayı yalnızca TV\'nizle aynı ağdaki bir telefon açabilir.</string>
+    <string name="pairing_phone_missing_address">Sağlayıcınızın adresini ekleyin, sonra yeniden gönderin.</string>
+    <string name="pairing_phone_too_many_title">Çok fazla yanlış kod</string>
+    <string name="pairing_phone_too_many_body">Yeni bir kod almak için TV\'de telefondan kurulumu yeniden başlatın.</string>
+    <string name="pairing_phone_sent_title">TV\'nize gönderildi</string>
+    <string name="pairing_phone_sent_body">Telefonunuzu bırakabilirsiniz. TV\'nizde devam edin.</string>
+    <string name="pairing_phone_privacy">Bu sayfa, kendi ağınız üzerinden TV\'niz tarafından sunuluyor. Yazdıklarınız doğrudan ona gider, başka hiçbir yere gitmez. Settee\'nin hesapları ya da kendi sunucusu yoktur.</string>
+    <string name="pairing_starting">Eşleme hazırlanıyor</string>
     <string name="vod_movies_load_failed">Filmleriniz yüklenemedi</string>
     <string name="vod_shows_load_failed">Dizileriniz yüklenemedi</string>
     <string name="error_channel_list_memory_tv">Sağlayıcınızın kanal listesi, bu TV\'de olandan daha fazla bellek gerektiriyor.</string>
@@ -408,6 +496,11 @@
     <string name="error_addon_no_match_show">Eklentileriniz bu diziyi arayamıyor, çünkü IMDb\'de eşleşmesi yok.</string>
     <string name="error_addon_lookup_show_tv">Eklentilerinize sormak için bu dizi aranamadı. Bu TV\'nin internete bağlı olduğunu kontrol edip tekrar deneyin.</string>
     <string name="error_addon_lookup_show_device">Eklentilerinize sormak için bu dizi aranamadı. Bu cihazın internete bağlı olduğunu kontrol edip tekrar deneyin.</string>
+    <string name="test_ok_xtream">Giriş bilgileriniz çalışıyor.</string>
+    <string name="test_ok_xtream_user">%1$s olarak giriş yapıldı.</string>
+    <string name="test_ok_xtream_expires">Aboneliğiniz %1$s tarihine kadar geçerli.</string>
+    <string name="test_ok_stalker">Portalınız MAC adresini kabul etti.</string>
+    <string name="test_ok_playlist">Oynatma listeniz bulundu. Kanallarını yüklemek için kaydedin.</string>
     <string name="error_device_refused">Sağlayıcınız bu bilgileri kabul etmedi. Ayarlar\'dan sağlayıcı bilgilerinizi kontrol edin.</string>
     <string name="error_guide">Bu rehber indirilemedi. Birazdan tekrar deneyin.</string>
     <string name="error_guide_empty">Bu rehber indirildi ama içinde hiç program yoktu. Doğru bağlantı olduğunu kontrol edin.</string>
@@ -509,6 +602,13 @@
     <string name="error_opensubtitles_not_kept_device">Bu cihaz o altyazıyı saklayamadı. Tekrar deneyin ya da başka bir altyazı seçin.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles girişi kabul etti ama bu televizyon girişi kaydedemedi. Bu televizyonu yeniden başlatıp tekrar giriş yapın.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles girişi kabul etti ama bu cihaz girişi kaydedemedi. Bu cihazı yeniden başlatıp tekrar giriş yapın.</string>
+    <string name="crash_reports_step_title">Çökme ve hata raporları gönderilsin mi?</string>
+    <string name="crash_reports_step_later">Bunu istediğiniz zaman Ayarlar\'da Gizlilik altından değiştirebilirsiniz.</string>
+    <string name="pairing_phone_opensubtitles_title">OpenSubtitles\'a giriş yapın</string>
+    <string name="pairing_phone_opensubtitles_body">Kullanıcı adınız ve şifreniz, OpenSubtitles\'a giriş yapan TV\'nize gider. Başka hiçbir yere gitmez.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Giriş yapıldı</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Daha sonra Ayarlar › OpenSubtitles bölümünden giriş yapabilirsiniz. TV\'nizde devam edin.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">TV\'niz OpenSubtitles\'a giriş yaptı. Telefonunuzu bırakabilirsiniz.</string>
     <string name="error_not_a_guide">Bu adres bir rehber değil. Doğru bağlantı olduğunu kontrol edin veya Wi-Fi isterse oturum açın.</string>
     <string name="settings_guide_bad_address">Bu bir web adresi değil. Rehberin bağlantısında göründüğü gibi yazıldığını kontrol edin, örneğin example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee veritabanını okuyamadı, bu yüzden bu sayılar eksik.</string>
