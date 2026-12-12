@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">En-boy oranı</string>
     <string name="player_none_available">Kullanılabilir seçenek yok</string>
     <string name="player_subtitles_off">Kapalı</string>
+    <string name="settings_pane_providers">Sağlayıcılar</string>
+    <string name="settings_pane_providers_hint">Zaten ödediğiniz, kanallarınızın, filmlerinizin ve dizilerinizin geldiği hizmetler</string>
+    <string name="settings_pane_guide">Yayın akışı</string>
+    <string name="settings_pane_guide_hint">Yayın akışınızın nereden geldiği</string>
+    <string name="settings_pane_channels">Kanallar</string>
+    <string name="settings_pane_channels_hint">Hangi kanalların görüneceği ve hangilerinin Favoriler\'de olduğu</string>
+    <string name="settings_pane_display">Görüntü ve oynatma</string>
+    <string name="settings_pane_display_hint">Neyin görüneceği ve nasıl oynatılacağı</string>
+    <string name="settings_pane_recording">Kayıt</string>
+    <string name="settings_pane_recording_hint">Kayıtların nereye kaydedileceği: bu TV\'ye ya da kendi ağ sürücünüze</string>
+    <string name="settings_pane_parental">Ebeveyn kilidi</string>
+    <string name="settings_pane_parental_hint">Kategorileri bir PIN arkasına gizleyin, bu TV\'de herkes için</string>
+    <string name="settings_pane_devices">Cihazlarınız</string>
+    <string name="settings_pane_devices_hint">İzlediklerinizi ve Favoriler\'e eklediklerinizi diğer TV\'lerinizde ve telefonlarınızda aynı tutun</string>
     <string name="settings_pane_addons">Eklentiler</string>
+    <string name="settings_pane_addons_hint">Kendi kurduğunuz Stremio eklentileri</string>
+    <string name="settings_pane_manager">Telefondan veya dizüstünden yönetin</string>
+    <string name="settings_pane_manager_hint">Kanalları ve kayıtları bir tarayıcıda, klavyeyle düzenleyin</string>
+    <string name="settings_pane_privacy">Gizlilik</string>
+    <string name="settings_pane_privacy_hint">Settee\'de bir şeyler ters gittiğinde bu cihazın neler gönderebileceği, yalnızca siz izin verirseniz</string>
+    <string name="settings_privacy_crash_reports">Çökme ve hata raporları gönder</string>
+    <string name="settings_privacy_crash_reports_note">Settee çöktüğünde, donduğunda, çok yavaş çalıştığında ya da kendi hatası olabilecek bir hata gösterdiğinde, rapor sürümü, cihazı, ekranı ve hatanın türünü bildirir. Asla sağlayıcınızı, giriş bilgilerini, profillerinizi ya da ne izlediğinizi değil.</string>
     <string name="addons_checking">Kontrol ediliyor…</string>
     <string name="addons_added">%1$s eklendi</string>
     <string name="settings_language_system">Sistem varsayılanı</string>
@@ -144,8 +165,15 @@
         <item quantity="one">%1$d dakika</item>
         <item quantity="other">%1$d dakika</item>
     </plurals>
+    <string name="parental_lock_sync_note">Burada kilitlediğiniz kategoriler, eşitlendiklerinde diğer cihazlarınızda da kilitlenir. Kilidi açmak yalnızca bu cihazda geçerlidir.</string>
     <string name="parental_no_categories">Henüz kategori yok. Bir sağlayıcı ekleyin, kategorileri burada görünür.</string>
     <string name="parental_remove_pin">PIN\'i kaldır</string>
+    <string name="parental_locked_categories">Kilitli kategoriler</string>
+    <string name="parental_locked_none">Yok</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d kilitli</item>
+        <item quantity="other">%d kilitli</item>
+    </plurals>
     <string name="profiles_new_heading">Yeni profil adı</string>
     <string name="profiles_rename_heading">Profili yeniden adlandır</string>
     <string name="profiles_title">Kim izliyor?</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">Bu kanalda kal</string>
     <string name="rec_switch_channel_name">Kayıt otomatik geçişi</string>
     <string name="rec_switch_channel_desc">Ekran planlanan bir kayda geçmeden önce uyarır</string>
+    <string name="settings_pane_opensubtitles_hint">Altyazısı olmayan filmler ve bölümler için altyazılar</string>
     <string name="tmdb_attribution">Bu ürün TMDB API\'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.</string>
     <string name="guide_next_prefix">Sıradaki  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Bu kategoride film yok.</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">Bu cihaz bu videoyu gösteremedi. Tekrar deneyin veya başka bir şey seçin.</string>
     <string name="error_login">Sağlayıcınız girişinizi kabul etmedi. Ayarlar\'dan sağlayıcı bilgilerinizi kontrol edin.</string>
     <string name="refresh_save_failed">Sağlayıcı kaydedilemedi.</string>
+    <string name="refresh_loading_channels">Kanallar yükleniyor</string>
+    <string name="refresh_refreshing">Yenileniyor</string>
+    <string name="refresh_step_channels">Kanallarınız yenileniyor</string>
+    <string name="refresh_step_guide">Yayın akışı yenileniyor</string>
+    <string name="refresh_step_movies_and_shows">Filmler ve diziler yenileniyor</string>
+    <string name="refresh_downloading_guides">Yayın akışları indiriliyor</string>
+    <string name="refresh_guide_unmatched">Kanallar hazır. Henüz eşleşen yayın akışı verisi yok. Ayarlar › Yayın akışı bölümünden ücretsiz bir yayın akışı ekleyin.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d kanal yenilendi, yayın akışı %2$d/%3$d kanalla eşleşti.</item>
+        <item quantity="other">%1$d kanal yenilendi, yayın akışı %2$d/%3$d kanalla eşleşti.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d kanal yenilendi, %2$s. Ayarlar › Yayın akışı bölümüne bakın.</item>
+        <item quantity="other">%1$d kanal yenilendi, %2$s. Ayarlar › Yayın akışı bölümüne bakın.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d kanal yenilendi, %2$s. Sağlayıcılar\'a bakın.</item>
+        <item quantity="other">%1$d kanal yenilendi, %2$s. Sağlayıcılar\'a bakın.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d kanal yenilendi, %2$s. Sağlayıcılar\'a ve Ayarlar › Yayın akışı bölümüne bakın.</item>
+        <item quantity="other">%1$d kanal yenilendi, %2$s. Sağlayıcılar\'a ve Ayarlar › Yayın akışı bölümüne bakın.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d sorun</item>
+        <item quantity="other">%d sorun</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d kanal yüklendi. Yayın akışı arka planda yükleniyor; Filmler ve Diziler siz açınca yüklenir.</item>
+        <item quantity="other">%d kanal yüklendi. Yayın akışı arka planda yükleniyor; Filmler ve Diziler siz açınca yüklenir.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Yayın akışı hazır. %1$d/%2$d kanal eşleşti.</item>
+        <item quantity="other">Yayın akışı hazır. %1$d/%2$d kanal eşleşti.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Yayın akışı %1$d/%2$d kanalla eşleşti</item>
+        <item quantity="other">Yayın akışı %1$d/%2$d kanalla eşleşti</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d kaynak başarısız oldu</item>
+        <item quantity="other">%d kaynak başarısız oldu</item>
+    </plurals>
     <string name="error_catalogue">Sağlayıcınızın kanalları yüklenemedi. Birazdan tekrar deneyin.</string>
     <string name="error_movies_list">Sağlayıcınızın film listesi gelmedi. Birazdan tekrar deneyin.</string>
     <string name="error_shows_list">Sağlayıcınızın dizi listesi gelmedi. Birazdan tekrar deneyin.</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">Bu cihaz bu formatı oynatamıyor.</string>
     <string name="error_out_of_memory_tv">Bu yayın, bu TV\'de olandan daha fazla bellek gerektiriyor.</string>
     <string name="error_out_of_memory_device">Bu yayın, bu cihazda olandan daha fazla bellek gerektiriyor.</string>
+    <string name="refresh_saving_source">Sağlayıcı kaydediliyor</string>
     <string name="onboarding_xtream_or_playlist_help">Sağlayıcınız size giriş bilgileri yerine tek bir uzun bağlantı verdiyse, onu oynatma listesi olarak ekleyin.</string>
     <string name="providers_empty">Henüz sağlayıcı yok. Başlamak için zaten ödeme yaptığınız hizmeti ekleyin.</string>
     <string name="addons_empty">Henüz eklenti yok. Eklemek için bir eklentinin bağlantısını yukarıya yapıştırın.</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles girişi kabul etti ama bu cihaz girişi kaydedemedi. Bu cihazı yeniden başlatıp tekrar giriş yapın.</string>
     <string name="error_not_a_guide">Bu adres bir rehber değil. Doğru bağlantı olduğunu kontrol edin veya Wi-Fi isterse oturum açın.</string>
     <string name="settings_guide_bad_address">Bu bir web adresi değil. Rehberin bağlantısında göründüğü gibi yazıldığını kontrol edin, örneğin example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Kendi yayın akışınız</string>
+    <string name="settings_guide_use">Bu yayın akışını kullan</string>
+    <string name="settings_row_channels">Kanalları göster, gizle ve Favoriler\'e ekle</string>
+    <string name="settings_row_not_set">Ayarlanmadı</string>
+    <string name="settings_row_saved">Kaydedildi</string>
+    <string name="settings_minutes">%1$d dk</string>
+    <string name="settings_rec_internal">Bu TV</string>
+    <string name="settings_rec_nas">Ağ sürücünüz</string>
+    <string name="settings_rec_usb">Bir USB sürücü</string>
+    <string name="settings_rec_usb_folder">USB sürücüdeki klasör</string>
+    <string name="settings_rec_server">Sunucu</string>
+    <string name="settings_rec_share">Paylaşılan klasör</string>
+    <string name="settings_rec_folder">İçindeki klasör</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%2$d kayıt %1$s kullanıyor · %3$s boş</item>
+        <item quantity="other">%2$d kayıt %1$s kullanıyor · %3$s boş</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Bir kayıt başladığında ona geç</string>
+    <string name="settings_rec_autoswitch_note">Sağlayıcınıza yalnızca bir bağlantı varsa, kayıt başladığında ekran 30 saniyelik bir uyarıdan sonra ona geçer, böylece kayıt kesilmez</string>
+    <string name="settings_rec_livepause_note">Birkaç dakikalık canlı yayını tutar, böylece duraklatıp geri sarabilirsiniz. Daha fazla bellek kullanır.</string>
+    <string name="settings_rec_background_note">Android, TV uyku moduna geçtiğinde veya Settee\'den çıktığınızda bir kaydı durdurabilir. Devam etmesi için OK\'e basın.</string>
+    <string name="settings_parental_enter_pin">PIN\'inizi girin</string>
     <string name="diagnostics_database_failed">Settee veritabanını okuyamadı, bu yüzden bu sayılar eksik.</string>
     <string name="diagnostics_table_failed">Bu tablo sayılamadı, bu yüzden veritabanının bir kısmı bozulmuş olabilir.</string>
     <string name="diagnostics_storage_failed">Settee depolama alanını ölçemedi.</string>
     <string name="diagnostics_memory_failed">Settee belleğini ölçemedi.</string>
     <string name="diagnostics_log_failed">Settee not ettiklerini okuyamadı, bu yüzden bu liste eksik.</string>
+    <string name="settings_pane_diagnostics">Tanılama</string>
+    <string name="settings_pane_diagnostics_hint">Settee\'nin bu cihazda nasıl olduğu, sorun çıkardığında göndermek için.</string>
     <string name="report_button">Bildir</string>
     <string name="report_sent_to_settee">Settee\'ye gönderildi</string>
     <string name="report_question_title">Rapor gönderilsin mi?</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">Her ayarın ne yaptığı.</string>
     <string name="help_scan">Kodu telefonunuzla tarayın veya bu adresi telefonun tarayıcısına yazın.</string>
     <string name="help_qr_desc">Bu yardım sayfasının QR kodu</string>
+    <string name="settings_pane_about">Hakkında</string>
+    <string name="settings_pane_about_hint">Settee\'nin sürümü, güncellemeler ve lisanslar</string>
+    <string name="settings_row_on">Açık</string>
+    <string name="settings_row_off">Kapalı</string>
+    <string name="settings_row_for_profile">%1$s için</string>
+    <string name="settings_row_subtitles">Altyazılar</string>
+    <string name="settings_row_sleep_timer">Uyku zamanlayıcısı</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">%1$d dk kaldı</item>
+        <item quantity="other">%1$d dk kaldı</item>
+    </plurals>
+    <string name="settings_row_play_next">Sonraki bölümü kendiliğinden oynat</string>
+    <string name="settings_row_skip_intros">Girişleri ve jenerikleri atla</string>
+    <string name="settings_row_skip_intros_note">Girişlerin ve jeneriklerin ne zaman başladığını gösteren ücretsiz topluluk listeleri TheIntroDB ve IntroDB\'yi kullanır. Onlara yalnızca hangi bölümü izlediğiniz söylenir, başka bir şey değil.</string>
+    <string name="settings_row_guide_preview">Vurgulanan kanalı yayın akışında oynat</string>
+    <string name="settings_row_guide_preview_sound">Yayın akışı önizleme sesi</string>
+    <string name="settings_row_language">Dil</string>
+    <string name="settings_row_refresh_content">Sağlayıcılarınızın listelerini yeniden getir</string>
+    <string name="settings_row_add_provider">Sağlayıcı ekle</string>
+    <string name="settings_guide_update">Yayın akışını şimdi güncelle</string>
+    <string name="settings_guide_updating">Yayın akışı güncelleniyor…</string>
+    <string name="settings_guide_add_own">Kendi yayın akışınızı ekleyin</string>
+    <string name="settings_guide_own_address">Yayın akışınızın adresi</string>
     <string name="error_torrents_off">Torrentler kapalı. Bunları oynatmak için Ayarlar, Eklentiler bölümünden açın.</string>
     <string name="error_torrent_nobody_sharing">Şu anda bu torrenti kimse paylaşmıyor, bu yüzden oynatılamıyor. Başka bir yayın seçin.</string>
     <string name="error_torrent_no_space_tv">Bu televizyon bu torrenti oynatamayacak kadar dolu. Biraz yer açıp tekrar deneyin.</string>
@@ -566,8 +687,40 @@
         <item quantity="one">Çok fazla yanlış PIN. %d dakika sonra yeniden dene.</item>
         <item quantity="other">Çok fazla yanlış PIN. %d dakika sonra yeniden dene.</item>
     </plurals>
+    <string name="settings_parental_set_pin">PIN belirle</string>
+    <string name="settings_parental_change_pin">PIN\'i değiştir</string>
+    <string name="settings_parental_choose_pin">4 haneli bir PIN seçin</string>
+    <string name="settings_parental_confirm_pin">PIN\'i tekrar yazın</string>
+    <string name="settings_parental_pin_mismatch">İlkiyle eşleşmiyor.</string>
+    <string name="settings_parental_show_hidden">Gizli kategorileri şimdi göster</string>
+    <string name="settings_parental_show_hidden_note">Settee kapanana kadar. Bir kategoriyi gizlemek için Kilitli kategoriler\'de kilitleyin.</string>
+    <string name="settings_devices_share">Bu cihazdan paylaş</string>
+    <string name="settings_devices_share_note">Birkaç dakikalığına, bir kodun arkasında, kendi Wi-Fi ağınız üzerinden. Hiçbir şey evden çıkmaz.</string>
+    <string name="settings_devices_type_this">Diğer cihazda Cihazlarınız\'a gidin, Başka bir cihazdan al\'ı seçin ve şunu yazın:</string>
+    <string name="settings_devices_get">Başka bir cihazdan al</string>
+    <string name="settings_devices_get_title">Diğer cihazın gösterdiği</string>
+    <string name="settings_devices_get_hint">Adresi ve kodu, örneğin 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code"># işaretini ve diğer cihazın gösterdiği kodu ekleyin.</string>
+    <string name="settings_rec_test_needs_details">Önce sunucuyu ve paylaşılan klasörü yazın.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Şimdi ağ sürücünüz üzerinden eşitle</string>
+    <string name="settings_devices_nas_note">Aynı sürücüyle kurduğunuz her cihaz aynı Favoriler\'i ve izleme geçmişini tutar.</string>
+    <string name="settings_devices_nas_needs_setup">Önce Kayıt bölümünde ağ sürücünüzü kurun.</string>
+    <string name="settings_devices_nas_auto">Settee açıldığında ağ sürücünüz üzerinden eşitle</string>
+    <string name="settings_addons_add">Eklenti ekle</string>
+    <string name="settings_addons_add_note">Manifestinin adresiyle. Bir debrid hizmeti kullanıyorsa, önce anahtarınızı eklentinin kendi sitesinde ayarlayın.</string>
+    <string name="settings_addons_address">Eklentinizin adresi</string>
+    <string name="settings_addons_address_hint">Manifestinin bağlantısı, manifest.json ile biter</string>
+    <string name="settings_manager_scan">Bunu telefonunuzun kamerasıyla tarayın ya da adresi aynı Wi-Fi\'daki bir tarayıcıya yazın:</string>
+    <string name="settings_manager_new_address">Yeni adres al</string>
+    <string name="settings_manager_new_address_note">Yazılan adres birkaç yanlış denemeden sonra çalışmayı bıraktıysa</string>
     <string name="profiles_hint">Bu TV\'de izleyen herkes, izlediği şeyde kaldığı yeri ve kendi Favorilerini ayrı tutar.</string>
     <string name="profiles_watching_now">Şu an izliyor</string>
     <string name="profiles_add_row">Profil ekle</string>
     <string name="profiles_watch_as">%1$s olarak izle</string>
+    <string name="settings_remove_yes">Evet, %1$s kaldırılsın</string>
+    <string name="settings_remove_keep">Kalsın</string>
+    <string name="settings_row_from_phone">Bunu telefonunuzdan da, Telefondan veya dizüstünden yönetin bölümünde ayarlayabilirsiniz</string>
+    <string name="settings_edit_provider_title">Sağlayıcıyı düzenle</string>
 </resources>

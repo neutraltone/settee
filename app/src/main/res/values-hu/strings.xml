@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">Képarány</string>
     <string name="player_none_available">Nincs elérhető</string>
     <string name="player_subtitles_off">Kikapcsolva</string>
+    <string name="settings_pane_providers">Szolgáltatók</string>
+    <string name="settings_pane_providers_hint">A szolgáltatások, amelyekért már fizet, és ahonnan a csatornái, filmjei és sorozatai jönnek</string>
+    <string name="settings_pane_guide">Műsorújság</string>
+    <string name="settings_pane_guide_hint">Honnan jön a műsorújsága</string>
+    <string name="settings_pane_channels">Csatornák</string>
+    <string name="settings_pane_channels_hint">Mely csatornák látszanak, és melyek vannak a Kedvencek között</string>
+    <string name="settings_pane_display">Megjelenítés és lejátszás</string>
+    <string name="settings_pane_display_hint">Mi látszik, és hogyan játszódnak le a dolgok</string>
+    <string name="settings_pane_recording">Felvétel</string>
+    <string name="settings_pane_recording_hint">Hová kerülnek a felvételek: erre a tévére vagy a saját hálózati meghajtójára</string>
+    <string name="settings_pane_parental">Szülői zár</string>
+    <string name="settings_pane_parental_hint">Kategóriák elrejtése PIN kód mögé, ezen a tévén mindenkinek</string>
+    <string name="settings_pane_devices">Az Ön eszközei</string>
+    <string name="settings_pane_devices_hint">Amit megnézett és a Kedvencekhez adott, ugyanaz legyen a többi tévéjén és telefonján is</string>
     <string name="settings_pane_addons">Bővítmények</string>
+    <string name="settings_pane_addons_hint">Saját maga által beállított Stremio-bővítmények</string>
+    <string name="settings_pane_manager">Kezelés telefonról vagy laptopról</string>
+    <string name="settings_pane_manager_hint">Csatornák és felvételek rendezése böngészőben, billentyűzettel</string>
+    <string name="settings_pane_privacy">Adatvédelem</string>
+    <string name="settings_pane_privacy_hint">Mit küldhet ez az eszköz, ha a Settee-ben valami elromlik, és csak ha Ön engedi</string>
+    <string name="settings_privacy_crash_reports">Összeomlás- és hibajelentések küldése</string>
+    <string name="settings_privacy_crash_reports_note">Ha a Settee összeomlik, lefagy, túl lassan fut vagy olyan hibát mutat, amely az ő hibája lehet, a jelentés megadja a verziót, az eszközt, a képernyőt és a hiba fajtáját. Soha nem a szolgáltatóját, annak belépési adatait, a profiljait vagy azt, amit néz.</string>
     <string name="addons_checking">Ellenőrzés…</string>
     <string name="addons_added">%1$s hozzáadva</string>
     <string name="settings_language_system">Rendszer alapértelmezett</string>
@@ -144,8 +165,15 @@
         <item quantity="one">%1$d perc</item>
         <item quantity="other">%1$d perc</item>
     </plurals>
+    <string name="parental_lock_sync_note">Az itt zárolt kategóriák a szinkronizáláskor a többi eszközén is zárolódnak. A feloldás csak ezen az eszközön érvényes.</string>
     <string name="parental_no_categories">Még nincsenek kategóriák. Adjon hozzá egy szolgáltatót, és a kategóriái itt jelennek meg.</string>
     <string name="parental_remove_pin">PIN kód eltávolítása</string>
+    <string name="parental_locked_categories">Zárolt kategóriák</string>
+    <string name="parental_locked_none">Nincs</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d zárolva</item>
+        <item quantity="other">%d zárolva</item>
+    </plurals>
     <string name="profiles_new_heading">Új profil neve</string>
     <string name="profiles_rename_heading">Profil átnevezése</string>
     <string name="profiles_title">Ki nézi most?</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">Nézés folytatása</string>
     <string name="rec_switch_channel_name">Felvétel automatikus váltása</string>
     <string name="rec_switch_channel_desc">Figyelmeztet, mielőtt a képernyő átvált egy ütemezett felvételre</string>
+    <string name="settings_pane_opensubtitles_hint">Feliratok filmekhez és epizódokhoz, amelyekhez nincs</string>
     <string name="tmdb_attribution">Ez a termék a TMDB API-t használja, de a TMDB nem támogatja és nem tanúsítja.</string>
     <string name="guide_next_prefix">Következő  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Ebben a kategóriában nincsenek filmek.</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">Ez az eszköz nem tudta megjeleníteni ezt a videót. Próbálja újra, vagy válasszon mást.</string>
     <string name="error_login">A szolgáltató nem fogadta el a bejelentkezést. Ellenőrizze a szolgáltató adatait a Beállításokban.</string>
     <string name="refresh_save_failed">A szolgáltatót nem sikerült menteni.</string>
+    <string name="refresh_loading_channels">Csatornák betöltése</string>
+    <string name="refresh_refreshing">Frissítés</string>
+    <string name="refresh_step_channels">A csatornái frissítése</string>
+    <string name="refresh_step_guide">A műsorújság frissítése</string>
+    <string name="refresh_step_movies_and_shows">Filmek és sorozatok frissítése</string>
+    <string name="refresh_downloading_guides">Műsorújságok letöltése</string>
+    <string name="refresh_guide_unmatched">A csatornák készen állnak. Még nincs párosított műsoradat. Adjon hozzá egy ingyenes műsorújságot a Beállítások › Műsorújság részben.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d csatorna frissítve, a műsorújság %2$d/%3$d csatornához párosítva.</item>
+        <item quantity="other">%1$d csatorna frissítve, a műsorújság %2$d/%3$d csatornához párosítva.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d csatorna frissítve, %2$s. Lásd: Beállítások › Műsorújság.</item>
+        <item quantity="other">%1$d csatorna frissítve, %2$s. Lásd: Beállítások › Műsorújság.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d csatorna frissítve, %2$s. Lásd: Szolgáltatók.</item>
+        <item quantity="other">%1$d csatorna frissítve, %2$s. Lásd: Szolgáltatók.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d csatorna frissítve, %2$s. Lásd: Szolgáltatók és Beállítások › Műsorújság.</item>
+        <item quantity="other">%1$d csatorna frissítve, %2$s. Lásd: Szolgáltatók és Beállítások › Műsorújság.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d probléma</item>
+        <item quantity="other">%d probléma</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d csatorna betöltve. A műsorújság a háttérben töltődik; a Filmek és a Sorozatok akkor töltődnek be, amikor megnyitja őket.</item>
+        <item quantity="other">%d csatorna betöltve. A műsorújság a háttérben töltődik; a Filmek és a Sorozatok akkor töltődnek be, amikor megnyitja őket.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">A műsorújság kész. %1$d/%2$d csatorna párosítva.</item>
+        <item quantity="other">A műsorújság kész. %1$d/%2$d csatorna párosítva.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">A műsorújság %1$d/%2$d csatornához párosítva</item>
+        <item quantity="other">A műsorújság %1$d/%2$d csatornához párosítva</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d forrás sikertelen</item>
+        <item quantity="other">%d forrás sikertelen</item>
+    </plurals>
     <string name="error_catalogue">Nem sikerült betölteni a szolgáltató csatornáit. Próbálja újra egy kicsit később.</string>
     <string name="error_movies_list">Nem érkezett meg a szolgáltató filmlistája. Próbálja újra egy kicsit később.</string>
     <string name="error_shows_list">Nem érkezett meg a szolgáltató sorozatlistája. Próbálja újra egy kicsit később.</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">Ez az eszköz nem tudja lejátszani ezt a formátumot.</string>
     <string name="error_out_of_memory_tv">Ehhez az adáshoz több memória kell, mint amennyi ebben a TV-ben van.</string>
     <string name="error_out_of_memory_device">Ehhez az adáshoz több memória kell, mint amennyi ebben az eszközben van.</string>
+    <string name="refresh_saving_source">Szolgáltató mentése</string>
     <string name="onboarding_xtream_or_playlist_help">Ha a szolgáltatója bejelentkezési adatok helyett egyetlen hosszú hivatkozást adott, adja hozzá lejátszási listaként.</string>
     <string name="providers_empty">Még nincsenek szolgáltatók. Kezdéshez adja hozzá azt a szolgáltatást, amelyért már fizet.</string>
     <string name="addons_empty">Még nincsenek bővítmények. Hozzáadáshoz illessze be fent egy bővítmény linkjét.</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">Az OpenSubtitles elfogadta a bejelentkezést, de ez az eszköz nem tudta menteni. Indítsd újra ezt az eszközt, majd jelentkezz be újra.</string>
     <string name="error_not_a_guide">Ez a cím nem műsorújság. Ellenőrizze, hogy a megfelelő hivatkozás-e, vagy jelentkezzen be a Wi-Fi-hálózatba, ha kéri.</string>
     <string name="settings_guide_bad_address">Ez nem webcím. Ellenőrizze, hogy úgy írta-e be, ahogy a műsorújság hivatkozása mutatja, például example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Saját műsorújság</string>
+    <string name="settings_guide_use">Ennek a műsorújságnak a használata</string>
+    <string name="settings_row_channels">Csatornák megjelenítése, elrejtése és Kedvencekhez adása</string>
+    <string name="settings_row_not_set">Nincs beállítva</string>
+    <string name="settings_row_saved">Mentve</string>
+    <string name="settings_minutes">%1$d perc</string>
+    <string name="settings_rec_internal">Ez a tévé</string>
+    <string name="settings_rec_nas">Az Ön hálózati meghajtója</string>
+    <string name="settings_rec_usb">Egy USB-meghajtó</string>
+    <string name="settings_rec_usb_folder">Mappa az USB-meghajtón</string>
+    <string name="settings_rec_server">Szerver</string>
+    <string name="settings_rec_share">Megosztott mappa</string>
+    <string name="settings_rec_folder">Mappa azon belül</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%2$d felvétel %1$s helyet foglal · %3$s szabad</item>
+        <item quantity="other">%2$d felvétel %1$s helyet foglal · %3$s szabad</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Átváltás a felvételre, amikor elindul</string>
+    <string name="settings_rec_autoswitch_note">Ha csak egy kapcsolata van a szolgáltatóhoz, a kép 30 másodperces figyelmeztetés után átvált a felvételre, amikor az elindul, hogy ne vágódjon le</string>
+    <string name="settings_rec_livepause_note">Néhány percnyi élő adást megtart, hogy szüneteltethessen és visszatekerhessen. Több memóriát használ.</string>
+    <string name="settings_rec_background_note">Az Android leállíthatja a felvételt, ha a tévé alvó módba lép, vagy kilép a Settee-ből. Nyomja meg az OK gombot, hogy folytatódjon.</string>
+    <string name="settings_parental_enter_pin">Adja meg a PIN kódját</string>
     <string name="diagnostics_database_failed">A Settee nem tudta beolvasni az adatbázisát, ezért ezek a számok hiányoznak.</string>
     <string name="diagnostics_table_failed">Ezt a táblát nem sikerült megszámolni, az adatbázis egy része sérült lehet.</string>
     <string name="diagnostics_storage_failed">A Settee nem tudta megmérni a tárhelyét.</string>
     <string name="diagnostics_memory_failed">A Settee nem tudta megmérni a memóriáját.</string>
     <string name="diagnostics_log_failed">A Settee nem tudta beolvasni a feljegyzéseit, ezért ez a lista hiányzik.</string>
+    <string name="settings_pane_diagnostics">Diagnosztika</string>
+    <string name="settings_pane_diagnostics_hint">Hogyan boldogul a Settee ezen az eszközön, továbbküldéshez, ha rakoncátlankodik.</string>
     <string name="report_button">Jelentés</string>
     <string name="report_sent_to_settee">Elküldve a Settee-nek</string>
     <string name="report_question_title">Elküldi a jelentést?</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">Mire valók az egyes beállítások.</string>
     <string name="help_scan">Olvasd be a kódot a telefonoddal, vagy írd be ezt a címet a böngészőjébe.</string>
     <string name="help_qr_desc">A súgóoldal QR-kódja</string>
+    <string name="settings_pane_about">Névjegy</string>
+    <string name="settings_pane_about_hint">A Settee verziója, frissítések és licencek</string>
+    <string name="settings_row_on">Be</string>
+    <string name="settings_row_off">Ki</string>
+    <string name="settings_row_for_profile">%1$s számára</string>
+    <string name="settings_row_subtitles">Feliratok</string>
+    <string name="settings_row_sleep_timer">Elalváskapcsoló</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">Még %1$d perc</item>
+        <item quantity="other">Még %1$d perc</item>
+    </plurals>
+    <string name="settings_row_play_next">A következő epizód magától induljon</string>
+    <string name="settings_row_skip_intros">Bevezetők és stáblisták átugrása</string>
+    <string name="settings_row_skip_intros_note">A TheIntroDB-t és az IntroDB-t használja, ingyenes közösségi listákat arról, mikor kezdődnek a bevezetők és a stáblisták. Csak azt tudják meg, melyik epizódot nézi, mást nem.</string>
+    <string name="settings_row_guide_preview">A kijelölt csatorna lejátszása a műsorújságban</string>
+    <string name="settings_row_guide_preview_sound">A műsorújság előnézetének hangja</string>
+    <string name="settings_row_language">Nyelv</string>
+    <string name="settings_row_refresh_content">A szolgáltatói listák újbóli lekérése</string>
+    <string name="settings_row_add_provider">Szolgáltató hozzáadása</string>
+    <string name="settings_guide_update">A műsorújság frissítése most</string>
+    <string name="settings_guide_updating">A műsorújság frissül…</string>
+    <string name="settings_guide_add_own">Saját műsorújság hozzáadása</string>
+    <string name="settings_guide_own_address">A saját műsorújság címe</string>
     <string name="error_torrents_off">A torrentek ki vannak kapcsolva. Kapcsold be őket a Beállítások, Bővítmények alatt a lejátszáshoz.</string>
     <string name="error_torrent_nobody_sharing">Ezt a torrentet most senki sem osztja meg, ezért nem játszható le. Válassz másik streamet.</string>
     <string name="error_torrent_no_space_tv">Ez a tévé túlságosan tele van a torrent lejátszásához. Szabadíts fel helyet, majd próbáld újra.</string>
@@ -566,8 +687,40 @@
         <item quantity="one">Túl sok hibás PIN-kód. Próbáld újra %d perc múlva.</item>
         <item quantity="other">Túl sok hibás PIN-kód. Próbáld újra %d perc múlva.</item>
     </plurals>
+    <string name="settings_parental_set_pin">PIN kód beállítása</string>
+    <string name="settings_parental_change_pin">PIN kód módosítása</string>
+    <string name="settings_parental_choose_pin">Válasszon egy 4 számjegyű PIN kódot</string>
+    <string name="settings_parental_confirm_pin">Írja be újra a PIN kódot</string>
+    <string name="settings_parental_pin_mismatch">Nem egyezik az elsővel.</string>
+    <string name="settings_parental_show_hidden">Rejtett kategóriák megjelenítése most</string>
+    <string name="settings_parental_show_hidden_note">Amíg a Settee be nem zárul. Egy kategória elrejtéséhez zárolja a Zárolt kategóriák között.</string>
+    <string name="settings_devices_share">Megosztás erről az eszközről</string>
+    <string name="settings_devices_share_note">Néhány percig, egy kód mögött, a saját wifijén. Semmi sem hagyja el a házat.</string>
+    <string name="settings_devices_type_this">A másik eszközön nyissa meg Az Ön eszközei részt, válassza a Lekérés másik eszközről lehetőséget, és írja be:</string>
+    <string name="settings_devices_get">Lekérés másik eszközről</string>
+    <string name="settings_devices_get_title">Amit a másik eszköz mutat</string>
+    <string name="settings_devices_get_hint">A címe és a kódja, például 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Írja hozzá a # jelet és a kódot, amit a másik eszköz mutat.</string>
+    <string name="settings_rec_test_needs_details">Először írja be a szervert és a megosztott mappát.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Szinkronizálás most a hálózati meghajtón keresztül</string>
+    <string name="settings_devices_nas_note">Minden eszköz, amelyet ugyanazzal a meghajtóval állít be, ugyanazokat a Kedvenceket és megtekintési előzményeket tartja.</string>
+    <string name="settings_devices_nas_needs_setup">Először állítsa be a hálózati meghajtót a Felvétel részben.</string>
+    <string name="settings_devices_nas_auto">Szinkronizálás a hálózati meghajtón keresztül a Settee megnyitásakor</string>
+    <string name="settings_addons_add">Bővítmény hozzáadása</string>
+    <string name="settings_addons_add_note">A manifestje címével. Ha debrid szolgáltatást használ, előbb állítsa be a kulcsát a bővítmény saját oldalán.</string>
+    <string name="settings_addons_address">A bővítmény címe</string>
+    <string name="settings_addons_address_hint">A manifestjére mutató hivatkozás, amely manifest.json végű</string>
+    <string name="settings_manager_scan">Olvassa be ezt a telefonja kamerájával, vagy írja be a címet egy böngészőbe ugyanazon a wifin:</string>
+    <string name="settings_manager_new_address">Új cím kérése</string>
+    <string name="settings_manager_new_address_note">Ha a beírt cím néhány hibás próbálkozás után már nem működik</string>
     <string name="profiles_hint">Mindenki, aki ezen a tévén néz, megtartja, hol tart abban, amit néz, és a saját Kedvenceit.</string>
     <string name="profiles_watching_now">Most néz</string>
     <string name="profiles_add_row">Profil hozzáadása</string>
     <string name="profiles_watch_as">Nézés mint %1$s</string>
+    <string name="settings_remove_yes">Igen, %1$s eltávolítása</string>
+    <string name="settings_remove_keep">Megtartás</string>
+    <string name="settings_row_from_phone">Ezt telefonról is beállíthatja, a Kezelés telefonról vagy laptopról részben</string>
+    <string name="settings_edit_provider_title">Szolgáltató szerkesztése</string>
 </resources>
