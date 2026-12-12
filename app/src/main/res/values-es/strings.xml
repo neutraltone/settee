@@ -203,9 +203,13 @@
     <string name="onboarding_default_playlist_name">Mi lista de reproducción</string>
     <string name="onboarding_add_provider_title">Agrega tu proveedor</string>
     <string name="onboarding_add_provider_desc">Settee es un reproductor. No proporciona canales — tú conectas el servicio que ya pagas.</string>
+    <string name="onboarding_phone_desc">Escanea un código y escribe tus datos en el móvil. Mucho más fácil que con el mando.</string>
     <string name="onboarding_xtream_login">Inicio de sesión de Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Una dirección de servidor, un usuario y una contraseña de tu proveedor.</string>
     <string name="onboarding_m3u_url">URL de lista M3U</string>
+    <string name="onboarding_m3u_desc">Un enlace a una lista de reproducción, que suele terminar en .m3u o .m3u8.</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
+    <string name="onboarding_stalker_desc">Una dirección de portal y la dirección MAC que tu proveedor vinculó a tu línea.</string>
     <string name="onboarding_server_address">Dirección del servidor</string>
     <string name="onboarding_playlist_url">URL de la lista de reproducción</string>
     <string name="onboarding_portal_url">URL del portal</string>
@@ -225,6 +229,68 @@
     <string name="pairing_stopped">Vinculación detenida</string>
     <string name="pairing_type_here">Escribirlo aquí en su lugar</string>
     <string name="progress_still_working">Todavía en curso</string>
+    <string name="setup_wordplay">Ahuecando los cojines.</string>
+    <string name="setup_loading">Cargando tu biblioteca</string>
+    <string name="setup_step_channels">Añadiendo tus canales</string>
+    <string name="setup_step_guide">Cargando la guía</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Cargando la guía: %s programa por ahora</item>
+        <item quantity="many">Cargando la guía: %s programas por ahora</item>
+        <item quantity="other">Cargando la guía: %s programas por ahora</item>
+    </plurals>
+    <string name="setup_step_movies">Obteniendo películas</string>
+    <string name="setup_step_shows">Obteniendo series</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Obteniendo películas: %s encontrada por ahora</item>
+        <item quantity="many">Obteniendo películas: %s encontradas por ahora</item>
+        <item quantity="other">Obteniendo películas: %s encontradas por ahora</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Obteniendo series: %s encontrada por ahora</item>
+        <item quantity="many">Obteniendo series: %s encontradas por ahora</item>
+        <item quantity="other">Obteniendo series: %s encontradas por ahora</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s canal añadido</item>
+        <item quantity="many">%s canales añadidos</item>
+        <item quantity="other">%s canales añadidos</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Guía encontrada para %1$s de tu %2$s canal</item>
+        <item quantity="many">Guía encontrada para %1$s de tus %2$s canales</item>
+        <item quantity="other">Guía encontrada para %1$s de tus %2$s canales</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s película encontrada</item>
+        <item quantity="many">%s películas encontradas</item>
+        <item quantity="other">%s películas encontradas</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s serie encontrada</item>
+        <item quantity="many">%s series encontradas</item>
+        <item quantity="other">%s series encontradas</item>
+    </plurals>
+    <string name="setup_watch_live">Ver TV en vivo ahora</string>
+    <string name="setup_finished_title">Todo listo.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s canal</item>
+        <item quantity="many">%s canales</item>
+        <item quantity="other">%s canales</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s película</item>
+        <item quantity="many">%s películas</item>
+        <item quantity="other">%s películas</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s serie</item>
+        <item quantity="many">%s series</item>
+        <item quantity="other">%s series</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s y %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s y %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Los detalles de las películas se irán completando mientras ves.</string>
     <string name="pairing_got_it">Listo — conectando con tu proveedor…</string>
     <string name="pairing_qr_desc">Código QR que enlaza a la página de configuración en este dispositivo</string>
     <string name="pairing_setup_title">Configura desde tu teléfono</string>
@@ -349,6 +415,8 @@
     <string name="rec_switch_channel_name">Cambio automático de grabación</string>
     <string name="rec_switch_channel_desc">Avisa antes de cambiar la pantalla a una grabación programada</string>
     <string name="tmdb_attribution">Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</string>
+    <string name="onboarding_carry_on">Continuar</string>
+    <string name="pairing_phone_skipped_title">Omitido por ahora</string>
     <string name="guide_next_prefix">Siguiente  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">No hay películas en esta categoría.</string>
     <string name="vod_empty_category_shows">No hay series en esta categoría.</string>
@@ -388,12 +456,44 @@
     <string name="error_no_first_frame_device">Este dispositivo no pudo mostrar este video. Vuelve a intentarlo, o elige otra cosa.</string>
     <string name="error_login">Tu proveedor no aceptó tu inicio de sesión. Revisa los datos de tu proveedor en Ajustes.</string>
     <string name="refresh_save_failed">No se pudo guardar el proveedor.</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Ese código no coincide con el de tu TV. Te queda %d intento.</item>
+        <item quantity="many">Ese código no coincide con el de tu TV. Te quedan %d intentos.</item>
+        <item quantity="other">Ese código no coincide con el de tu TV. Te quedan %d intentos.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Puedes ver en %d pantalla a la vez.</item>
+        <item quantity="many">Puedes ver en %d pantallas a la vez.</item>
+        <item quantity="other">Puedes ver en %d pantallas a la vez.</item>
+    </plurals>
     <string name="error_catalogue">No se pudieron cargar los canales de tu proveedor. Vuelve a intentarlo en un momento.</string>
     <string name="error_movies_list">La lista de películas de tu proveedor no ha llegado. Vuelve a intentarlo en un momento.</string>
     <string name="error_shows_list">La lista de series de tu proveedor no ha llegado. Vuelve a intentarlo en un momento.</string>
     <string name="setup_failed_guide">La guía de TV no se ha cargado. Settee lo volverá a intentar en la próxima actualización.</string>
     <string name="setup_failed_movies">Las películas no se han cargado. Settee lo volverá a intentar en la próxima actualización o cuando abras Películas.</string>
     <string name="setup_failed_shows">Las series no se han cargado. Settee lo volverá a intentar en la próxima actualización o cuando abras Series.</string>
+    <string name="setup_take_me_in">Entrar en Settee</string>
+    <string name="pairing_phone_all_done_title">Listo</string>
+    <string name="pairing_phone_all_done_body">Sigue en tu TV.</string>
+    <string name="pairing_phone_stopped_title">La configuración se detuvo en tu TV</string>
+    <string name="pairing_phone_stopped_body">Vuelve a empezar la configuración desde el móvil en la TV para enviar tus datos.</string>
+    <string name="pairing_phone_form_title">Configurar Settee</string>
+    <string name="pairing_phone_form_body">Rellenarlo aquí es mejor que usar el mando.</string>
+    <string name="pairing_phone_name_optional">Nombre, opcional</string>
+    <string name="pairing_phone_name_example">Proveedor del salón</string>
+    <string name="pairing_phone_server_help">Puedes pegar la línea entera de tu proveedor; lo que sobre se recorta.</string>
+    <string name="pairing_phone_code">Código que aparece en tu TV</string>
+    <string name="pairing_phone_code_help">Así se comprueba que eres tú quien está delante de la TV.</string>
+    <string name="pairing_phone_send">Enviar a la TV</string>
+    <string name="pairing_phone_sending">Enviando a tu TV…</string>
+    <string name="pairing_phone_local_only">Solo un móvil en la misma red que tu TV puede abrir esta página.</string>
+    <string name="pairing_phone_missing_address">Añade la dirección de tu proveedor y vuelve a enviarlo.</string>
+    <string name="pairing_phone_too_many_title">Demasiados códigos incorrectos</string>
+    <string name="pairing_phone_too_many_body">Vuelve a empezar la configuración desde el móvil en la TV para obtener un código nuevo.</string>
+    <string name="pairing_phone_sent_title">Enviado a tu TV</string>
+    <string name="pairing_phone_sent_body">Ya puedes dejar el móvil. Sigue en tu TV.</string>
+    <string name="pairing_phone_privacy">Esta página la sirve tu TV, a través de tu propia red. Lo que escribes va directo a ella y a ningún otro sitio. Settee no tiene cuentas ni servidor propio.</string>
+    <string name="pairing_starting">Preparando la vinculación</string>
     <string name="vod_movies_load_failed">No se pudieron cargar tus películas</string>
     <string name="vod_shows_load_failed">No se pudieron cargar tus series</string>
     <string name="error_channel_list_memory_tv">La lista de canales de tu proveedor necesita más memoria de la que tiene este televisor.</string>
@@ -416,6 +516,11 @@
     <string name="error_addon_no_match_show">Tus complementos no pueden buscar esta serie, porque no tiene coincidencia en IMDb.</string>
     <string name="error_addon_lookup_show_tv">No se pudo buscar esta serie para preguntar a tus complementos. Comprueba que este televisor esté conectado a internet y vuelve a intentarlo.</string>
     <string name="error_addon_lookup_show_device">No se pudo buscar esta serie para preguntar a tus complementos. Comprueba que este dispositivo esté conectado a internet y vuelve a intentarlo.</string>
+    <string name="test_ok_xtream">Tus datos de acceso funcionan.</string>
+    <string name="test_ok_xtream_user">Sesión iniciada como %1$s.</string>
+    <string name="test_ok_xtream_expires">Tu suscripción dura hasta el %1$s.</string>
+    <string name="test_ok_stalker">Tu portal ha aceptado la dirección MAC.</string>
+    <string name="test_ok_playlist">Se ha encontrado tu lista. Guarda para cargar sus canales.</string>
     <string name="error_device_refused">Tu proveedor no aceptó estos datos. Revisa los datos de tu proveedor en Ajustes.</string>
     <string name="error_guide">No se pudo descargar esta guía. Vuelve a intentarlo en un momento.</string>
     <string name="error_guide_empty">Esta guía se descargó, pero no tenía programas. Comprueba que sea el enlace correcto.</string>
@@ -517,6 +622,13 @@
     <string name="error_opensubtitles_not_kept_device">Este dispositivo no pudo guardar esos subtítulos. Vuelve a intentarlo o elige otros.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles aceptó el inicio de sesión, pero esta tele no pudo guardarlo. Reinicia esta tele y vuelve a iniciar sesión.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles aceptó el inicio de sesión, pero este dispositivo no pudo guardarlo. Reinicia este dispositivo y vuelve a iniciar sesión.</string>
+    <string name="crash_reports_step_title">¿Enviar informes de fallos y errores?</string>
+    <string name="crash_reports_step_later">Puedes cambiarlo cuando quieras en Ajustes, en Privacidad.</string>
+    <string name="pairing_phone_opensubtitles_title">Iniciar sesión en OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Tu usuario y tu contraseña van a tu TV, que inicia sesión en OpenSubtitles. No van a ningún otro sitio.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Sesión iniciada</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Puedes iniciar sesión más tarde en Ajustes › OpenSubtitles. Sigue en tu TV.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Tu TV ha iniciado sesión en OpenSubtitles. Ya puedes dejar el móvil.</string>
     <string name="error_not_a_guide">Esa dirección no es una guía. Comprueba que sea el enlace correcto, o inicia sesión en tu Wi-Fi si te lo pide.</string>
     <string name="settings_guide_bad_address">Eso no es una dirección web. Comprueba que esté escrita como la muestra el enlace de la guía, por ejemplo example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee no pudo leer su base de datos, así que faltan estas cifras.</string>

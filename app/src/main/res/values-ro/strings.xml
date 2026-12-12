@@ -203,9 +203,13 @@
     <string name="onboarding_default_playlist_name">Playlistul meu</string>
     <string name="onboarding_add_provider_title">Adaugă furnizorul tău</string>
     <string name="onboarding_add_provider_desc">Settee este un player. Nu furnizează canale — conectezi serviciul pe care îl plătești deja.</string>
+    <string name="onboarding_phone_desc">Scanează un cod, apoi introdu datele pe telefon. Mult mai ușor decât cu telecomanda.</string>
     <string name="onboarding_xtream_login">Autentificare Xtream Codes</string>
+    <string name="onboarding_xtream_desc">O adresă de server, un nume de utilizator și o parolă de la furnizorul tău.</string>
     <string name="onboarding_m3u_url">URL playlist M3U</string>
+    <string name="onboarding_m3u_desc">Un link către un playlist, care se termină de obicei în .m3u sau .m3u8.</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
+    <string name="onboarding_stalker_desc">O adresă de portal și adresa MAC pe care furnizorul a asociat-o liniei tale.</string>
     <string name="onboarding_server_address">Adresă server</string>
     <string name="onboarding_playlist_url">URL playlist</string>
     <string name="onboarding_portal_url">URL portal</string>
@@ -225,6 +229,68 @@
     <string name="pairing_stopped">Asociere oprită</string>
     <string name="pairing_type_here">Introdu-l aici în schimb</string>
     <string name="progress_still_working">Încă lucrează</string>
+    <string name="setup_wordplay">Aranjăm pernele.</string>
+    <string name="setup_loading">Se încarcă biblioteca ta</string>
+    <string name="setup_step_channels">Se adaugă canalele tale</string>
+    <string name="setup_step_guide">Se încarcă ghidul TV</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Se încarcă ghidul TV: %s emisiune până acum</item>
+        <item quantity="few">Se încarcă ghidul TV: %s emisiuni până acum</item>
+        <item quantity="other">Se încarcă ghidul TV: %s de emisiuni până acum</item>
+    </plurals>
+    <string name="setup_step_movies">Se preiau filmele</string>
+    <string name="setup_step_shows">Se preiau serialele</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Se preiau filmele: %s găsit până acum</item>
+        <item quantity="few">Se preiau filmele: %s găsite până acum</item>
+        <item quantity="other">Se preiau filmele: %s găsite până acum</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Se preiau serialele: %s găsit până acum</item>
+        <item quantity="few">Se preiau serialele: %s găsite până acum</item>
+        <item quantity="other">Se preiau serialele: %s găsite până acum</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s canal adăugat</item>
+        <item quantity="few">%s canale adăugate</item>
+        <item quantity="other">%s de canale adăugate</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Ghid TV găsit pentru %1$s din %2$s canal al tău</item>
+        <item quantity="few">Ghid TV găsit pentru %1$s din cele %2$s canale ale tale</item>
+        <item quantity="other">Ghid TV găsit pentru %1$s din cele %2$s de canale ale tale</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s film găsit</item>
+        <item quantity="few">%s filme găsite</item>
+        <item quantity="other">%s de filme găsite</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s serial găsit</item>
+        <item quantity="few">%s seriale găsite</item>
+        <item quantity="other">%s de seriale găsite</item>
+    </plurals>
+    <string name="setup_watch_live">Urmărește TV live acum</string>
+    <string name="setup_finished_title">Totul e gata.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s canal</item>
+        <item quantity="few">%s canale</item>
+        <item quantity="other">%s de canale</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="few">%s filme</item>
+        <item quantity="other">%s de filme</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s serial</item>
+        <item quantity="few">%s seriale</item>
+        <item quantity="other">%s de seriale</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s și %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s și %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Detaliile filmelor se vor completa în continuare cât timp urmărești.</string>
     <string name="pairing_got_it">Recepționat — se conectează la furnizorul tău…</string>
     <string name="pairing_qr_desc">Cod QR care duce la pagina de configurare de pe acest dispozitiv</string>
     <string name="pairing_setup_title">Configurează de pe telefon</string>
@@ -349,6 +415,8 @@
     <string name="rec_switch_channel_name">Comutare automată la înregistrare</string>
     <string name="rec_switch_channel_desc">Avertizează înainte de a comuta ecranul la o înregistrare programată</string>
     <string name="tmdb_attribution">Acest produs folosește API-ul TMDB, dar nu este aprobat sau certificat de TMDB.</string>
+    <string name="onboarding_carry_on">Continuă</string>
+    <string name="pairing_phone_skipped_title">Omis deocamdată</string>
     <string name="guide_next_prefix">Următorul  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Nu există filme în această categorie.</string>
     <string name="vod_empty_category_shows">Nu există seriale în această categorie.</string>
@@ -388,12 +456,44 @@
     <string name="error_no_first_frame_device">Acest dispozitiv nu a putut afișa acest videoclip. Încearcă din nou sau alege altceva.</string>
     <string name="error_login">Furnizorul tău nu ți-a acceptat autentificarea. Verifică detaliile furnizorului în Setări.</string>
     <string name="refresh_save_failed">Furnizorul nu a putut fi salvat.</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Codul nu se potrivește cu cel de pe televizor. Mai ai %d încercare.</item>
+        <item quantity="few">Codul nu se potrivește cu cel de pe televizor. Mai ai %d încercări.</item>
+        <item quantity="other">Codul nu se potrivește cu cel de pe televizor. Mai ai %d de încercări.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Urmărești pe %d ecran odată.</item>
+        <item quantity="few">Urmărești pe %d ecrane deodată.</item>
+        <item quantity="other">Urmărești pe %d de ecrane deodată.</item>
+    </plurals>
     <string name="error_catalogue">Canalele furnizorului tău nu au putut fi încărcate. Încearcă din nou peste puțin timp.</string>
     <string name="error_movies_list">Lista de filme a furnizorului tău nu a sosit. Încearcă din nou peste puțin timp.</string>
     <string name="error_shows_list">Lista de seriale a furnizorului tău nu a sosit. Încearcă din nou peste puțin timp.</string>
     <string name="setup_failed_guide">Ghidul TV nu s-a încărcat. Settee va încerca din nou la următoarea reîmprospătare.</string>
     <string name="setup_failed_movies">Filmele nu s-au încărcat. Settee va încerca din nou la următoarea reîmprospătare sau când deschizi Filme.</string>
     <string name="setup_failed_shows">Serialele nu s-au încărcat. Settee va încerca din nou la următoarea reîmprospătare sau când deschizi Seriale.</string>
+    <string name="setup_take_me_in">Intră în Settee</string>
+    <string name="pairing_phone_all_done_title">Gata</string>
+    <string name="pairing_phone_all_done_body">Continuă pe televizor.</string>
+    <string name="pairing_phone_stopped_title">Configurarea s-a oprit pe televizor</string>
+    <string name="pairing_phone_stopped_body">Pe televizor, pornește din nou configurarea de pe telefon ca să trimiți datele.</string>
+    <string name="pairing_phone_form_title">Configurează Settee</string>
+    <string name="pairing_phone_form_body">E mai ușor să completezi aici decât cu telecomanda.</string>
+    <string name="pairing_phone_name_optional">Nume, opțional</string>
+    <string name="pairing_phone_name_example">Furnizorul din sufragerie</string>
+    <string name="pairing_phone_server_help">Poți lipi tot rândul de la furnizor, iar părțile în plus sunt eliminate.</string>
+    <string name="pairing_phone_code">Codul afișat pe televizor</string>
+    <string name="pairing_phone_code_help">Asta dovedește că tu ești în fața televizorului.</string>
+    <string name="pairing_phone_send">Trimite la televizor</string>
+    <string name="pairing_phone_sending">Se trimite la televizor…</string>
+    <string name="pairing_phone_local_only">Doar un telefon din aceeași rețea cu televizorul poate deschide această pagină.</string>
+    <string name="pairing_phone_missing_address">Adaugă adresa furnizorului, apoi trimite din nou.</string>
+    <string name="pairing_phone_too_many_title">Prea multe coduri greșite</string>
+    <string name="pairing_phone_too_many_body">Pe televizor, pornește din nou configurarea de pe telefon ca să primești un cod nou.</string>
+    <string name="pairing_phone_sent_title">Trimis la televizor</string>
+    <string name="pairing_phone_sent_body">Poți lăsa telefonul jos. Continuă pe televizor.</string>
+    <string name="pairing_phone_privacy">Această pagină vine de la televizorul tău, prin rețeaua ta. Ce scrii ajunge direct la el și nicăieri altundeva. Settee nu are conturi și nici server propriu.</string>
+    <string name="pairing_starting">Se pregătește asocierea</string>
     <string name="vod_movies_load_failed">Filmele nu au putut fi încărcate</string>
     <string name="vod_shows_load_failed">Serialele nu au putut fi încărcate</string>
     <string name="error_channel_list_memory_tv">Lista de canale a furnizorului tău are nevoie de mai multă memorie decât are acest televizor.</string>
@@ -416,6 +516,11 @@
     <string name="error_addon_no_match_show">Suplimentele tale nu pot căuta acest serial, deoarece nu are nicio potrivire pe IMDb.</string>
     <string name="error_addon_lookup_show_tv">Serialul nu a putut fi căutat pentru a-ți întreba suplimentele. Verifică dacă acest televizor este online, apoi încearcă din nou.</string>
     <string name="error_addon_lookup_show_device">Serialul nu a putut fi căutat pentru a-ți întreba suplimentele. Verifică dacă acest dispozitiv este online, apoi încearcă din nou.</string>
+    <string name="test_ok_xtream">Datele tale de conectare funcționează.</string>
+    <string name="test_ok_xtream_user">Conectat ca %1$s.</string>
+    <string name="test_ok_xtream_expires">Abonamentul tău e valabil până la %1$s.</string>
+    <string name="test_ok_stalker">Portalul tău a acceptat adresa MAC.</string>
+    <string name="test_ok_playlist">Am găsit playlistul. Salvează ca să-i încarci canalele.</string>
     <string name="error_device_refused">Furnizorul tău nu a acceptat aceste detalii. Verifică detaliile furnizorului în Setări.</string>
     <string name="error_guide">Acest ghid nu a putut fi descărcat. Încearcă din nou peste puțin timp.</string>
     <string name="error_guide_empty">Ghidul s-a descărcat, dar nu conținea nicio emisiune. Verifică dacă este linkul corect.</string>
@@ -517,6 +622,13 @@
     <string name="error_opensubtitles_not_kept_device">Acest dispozitiv nu a putut păstra aceste subtitrări. Încearcă din nou sau alege altele.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles a acceptat conectarea, dar acest televizor nu a putut-o salva. Repornește acest televizor, apoi conectează-te din nou.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles a acceptat conectarea, dar acest dispozitiv nu a putut-o salva. Repornește acest dispozitiv, apoi conectează-te din nou.</string>
+    <string name="crash_reports_step_title">Trimiți rapoarte de blocări și erori?</string>
+    <string name="crash_reports_step_later">Poți schimba asta oricând în Setări, la Confidențialitate.</string>
+    <string name="pairing_phone_opensubtitles_title">Conectează-te la OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Numele de utilizator și parola ajung la televizor, care se conectează la OpenSubtitles. Nu ajung nicăieri altundeva.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Conectat</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Te poți conecta mai târziu din Setări › OpenSubtitles. Continuă pe televizor.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Televizorul e conectat la OpenSubtitles. Poți lăsa telefonul jos.</string>
     <string name="error_not_a_guide">Adresa nu este un ghid. Verifică dacă este linkul corect sau conectează-te la Wi-Fi dacă îți cere.</string>
     <string name="settings_guide_bad_address">Aceasta nu este o adresă web. Verifică dacă este scrisă așa cum o arată linkul ghidului, de exemplu example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee nu și-a putut citi baza de date, așa că aceste cifre lipsesc.</string>
