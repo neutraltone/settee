@@ -45,7 +45,11 @@ import app.opentv.data.repo.CoverStatus
 import app.opentv.data.repo.HomeArrangement
 import app.opentv.data.repo.HomeRowKind
 import app.opentv.data.repo.MediaKey
+import app.opentv.data.repo.TitleKind
+import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.data.repo.VodTitle
+import app.opentv.data.repo.ref
+import app.opentv.data.repo.titleLogoSubject
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.Banner
@@ -65,6 +69,8 @@ import app.opentv.ui.options.currentOpenOptions
 import app.opentv.ui.options.openOptionsOn
 import app.opentv.ui.options.rememberRowHighlight
 import app.opentv.ui.vod.CardFocus
+import app.opentv.ui.vod.ChoosesAhead
+import app.opentv.ui.vod.LocalTitleLogoPromotion
 import app.opentv.ui.vod.rememberCoverBadge
 import app.opentv.ui.vod.rememberRowState
 import app.opentv.ui.vod.takesFocus
@@ -373,6 +379,7 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
                         leave = { card -> leave(card.titleKey) },
                     )
                     is HomeShelf.Covers -> CoverShelf(
+                        shelf.row.key,
                         stringResource(shelf.title, *shelf.titleArgs),
                         shelf.covers,
                         shelf.showsStatus,
@@ -578,6 +585,7 @@ internal fun ScreenFrameScope.ContinueWatchingShelf(
 ) {
     val memory = rememberShelfMemory(remember(cards) { cards.map { it.titleKey } })
     val openOptions = currentOpenOptions()
+    val promotion = LocalTitleLogoPromotion.current
     val rowState = rememberRowState(focus)
     // A card removed while highlighted (Remove from Continue Watching, Mark watched) hands the
     // Highlight to the one taking its place, not the row's first.
@@ -601,7 +609,11 @@ internal fun ScreenFrameScope.ContinueWatchingShelf(
                     .takesFocus(index, focus)
                     .shelfCard(memory, card.titleKey)
                     .then(highlight.modifier(index, card.titleKey))
-                    .onFocusChanged { if (it.isFocused) onHighlight(index, card) },
+                    .onFocusChanged {
+                        if (!it.isFocused) return@onFocusChanged
+                        onHighlight(index, card)
+                        card.logoSubject?.let { subject -> promotion?.highlighted(subject) }
+                    },
                 status = resumeStatusText(card),
                 progress = card.progress,
                 badge = rememberCoverBadge(
@@ -626,6 +638,7 @@ private fun resumeStatusText(card: ResumeItem): List<String> = listOfNotNull(
 
 @Composable
 private fun ScreenFrameScope.CoverShelf(
+    key: String,
     title: String,
     covers: List<Cover>,
     showsStatus: Boolean,
@@ -636,6 +649,8 @@ private fun ScreenFrameScope.CoverShelf(
     val memory = rememberShelfMemory(remember(covers) { covers.map { it.title.pickKey } })
     val rowState = rememberRowState(focus)
     val highlight = rememberRowHighlight(covers, rowState) { it.title.pickKey }
+    val promotion = LocalTitleLogoPromotion.current
+    ChoosesAhead("home:$key", remember(covers) { covers.map { it.title.titleLogoSubject.ref } })
     Shelf(title, memory, state = rowState) {
         itemsIndexed(covers, key = { _, cover -> cover.title.pickKey }) { index, cover ->
             val subject = when (val t = cover.title) {
@@ -650,7 +665,8 @@ private fun ScreenFrameScope.CoverShelf(
                 modifier = Modifier
                     .takesFocus(index, focus)
                     .shelfCard(memory, cover.title.pickKey)
-                    .then(highlight.modifier(index, cover.title.pickKey)),
+                    .then(highlight.modifier(index, cover.title.pickKey))
+                    .onFocusChanged { if (it.isFocused) promotion?.highlighted(cover.title.titleLogoSubject) },
                 status = if (showsStatus) coverStatusText(cover.status) else emptyList(),
                 progress = (cover.status as? CoverStatus.InProgress)?.progress?.takeIf { showsStatus },
                 badge = rememberCoverBadge(cover.title.kind, cover.title.id, cover.title.name),
@@ -670,6 +686,17 @@ private val VodTitle.posterUrl
     get() = when (this) {
         is VodTitle.OfMovie -> movie.posterUrl
         is VodTitle.OfSeries -> series.posterUrl
+    }
+
+/** The title a Continue Watching card stands for, for its Title Logo: the film, or the episode's show. */
+private val ResumeItem.logoSubject: TitleLogoSubject?
+    get() {
+        val kind = when (key) {
+            is MediaKey.Movie -> TitleKind.MOVIE
+            is MediaKey.Episode -> TitleKind.SERIES
+            else -> return null
+        }
+        return TitleLogoSubject(kind, titleId ?: return null, logos = null, chosen = null)
     }
 
 /** An id no row has: a Continue Watching episode's cover goes by its own name, not its show's Versions. */

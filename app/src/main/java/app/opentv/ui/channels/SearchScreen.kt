@@ -61,6 +61,8 @@ import app.opentv.data.model.Series
 import app.opentv.data.model.shownName
 import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.AddonTitle
+import app.opentv.data.repo.TitleLogoSubject
+import app.opentv.data.repo.titleLogoSubject
 import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.RecentSearchesViewModel
 import app.opentv.ui.SearchAnswer
@@ -80,6 +82,7 @@ import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.openOptionsOn
 import app.opentv.ui.options.optionsClickable
 import app.opentv.ui.options.rememberRowHighlight
+import app.opentv.ui.vod.LocalTitleLogoPromotion
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -403,6 +406,9 @@ private fun SearchResults(
     }
     fun Modifier.returning(key: String) = if (key == returnTo) focusRequester(returnRequester) else this
     fun leave(key: String): LeaveScreen = { go -> onLeave(key, go) }
+    val promotion = LocalTitleLogoPromotion.current
+    fun Modifier.promoting(subject: TitleLogoSubject) =
+        onFocusChanged { if (it.isFocused) promotion?.highlighted(subject) }
     LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (channelResults.isNotEmpty()) {
             item(contentType = "header") { SearchSectionHeader(stringResource(R.string.common_channels)) }
@@ -426,7 +432,7 @@ private fun SearchResults(
                     movie.posterUrl,
                     movie.year?.toString(),
                     onOptions = openOptionsOn(OptionsSubject.OfMovie(movie), leave(movie.resultKey)),
-                    modifier = Modifier.returning(movie.resultKey),
+                    modifier = Modifier.returning(movie.resultKey).promoting(movie.titleLogoSubject),
                 ) {
                     onPlayMovie(movie)
                 }
@@ -440,7 +446,7 @@ private fun SearchResults(
                     show.posterUrl,
                     show.year?.toString(),
                     onOptions = openOptionsOn(OptionsSubject.OfSeries(show), leave(show.resultKey)),
-                    modifier = Modifier.returning(show.resultKey),
+                    modifier = Modifier.returning(show.resultKey).promoting(show.titleLogoSubject),
                 ) {
                     onOpenSeries(show)
                 }

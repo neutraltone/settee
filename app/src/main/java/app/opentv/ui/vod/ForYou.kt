@@ -37,6 +37,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import app.opentv.R
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.TitleCover
+import app.opentv.data.repo.TitleKind
+import app.opentv.data.repo.TitleRef
 import app.opentv.ui.ContinueWatchingShelf
 import app.opentv.ui.OnShellReturn
 import app.opentv.ui.PickRow
@@ -76,6 +78,8 @@ internal fun <T> ScreenFrameScope.ForYou(
     resumeLoading: Boolean = false,
     /** Once a row has drawn with its cards: the end of opening Movies or Shows. */
     onFirstRowDrawn: () -> Unit = {},
+    /** What the rows' titles are, for their Title Logos to be chosen ahead. */
+    logoKind: TitleKind,
 ) {
     val column = rememberLazyListState()
     // Until the viewer moves down, a row that lands above the first (Recommended, worked out after
@@ -173,6 +177,7 @@ internal fun <T> ScreenFrameScope.ForYou(
                             return@RowAtTop
                         }
                         val covers = remember(row.titles) { row.titles.map { it to cover(it) } }
+                        CoversChosenAhead(logoKind, row.key, covers)
                         val memory = rememberShelfMemory(remember(covers) { covers.map { it.second.cardKey } })
                         val rowFocus = focusIn(row.key)
                         val rowState = rememberRowState(rowFocus)
@@ -199,6 +204,12 @@ internal fun <T> ScreenFrameScope.ForYou(
             }
         }
     }
+}
+
+/** A row's [covers], titles of a [kind], as loaded, for their Title Logos to be chosen ahead. */
+@Composable
+private fun CoversChosenAhead(kind: TitleKind, row: String, covers: List<Pair<*, TitleCover>>) {
+    ChoosesAhead("$kind:$row", remember(kind, covers) { covers.map { TitleRef(kind, it.second.id) } })
 }
 
 /**

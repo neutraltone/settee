@@ -33,14 +33,18 @@ internal class FirstOpenWork(
     // Each its own child of a supervisor, so a catalogue that fails doesn't cancel a NAS sync
     // half-way through writing this device's bundle. Running the catalogue in the scope's own
     // block instead would: a supervisor still cancels its children when its block throws.
-    suspend fun run() = supervisorScope {
-        if (nasAutoSync) launch { step("NAS sync") { StatusBus.during(syncingNas) { syncNasAndLog() } } }
-        launch {
-            // A catch-up that fails still leaves the refresh to run: it brings fresh rows, normalised
-            // as they're saved, and the catch-up is tried again on the next launch.
-            step("normaliser catch-up") { catchUpNormaliser() }
-            step("launch refresh") { launchRefresh() }
+    /** Does the launch work, then [afterwards], which waits so as not to compete with it. */
+    suspend fun run(afterwards: suspend () -> Unit = {}) {
+        supervisorScope {
+            if (nasAutoSync) launch { step("NAS sync") { StatusBus.during(syncingNas) { syncNasAndLog() } } }
+            launch {
+                // A catch-up that fails still leaves the refresh to run: it brings fresh rows, normalised
+                // as they're saved, and the catch-up is tried again on the next launch.
+                step("normaliser catch-up") { catchUpNormaliser() }
+                step("launch refresh") { launchRefresh() }
+            }
         }
+        step("afterwards") { afterwards() }
     }
 
     private suspend fun syncNasAndLog() {

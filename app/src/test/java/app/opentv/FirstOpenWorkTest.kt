@@ -11,6 +11,7 @@ import com.google.common.truth.Truth.assertThat
 import java.net.ConnectException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -86,6 +87,20 @@ class FirstOpenWorkTest {
         work(nasAutoSync = true).run()
 
         assertThat(ran).containsExactly("nas", "normaliser", "refresh")
+    }
+
+    @Test
+    fun `what waits for the launch work starts once all of it is done, even a part that failed`() = runTest {
+        work(
+            nasAutoSync = true,
+            syncNas = {
+                delay(1_000)
+                ran += "nas"
+            },
+            catchUpNormaliser = { error("The normaliser broke") },
+        ).run(afterwards = { ran += "afterwards" })
+
+        assertThat(ran).containsExactly("refresh", "nas", "afterwards").inOrder()
     }
 
     @Test

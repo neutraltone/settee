@@ -181,9 +181,61 @@ class VodBackdropTest {
         compose.onNodeWithContentDescription("Heat").assertIsDisplayed()
     }
 
+    @Test
+    @Config(qualifiers = TV_1080P)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a logo ready while the last title fades out is the next title's, as its name is drawn`() {
+        val logos = FakeTitleLogos()
+        var shown by mutableStateOf(heat(logo = null, id = 2, title = "Ronin"))
+        compose.setTvContent { CompositionLocalProvider(LocalTitleLogos provides logos) { BackdropText(shown) } }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+        compose.mainClock.autoAdvance = false
+
+        compose.runOnIdle { shown = heat(logo = null) }
+        // Part way through Ronin fading out, Heat's logo comes into memory, promoted from its card.
+        stepFrames(HALF_A_FADE_MILLIS)
+        logos.ready += 1L
+        stepFrames(FADE_MILLIS)
+
+        compose.onNodeWithContentDescription("Heat").assertIsDisplayed()
+        compose.onNodeWithText("Heat").assertDoesNotExist()
+        captureScreen("resting_backdrop_logo_ready_in_fade")
+    }
+
+    @Test
+    @Config(qualifiers = TV_1080P)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a logo ready only once the title's name has started to show waits for its next visit`() {
+        val logos = FakeTitleLogos()
+        var shown by mutableStateOf(heat(logo = null, id = 2, title = "Ronin"))
+        compose.setTvContent { CompositionLocalProvider(LocalTitleLogos provides logos) { BackdropText(shown) } }
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+        compose.mainClock.autoAdvance = false
+
+        compose.runOnIdle { shown = heat(logo = null) }
+        // Ronin has faded out and Heat's name has started fading in.
+        stepFrames(FADE_OUT_AND_A_BIT_MILLIS)
+        logos.ready += 1L
+        stepFrames(FADE_MILLIS)
+
+        compose.onNodeWithText("Heat").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Heat").assertDoesNotExist()
+    }
+
+    /** Moves the clock on [millis] a frame at a time, letting each frame's work finish, as on a screen. */
+    private fun stepFrames(millis: Long) {
+        repeat((millis / FRAME_MILLIS).toInt()) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitForIdle()
+        }
+    }
+
     private companion object {
         const val SYNOPSIS_LINES = 3
         const val FADE_MILLIS = 1_000L
+        const val HALF_A_FADE_MILLIS = 100L
+        const val FRAME_MILLIS = 16L
+        const val FADE_OUT_AND_A_BIT_MILLIS = 300L
         const val SYNOPSIS = "A group of professional bank robbers start to feel the heat from police when they " +
             "unknowingly leave a clue at their latest heist, and a detective who has given everything to the " +
             "job sets out to catch the one man as driven as he is, across a long summer in Los Angeles."

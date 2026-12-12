@@ -326,6 +326,11 @@ The same details request carries up to three Title Logos in the language in use 
 are stored on the row (`titleLogos`), and a refresh keeps them, but nothing downloads them here. The first
 time a Hero shows the title, `CoilTitleLogos` looks at each through Coil and remembers which is light
 (`titleLogo`), so only titles someone looks at cost a logo download, not a whole catalogue on a 1 GB Stick.
+After launch work, `TitleLogosAhead` makes the same choice for a capped set of titles likely to be opened
+(Continue Watching, recently played, Favourites, the first cards of Home's and For you's rows), one at a
+time and onto the disk cache only, asking TMDB at once about any in the set the pass hasn't reached (#795).
+A card taking the Highlight, and the player, then promote the chosen logo from the disk into memory
+(`TitleLogos.promote`, never from the network), so the Hero that opens next finds it ready.
 New logos from TMDB drop that choice. Logos got ready are kept in memory, at most 6 MB of them
 (`TitleLogoMemory`), beside Coil's own memory cache: on a 1 GB Stick backdrops pushed them out of that one
 between two visits to a title, and the Hero only shows a logo already in memory. Both are emptied once

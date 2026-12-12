@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.util.UnstableApi
 import app.opentv.core.PipState
+import app.opentv.data.model.Series
 import app.opentv.player.PlayerController
 import app.opentv.ui.player.SubtitlePicks
 import app.opentv.ui.vod.VodPlayerContent
@@ -45,7 +46,8 @@ class VodPlayerBackgroundTest {
 
     // From a store, so it's cleared before the database closes: looking up the next episode on its
     // scope could otherwise land after the close and fail a test with "connection is closed".
-    private val viewModel = testGraph.viewModel { VodPlayerViewModel(app, graph) }
+    private val titleLogos = FakeTitleLogos()
+    private val viewModel = testGraph.viewModel { VodPlayerViewModel(app, graph, titleLogos = titleLogos) }
     private val lifecycle = TestLifecycle()
 
     @After
@@ -88,6 +90,22 @@ class VodPlayerBackgroundTest {
     }
 
     @Test
+    fun `coming back from another app loads the series' logo again, for the Details Back opens`() {
+        runBlocking { graph.database.series().upsertAll(listOf(testSeries)) }
+        watchEpisodeTenMinutesIn()
+        val series = runBlocking { graph.database.series().byId(1) } ?: error("stored")
+        lifecycle.goBehind()
+        compose.waitForIdle()
+        titleLogos.promoted.clear()
+
+        // Leaving Settee empties the logo memory, so the logo loaded as the episode started has gone.
+        lifecycle.comeBack()
+        compose.waitForIdle()
+
+        assertThat(titleLogos.promoted.map { it.id }).containsExactly(series.id)
+    }
+
+    @Test
     fun `a stream that starts while the app is behind stays paused, as after a dropped connection`() {
         watchEpisodeTenMinutesIn()
         lifecycle.goBehind()
@@ -124,5 +142,17 @@ class VodPlayerBackgroundTest {
 
     private companion object {
         const val TEN_MINUTES = 600_000L
+
+        val testSeries = Series(
+            id = 0,
+            sourceId = 1,
+            seriesId = "s",
+            name = "The Long Way Round",
+            categoryId = null,
+            posterUrl = null,
+            rating = null,
+            year = 2024,
+            plot = null,
+        )
     }
 }

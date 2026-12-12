@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
+import app.opentv.data.repo.TitleKind
+import app.opentv.data.repo.TitleLogoSubject
 import app.opentv.ui.Backdrop
 import app.opentv.ui.coverStatusText
 import app.opentv.ui.design.HIGHLIGHT_SYNOPSIS_LINES
@@ -39,6 +41,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberHighlightTextHeight
 import coil.compose.AsyncImage
+import java.util.Objects
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
@@ -48,18 +51,24 @@ internal class RestingBackdrop(val shown: Backdrop?, val onHighlight: (Long) -> 
 /**
  * Follows the Highlight only once it has rested on a title for [BACKDROP_REST_MILLIS], so moving
  * quickly along a row doesn't load a backdrop for every title it passes (docs/LOOK.md, Shows and
- * Movies). Changing on each press cost a few frames on a Stick.
+ * Movies). Changing on each press cost a few frames on a Stick. The title's Title Logo is promoted at
+ * once, though, a [kind] like the others on the screen: it's only read from the disk, and the rest gives
+ * it time to be ready when the name is drawn.
  */
 @Composable
-internal fun rememberRestingBackdrop(backdropFor: (Long) -> Flow<Backdrop?>): RestingBackdrop {
+internal fun rememberRestingBackdrop(kind: TitleKind, backdropFor: (Long) -> Flow<Backdrop?>): RestingBackdrop {
     var highlighted by remember { mutableStateOf<Long?>(null) }
     var shown by remember { mutableStateOf<Backdrop?>(null) }
+    val promotion = LocalTitleLogoPromotion.current
     LaunchedEffect(highlighted) {
         val id = highlighted ?: return@LaunchedEffect
         delay(BACKDROP_REST_MILLIS)
         backdropFor(id).collect { shown = it }
     }
-    return RestingBackdrop(shown) { highlighted = it }
+    return RestingBackdrop(shown) {
+        highlighted = it
+        promotion?.highlighted(TitleLogoSubject(kind, it, logos = null, chosen = null))
+    }
 }
 
 private const val BACKDROP_REST_MILLIS = 400L
@@ -130,11 +139,13 @@ private fun factsOf(backdrop: Backdrop): List<String> = listOfNotNull(
 @Composable
 internal fun BackdropText(backdrop: Backdrop?) {
     val height = rememberHighlightTextHeight(SetteeType.Hero, 1, FACTS_GAP, atLeast = BACKDROP_TEXT_HEIGHT)
-    // Decided as the backdrop changes to a new title, and so changing with it (docs/LOOK.md, Title Logos).
-    val logo = rememberTitleLogo(backdrop?.logo)
-    val heading = remember(backdrop?.title, logo) { backdrop?.title?.let { HeroHeading(it, logo) } }
     Column(Modifier.fillMaxWidth(BACKDROP_TEXT_WIDTH).height(height)) {
-        Fading(heading) { HeroTitle(it, lines = 1) }
+        // The logo or the written title is decided as the new name starts to fade in, not when the backdrop
+        // changes: the old name's fade-out is that much longer for a logo promoted from its card to arrive
+        // (#795). Still once per title, when it's first drawn (docs/LOOK.md, Title Logos).
+        Fading(backdrop?.let { ListingsName(it.title, it.logo) }) {
+            HeroTitle(HeroHeading(it.title, rememberTitleLogo(it.logo)), lines = 1)
+        }
         // One line, always there even when empty, so the synopsis starts in the same place for every
         // title: a status line only some titles had moved it down and back up as the Highlight moved.
         // Home's words for the status first, then the facts: `S4 E3 · 22 min left · 2010 · Drama`.
@@ -147,6 +158,19 @@ internal fun BackdropText(backdrop: Backdrop?) {
         val synopsis = backdrop?.synopsis?.takeIf { it.isNotBlank() }
         Fading(synopsis) { Text(it, SetteeType.Synopsis, maxLines = HIGHLIGHT_SYNOPSIS_LINES) }
     }
+}
+
+/**
+ * The Listings' name for a title: the same name as long as it's the same title, whatever its row says of its
+ * logos meanwhile, so a choice saved while it's shown doesn't fade it out and back in.
+ */
+private class ListingsName(val title: String, val logo: TitleLogoSubject?) {
+    override fun equals(other: Any?) = other is ListingsName &&
+        other.title == title &&
+        other.logo?.kind == logo?.kind &&
+        other.logo?.id == logo?.id
+
+    override fun hashCode() = Objects.hash(title, logo?.kind, logo?.id)
 }
 
 /**

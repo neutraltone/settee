@@ -22,6 +22,8 @@ class TitleLogoLanguage(
     /** The language the stored logos were fetched in; null before the first check. */
     private val stored: () -> String?,
     private val store: (String) -> Unit,
+    /** Lets go of the choices known in memory too ([app.opentv.ui.vod.CoilTitleLogos.forget]). */
+    private val forgotten: () -> Unit = {},
 ) {
     suspend fun check() {
         val now = current()
@@ -32,6 +34,7 @@ class TitleLogoLanguage(
         if (before != null) {
             movieDao.forgetTitleLogos()
             seriesDao.forgetTitleLogos()
+            forgotten()
         }
         store(now)
     }

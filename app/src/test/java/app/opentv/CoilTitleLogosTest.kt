@@ -17,7 +17,9 @@ import app.opentv.ui.vod.TitleLogoMemory
 import coil.ImageLoader
 import coil.decode.DataSource
 import coil.memory.MemoryCache
+import coil.request.CachePolicy
 import coil.request.ErrorResult
+import coil.request.ImageRequest
 import coil.request.SuccessResult
 import coil.test.FakeImageLoaderEngine
 import com.google.common.truth.Truth.assertThat
@@ -44,15 +46,28 @@ class CoilTitleLogosTest {
 
     private val asked = mutableListOf<String>()
 
+    /** Runs as each request is served: something else happening while a logo downloads. */
+    private var duringLoad: (() -> Unit)? = null
+
+    /** Every request the loader was given, in order. */
+    private val requests = mutableListOf<ImageRequest>()
+
+    /** Addresses in the disk cache: each one loaded from the network lands there, as with Coil's. */
+    private val onDisk = mutableSetOf<String>()
+
     private val loader = ImageLoader.Builder(context)
         .components {
             add(
                 FakeImageLoaderEngine.Builder().default { chain ->
                     val url = chain.request.data.toString()
                     asked += url
-                    if (url in failing) {
+                    requests += chain.request
+                    duringLoad?.invoke()
+                    val offline = chain.request.networkCachePolicy == CachePolicy.DISABLED
+                    if (url in failing || offline && url !in onDisk) {
                         ErrorResult(null, chain.request, IllegalStateException("Can't decode"))
                     } else {
+                        onDisk += url
                         val logo = Bitmap.createBitmap(60, 10, Bitmap.Config.ARGB_8888)
                         logo.eraseColor(colours[url] ?: Color.WHITE)
                         SuccessResult(BitmapDrawable(context.resources, logo), chain.request, DataSource.NETWORK)
@@ -66,7 +81,12 @@ class CoilTitleLogosTest {
 
     private val memory = TitleLogoMemory(maxBytes = 4 * 1024 * 1024)
 
-    private val logos = CoilTitleLogos(context, { loader }, memory) { _, choice -> remembered += choice }
+    /** The titles' rows, by id, as a promotion reads one handed over without its logo fields. */
+    private val rows = mutableMapOf<Long, TitleLogoSubject>()
+
+    private val logos = CoilTitleLogos(context, { loader }, memory, stored = { _, id -> rows[id] }) { _, choice ->
+        remembered += choice
+    }
 
     private fun film(logos: String?, chosen: String? = null) = TitleLogoSubject(TitleKind.MOVIE, 7, logos, chosen)
 
@@ -148,5 +168,73 @@ class CoilTitleLogosTest {
 
         assertThat(remembered).isEmpty()
         assertThat(asked).isEmpty()
+    }
+
+    @Test
+    fun `a logo chosen ahead is downloaded and remembered, but nothing is decoded into memory`() = runBlocking<Unit> {
+        colours[ORIGINAL + "/dark.svg"] = Color.BLACK
+
+        logos.chooseAhead(film("/dark.svg,/light.svg"))
+
+        assertThat(remembered).containsExactly(TitleLogoChoice.Chosen("/light.svg"))
+        assertThat(onDisk).contains(ORIGINAL + "/light.svg")
+        assertThat(requests.map { it.memoryCachePolicy }.distinct()).containsExactly(CachePolicy.DISABLED)
+        assertThat(logos.ready(film("/dark.svg,/light.svg", chosen = "/light.svg"))).isNull()
+    }
+
+    @Test
+    fun `a chosen logo is promoted from the disk into memory, ready for its Hero`() = runBlocking<Unit> {
+        onDisk += ORIGINAL + "/a.svg"
+
+        logos.promote(film("/a.svg", chosen = "/a.svg"))
+
+        assertThat(logos.ready(film("/a.svg", chosen = "/a.svg"))).isNotNull()
+        assertThat(requests.map { it.networkCachePolicy }).containsExactly(CachePolicy.DISABLED)
+    }
+
+    @Test
+    fun `a chosen logo not on the disk isn't fetched to promote it`() = runBlocking<Unit> {
+        logos.promote(film("/a.svg", chosen = "/a.svg"))
+
+        assertThat(logos.ready(film("/a.svg", chosen = "/a.svg"))).isNull()
+        assertThat(onDisk).isEmpty()
+    }
+
+    @Test
+    fun `a title handed over by id is promoted by the choice on its row`() = runBlocking<Unit> {
+        onDisk += ORIGINAL + "/a.svg"
+        rows[7] = film("/a.svg", chosen = "/a.svg")
+
+        logos.promote(film(logos = null))
+
+        assertThat(logos.ready(film(logos = null))).isNotNull()
+    }
+
+    @Test
+    fun `a title not yet chosen costs nothing to promote, and isn't chosen by it`() = runBlocking<Unit> {
+        rows[7] = film("/a.svg")
+
+        logos.promote(film("/a.svg"))
+        logos.promote(film(logos = null))
+
+        assertThat(requests).isEmpty()
+        assertThat(remembered).isEmpty()
+    }
+
+    @Test
+    fun `a choice made while the language changed isn't kept for the new language's titles`() = runBlocking<Unit> {
+        onDisk += ORIGINAL + "/a.svg"
+        // The language changes while the old logo is being looked at.
+        duringLoad = { logos.forget() }
+
+        logos.chooseAhead(film("/a.svg"))
+        duringLoad = null
+        logos.promote(film(logos = null))
+
+        assertThat(logos.ready(film(logos = null))).isNull()
+    }
+
+    private companion object {
+        const val ORIGINAL = "https://image.tmdb.org/t/p/original"
     }
 }

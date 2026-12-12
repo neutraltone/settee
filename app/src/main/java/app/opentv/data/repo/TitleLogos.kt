@@ -26,9 +26,20 @@ enum class TitleKind { MOVIE, SERIES }
  */
 data class TitleLogoSubject(val kind: TitleKind, val id: Long, val logos: String?, val chosen: String?)
 
+/** A Movie or Series by its kind and local row id, as the titles to choose Title Logos for ahead are listed. */
+data class TitleRef(val kind: TitleKind, val id: Long)
+
+val TitleLogoSubject.ref: TitleRef get() = TitleRef(kind, id)
+
 val Movie.titleLogoSubject: TitleLogoSubject get() = TitleLogoSubject(TitleKind.MOVIE, id, titleLogos, titleLogo)
 
 val Series.titleLogoSubject: TitleLogoSubject get() = TitleLogoSubject(TitleKind.SERIES, id, titleLogos, titleLogo)
+
+val VodTitle.titleLogoSubject: TitleLogoSubject
+    get() = when (this) {
+        is VodTitle.OfMovie -> movie.titleLogoSubject
+        is VodTitle.OfSeries -> series.titleLogoSubject
+    }
 
 /** A title's stored Title Logos and the Hero's choice among them, as a TMDB answer leaves them. */
 internal data class StoredTitleLogos(val logos: String, val chosen: String?)

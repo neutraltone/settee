@@ -59,6 +59,7 @@ import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.GenreGroup
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.TitleCover
+import app.opentv.data.repo.TitleKind
 import app.opentv.ui.Backdrop
 import app.opentv.ui.DrawnLog
 import app.opentv.ui.ErrorReporting
@@ -143,6 +144,7 @@ fun MoviesScreen(
         categories = categories,
         category = category,
         onPickCategory = { category = it },
+        kind = TitleKind.MOVIE,
         backdropFor = viewModel::movieBackdrop,
         grid = { onHighlight ->
             CoverGrid(
@@ -235,6 +237,7 @@ fun SeriesScreen(
         categories = categories,
         category = category,
         onPickCategory = { category = it },
+        kind = TitleKind.SERIES,
         backdropFor = viewModel::seriesBackdrop,
         grid = { onHighlight ->
             CoverGrid(
@@ -318,6 +321,7 @@ internal fun ScreenFrameScope.MovieShelves(
         onHighlight = onHighlight,
         options = { openOptionsOn(OptionsSubject.OfMovie(it)) },
         resumeLoading = loading.continueWatching,
+        logoKind = TitleKind.MOVIE,
         onFirstRowDrawn = {
             DrawnLog.drawn(DrawnLog.Screen.MOVIES, DrawnLog.What.FIRST_ROW)
             onFirstRowDrawn()
@@ -362,6 +366,7 @@ internal fun ScreenFrameScope.SeriesShelves(
         onHighlight = onHighlight,
         options = { openOptionsOn(OptionsSubject.OfSeries(it)) },
         resumeLoading = loading.continueWatching,
+        logoKind = TitleKind.SERIES,
         onFirstRowDrawn = {
             DrawnLog.drawn(DrawnLog.Screen.SHOWS, DrawnLog.What.FIRST_ROW)
             onFirstRowDrawn()
@@ -553,13 +558,14 @@ private fun VodBrowse(
     categories: List<Category>,
     category: String?,
     onPickCategory: (String?) -> Unit,
+    kind: TitleKind,
     backdropFor: (Long) -> Flow<Backdrop?>,
     grid: @Composable ScreenFrameScope.(onHighlight: (Long) -> Unit) -> Unit,
     forYou: ForYouShown,
     empty: VodEmpty,
     rows: @Composable ScreenFrameScope.(onHighlight: (Long) -> Unit) -> Unit,
 ) {
-    val backdrop = rememberRestingBackdrop(backdropFor)
+    val backdrop = rememberRestingBackdrop(kind, backdropFor)
     val slide = rememberSidebarSlide()
     val sidebar = remember { FocusRequester() }
     val content = remember { FocusRequester() }
