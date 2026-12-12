@@ -23,6 +23,11 @@ a television (`isRunningOnTelevision`), "this device" on phones and tablets.
 Who builds them: `PlaybackErrors` for playback, `ErrorWording` (`core/`) for everything else, through
 `ServiceLocator.errorWording`. Change a mapping here and in the code together.
 
+Every sentence is in every offered language, never English alone: a new or reworded one lands in all 30
+`values-*` files in the same change, using the terms in `app/src/main/translation-terms.md`. Android
+Lint's `MissingTranslation` and `MissingQuantity` fail CI on a gap, and `VoiceStringsTest` checks
+every error and empty state besides.
+
 ## Codes
 
 Every problem below has a stable code, in the Code column. The website's troubleshooting page

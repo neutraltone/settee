@@ -53,19 +53,6 @@ class VoiceStringsTest {
 
     private val voiceKeys get() = errorKeys + emptyStateKeys
 
-    /**
-     * Untranslated in every language by the change that added them, and unchanged by #166: the ticket
-     * leaves translation gaps it didn't make to their own work, so these fall back to English for now.
-     */
-    private val untranslatedBefore = emptySet<String>()
-
-    /**
-     * Added in English only, with translating them left to #492: why a recording cut off when Settee
-     * closed failed (#474), and a finished recording whose file has gone (#475). They fall back to
-     * English until then.
-     */
-    private val awaitingTranslation = emptySet<String>()
-
     @Test
     fun `docs ERRORS md names only strings that exist, and lists the playback and provider sentences`() {
         assertWithMessage("error keys found in docs/ERRORS.md").that(errorKeys).containsAtLeast(
@@ -78,7 +65,7 @@ class VoiceStringsTest {
     @Test
     fun `every error and empty state has a translation in every language`() {
         val missing = locales.filterKeys { it != "values" }.flatMap { (locale, strings) ->
-            (voiceKeys - untranslatedBefore - awaitingTranslation).filter { it !in strings }.map { "$locale/$it" }
+            voiceKeys.filter { it !in strings }.map { "$locale/$it" }
         }
 
         assertWithMessage("errors and empty states with no translation").that(missing).isEmpty()
