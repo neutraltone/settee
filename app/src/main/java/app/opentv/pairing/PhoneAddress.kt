@@ -82,12 +82,14 @@ class PhoneAddress private constructor(
         }
         val page = if (shortToken.isEmpty()) {
             PairingPage.message(
+                null,
                 "That address has stopped working",
                 "Too many wrong addresses were tried, so it's switched off. " +
                     "Use the camera to scan the QR code on the TV instead.",
             )
         } else {
             PairingPage.message(
+                null,
                 "That address didn't work",
                 "Check the address against the one on the TV and try again.",
             )

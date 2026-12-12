@@ -198,9 +198,13 @@
     <string name="onboarding_default_playlist_name">Saját lejátszási lista</string>
     <string name="onboarding_add_provider_title">Adja hozzá a szolgáltatóját</string>
     <string name="onboarding_add_provider_desc">Az Settee egy lejátszó. Nem biztosít csatornákat — az Ön által már fizetett szolgáltatáshoz csatlakozik.</string>
+    <string name="onboarding_phone_desc">Olvasson be egy kódot, majd adja meg az adatait a telefonján. Sokkal egyszerűbb, mint a távirányítóval.</string>
     <string name="onboarding_xtream_login">Xtream Codes bejelentkezés</string>
+    <string name="onboarding_xtream_desc">Szervercím, felhasználónév és jelszó a szolgáltatójától.</string>
     <string name="onboarding_m3u_url">M3U lejátszási lista URL</string>
+    <string name="onboarding_m3u_desc">Egy lejátszási lista linkje, általában .m3u vagy .m3u8 végződéssel.</string>
     <string name="onboarding_stalker_portal">Stalker portál</string>
+    <string name="onboarding_stalker_desc">Egy portálcím és a MAC-cím, amelyhez a szolgáltató az előfizetését kötötte.</string>
     <string name="onboarding_server_address">Szerver címe</string>
     <string name="onboarding_playlist_url">Lejátszási lista URL</string>
     <string name="onboarding_portal_url">Portál URL</string>
@@ -220,6 +224,58 @@
     <string name="pairing_stopped">Párosítás leállítva</string>
     <string name="pairing_type_here">Inkább írja be itt</string>
     <string name="progress_still_working">Még dolgozik</string>
+    <string name="setup_wordplay">Felrázzuk a párnákat.</string>
+    <string name="setup_loading">Betöltődik a könyvtára</string>
+    <string name="setup_step_channels">A csatornái hozzáadása</string>
+    <string name="setup_step_guide">A műsorújság betöltése</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">A műsorújság betöltése: eddig %s műsor</item>
+        <item quantity="other">A műsorújság betöltése: eddig %s műsor</item>
+    </plurals>
+    <string name="setup_step_movies">Filmek lekérése</string>
+    <string name="setup_step_shows">Sorozatok lekérése</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Filmek lekérése: eddig %s találat</item>
+        <item quantity="other">Filmek lekérése: eddig %s találat</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Sorozatok lekérése: eddig %s találat</item>
+        <item quantity="other">Sorozatok lekérése: eddig %s találat</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s csatorna hozzáadva</item>
+        <item quantity="other">%s csatorna hozzáadva</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">%2$s csatornájából %1$s csatornához van műsorújság</item>
+        <item quantity="other">%2$s csatornájából %1$s csatornához van műsorújság</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s film található</item>
+        <item quantity="other">%s film található</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s sorozat található</item>
+        <item quantity="other">%s sorozat található</item>
+    </plurals>
+    <string name="setup_watch_live">Élő TV most</string>
+    <string name="setup_finished_title">Minden kész.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s csatorna</item>
+        <item quantity="other">%s csatorna</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="other">%s film</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s sorozat</item>
+        <item quantity="other">%s sorozat</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s és %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s és %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">A filmek adatai nézés közben tovább töltődnek.</string>
     <string name="pairing_got_it">Megvan — csatlakozás a szolgáltatóhoz…</string>
     <string name="pairing_qr_desc">QR-kód, amely az eszköz beállítási oldalára mutat</string>
     <string name="pairing_setup_title">Beállítás a telefonjáról</string>
@@ -341,6 +397,8 @@
     <string name="rec_switch_channel_name">Felvétel automatikus váltása</string>
     <string name="rec_switch_channel_desc">Figyelmeztet, mielőtt a képernyő átvált egy ütemezett felvételre</string>
     <string name="tmdb_attribution">Ez a termék a TMDB API-t használja, de a TMDB nem támogatja és nem tanúsítja.</string>
+    <string name="onboarding_carry_on">Tovább</string>
+    <string name="pairing_phone_skipped_title">Egyelőre kihagyva</string>
     <string name="guide_next_prefix">Következő  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Ebben a kategóriában nincsenek filmek.</string>
     <string name="vod_empty_category_shows">Ebben a kategóriában nincsenek sorozatok.</string>
@@ -380,12 +438,42 @@
     <string name="error_no_first_frame_device">Ez az eszköz nem tudta megjeleníteni ezt a videót. Próbálja újra, vagy válasszon mást.</string>
     <string name="error_login">A szolgáltató nem fogadta el a bejelentkezést. Ellenőrizze a szolgáltató adatait a Beállításokban.</string>
     <string name="refresh_save_failed">A szolgáltatót nem sikerült menteni.</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Ez a kód nem egyezik a tévén láthatóval. Még %d próbálkozás maradt.</item>
+        <item quantity="other">Ez a kód nem egyezik a tévén láthatóval. Még %d próbálkozás maradt.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Egyszerre %d képernyőn nézhet.</item>
+        <item quantity="other">Egyszerre %d képernyőn nézhet.</item>
+    </plurals>
     <string name="error_catalogue">Nem sikerült betölteni a szolgáltató csatornáit. Próbálja újra egy kicsit később.</string>
     <string name="error_movies_list">Nem érkezett meg a szolgáltató filmlistája. Próbálja újra egy kicsit később.</string>
     <string name="error_shows_list">Nem érkezett meg a szolgáltató sorozatlistája. Próbálja újra egy kicsit később.</string>
     <string name="setup_failed_guide">A műsorújság nem töltődött be. A Settee a következő frissítéskor újra megpróbálja.</string>
     <string name="setup_failed_movies">A filmek nem töltődtek be. A Settee a következő frissítéskor újra megpróbálja, vagy amikor megnyitja a Filmeket.</string>
     <string name="setup_failed_shows">A sorozatok nem töltődtek be. A Settee a következő frissítéskor újra megpróbálja, vagy amikor megnyitja a Sorozatokat.</string>
+    <string name="setup_take_me_in">Tovább a Settee-be</string>
+    <string name="pairing_phone_all_done_title">Kész</string>
+    <string name="pairing_phone_all_done_body">Folytassa a tévén.</string>
+    <string name="pairing_phone_stopped_title">A beállítás leállt a tévén</string>
+    <string name="pairing_phone_stopped_body">Az adatai elküldéséhez indítsa újra a tévén a telefonos beállítást.</string>
+    <string name="pairing_phone_form_title">A Settee beállítása</string>
+    <string name="pairing_phone_form_body">Itt egyszerűbb kitölteni, mint a távirányítóval.</string>
+    <string name="pairing_phone_name_optional">Név, nem kötelező</string>
+    <string name="pairing_phone_name_example">Nappali szolgáltató</string>
+    <string name="pairing_phone_server_help">Beillesztheti a szolgáltatótól kapott teljes sort, a felesleg eltávolításra kerül.</string>
+    <string name="pairing_phone_code">A tévén látható kód</string>
+    <string name="pairing_phone_code_help">Ez igazolja, hogy Ön ül a tévé előtt.</string>
+    <string name="pairing_phone_send">Küldés a tévére</string>
+    <string name="pairing_phone_sending">Küldés a tévére…</string>
+    <string name="pairing_phone_local_only">Ezt az oldalt csak a tévével azonos hálózaton lévő telefon nyithatja meg.</string>
+    <string name="pairing_phone_missing_address">Adja meg a szolgáltató címét, majd küldje el újra.</string>
+    <string name="pairing_phone_too_many_title">Túl sok hibás kód</string>
+    <string name="pairing_phone_too_many_body">Új kódért indítsa újra a tévén a telefonos beállítást.</string>
+    <string name="pairing_phone_sent_title">Elküldve a tévére</string>
+    <string name="pairing_phone_sent_body">Leteheti a telefont. Folytassa a tévén.</string>
+    <string name="pairing_phone_privacy">Ezt az oldalt a tévéje szolgálja ki, a saját hálózatán keresztül. Amit beír, egyenesen oda kerül, és sehova máshova. A Settee-nek nincsenek fiókjai és saját szervere.</string>
+    <string name="pairing_starting">Párosítás előkészítése</string>
     <string name="vod_movies_load_failed">Nem sikerült betölteni a filmeket</string>
     <string name="vod_shows_load_failed">Nem sikerült betölteni a sorozatokat</string>
     <string name="error_channel_list_memory_tv">A szolgáltató csatornalistájához több memória kell, mint amennyi ebben a TV-ben van.</string>
@@ -408,6 +496,11 @@
     <string name="error_addon_no_match_show">A bővítményei nem tudják kikeresni ezt a sorozatot, mert nincs találata az IMDb-n.</string>
     <string name="error_addon_lookup_show_tv">Nem sikerült megkeresni a sorozatot, hogy megkérdezzük a bővítményeit. Ellenőrizze, hogy ez a TV csatlakozik-e az internethez, majd próbálja újra.</string>
     <string name="error_addon_lookup_show_device">Nem sikerült megkeresni a sorozatot, hogy megkérdezzük a bővítményeit. Ellenőrizze, hogy ez az eszköz csatlakozik-e az internethez, majd próbálja újra.</string>
+    <string name="test_ok_xtream">A bejelentkezési adatai működnek.</string>
+    <string name="test_ok_xtream_user">Bejelentkezve mint %1$s.</string>
+    <string name="test_ok_xtream_expires">Az előfizetése eddig érvényes: %1$s.</string>
+    <string name="test_ok_stalker">A portál elfogadta a MAC-címet.</string>
+    <string name="test_ok_playlist">Megvan a lejátszási listája. Mentse a csatornái betöltéséhez.</string>
     <string name="error_device_refused">A szolgáltató nem fogadta el ezeket az adatokat. Ellenőrizze a szolgáltató adatait a Beállításokban.</string>
     <string name="error_guide">Nem sikerült letölteni ezt a műsorújságot. Próbálja újra egy kicsit később.</string>
     <string name="error_guide_empty">A műsorújság letöltődött, de nem volt benne műsor. Ellenőrizze, hogy a helyes linket adta-e meg.</string>
@@ -509,6 +602,13 @@
     <string name="error_opensubtitles_not_kept_device">Ez az eszköz nem tudta megtartani a feliratot. Próbáld újra, vagy válassz egy másikat.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">Az OpenSubtitles elfogadta a bejelentkezést, de ez a tévé nem tudta menteni. Indítsd újra ezt a tévét, majd jelentkezz be újra.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">Az OpenSubtitles elfogadta a bejelentkezést, de ez az eszköz nem tudta menteni. Indítsd újra ezt az eszközt, majd jelentkezz be újra.</string>
+    <string name="crash_reports_step_title">Küldjön összeomlás- és hibajelentéseket?</string>
+    <string name="crash_reports_step_later">Ezt bármikor módosíthatja a Beállítások Adatvédelem részében.</string>
+    <string name="pairing_phone_opensubtitles_title">Bejelentkezés az OpenSubtitles szolgáltatásba</string>
+    <string name="pairing_phone_opensubtitles_body">A felhasználóneve és jelszava a tévére kerül, amely bejelentkezik az OpenSubtitles szolgáltatásba. Sehova máshova nem kerülnek.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Bejelentkezve</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Később a Beállítások › OpenSubtitles menüben jelentkezhet be. Folytassa a tévén.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">A tévé bejelentkezett az OpenSubtitles szolgáltatásba. Leteheti a telefont.</string>
     <string name="error_not_a_guide">Ez a cím nem műsorújság. Ellenőrizze, hogy a megfelelő hivatkozás-e, vagy jelentkezzen be a Wi-Fi-hálózatba, ha kéri.</string>
     <string name="settings_guide_bad_address">Ez nem webcím. Ellenőrizze, hogy úgy írta-e be, ahogy a műsorújság hivatkozása mutatja, például example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">A Settee nem tudta beolvasni az adatbázisát, ezért ezek a számok hiányoznak.</string>

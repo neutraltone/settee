@@ -191,6 +191,26 @@ class SetupScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "+pl")
+    fun `in Polish, the summary counts the library as Polish counts it at 1, 2 to 4 and 5 or more`() {
+        setScreen(
+            finished().copy(
+                done = listOf(
+                    CatalogueRefresh.StepDone(SetupStep.CHANNELS, count = 1),
+                    CatalogueRefresh.StepDone(SetupStep.MOVIES, count = 3),
+                    CatalogueRefresh.StepDone(SetupStep.SHOWS, count = 5),
+                ),
+            ),
+        )
+
+        compose.onNodeWithText("Wszystko gotowe.").assertIsDisplayed()
+        compose.onNodeWithText(
+            "1 kanał, 3 filmy i 5 seriali. Szczegóły filmów będą się uzupełniać w trakcie oglądania.",
+        ).assertIsDisplayed()
+        captureScreen("setup_finished_pl")
+    }
+
+    @Test
     fun `when setup finishes while Watch live TV now has the highlight, Take me to Settee takes it`() {
         var setup by mutableStateOf(channelsIn)
         compose.setTvContent { SetupScreen(setup, onWatchLive = {}, onFinish = {}) }

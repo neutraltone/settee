@@ -198,9 +198,13 @@
     <string name="onboarding_default_playlist_name">پلی‌لیست من</string>
     <string name="onboarding_add_provider_title">ارائه‌دهنده خود را اضافه کنید</string>
     <string name="onboarding_add_provider_desc">Settee یک پخش‌کننده است. کانالی ارائه نمی‌دهد — شما به سرویسی که از قبل هزینه آن را می‌پردازید متصل می‌شوید.</string>
+    <string name="onboarding_phone_desc">یک کد را اسکن کنید، سپس اطلاعاتتان را در تلفن بنویسید. خیلی راحت‌تر از کنترل.</string>
     <string name="onboarding_xtream_login">ورود Xtream Codes</string>
+    <string name="onboarding_xtream_desc">نشانی سرور، نام کاربری و گذرواژه از ارائه‌دهنده‌تان.</string>
     <string name="onboarding_m3u_url">نشانی URL پلی‌لیست M3U</string>
+    <string name="onboarding_m3u_desc">پیوندی به یک فهرست پخش که معمولاً به ‎.m3u یا ‎.m3u8 ختم می‌شود.</string>
     <string name="onboarding_stalker_portal">پورتال Stalker</string>
+    <string name="onboarding_stalker_desc">نشانی یک پورتال، و نشانی MAC که ارائه‌دهنده‌تان به خط شما گره زده است.</string>
     <string name="onboarding_server_address">نشانی سرور</string>
     <string name="onboarding_playlist_url">نشانی URL پلی‌لیست</string>
     <string name="onboarding_portal_url">نشانی URL پورتال</string>
@@ -220,6 +224,58 @@
     <string name="pairing_stopped">جفت‌سازی متوقف شد</string>
     <string name="pairing_type_here">در عوض اینجا تایپ کنید</string>
     <string name="progress_still_working">هنوز در حال انجام</string>
+    <string name="setup_wordplay">داریم کوسن‌ها را پف می‌دهیم.</string>
+    <string name="setup_loading">در حال بارگیری کتابخانهٔ شما</string>
+    <string name="setup_step_channels">در حال افزودن کانال‌های شما</string>
+    <string name="setup_step_guide">در حال بارگیری راهنمای برنامه‌ها</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">در حال بارگیری راهنمای برنامه‌ها: تاکنون %s برنامه</item>
+        <item quantity="other">در حال بارگیری راهنمای برنامه‌ها: تاکنون %s برنامه</item>
+    </plurals>
+    <string name="setup_step_movies">در حال دریافت فیلم‌ها</string>
+    <string name="setup_step_shows">در حال دریافت سریال‌ها</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">در حال دریافت فیلم‌ها: تاکنون %s مورد پیدا شده</item>
+        <item quantity="other">در حال دریافت فیلم‌ها: تاکنون %s مورد پیدا شده</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">در حال دریافت سریال‌ها: تاکنون %s مورد پیدا شده</item>
+        <item quantity="other">در حال دریافت سریال‌ها: تاکنون %s مورد پیدا شده</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s کانال افزوده شد</item>
+        <item quantity="other">%s کانال افزوده شد</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">راهنمای برنامه‌ها برای %1$s کانال از %2$s کانال شما پیدا شد</item>
+        <item quantity="other">راهنمای برنامه‌ها برای %1$s کانال از %2$s کانال شما پیدا شد</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s فیلم پیدا شد</item>
+        <item quantity="other">%s فیلم پیدا شد</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s سریال پیدا شد</item>
+        <item quantity="other">%s سریال پیدا شد</item>
+    </plurals>
+    <string name="setup_watch_live">همین حالا پخش زنده را تماشا کنید</string>
+    <string name="setup_finished_title">همه‌چیز آماده است.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s کانال</item>
+        <item quantity="other">%s کانال</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s فیلم</item>
+        <item quantity="other">%s فیلم</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s سریال</item>
+        <item quantity="other">%s سریال</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s و %2$s.</string>
+    <string name="setup_summary_three">%1$s، %2$s و %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">جزئیات فیلم‌ها هنگام تماشا همچنان تکمیل می‌شود.</string>
     <string name="pairing_got_it">دریافت شد — در حال اتصال به ارائه‌دهنده شما…</string>
     <string name="pairing_qr_desc">کد QR پیونددهنده به صفحه راه‌اندازی روی این دستگاه</string>
     <string name="pairing_setup_title">راه‌اندازی از گوشی خود</string>
@@ -341,6 +397,8 @@
     <string name="rec_switch_channel_name">تعویض خودکار ضبط</string>
     <string name="rec_switch_channel_desc">پیش از تغییر صفحه به یک ضبط زمان‌بندی‌شده هشدار می‌دهد</string>
     <string name="tmdb_attribution">این محصول از API ‏TMDB استفاده می‌کند اما مورد تأیید یا گواهی TMDB نیست.</string>
+    <string name="onboarding_carry_on">ادامه</string>
+    <string name="pairing_phone_skipped_title">فعلاً رد شد</string>
     <string name="guide_next_prefix">بعدی  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">در این دسته فیلمی وجود ندارد.</string>
     <string name="vod_empty_category_shows">در این دسته سریالی وجود ندارد.</string>
@@ -380,12 +438,42 @@
     <string name="error_no_first_frame_device">این دستگاه نتوانست این ویدیو را نمایش دهد. دوباره تلاش کنید، یا چیز دیگری انتخاب کنید.</string>
     <string name="error_login">ارائه‌دهنده شما ورودتان را نپذیرفت. اطلاعات ارائه‌دهنده خود را در تنظیمات بررسی کنید.</string>
     <string name="refresh_save_failed">ارائه‌دهنده ذخیره نشد.</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">این کد با کد روی تلویزیون یکی نیست. %d تلاش دیگر باقی است.</item>
+        <item quantity="other">این کد با کد روی تلویزیون یکی نیست. %d تلاش دیگر باقی است.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">هم‌زمان روی %d صفحه تماشا کنید.</item>
+        <item quantity="other">هم‌زمان روی %d صفحه تماشا کنید.</item>
+    </plurals>
     <string name="error_catalogue">بارگذاری کانال‌های ارائه‌دهنده شما ممکن نشد. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_movies_list">فهرست فیلم‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_shows_list">فهرست سریال‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
     <string name="setup_failed_guide">راهنمای تلویزیون بارگیری نشد. Settee در به‌روزرسانی بعدی دوباره تلاش می‌کند.</string>
     <string name="setup_failed_movies">فیلم‌ها بارگیری نشدند. Settee در به‌روزرسانی بعدی یا وقتی فیلم‌ها را باز کنید دوباره تلاش می‌کند.</string>
     <string name="setup_failed_shows">سریال‌ها بارگیری نشدند. Settee در به‌روزرسانی بعدی یا وقتی سریال‌ها را باز کنید دوباره تلاش می‌کند.</string>
+    <string name="setup_take_me_in">رفتن به Settee</string>
+    <string name="pairing_phone_all_done_title">تمام شد</string>
+    <string name="pairing_phone_all_done_body">روی تلویزیون ادامه دهید.</string>
+    <string name="pairing_phone_stopped_title">راه‌اندازی روی تلویزیون متوقف شد</string>
+    <string name="pairing_phone_stopped_body">برای فرستادن اطلاعاتتان، راه‌اندازی از تلفن را دوباره روی تلویزیون شروع کنید.</string>
+    <string name="pairing_phone_form_title">راه‌اندازی Settee</string>
+    <string name="pairing_phone_form_body">پر کردن این‌جا راحت‌تر از کنترل است.</string>
+    <string name="pairing_phone_name_optional">نام، اختیاری</string>
+    <string name="pairing_phone_name_example">ارائه‌دهندهٔ اتاق نشیمن</string>
+    <string name="pairing_phone_server_help">می‌توانید کل خط ارائه‌دهنده را بچسبانید، بخش‌های اضافه حذف می‌شوند.</string>
+    <string name="pairing_phone_code">کد نمایش‌داده‌شده روی تلویزیون</string>
+    <string name="pairing_phone_code_help">این نشان می‌دهد که خود شما جلوی تلویزیون هستید.</string>
+    <string name="pairing_phone_send">فرستادن به تلویزیون</string>
+    <string name="pairing_phone_sending">در حال فرستادن به تلویزیون…</string>
+    <string name="pairing_phone_local_only">فقط تلفنی که در همان شبکهٔ تلویزیون باشد می‌تواند این صفحه را باز کند.</string>
+    <string name="pairing_phone_missing_address">نشانی ارائه‌دهنده‌تان را وارد کنید، سپس دوباره بفرستید.</string>
+    <string name="pairing_phone_too_many_title">کدهای اشتباه بیش از حد</string>
+    <string name="pairing_phone_too_many_body">برای گرفتن کد جدید، راه‌اندازی از تلفن را دوباره روی تلویزیون شروع کنید.</string>
+    <string name="pairing_phone_sent_title">به تلویزیون فرستاده شد</string>
+    <string name="pairing_phone_sent_body">می‌توانید تلفن را کنار بگذارید. روی تلویزیون ادامه دهید.</string>
+    <string name="pairing_phone_privacy">این صفحه را تلویزیون شما از طریق شبکهٔ خودتان ارائه می‌کند. هرچه بنویسید مستقیم به آن می‌رود و به هیچ جای دیگری نمی‌رود. Settee هیچ حساب کاربری و هیچ سرور مخصوص به خود ندارد.</string>
+    <string name="pairing_starting">در حال آماده‌سازی جفت‌سازی</string>
     <string name="vod_movies_load_failed">بارگذاری فیلم‌ها ممکن نشد</string>
     <string name="vod_shows_load_failed">بارگذاری سریال‌ها ممکن نشد</string>
     <string name="error_channel_list_memory_tv">فهرست کانال‌های ارائه‌دهنده شما به حافظه‌ای بیش از آنچه این تلویزیون دارد نیاز دارد.</string>
@@ -408,6 +496,11 @@
     <string name="error_addon_no_match_show">افزونه‌های شما نمی‌توانند این سریال را جستجو کنند، چون در IMDb مطابقتی ندارد.</string>
     <string name="error_addon_lookup_show_tv">جست‌وجوی این سریال برای پرسیدن از افزونه‌هایتان ممکن نشد. بررسی کنید این تلویزیون به اینترنت وصل باشد، سپس دوباره تلاش کنید.</string>
     <string name="error_addon_lookup_show_device">جست‌وجوی این سریال برای پرسیدن از افزونه‌هایتان ممکن نشد. بررسی کنید این دستگاه به اینترنت وصل باشد، سپس دوباره تلاش کنید.</string>
+    <string name="test_ok_xtream">اطلاعات ورود شما کار می‌کند.</string>
+    <string name="test_ok_xtream_user">با نام %1$s وارد شدید.</string>
+    <string name="test_ok_xtream_expires">اشتراک شما تا %1$s معتبر است.</string>
+    <string name="test_ok_stalker">پورتال شما نشانی MAC را پذیرفت.</string>
+    <string name="test_ok_playlist">فهرست پخش شما پیدا شد. برای بارگیری کانال‌هایش ذخیره کنید.</string>
     <string name="error_device_refused">ارائه‌دهنده شما این اطلاعات را نپذیرفت. اطلاعات ارائه‌دهنده خود را در تنظیمات بررسی کنید.</string>
     <string name="error_guide">دانلود این راهنما ممکن نشد. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_guide_empty">این راهنما دانلود شد، اما هیچ برنامه‌ای در آن نبود. بررسی کنید پیوند درست باشد.</string>
@@ -509,6 +602,13 @@
     <string name="error_opensubtitles_not_kept_device">این دستگاه نتوانست این زیرنویس را نگه دارد. دوباره امتحان کنید یا زیرنویس دیگری انتخاب کنید.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles ورود را پذیرفت، اما این تلویزیون نتوانست آن را ذخیره کند. این تلویزیون را دوباره راه‌اندازی کنید و دوباره وارد شوید.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles ورود را پذیرفت، اما این دستگاه نتوانست آن را ذخیره کند. این دستگاه را دوباره راه‌اندازی کنید و دوباره وارد شوید.</string>
+    <string name="crash_reports_step_title">گزارش‌های خرابی و خطا فرستاده شود؟</string>
+    <string name="crash_reports_step_later">هر زمان بخواهید می‌توانید این را در تنظیمات، بخش حریم خصوصی تغییر دهید.</string>
+    <string name="pairing_phone_opensubtitles_title">ورود به OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">نام کاربری و گذرواژهٔ شما به تلویزیون می‌رود که با آن به OpenSubtitles وارد می‌شود. به هیچ جای دیگری نمی‌رود.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">وارد شدید</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">بعداً می‌توانید از تنظیمات › OpenSubtitles وارد شوید. روی تلویزیون ادامه دهید.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">تلویزیون شما به OpenSubtitles وارد شده است. می‌توانید تلفن را کنار بگذارید.</string>
     <string name="error_not_a_guide">این نشانی راهنمای برنامه نیست. بررسی کنید که پیوند درست باشد، یا اگر Wi-Fi درخواست ورود کرد، وارد شوید.</string>
     <string name="settings_guide_bad_address">این یک نشانی وب نیست. بررسی کنید که همان‌طور که پیوند راهنما نشان می‌دهد نوشته شده باشد، مثلاً example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee نتوانست پایگاه داده‌اش را بخواند، پس این اعداد در دسترس نیستند.</string>
