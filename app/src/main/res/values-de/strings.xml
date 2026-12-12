@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">Seitenverhältnis</string>
     <string name="player_none_available">Keine verfügbar</string>
     <string name="player_subtitles_off">Aus</string>
+    <string name="settings_pane_providers">Anbieter</string>
+    <string name="settings_pane_providers_hint">Die Dienste, für die du schon bezahlst und von denen deine Sender, Filme und Serien kommen</string>
+    <string name="settings_pane_guide">TV-Programm</string>
+    <string name="settings_pane_guide_hint">Woher dein TV-Programm kommt</string>
+    <string name="settings_pane_channels">Sender</string>
+    <string name="settings_pane_channels_hint">Welche Sender angezeigt werden und welche Favoriten sind</string>
+    <string name="settings_pane_display">Anzeige und Wiedergabe</string>
+    <string name="settings_pane_display_hint">Was angezeigt wird und wie es abgespielt wird</string>
+    <string name="settings_pane_recording">Aufnahme</string>
+    <string name="settings_pane_recording_hint">Wo Aufnahmen gespeichert werden: auf diesem Fernseher oder auf deinem eigenen Netzlaufwerk</string>
+    <string name="settings_pane_parental">Kindersicherung</string>
+    <string name="settings_pane_parental_hint">Kategorien hinter einer PIN verbergen, auf diesem Fernseher für alle</string>
+    <string name="settings_pane_devices">Deine Geräte</string>
+    <string name="settings_pane_devices_hint">Was du geschaut und zu deinen Favoriten hinzugefügt hast, auf deinen anderen Fernsehern und Handys gleich halten</string>
     <string name="settings_pane_addons">Add-ons</string>
+    <string name="settings_pane_addons_hint">Stremio-Add-ons, die du selbst eingerichtet hast</string>
+    <string name="settings_pane_manager">Auf Handy oder Laptop verwalten</string>
+    <string name="settings_pane_manager_hint">Sender und Aufnahmen im Browser ordnen, mit einer Tastatur</string>
+    <string name="settings_pane_privacy">Datenschutz</string>
+    <string name="settings_pane_privacy_hint">Was dieses Gerät senden darf, wenn in Settee etwas schiefgeht, und nur, wenn du es erlaubst</string>
+    <string name="settings_privacy_crash_reports">Absturz- und Fehlerberichte senden</string>
+    <string name="settings_privacy_crash_reports_note">Wenn Settee abstürzt, hängt, zu langsam läuft oder einen Fehler zeigt, der an Settee liegen könnte, nennt ein Bericht die Version, das Gerät und den Bildschirm und welche Art Fehler es war. Nie deinen Anbieter, seine Zugangsdaten, deine Profile oder was du schaust.</string>
     <string name="addons_checking">Wird geprüft…</string>
     <string name="addons_added">%1$s hinzugefügt</string>
     <string name="settings_language_system">Systemstandard</string>
@@ -141,11 +162,18 @@
     <string name="settings_sleep_timer">Sleep-Timer</string>
     <string name="settings_sleep_off">Aus</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d Minuten</item>
+        <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>
     </plurals>
+    <string name="parental_lock_sync_note">Kategorien, die du hier sperrst, werden beim Synchronisieren auch auf deinen anderen Geräten gesperrt. Entsperren gilt nur für dieses Gerät.</string>
     <string name="parental_no_categories">Noch keine Kategorien. Füge einen Anbieter hinzu, dann erscheinen seine Kategorien hier.</string>
     <string name="parental_remove_pin">PIN entfernen</string>
+    <string name="parental_locked_categories">Gesperrte Kategorien</string>
+    <string name="parental_locked_none">Keine</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d gesperrt</item>
+        <item quantity="other">%d gesperrt</item>
+    </plurals>
     <string name="profiles_new_heading">Neuer Profilname</string>
     <string name="profiles_rename_heading">Profil umbenennen</string>
     <string name="profiles_title">Wer schaut zu?</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">Hier bleiben</string>
     <string name="rec_switch_channel_name">Automatischer Aufnahmewechsel</string>
     <string name="rec_switch_channel_desc">Warnt, bevor der Bildschirm zu einer geplanten Aufnahme wechselt</string>
+    <string name="settings_pane_opensubtitles_hint">Untertitel für Filme und Folgen, die keine haben</string>
     <string name="tmdb_attribution">Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</string>
     <string name="guide_next_prefix">Danach  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Keine Filme in dieser Kategorie.</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">Dieses Gerät konnte das Video nicht anzeigen. Versuch es erneut, oder wähle etwas anderes.</string>
     <string name="error_login">Dein Anbieter hat deine Anmeldung nicht akzeptiert. Überprüfe deine Anbieterdaten in den Einstellungen.</string>
     <string name="refresh_save_failed">Der Anbieter konnte nicht gespeichert werden.</string>
+    <string name="refresh_loading_channels">Sender werden geladen</string>
+    <string name="refresh_refreshing">Wird aktualisiert</string>
+    <string name="refresh_step_channels">Deine Sender werden aktualisiert</string>
+    <string name="refresh_step_guide">Das TV-Programm wird aktualisiert</string>
+    <string name="refresh_step_movies_and_shows">Filme und Serien werden aktualisiert</string>
+    <string name="refresh_downloading_guides">Programmführer werden heruntergeladen</string>
+    <string name="refresh_guide_unmatched">Sender bereit. Noch keine Programmdaten zugeordnet. Füge unter Einstellungen › TV-Programm einen kostenlosen Programmführer hinzu.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d Sender aktualisiert, TV-Programm für %2$d von %3$d zugeordnet.</item>
+        <item quantity="other">%1$d Sender aktualisiert, TV-Programm für %2$d von %3$d zugeordnet.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d Sender aktualisiert, %2$s. Siehe Einstellungen › TV-Programm.</item>
+        <item quantity="other">%1$d Sender aktualisiert, %2$s. Siehe Einstellungen › TV-Programm.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d Sender aktualisiert, %2$s. Siehe Anbieter.</item>
+        <item quantity="other">%1$d Sender aktualisiert, %2$s. Siehe Anbieter.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d Sender aktualisiert, %2$s. Siehe Anbieter und Einstellungen › TV-Programm.</item>
+        <item quantity="other">%1$d Sender aktualisiert, %2$s. Siehe Anbieter und Einstellungen › TV-Programm.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d Problem</item>
+        <item quantity="other">%d Probleme</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d Sender geladen. Das TV-Programm lädt im Hintergrund; Filme und Serien laden, wenn du sie öffnest.</item>
+        <item quantity="other">%d Sender geladen. Das TV-Programm lädt im Hintergrund; Filme und Serien laden, wenn du sie öffnest.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">TV-Programm bereit. %1$d von %2$d Sender zugeordnet.</item>
+        <item quantity="other">TV-Programm bereit. %1$d von %2$d Sendern zugeordnet.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">TV-Programm für %1$d von %2$d Sender zugeordnet</item>
+        <item quantity="other">TV-Programm für %1$d von %2$d Sendern zugeordnet</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d Quelle fehlgeschlagen</item>
+        <item quantity="other">%d Quellen fehlgeschlagen</item>
+    </plurals>
     <string name="error_catalogue">Die Sender deines Anbieters konnten nicht geladen werden. Versuch es gleich noch einmal.</string>
     <string name="error_movies_list">Die Filmliste deines Anbieters ist nicht angekommen. Versuch es gleich noch einmal.</string>
     <string name="error_shows_list">Die Serienliste deines Anbieters ist nicht angekommen. Versuch es gleich noch einmal.</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">Dieses Gerät kann dieses Format nicht abspielen.</string>
     <string name="error_out_of_memory_tv">Dieser Stream braucht mehr Speicher, als dieser Fernseher hat.</string>
     <string name="error_out_of_memory_device">Dieser Stream braucht mehr Speicher, als dieses Gerät hat.</string>
+    <string name="refresh_saving_source">Anbieter wird gespeichert</string>
     <string name="onboarding_xtream_or_playlist_help">Wenn dein Anbieter dir statt Zugangsdaten einen einzigen langen Link gegeben hat, füge ihn stattdessen als Playlist hinzu.</string>
     <string name="providers_empty">Noch keine Anbieter. Füge den Dienst hinzu, für den du schon bezahlst, um loszulegen.</string>
     <string name="addons_empty">Noch keine Add-ons. Füge oben den Link eines Add-ons ein, um eines hinzuzufügen.</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles hat die Anmeldung angenommen, aber dieses Gerät konnte sie nicht speichern. Starte dieses Gerät neu und melde dich erneut an.</string>
     <string name="error_not_a_guide">Diese Adresse ist kein Programmführer. Überprüfe, ob es der richtige Link ist, oder melde dich im WLAN an, falls es danach fragt.</string>
     <string name="settings_guide_bad_address">Das ist keine Webadresse. Überprüfe, ob sie so eingegeben ist, wie der Link des Programmführers sie zeigt, etwa example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Dein eigener Programmführer</string>
+    <string name="settings_guide_use">Diesen Programmführer verwenden</string>
+    <string name="settings_row_channels">Sender anzeigen, ausblenden und zu Favoriten hinzufügen</string>
+    <string name="settings_row_not_set">Nicht festgelegt</string>
+    <string name="settings_row_saved">Gespeichert</string>
+    <string name="settings_minutes">%1$d Min.</string>
+    <string name="settings_rec_internal">Dieser Fernseher</string>
+    <string name="settings_rec_nas">Dein Netzlaufwerk</string>
+    <string name="settings_rec_usb">Ein USB-Laufwerk</string>
+    <string name="settings_rec_usb_folder">Ordner auf dem USB-Laufwerk</string>
+    <string name="settings_rec_server">Server</string>
+    <string name="settings_rec_share">Freigegebener Ordner</string>
+    <string name="settings_rec_folder">Ordner darin</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s belegt von %2$d Aufnahme · %3$s frei</item>
+        <item quantity="other">%1$s belegt von %2$d Aufnahmen · %3$s frei</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Zu einer Aufnahme wechseln, wenn sie beginnt</string>
+    <string name="settings_rec_autoswitch_note">Mit nur einer Verbindung zu deinem Anbieter wechselt das Bild nach einer Warnung von 30 Sekunden zu einer Aufnahme, wenn sie beginnt, damit sie nicht abgeschnitten wird</string>
+    <string name="settings_rec_livepause_note">Behält ein paar Minuten Live-TV, damit du anhalten und zurückspulen kannst. Das braucht mehr Arbeitsspeicher.</string>
+    <string name="settings_rec_background_note">Android kann eine Aufnahme beenden, wenn der Fernseher in den Ruhezustand geht oder du Settee verlässt. Drücke OK, damit sie weiterläuft.</string>
+    <string name="settings_parental_enter_pin">Gib deine PIN ein</string>
     <string name="diagnostics_database_failed">Settee konnte seine Datenbank nicht lesen, deshalb fehlen diese Zahlen.</string>
     <string name="diagnostics_table_failed">Diese Tabelle konnte nicht gezählt werden, ein Teil der Datenbank ist vielleicht beschädigt.</string>
     <string name="diagnostics_storage_failed">Settee konnte seinen Speicherplatz nicht messen.</string>
     <string name="diagnostics_memory_failed">Settee konnte seinen Arbeitsspeicher nicht messen.</string>
     <string name="diagnostics_log_failed">Settee konnte seine Notizen nicht lesen, deshalb fehlt diese Liste.</string>
+    <string name="settings_pane_diagnostics">Diagnose</string>
+    <string name="settings_pane_diagnostics_hint">Wie es Settee auf diesem Gerät geht, zum Weitersenden, wenn es Probleme macht.</string>
     <string name="report_button">Melden</string>
     <string name="report_sent_to_settee">An Settee gesendet</string>
     <string name="report_question_title">Bericht senden?</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">Was jede Einstellung bewirkt.</string>
     <string name="help_scan">Scanne den Code mit deinem Handy oder gib diese Adresse in seinem Browser ein.</string>
     <string name="help_qr_desc">QR-Code für diese Hilfeseite</string>
+    <string name="settings_pane_about">Über Settee</string>
+    <string name="settings_pane_about_hint">Version, Updates und Lizenzen von Settee</string>
+    <string name="settings_row_on">An</string>
+    <string name="settings_row_off">Aus</string>
+    <string name="settings_row_for_profile">Für %1$s</string>
+    <string name="settings_row_subtitles">Untertitel</string>
+    <string name="settings_row_sleep_timer">Sleep-Timer</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">Noch %1$d Min.</item>
+        <item quantity="other">Noch %1$d Min.</item>
+    </plurals>
+    <string name="settings_row_play_next">Die nächste Folge von selbst abspielen</string>
+    <string name="settings_row_skip_intros">Intros und Abspann überspringen</string>
+    <string name="settings_row_skip_intros_note">Nutzt TheIntroDB und IntroDB, freie Community-Listen dazu, wann Intros und Abspann beginnen. Sie erfahren, welche Folge du schaust, sonst nichts.</string>
+    <string name="settings_row_guide_preview">Den markierten Sender im TV-Programm abspielen</string>
+    <string name="settings_row_guide_preview_sound">Ton der Vorschau im TV-Programm</string>
+    <string name="settings_row_language">Sprache</string>
+    <string name="settings_row_refresh_content">Die Listen deiner Anbieter neu abrufen</string>
+    <string name="settings_row_add_provider">Anbieter hinzufügen</string>
+    <string name="settings_guide_update">TV-Programm jetzt aktualisieren</string>
+    <string name="settings_guide_updating">TV-Programm wird aktualisiert…</string>
+    <string name="settings_guide_add_own">Eigenen Programmführer hinzufügen</string>
+    <string name="settings_guide_own_address">Adresse deines Programmführers</string>
     <string name="error_torrents_off">Torrents sind aus. Schalte sie unter Einstellungen, Add-ons ein, um sie abzuspielen.</string>
     <string name="error_torrent_nobody_sharing">Gerade teilt niemand diesen Torrent, daher kann er nicht abgespielt werden. Wähle einen anderen Stream.</string>
     <string name="error_torrent_no_space_tv">Dieser Fernseher ist zu voll, um diesen Torrent abzuspielen. Gib Speicher frei und versuche es erneut.</string>
@@ -566,8 +687,40 @@
         <item quantity="one">Zu viele falsche PINs. Versuche es in %d Minute noch einmal.</item>
         <item quantity="other">Zu viele falsche PINs. Versuche es in %d Minuten noch einmal.</item>
     </plurals>
+    <string name="settings_parental_set_pin">PIN festlegen</string>
+    <string name="settings_parental_change_pin">PIN ändern</string>
+    <string name="settings_parental_choose_pin">Wähle eine 4-stellige PIN</string>
+    <string name="settings_parental_confirm_pin">Gib die PIN noch einmal ein</string>
+    <string name="settings_parental_pin_mismatch">Das stimmt nicht mit der ersten überein.</string>
+    <string name="settings_parental_show_hidden">Ausgeblendete Kategorien jetzt anzeigen</string>
+    <string name="settings_parental_show_hidden_note">Bis Settee geschlossen wird. Sperre eine Kategorie unter Gesperrte Kategorien, um sie auszublenden.</string>
+    <string name="settings_devices_share">Von diesem Gerät teilen</string>
+    <string name="settings_devices_share_note">Für ein paar Minuten, hinter einem Code, über dein eigenes WLAN. Nichts verlässt das Haus.</string>
+    <string name="settings_devices_type_this">Gehe auf dem anderen Gerät zu Deine Geräte, wähle Von einem anderen Gerät holen und gib ein:</string>
+    <string name="settings_devices_get">Von einem anderen Gerät holen</string>
+    <string name="settings_devices_get_title">Was das andere Gerät anzeigt</string>
+    <string name="settings_devices_get_hint">Seine Adresse und sein Code, etwa 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Füge # und den Code hinzu, den das andere Gerät anzeigt.</string>
+    <string name="settings_rec_test_needs_details">Gib zuerst den Server und den freigegebenen Ordner ein.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Jetzt über dein Netzlaufwerk synchronisieren</string>
+    <string name="settings_devices_nas_note">Jedes Gerät, das du mit demselben Laufwerk einrichtest, behält dieselben Favoriten und denselben Wiedergabeverlauf.</string>
+    <string name="settings_devices_nas_needs_setup">Richte dein Netzlaufwerk zuerst unter Aufnahme ein.</string>
+    <string name="settings_devices_nas_auto">Beim Öffnen von Settee über dein Netzlaufwerk synchronisieren</string>
+    <string name="settings_addons_add">Add-on hinzufügen</string>
+    <string name="settings_addons_add_note">Über die Adresse seines Manifests. Nutzt es einen Debrid-Dienst, richte deinen Schlüssel zuerst auf der Website des Add-ons ein.</string>
+    <string name="settings_addons_address">Adresse deines Add-ons</string>
+    <string name="settings_addons_address_hint">Der Link zu seinem Manifest, endet auf manifest.json</string>
+    <string name="settings_manager_scan">Scanne das mit der Kamera deines Handys oder gib die Adresse in einem Browser im selben WLAN ein:</string>
+    <string name="settings_manager_new_address">Neue Adresse holen</string>
+    <string name="settings_manager_new_address_note">Wenn die eingegebene Adresse nach ein paar falschen Versuchen nicht mehr funktioniert</string>
     <string name="profiles_hint">Alle, die auf diesem Fernseher schauen, behalten ihren eigenen Stand bei dem, was sie gerade sehen, und ihre eigenen Favoriten.</string>
     <string name="profiles_watching_now">Schaut gerade</string>
     <string name="profiles_add_row">Profil hinzufügen</string>
     <string name="profiles_watch_as">Als %1$s schauen</string>
+    <string name="settings_remove_yes">Ja, %1$s entfernen</string>
+    <string name="settings_remove_keep">Behalten</string>
+    <string name="settings_row_from_phone">Das kannst du auch auf deinem Handy einstellen, unter Auf Handy oder Laptop verwalten</string>
+    <string name="settings_edit_provider_title">Anbieter bearbeiten</string>
 </resources>

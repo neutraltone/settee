@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">Bildformat</string>
     <string name="player_none_available">Inget tillgängligt</string>
     <string name="player_subtitles_off">Av</string>
+    <string name="settings_pane_providers">Leverantörer</string>
+    <string name="settings_pane_providers_hint">Tjänsterna du redan betalar för, där dina kanaler, filmer och serier kommer ifrån</string>
+    <string name="settings_pane_guide">Tv-guide</string>
+    <string name="settings_pane_guide_hint">Var din tv-guide kommer ifrån</string>
+    <string name="settings_pane_channels">Kanaler</string>
+    <string name="settings_pane_channels_hint">Vilka kanaler som visas och vilka som finns i Favoriter</string>
+    <string name="settings_pane_display">Visning och uppspelning</string>
+    <string name="settings_pane_display_hint">Vad som visas och hur saker spelas upp</string>
+    <string name="settings_pane_recording">Inspelning</string>
+    <string name="settings_pane_recording_hint">Var inspelningar sparas: på den här tv:n eller på din egen nätverksenhet</string>
+    <string name="settings_pane_parental">Föräldralås</string>
+    <string name="settings_pane_parental_hint">Dölj kategorier bakom en pinkod, på den här tv:n för alla</string>
+    <string name="settings_pane_devices">Dina enheter</string>
+    <string name="settings_pane_devices_hint">Håll det du har sett och lagt till i Favoriter likadant på dina andra tv-apparater och telefoner</string>
     <string name="settings_pane_addons">Tillägg</string>
+    <string name="settings_pane_addons_hint">Stremio-tillägg som du har ställt in själv</string>
+    <string name="settings_pane_manager">Hantera på telefon eller dator</string>
+    <string name="settings_pane_manager_hint">Ordna kanaler och inspelningar i en webbläsare, med tangentbord</string>
+    <string name="settings_pane_privacy">Integritet</string>
+    <string name="settings_pane_privacy_hint">Vad den här enheten får skicka när något går fel i Settee, och bara om du säger ja</string>
+    <string name="settings_privacy_crash_reports">Skicka krasch- och felrapporter</string>
+    <string name="settings_privacy_crash_reports_note">När Settee kraschar, fryser, går för långsamt eller visar ett fel som kan vara dess eget, anger en rapport version, enhet och skärm, och vilken sorts fel det var. Aldrig din leverantör, dess inloggning, dina profiler eller vad du tittar på.</string>
     <string name="addons_checking">Kontrollerar…</string>
     <string name="addons_added">%1$s tillagd</string>
     <string name="settings_language_system">Systemstandard</string>
@@ -141,11 +162,18 @@
     <string name="settings_sleep_timer">Insomningstimer</string>
     <string name="settings_sleep_off">Av</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d minuter</item>
+        <item quantity="one">%1$d minut</item>
         <item quantity="other">%1$d minuter</item>
     </plurals>
+    <string name="parental_lock_sync_note">Kategorier du låser här låses också på dina andra enheter när de synkar. Att låsa upp en gäller bara den här enheten.</string>
     <string name="parental_no_categories">Inga kategorier än. Lägg till en leverantör så visas dess kategorier här.</string>
     <string name="parental_remove_pin">Ta bort PIN</string>
+    <string name="parental_locked_categories">Låsta kategorier</string>
+    <string name="parental_locked_none">Inga</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d låst</item>
+        <item quantity="other">%d låsta</item>
+    </plurals>
     <string name="profiles_new_heading">Nytt profilnamn</string>
     <string name="profiles_rename_heading">Byt namn på profil</string>
     <string name="profiles_title">Vem tittar?</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">Fortsätt titta</string>
     <string name="rec_switch_channel_name">Automatiskt inspelningsbyte</string>
     <string name="rec_switch_channel_desc">Varnar innan skärmen byter till en schemalagd inspelning</string>
+    <string name="settings_pane_opensubtitles_hint">Undertexter för filmer och avsnitt som saknar dem</string>
     <string name="tmdb_attribution">Den här produkten använder TMDB:s API men är inte godkänd eller certifierad av TMDB.</string>
     <string name="guide_next_prefix">Nästa  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Inga filmer i den här kategorin.</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">Den här enheten kunde inte visa videon. Försök igen, eller välj något annat.</string>
     <string name="error_login">Din leverantör godkände inte din inloggning. Kontrollera din leverantörs uppgifter i Inställningar.</string>
     <string name="refresh_save_failed">Leverantören kunde inte sparas.</string>
+    <string name="refresh_loading_channels">Läser in kanaler</string>
+    <string name="refresh_refreshing">Uppdaterar</string>
+    <string name="refresh_step_channels">Uppdaterar dina kanaler</string>
+    <string name="refresh_step_guide">Uppdaterar tv-guiden</string>
+    <string name="refresh_step_movies_and_shows">Uppdaterar filmer och serier</string>
+    <string name="refresh_downloading_guides">Laddar ner guider</string>
+    <string name="refresh_guide_unmatched">Kanalerna är klara. Inga guidedata matchade ännu. Lägg till en gratis guide under Inställningar › Tv-guide.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">Uppdaterade %1$d kanal, guiden matchade %2$d av %3$d.</item>
+        <item quantity="other">Uppdaterade %1$d kanaler, guiden matchade %2$d av %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">Uppdaterade %1$d kanal, %2$s. Se Inställningar › Tv-guide.</item>
+        <item quantity="other">Uppdaterade %1$d kanaler, %2$s. Se Inställningar › Tv-guide.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">Uppdaterade %1$d kanal, %2$s. Se Leverantörer.</item>
+        <item quantity="other">Uppdaterade %1$d kanaler, %2$s. Se Leverantörer.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">Uppdaterade %1$d kanal, %2$s. Se Leverantörer och Inställningar › Tv-guide.</item>
+        <item quantity="other">Uppdaterade %1$d kanaler, %2$s. Se Leverantörer och Inställningar › Tv-guide.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d problem</item>
+        <item quantity="other">%d problem</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">Läste in %d kanal. Guiden läses in i bakgrunden; Filmer och Serier läses in när du öppnar dem.</item>
+        <item quantity="other">Läste in %d kanaler. Guiden läses in i bakgrunden; Filmer och Serier läses in när du öppnar dem.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Guiden är klar. Matchade %1$d av %2$d kanal.</item>
+        <item quantity="other">Guiden är klar. Matchade %1$d av %2$d kanaler.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Guiden matchade %1$d av %2$d kanal</item>
+        <item quantity="other">Guiden matchade %1$d av %2$d kanaler</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d källa misslyckades</item>
+        <item quantity="other">%d källor misslyckades</item>
+    </plurals>
     <string name="error_catalogue">Det gick inte att läsa in din leverantörs kanaler. Försök igen om en stund.</string>
     <string name="error_movies_list">Din leverantörs lista med filmer kom inte fram. Försök igen om en stund.</string>
     <string name="error_shows_list">Din leverantörs lista med serier kom inte fram. Försök igen om en stund.</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">Den här enheten kan inte spela upp det här formatet.</string>
     <string name="error_out_of_memory_tv">Den här strömmen behöver mer minne än den här TV:n har.</string>
     <string name="error_out_of_memory_device">Den här strömmen behöver mer minne än den här enheten har.</string>
+    <string name="refresh_saving_source">Sparar leverantör</string>
     <string name="onboarding_xtream_or_playlist_help">Om din leverantör gav dig en lång länk i stället för inloggningsuppgifter, lägg till den som spellista i stället.</string>
     <string name="providers_empty">Inga leverantörer än. Lägg till tjänsten du redan betalar för att komma igång.</string>
     <string name="addons_empty">Inga tillägg än. Klistra in länken till ett tillägg ovan för att lägga till det.</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles godkände inloggningen, men den här enheten kunde inte spara den. Starta om den här enheten och logga in igen.</string>
     <string name="error_not_a_guide">Adressen är ingen programguide. Kontrollera att det är rätt länk, eller logga in på ditt wifi om det ber om det.</string>
     <string name="settings_guide_bad_address">Det är ingen webbadress. Kontrollera att den är skriven som guidens länk visar den, till exempel example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Din egen guide</string>
+    <string name="settings_guide_use">Använd den här guiden</string>
+    <string name="settings_row_channels">Visa, dölj och lägg till kanaler i Favoriter</string>
+    <string name="settings_row_not_set">Inte angivet</string>
+    <string name="settings_row_saved">Sparat</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_rec_internal">Den här tv:n</string>
+    <string name="settings_rec_nas">Din nätverksenhet</string>
+    <string name="settings_rec_usb">En USB-enhet</string>
+    <string name="settings_rec_usb_folder">Mapp på USB-enheten</string>
+    <string name="settings_rec_server">Server</string>
+    <string name="settings_rec_share">Delad mapp</string>
+    <string name="settings_rec_folder">Mapp i den</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s används av %2$d inspelning · %3$s ledigt</item>
+        <item quantity="other">%1$s används av %2$d inspelningar · %3$s ledigt</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Byt till en inspelning när den börjar</string>
+    <string name="settings_rec_autoswitch_note">Med bara en anslutning till din leverantör byter skärmen till en inspelning när den börjar, efter en varning på 30 sekunder, så att den inte klipps av</string>
+    <string name="settings_rec_livepause_note">Sparar ett par minuter live-tv så att du kan pausa och spola tillbaka. Det använder mer minne.</string>
+    <string name="settings_rec_background_note">Android kan stoppa en inspelning när tv:n går i viloläge eller du lämnar Settee. Tryck på OK för att låta den fortsätta.</string>
+    <string name="settings_parental_enter_pin">Ange din pinkod</string>
     <string name="diagnostics_database_failed">Settee kunde inte läsa sin databas, så de här siffrorna saknas.</string>
     <string name="diagnostics_table_failed">Det gick inte att räkna den här tabellen, så en del av databasen kan vara skadad.</string>
     <string name="diagnostics_storage_failed">Settee kunde inte mäta sitt lagringsutrymme.</string>
     <string name="diagnostics_memory_failed">Settee kunde inte mäta sitt minne.</string>
     <string name="diagnostics_log_failed">Settee kunde inte läsa det den hade antecknat, så den här listan saknas.</string>
+    <string name="settings_pane_diagnostics">Diagnostik</string>
+    <string name="settings_pane_diagnostics_hint">Hur Settee mår på den här enheten, att skicka vidare när den krånglar.</string>
     <string name="report_button">Rapportera</string>
     <string name="report_sent_to_settee">Skickad till Settee</string>
     <string name="report_question_title">Skicka en rapport?</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">Vad varje inställning gör.</string>
     <string name="help_scan">Skanna koden med telefonen eller skriv den här adressen i dess webbläsare.</string>
     <string name="help_qr_desc">QR-kod för den här hjälpsidan</string>
+    <string name="settings_pane_about">Om Settee</string>
+    <string name="settings_pane_about_hint">Settees version, uppdateringar och licenser</string>
+    <string name="settings_row_on">På</string>
+    <string name="settings_row_off">Av</string>
+    <string name="settings_row_for_profile">För %1$s</string>
+    <string name="settings_row_subtitles">Undertexter</string>
+    <string name="settings_row_sleep_timer">Insomningstimer</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">%1$d min kvar</item>
+        <item quantity="other">%1$d min kvar</item>
+    </plurals>
+    <string name="settings_row_play_next">Spela nästa avsnitt av sig självt</string>
+    <string name="settings_row_skip_intros">Hoppa över intron och eftertexter</string>
+    <string name="settings_row_skip_intros_note">Använder TheIntroDB och IntroDB, fria listor från communityn över när intron och eftertexter börjar. De får veta vilket avsnitt du tittar på, inget annat.</string>
+    <string name="settings_row_guide_preview">Spela den markerade kanalen i tv-guiden</string>
+    <string name="settings_row_guide_preview_sound">Ljud i tv-guidens förhandsvisning</string>
+    <string name="settings_row_language">Språk</string>
+    <string name="settings_row_refresh_content">Hämta dina leverantörers listor igen</string>
+    <string name="settings_row_add_provider">Lägg till en leverantör</string>
+    <string name="settings_guide_update">Uppdatera tv-guiden nu</string>
+    <string name="settings_guide_updating">Uppdaterar tv-guiden…</string>
+    <string name="settings_guide_add_own">Lägg till din egen guide</string>
+    <string name="settings_guide_own_address">Din guides adress</string>
     <string name="error_torrents_off">Torrenter är avstängda. Slå på dem under Inställningar, Tillägg, för att spela upp dem.</string>
     <string name="error_torrent_nobody_sharing">Ingen delar den här torrenten just nu, så den kan inte spelas upp. Välj en annan ström.</string>
     <string name="error_torrent_no_space_tv">Den här tv:n är för full för att spela upp den här torrenten. Frigör lite utrymme och försök igen.</string>
@@ -566,8 +687,40 @@
         <item quantity="one">För många felaktiga pinkoder. Försök igen om %d minut.</item>
         <item quantity="other">För många felaktiga pinkoder. Försök igen om %d minuter.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Ange en pinkod</string>
+    <string name="settings_parental_change_pin">Byt pinkod</string>
+    <string name="settings_parental_choose_pin">Välj en pinkod med 4 siffror</string>
+    <string name="settings_parental_confirm_pin">Skriv pinkoden igen</string>
+    <string name="settings_parental_pin_mismatch">Den stämmer inte med den första.</string>
+    <string name="settings_parental_show_hidden">Visa dolda kategorier nu</string>
+    <string name="settings_parental_show_hidden_note">Tills Settee stängs. Lås en kategori i Låsta kategorier för att dölja den.</string>
+    <string name="settings_devices_share">Dela från den här enheten</string>
+    <string name="settings_devices_share_note">I några minuter, bakom en kod, över ditt eget wifi. Inget lämnar huset.</string>
+    <string name="settings_devices_type_this">Gå till Dina enheter på den andra enheten, välj Hämta från en annan enhet och skriv:</string>
+    <string name="settings_devices_get">Hämta från en annan enhet</string>
+    <string name="settings_devices_get_title">Vad den andra enheten visar</string>
+    <string name="settings_devices_get_hint">Dess adress och kod, till exempel 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Lägg till # och koden som den andra enheten visar.</string>
+    <string name="settings_rec_test_needs_details">Skriv servern och den delade mappen först.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Synka via din nätverksenhet nu</string>
+    <string name="settings_devices_nas_note">Varje enhet du ställer in med samma enhet har samma Favoriter och tittarhistorik.</string>
+    <string name="settings_devices_nas_needs_setup">Ställ först in din nätverksenhet under Inspelning.</string>
+    <string name="settings_devices_nas_auto">Synka via din nätverksenhet när Settee öppnas</string>
+    <string name="settings_addons_add">Lägg till ett tillägg</string>
+    <string name="settings_addons_add_note">Med adressen till dess manifest. Om det använder en debrid-tjänst, ställ först in din nyckel på tilläggets egen webbplats.</string>
+    <string name="settings_addons_address">Ditt tilläggs adress</string>
+    <string name="settings_addons_address_hint">Länken till dess manifest, som slutar på manifest.json</string>
+    <string name="settings_manager_scan">Skanna det här med telefonens kamera, eller skriv adressen i en webbläsare på samma wifi:</string>
+    <string name="settings_manager_new_address">Få en ny adress</string>
+    <string name="settings_manager_new_address_note">Om den inskrivna adressen har slutat fungera efter några felaktiga försök</string>
     <string name="profiles_hint">Alla som tittar på den här tv:n behåller sin egen plats i det de tittar på, och sina egna favoriter.</string>
     <string name="profiles_watching_now">Tittar nu</string>
     <string name="profiles_add_row">Lägg till en profil</string>
     <string name="profiles_watch_as">Titta som %1$s</string>
+    <string name="settings_remove_yes">Ja, ta bort %1$s</string>
+    <string name="settings_remove_keep">Behåll den</string>
+    <string name="settings_row_from_phone">Du kan också ställa in det här från telefonen, under Hantera på telefon eller dator</string>
+    <string name="settings_edit_provider_title">Redigera leverantör</string>
 </resources>

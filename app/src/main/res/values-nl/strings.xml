@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">Beeldverhouding</string>
     <string name="player_none_available">Geen beschikbaar</string>
     <string name="player_subtitles_off">Uit</string>
+    <string name="settings_pane_providers">Providers</string>
+    <string name="settings_pane_providers_hint">De diensten waar je al voor betaalt, waar je zenders, films en series vandaan komen</string>
+    <string name="settings_pane_guide">Gids</string>
+    <string name="settings_pane_guide_hint">Waar je tv-gids vandaan komt</string>
+    <string name="settings_pane_channels">Zenders</string>
+    <string name="settings_pane_channels_hint">Welke zenders je ziet en welke in Favorieten staan</string>
+    <string name="settings_pane_display">Weergave en afspelen</string>
+    <string name="settings_pane_display_hint">Wat je ziet en hoe alles afspeelt</string>
+    <string name="settings_pane_recording">Opname</string>
+    <string name="settings_pane_recording_hint">Waar opnames worden bewaard: op deze tv of op je eigen netwerkschijf</string>
+    <string name="settings_pane_parental">Ouderlijk toezicht</string>
+    <string name="settings_pane_parental_hint">Verberg categorieën achter een pincode, op deze tv voor iedereen</string>
+    <string name="settings_pane_devices">Je apparaten</string>
+    <string name="settings_pane_devices_hint">Houd wat je hebt gekeken en in Favorieten hebt gezet gelijk op je andere tv’s en telefoons</string>
     <string name="settings_pane_addons">Add-ons</string>
+    <string name="settings_pane_addons_hint">Stremio-add-ons die je zelf hebt ingesteld</string>
+    <string name="settings_pane_manager">Beheren op telefoon of laptop</string>
+    <string name="settings_pane_manager_hint">Orden zenders en opnames in een browser, met een toetsenbord</string>
+    <string name="settings_pane_privacy">Privacy</string>
+    <string name="settings_pane_privacy_hint">Wat dit apparaat mag sturen als er in Settee iets misgaat, en alleen als jij het zegt</string>
+    <string name="settings_privacy_crash_reports">Crash- en foutrapporten sturen</string>
+    <string name="settings_privacy_crash_reports_note">Als Settee crasht, vastloopt, te traag is of een fout toont die zijn eigen schuld kan zijn, vermeldt een rapport de versie, het apparaat en het scherm, en wat voor fout het was. Nooit je provider, zijn inloggegevens, je profielen of wat je kijkt.</string>
     <string name="addons_checking">Controleren…</string>
     <string name="addons_added">%1$s toegevoegd</string>
     <string name="settings_language_system">Systeemstandaard</string>
@@ -141,11 +162,18 @@
     <string name="settings_sleep_timer">Slaaptimer</string>
     <string name="settings_sleep_off">Uit</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d minuten</item>
+        <item quantity="one">%1$d minuut</item>
         <item quantity="other">%1$d minuten</item>
     </plurals>
+    <string name="parental_lock_sync_note">Categorieën die je hier vergrendelt, worden bij het synchroniseren ook op je andere apparaten vergrendeld. Ontgrendelen geldt alleen op dit apparaat.</string>
     <string name="parental_no_categories">Nog geen categorieën. Voeg een provider toe, dan verschijnen de categorieën hier.</string>
     <string name="parental_remove_pin">PIN verwijderen</string>
+    <string name="parental_locked_categories">Vergrendelde categorieën</string>
+    <string name="parental_locked_none">Geen</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d vergrendeld</item>
+        <item quantity="other">%d vergrendeld</item>
+    </plurals>
     <string name="profiles_new_heading">Naam van nieuw profiel</string>
     <string name="profiles_rename_heading">Profiel hernoemen</string>
     <string name="profiles_title">Wie kijkt er?</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">Blijven kijken</string>
     <string name="rec_switch_channel_name">Automatisch wisselen bij opname</string>
     <string name="rec_switch_channel_desc">Waarschuwt voordat het scherm overschakelt naar een geplande opname</string>
+    <string name="settings_pane_opensubtitles_hint">Ondertitels voor films en afleveringen die er geen hebben</string>
     <string name="tmdb_attribution">Dit product gebruikt de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</string>
     <string name="guide_next_prefix">Volgende  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Geen films in deze categorie.</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">Dit apparaat kon deze video niet tonen. Probeer het opnieuw, of kies iets anders.</string>
     <string name="error_login">Je provider heeft je inloggegevens niet geaccepteerd. Controleer je providergegevens in Instellingen.</string>
     <string name="refresh_save_failed">De provider kon niet worden opgeslagen.</string>
+    <string name="refresh_loading_channels">Zenders laden</string>
+    <string name="refresh_refreshing">Vernieuwen</string>
+    <string name="refresh_step_channels">Je zenders vernieuwen</string>
+    <string name="refresh_step_guide">De tv-gids vernieuwen</string>
+    <string name="refresh_step_movies_and_shows">Films en series vernieuwen</string>
+    <string name="refresh_downloading_guides">Gidsen downloaden</string>
+    <string name="refresh_guide_unmatched">Zenders klaar. Nog geen gidsgegevens gekoppeld. Voeg een gratis gids toe bij Instellingen › Gids.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d zender vernieuwd, gids gekoppeld aan %2$d van %3$d.</item>
+        <item quantity="other">%1$d zenders vernieuwd, gids gekoppeld aan %2$d van %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d zender vernieuwd, %2$s. Zie Instellingen › Gids.</item>
+        <item quantity="other">%1$d zenders vernieuwd, %2$s. Zie Instellingen › Gids.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d zender vernieuwd, %2$s. Zie Providers.</item>
+        <item quantity="other">%1$d zenders vernieuwd, %2$s. Zie Providers.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d zender vernieuwd, %2$s. Zie Providers en Instellingen › Gids.</item>
+        <item quantity="other">%1$d zenders vernieuwd, %2$s. Zie Providers en Instellingen › Gids.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d probleem</item>
+        <item quantity="other">%d problemen</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d zender geladen. De gids laadt op de achtergrond; Films en Series laden als je ze opent.</item>
+        <item quantity="other">%d zenders geladen. De gids laadt op de achtergrond; Films en Series laden als je ze opent.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Gids klaar. %1$d van %2$d zender gekoppeld.</item>
+        <item quantity="other">Gids klaar. %1$d van %2$d zenders gekoppeld.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Gids gekoppeld aan %1$d van %2$d zender</item>
+        <item quantity="other">Gids gekoppeld aan %1$d van %2$d zenders</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d bron mislukt</item>
+        <item quantity="other">%d bronnen mislukt</item>
+    </plurals>
     <string name="error_catalogue">Kan de zenders van je provider niet laden. Probeer het zo opnieuw.</string>
     <string name="error_movies_list">De filmlijst van je provider is niet aangekomen. Probeer het zo opnieuw.</string>
     <string name="error_shows_list">De serielijst van je provider is niet aangekomen. Probeer het zo opnieuw.</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">Dit apparaat kan dit formaat niet afspelen.</string>
     <string name="error_out_of_memory_tv">Deze stream heeft meer geheugen nodig dan deze tv heeft.</string>
     <string name="error_out_of_memory_device">Deze stream heeft meer geheugen nodig dan dit apparaat heeft.</string>
+    <string name="refresh_saving_source">Provider bewaren</string>
     <string name="onboarding_xtream_or_playlist_help">Heeft je provider je één lange link gegeven in plaats van inloggegevens? Voeg hem dan toe als afspeellijst.</string>
     <string name="providers_empty">Nog geen providers. Voeg de dienst toe waar je al voor betaalt om te beginnen.</string>
     <string name="addons_empty">Nog geen add-ons. Plak hierboven de link van een add-on om er een toe te voegen.</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles heeft de aanmelding geaccepteerd, maar dit apparaat kon die niet opslaan. Start dit apparaat opnieuw op en log opnieuw in.</string>
     <string name="error_not_a_guide">Dat adres is geen gids. Controleer of het de juiste link is, of meld je aan bij je wifi als daarom wordt gevraagd.</string>
     <string name="settings_guide_bad_address">Dat is geen webadres. Controleer of het is getypt zoals de link van de gids het toont, bijvoorbeeld example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Je eigen gids</string>
+    <string name="settings_guide_use">Deze gids gebruiken</string>
+    <string name="settings_row_channels">Zenders tonen, verbergen en aan Favorieten toevoegen</string>
+    <string name="settings_row_not_set">Niet ingesteld</string>
+    <string name="settings_row_saved">Bewaard</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_rec_internal">Deze tv</string>
+    <string name="settings_rec_nas">Je netwerkschijf</string>
+    <string name="settings_rec_usb">Een usb-schijf</string>
+    <string name="settings_rec_usb_folder">Map op de usb-schijf</string>
+    <string name="settings_rec_server">Server</string>
+    <string name="settings_rec_share">Gedeelde map</string>
+    <string name="settings_rec_folder">Map daarin</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s gebruikt door %2$d opname · %3$s vrij</item>
+        <item quantity="other">%1$s gebruikt door %2$d opnames · %3$s vrij</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Naar een opname gaan als die begint</string>
+    <string name="settings_rec_autoswitch_note">Met maar één verbinding met je provider schakelt het scherm naar een opname als die begint, na een waarschuwing van 30 seconden, zodat hij niet wordt afgekapt</string>
+    <string name="settings_rec_livepause_note">Bewaart een paar minuten live-tv, zodat je kunt pauzeren en terugspoelen. Gebruikt meer geheugen.</string>
+    <string name="settings_rec_background_note">Android kan een opname stoppen als de tv in slaap gaat of je Settee verlaat. Druk op OK om hem door te laten gaan.</string>
+    <string name="settings_parental_enter_pin">Voer je pincode in</string>
     <string name="diagnostics_database_failed">Settee kon zijn database niet lezen, dus deze cijfers ontbreken.</string>
     <string name="diagnostics_table_failed">Deze tabel kon niet worden geteld, dus een deel van de database is mogelijk beschadigd.</string>
     <string name="diagnostics_storage_failed">Settee kon zijn opslag niet meten.</string>
     <string name="diagnostics_memory_failed">Settee kon zijn geheugen niet meten.</string>
     <string name="diagnostics_log_failed">Settee kon niet lezen wat het had genoteerd, dus deze lijst ontbreekt.</string>
+    <string name="settings_pane_diagnostics">Diagnose</string>
+    <string name="settings_pane_diagnostics_hint">Hoe het met Settee gaat op dit apparaat, om door te sturen als het hapert.</string>
     <string name="report_button">Melden</string>
     <string name="report_sent_to_settee">Naar Settee verstuurd</string>
     <string name="report_question_title">Rapport sturen?</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">Wat elke instelling doet.</string>
     <string name="help_scan">Scan de code met je telefoon of typ dit adres in de browser ervan.</string>
     <string name="help_qr_desc">QR-code voor deze helppagina</string>
+    <string name="settings_pane_about">Over Settee</string>
+    <string name="settings_pane_about_hint">Versie, updates en licenties van Settee</string>
+    <string name="settings_row_on">Aan</string>
+    <string name="settings_row_off">Uit</string>
+    <string name="settings_row_for_profile">Voor %1$s</string>
+    <string name="settings_row_subtitles">Ondertitels</string>
+    <string name="settings_row_sleep_timer">Slaaptimer</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">Nog %1$d min</item>
+        <item quantity="other">Nog %1$d min</item>
+    </plurals>
+    <string name="settings_row_play_next">De volgende aflevering vanzelf afspelen</string>
+    <string name="settings_row_skip_intros">Intro’s en aftiteling overslaan</string>
+    <string name="settings_row_skip_intros_note">Gebruikt TheIntroDB en IntroDB, gratis lijsten van de community met wanneer intro’s en aftitelingen beginnen. Ze horen welke aflevering je kijkt, verder niets.</string>
+    <string name="settings_row_guide_preview">De gemarkeerde zender afspelen in de gids</string>
+    <string name="settings_row_guide_preview_sound">Geluid van het voorbeeld in de gids</string>
+    <string name="settings_row_language">Taal</string>
+    <string name="settings_row_refresh_content">De lijsten van je providers opnieuw ophalen</string>
+    <string name="settings_row_add_provider">Een provider toevoegen</string>
+    <string name="settings_guide_update">De gids nu bijwerken</string>
+    <string name="settings_guide_updating">Gids bijwerken…</string>
+    <string name="settings_guide_add_own">Je eigen gids toevoegen</string>
+    <string name="settings_guide_own_address">Adres van je gids</string>
     <string name="error_torrents_off">Torrents staan uit. Zet ze aan bij Instellingen, Add-ons, om deze af te spelen.</string>
     <string name="error_torrent_nobody_sharing">Niemand deelt deze torrent op dit moment, dus hij kan niet worden afgespeeld. Kies een andere stream.</string>
     <string name="error_torrent_no_space_tv">Deze tv is te vol om deze torrent af te spelen. Maak wat ruimte vrij en probeer het opnieuw.</string>
@@ -566,8 +687,40 @@
         <item quantity="one">Te vaak een verkeerde pincode. Probeer het over %d minuut opnieuw.</item>
         <item quantity="other">Te vaak een verkeerde pincode. Probeer het over %d minuten opnieuw.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Een pincode instellen</string>
+    <string name="settings_parental_change_pin">De pincode wijzigen</string>
+    <string name="settings_parental_choose_pin">Kies een pincode van 4 cijfers</string>
+    <string name="settings_parental_confirm_pin">Typ de pincode nog een keer</string>
+    <string name="settings_parental_pin_mismatch">Die komt niet overeen met de eerste.</string>
+    <string name="settings_parental_show_hidden">Verborgen categorieën nu tonen</string>
+    <string name="settings_parental_show_hidden_note">Tot Settee sluit. Vergrendel een categorie in Vergrendelde categorieën om hem te verbergen.</string>
+    <string name="settings_devices_share">Delen vanaf dit apparaat</string>
+    <string name="settings_devices_share_note">Een paar minuten, achter een code, via je eigen wifi. Niets verlaat het huis.</string>
+    <string name="settings_devices_type_this">Ga op het andere apparaat naar Je apparaten, kies Ophalen van een ander apparaat en typ:</string>
+    <string name="settings_devices_get">Ophalen van een ander apparaat</string>
+    <string name="settings_devices_get_title">Wat het andere apparaat toont</string>
+    <string name="settings_devices_get_hint">Het adres en de code, zoals 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Voeg # toe en de code die het andere apparaat toont.</string>
+    <string name="settings_rec_test_needs_details">Typ eerst de server en de gedeelde map.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Nu synchroniseren via je netwerkschijf</string>
+    <string name="settings_devices_nas_note">Elk apparaat dat je met dezelfde schijf instelt, houdt dezelfde Favorieten en kijkgeschiedenis.</string>
+    <string name="settings_devices_nas_needs_setup">Stel eerst je netwerkschijf in bij Opname.</string>
+    <string name="settings_devices_nas_auto">Synchroniseren via je netwerkschijf als Settee opent</string>
+    <string name="settings_addons_add">Een add-on toevoegen</string>
+    <string name="settings_addons_add_note">Via het adres van zijn manifest. Gebruikt hij een debrid-dienst, stel dan eerst je sleutel in op de eigen site van de add-on.</string>
+    <string name="settings_addons_address">Adres van je add-on</string>
+    <string name="settings_addons_address_hint">De link naar zijn manifest, eindigend op manifest.json</string>
+    <string name="settings_manager_scan">Scan dit met de camera van je telefoon, of typ het adres in een browser op dezelfde wifi:</string>
+    <string name="settings_manager_new_address">Een nieuw adres krijgen</string>
+    <string name="settings_manager_new_address_note">Als het getypte adres na een paar foute pogingen niet meer werkt</string>
     <string name="profiles_hint">Iedereen die op deze tv kijkt, houdt zijn eigen plek bij in wat hij kijkt, en zijn eigen favorieten.</string>
     <string name="profiles_watching_now">Kijkt nu</string>
     <string name="profiles_add_row">Profiel toevoegen</string>
     <string name="profiles_watch_as">Kijken als %1$s</string>
+    <string name="settings_remove_yes">Ja, %1$s verwijderen</string>
+    <string name="settings_remove_keep">Houden</string>
+    <string name="settings_row_from_phone">Je kunt dit ook op je telefoon instellen, in Beheren op telefoon of laptop</string>
+    <string name="settings_edit_provider_title">Provider bewerken</string>
 </resources>

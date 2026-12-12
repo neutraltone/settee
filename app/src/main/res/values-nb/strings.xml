@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">Bildeforhold</string>
     <string name="player_none_available">Ingen tilgjengelig</string>
     <string name="player_subtitles_off">Av</string>
+    <string name="settings_pane_providers">Leverandører</string>
+    <string name="settings_pane_providers_hint">Tjenestene du allerede betaler for, som kanalene, filmene og seriene dine kommer fra</string>
+    <string name="settings_pane_guide">TV-guide</string>
+    <string name="settings_pane_guide_hint">Hvor TV-guiden din kommer fra</string>
+    <string name="settings_pane_channels">Kanaler</string>
+    <string name="settings_pane_channels_hint">Hvilke kanaler som vises, og hvilke som er i Favoritter</string>
+    <string name="settings_pane_display">Visning og avspilling</string>
+    <string name="settings_pane_display_hint">Hva som vises, og hvordan ting spilles av</string>
+    <string name="settings_pane_recording">Opptak</string>
+    <string name="settings_pane_recording_hint">Hvor opptak lagres: på denne TV-en eller på din egen nettverksdisk</string>
+    <string name="settings_pane_parental">Foreldrelås</string>
+    <string name="settings_pane_parental_hint">Skjul kategorier bak en PIN-kode, på denne TV-en for alle</string>
+    <string name="settings_pane_devices">Enhetene dine</string>
+    <string name="settings_pane_devices_hint">Hold det du har sett og lagt til i Favoritter likt på de andre TV-ene og telefonene dine</string>
     <string name="settings_pane_addons">Tillegg</string>
+    <string name="settings_pane_addons_hint">Stremio-tillegg du har satt opp selv</string>
+    <string name="settings_pane_manager">Administrer på telefon eller PC</string>
+    <string name="settings_pane_manager_hint">Ordne kanaler og opptak i en nettleser, med tastatur</string>
+    <string name="settings_pane_privacy">Personvern</string>
+    <string name="settings_pane_privacy_hint">Hva denne enheten kan sende når noe går galt i Settee, og bare hvis du sier ja</string>
+    <string name="settings_privacy_crash_reports">Send krasj- og feilrapporter</string>
+    <string name="settings_privacy_crash_reports_note">Når Settee krasjer, fryser, går for tregt eller viser en feil som kan være dens egen skyld, oppgir en rapport versjon, enhet og skjerm, og hva slags feil det var. Aldri leverandøren din, innloggingen dens, profilene dine eller hva du ser på.</string>
     <string name="addons_checking">Sjekker…</string>
     <string name="addons_added">La til %1$s</string>
     <string name="settings_language_system">Systemstandard</string>
@@ -141,11 +162,18 @@
     <string name="settings_sleep_timer">Innsovningstimer</string>
     <string name="settings_sleep_off">Av</string>
     <plurals name="settings_sleep_minutes">
-        <item quantity="one">%1$d minutter</item>
+        <item quantity="one">%1$d minutt</item>
         <item quantity="other">%1$d minutter</item>
     </plurals>
+    <string name="parental_lock_sync_note">Kategorier du låser her, låses også på de andre enhetene dine når de synkroniserer. Å låse opp en gjelder bare denne enheten.</string>
     <string name="parental_no_categories">Ingen kategorier ennå. Legg til en leverandør, så vises kategoriene dens her.</string>
     <string name="parental_remove_pin">Fjern PIN</string>
+    <string name="parental_locked_categories">Låste kategorier</string>
+    <string name="parental_locked_none">Ingen</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d låst</item>
+        <item quantity="other">%d låst</item>
+    </plurals>
     <string name="profiles_new_heading">Navn på ny profil</string>
     <string name="profiles_rename_heading">Gi profilen nytt navn</string>
     <string name="profiles_title">Hvem ser på?</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">Fortsett å se</string>
     <string name="rec_switch_channel_name">Automatisk bytte ved opptak</string>
     <string name="rec_switch_channel_desc">Varsler før skjermen bytter til et planlagt opptak</string>
+    <string name="settings_pane_opensubtitles_hint">Undertekster for filmer og episoder som ikke har noen</string>
     <string name="tmdb_attribution">Dette produktet bruker TMDB-API-et, men er ikke godkjent eller sertifisert av TMDB.</string>
     <string name="guide_next_prefix">Neste  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Ingen filmer i denne kategorien.</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">Denne enheten kunne ikke vise videoen. Prøv igjen, eller velg noe annet.</string>
     <string name="error_login">Leverandøren din godtok ikke innloggingen din. Sjekk leverandørdetaljene dine i Innstillinger.</string>
     <string name="refresh_save_failed">Leverandøren kunne ikke lagres.</string>
+    <string name="refresh_loading_channels">Laster inn kanaler</string>
+    <string name="refresh_refreshing">Oppdaterer</string>
+    <string name="refresh_step_channels">Oppdaterer kanalene dine</string>
+    <string name="refresh_step_guide">Oppdaterer TV-guiden</string>
+    <string name="refresh_step_movies_and_shows">Oppdaterer filmer og serier</string>
+    <string name="refresh_downloading_guides">Laster ned guider</string>
+    <string name="refresh_guide_unmatched">Kanalene er klare. Ingen guidedata passet ennå. Legg til en gratis guide under Innstillinger › TV-guide.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">Oppdaterte %1$d kanal, guiden passet til %2$d av %3$d.</item>
+        <item quantity="other">Oppdaterte %1$d kanaler, guiden passet til %2$d av %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">Oppdaterte %1$d kanal, %2$s. Se Innstillinger › TV-guide.</item>
+        <item quantity="other">Oppdaterte %1$d kanaler, %2$s. Se Innstillinger › TV-guide.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">Oppdaterte %1$d kanal, %2$s. Se Leverandører.</item>
+        <item quantity="other">Oppdaterte %1$d kanaler, %2$s. Se Leverandører.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">Oppdaterte %1$d kanal, %2$s. Se Leverandører og Innstillinger › TV-guide.</item>
+        <item quantity="other">Oppdaterte %1$d kanaler, %2$s. Se Leverandører og Innstillinger › TV-guide.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d problem</item>
+        <item quantity="other">%d problemer</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">Lastet inn %d kanal. Guiden lastes inn i bakgrunnen; Filmer og Serier lastes inn når du åpner dem.</item>
+        <item quantity="other">Lastet inn %d kanaler. Guiden lastes inn i bakgrunnen; Filmer og Serier lastes inn når du åpner dem.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">Guiden er klar. Passet til %1$d av %2$d kanal.</item>
+        <item quantity="other">Guiden er klar. Passet til %1$d av %2$d kanaler.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">Guiden passet til %1$d av %2$d kanal</item>
+        <item quantity="other">Guiden passet til %1$d av %2$d kanaler</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d kilde mislyktes</item>
+        <item quantity="other">%d kilder mislyktes</item>
+    </plurals>
     <string name="error_catalogue">Kunne ikke laste kanalene fra leverandøren din. Prøv igjen om litt.</string>
     <string name="error_movies_list">Filmlisten fra leverandøren din kom ikke frem. Prøv igjen om litt.</string>
     <string name="error_shows_list">Serielisten fra leverandøren din kom ikke frem. Prøv igjen om litt.</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">Denne enheten kan ikke spille av dette formatet.</string>
     <string name="error_out_of_memory_tv">Denne strømmen trenger mer minne enn denne TV-en har.</string>
     <string name="error_out_of_memory_device">Denne strømmen trenger mer minne enn denne enheten har.</string>
+    <string name="refresh_saving_source">Lagrer leverandør</string>
     <string name="onboarding_xtream_or_playlist_help">Hvis leverandøren din ga deg én lang lenke i stedet for innlogging, legg den til som spilleliste i stedet.</string>
     <string name="providers_empty">Ingen leverandører ennå. Legg til tjenesten du allerede betaler for, for å komme i gang.</string>
     <string name="addons_empty">Ingen tillegg ennå. Lim inn lenken til et tillegg ovenfor for å legge det til.</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles godtok påloggingen, men denne enheten klarte ikke å lagre den. Start denne enheten på nytt, og logg på igjen.</string>
     <string name="error_not_a_guide">Den adressen er ikke en programguide. Sjekk at det er riktig lenke, eller logg på Wi-Fi hvis det ber om det.</string>
     <string name="settings_guide_bad_address">Det er ikke en nettadresse. Sjekk at den er skrevet slik guidens lenke viser den, for eksempel example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Din egen guide</string>
+    <string name="settings_guide_use">Bruk denne guiden</string>
+    <string name="settings_row_channels">Vis, skjul og legg kanaler til i Favoritter</string>
+    <string name="settings_row_not_set">Ikke angitt</string>
+    <string name="settings_row_saved">Lagret</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_rec_internal">Denne TV-en</string>
+    <string name="settings_rec_nas">Nettverksdisken din</string>
+    <string name="settings_rec_usb">En USB-disk</string>
+    <string name="settings_rec_usb_folder">Mappe på USB-disken</string>
+    <string name="settings_rec_server">Server</string>
+    <string name="settings_rec_share">Delt mappe</string>
+    <string name="settings_rec_folder">Mappe i den</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s brukt av %2$d opptak · %3$s ledig</item>
+        <item quantity="other">%1$s brukt av %2$d opptak · %3$s ledig</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Bytt til et opptak når det starter</string>
+    <string name="settings_rec_autoswitch_note">Med bare én tilkobling til leverandøren din bytter skjermen til et opptak når det starter, etter et varsel på 30 sekunder, så det ikke blir kuttet</string>
+    <string name="settings_rec_livepause_note">Tar vare på et par minutter direkte-TV, så du kan sette på pause og spole tilbake. Det bruker mer minne.</string>
+    <string name="settings_rec_background_note">Android kan stoppe et opptak når TV-en går i dvale eller du forlater Settee. Trykk på OK for å la det fortsette.</string>
+    <string name="settings_parental_enter_pin">Skriv inn PIN-koden din</string>
     <string name="diagnostics_database_failed">Settee kunne ikke lese databasen sin, så disse tallene mangler.</string>
     <string name="diagnostics_table_failed">Kunne ikke telle denne tabellen, så en del av databasen kan være skadet.</string>
     <string name="diagnostics_storage_failed">Settee kunne ikke måle lagringsplassen sin.</string>
     <string name="diagnostics_memory_failed">Settee kunne ikke måle minnet sitt.</string>
     <string name="diagnostics_log_failed">Settee kunne ikke lese det den hadde notert, så denne listen mangler.</string>
+    <string name="settings_pane_diagnostics">Diagnostikk</string>
+    <string name="settings_pane_diagnostics_hint">Hvordan Settee har det på denne enheten, til å sende videre når den krangler.</string>
     <string name="report_button">Rapporter</string>
     <string name="report_sent_to_settee">Sendt til Settee</string>
     <string name="report_question_title">Sende en rapport?</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">Hva hver innstilling gjør.</string>
     <string name="help_scan">Skann koden med telefonen, eller skriv denne adressen i nettleseren på den.</string>
     <string name="help_qr_desc">QR-kode for denne hjelpesiden</string>
+    <string name="settings_pane_about">Om Settee</string>
+    <string name="settings_pane_about_hint">Settees versjon, oppdateringer og lisenser</string>
+    <string name="settings_row_on">På</string>
+    <string name="settings_row_off">Av</string>
+    <string name="settings_row_for_profile">For %1$s</string>
+    <string name="settings_row_subtitles">Undertekster</string>
+    <string name="settings_row_sleep_timer">Innsovningstidtaker</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">%1$d min igjen</item>
+        <item quantity="other">%1$d min igjen</item>
+    </plurals>
+    <string name="settings_row_play_next">Spill av neste episode av seg selv</string>
+    <string name="settings_row_skip_intros">Hopp over intro og rulletekst</string>
+    <string name="settings_row_skip_intros_note">Bruker TheIntroDB og IntroDB, gratis lister fra fellesskapet over når intro og rulletekst starter. De får vite hvilken episode du ser på, ikke noe annet.</string>
+    <string name="settings_row_guide_preview">Spill av den markerte kanalen i TV-guiden</string>
+    <string name="settings_row_guide_preview_sound">Lyd i TV-guidens forhåndsvisning</string>
+    <string name="settings_row_language">Språk</string>
+    <string name="settings_row_refresh_content">Hent listene fra leverandørene dine på nytt</string>
+    <string name="settings_row_add_provider">Legg til en leverandør</string>
+    <string name="settings_guide_update">Oppdater TV-guiden nå</string>
+    <string name="settings_guide_updating">Oppdaterer TV-guiden…</string>
+    <string name="settings_guide_add_own">Legg til din egen guide</string>
+    <string name="settings_guide_own_address">Adressen til guiden din</string>
     <string name="error_torrents_off">Torrenter er slått av. Slå dem på under Innstillinger, Tillegg, for å spille dem av.</string>
     <string name="error_torrent_nobody_sharing">Ingen deler denne torrenten akkurat nå, så den kan ikke spilles av. Velg en annen strøm.</string>
     <string name="error_torrent_no_space_tv">Denne TV-en er for full til å spille av denne torrenten. Frigjør litt plass, og prøv igjen.</string>
@@ -566,8 +687,40 @@
         <item quantity="one">For mange feil PIN-koder. Prøv igjen om %d minutt.</item>
         <item quantity="other">For mange feil PIN-koder. Prøv igjen om %d minutter.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Angi en PIN-kode</string>
+    <string name="settings_parental_change_pin">Endre PIN-koden</string>
+    <string name="settings_parental_choose_pin">Velg en PIN-kode på 4 sifre</string>
+    <string name="settings_parental_confirm_pin">Skriv PIN-koden igjen</string>
+    <string name="settings_parental_pin_mismatch">Den stemmer ikke med den første.</string>
+    <string name="settings_parental_show_hidden">Vis skjulte kategorier nå</string>
+    <string name="settings_parental_show_hidden_note">Til Settee lukkes. Lås en kategori i Låste kategorier for å skjule den.</string>
+    <string name="settings_devices_share">Del fra denne enheten</string>
+    <string name="settings_devices_share_note">I noen minutter, bak en kode, over ditt eget wifi. Ingenting forlater huset.</string>
+    <string name="settings_devices_type_this">Gå til Enhetene dine på den andre enheten, velg Hent fra en annen enhet og skriv:</string>
+    <string name="settings_devices_get">Hent fra en annen enhet</string>
+    <string name="settings_devices_get_title">Hva den andre enheten viser</string>
+    <string name="settings_devices_get_hint">Adressen og koden dens, for eksempel 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Legg til # og koden som den andre enheten viser.</string>
+    <string name="settings_rec_test_needs_details">Skriv inn serveren og den delte mappen først.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Synkroniser via nettverksdisken nå</string>
+    <string name="settings_devices_nas_note">Hver enhet du setter opp med samme disk, har de samme Favorittene og den samme seerhistorikken.</string>
+    <string name="settings_devices_nas_needs_setup">Sett opp nettverksdisken din under Opptak først.</string>
+    <string name="settings_devices_nas_auto">Synkroniser via nettverksdisken når Settee åpnes</string>
+    <string name="settings_addons_add">Legg til et tillegg</string>
+    <string name="settings_addons_add_note">Med adressen til manifestet. Hvis det bruker en debrid-tjeneste, setter du opp nøkkelen din på tilleggets eget nettsted først.</string>
+    <string name="settings_addons_address">Adressen til tillegget ditt</string>
+    <string name="settings_addons_address_hint">Lenken til manifestet, som slutter på manifest.json</string>
+    <string name="settings_manager_scan">Skann dette med telefonkameraet, eller skriv adressen i en nettleser på samme wifi:</string>
+    <string name="settings_manager_new_address">Få en ny adresse</string>
+    <string name="settings_manager_new_address_note">Hvis adressen du skrev inn, har sluttet å virke etter noen feil forsøk</string>
     <string name="profiles_hint">Alle som ser på denne TV-en, har sin egen plass i det de ser på, og sine egne favoritter.</string>
     <string name="profiles_watching_now">Ser nå</string>
     <string name="profiles_add_row">Legg til en profil</string>
     <string name="profiles_watch_as">Se som %1$s</string>
+    <string name="settings_remove_yes">Ja, fjern %1$s</string>
+    <string name="settings_remove_keep">Behold den</string>
+    <string name="settings_row_from_phone">Du kan også angi dette fra telefonen, under Administrer på telefon eller PC</string>
+    <string name="settings_edit_provider_title">Rediger leverandør</string>
 </resources>
