@@ -34,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.core.freeSpaceGigabytes
-import app.opentv.core.freeSpaceText
 import app.opentv.data.model.StreamLink
 import app.opentv.data.repo.RankedStream
 import app.opentv.ui.design.HighlightStyle
@@ -172,7 +171,7 @@ private fun sharersText(sharers: Int?): String? =
 
 /**
  * A size as add-ons and Stremio write them, in binary gigabytes or megabytes, in the viewer's digits: the
- * same number as in the stream's title beside it. The free-space line is decimal ([freeSpaceText]), as
+ * same number as in the stream's title beside it. The free-space line is decimal ([freeSpaceGigabytes]), as
  * Android's storage settings are, so the two aren't quite the same unit.
  */
 @Composable
