@@ -36,7 +36,11 @@ fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
 fun SemanticsNodeInteraction.assertShownWhole(): SemanticsNodeInteraction = apply {
     val layout = textLayout()
     val text = layout.layoutInput.text
-    val tooWide = (0 until layout.lineCount).any { layout.getLineRight(it) > layout.size.width + ROUNDING }
+    // A line's width, not where its right end is: centred text is placed in the width it was offered,
+    // which can be wider than the box it reports, so a line that fits can still end past that box.
+    val tooWide = (0 until layout.lineCount).any {
+        layout.getLineRight(it) - layout.getLineLeft(it) > layout.size.width + ROUNDING
+    }
     assertWithMessage("\"$text\" runs past its width: ${layout.describe()}").that(tooWide).isFalse()
     val ellipsised = (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
     assertWithMessage("\"$text\" ends in an ellipsis: ${layout.describe()}").that(ellipsised).isFalse()
@@ -73,6 +77,6 @@ private const val ROUNDING = 1f
 
 /** What a failure needs to say about a layout: the size it got against the size its text needed. */
 fun TextLayoutResult.describe(): String =
-    "drawn ${size.width}x${size.height}, lines ${(0 until lineCount).map { getLineRight(it) }} wide, " +
+    "drawn ${size.width}x${size.height}, lines ${(0 until lineCount).map { getLineLeft(it) to getLineRight(it) }}, " +
         "$lineCount lines, ellipsised ${(0 until lineCount).any { isLineEllipsized(it) }}, " +
         "over the height $didOverflowHeight"

@@ -134,8 +134,59 @@ class SettingsSectionsScrollTest {
             AtFontScale(1.3f) { SettingsScreen(memory = SettingsMemory(), onBack = {}, openSubtitles = null) }
         }
 
-        // French would be longer still ("Gérer depuis un téléphone ou un ordinateur"), but the
-        // section titles aren't translated yet; a larger font size runs English past one line too.
+        // A larger font size runs English past one line, as a longer language does.
+        assertSectionTitlesShownWhole()
+        captureScreen("settings_sections_font_1_3")
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun `in German every section's title is shown in full`() {
+        showEverySection()
+
+        assertSectionTitlesShownWhole()
+        captureScreen("settings_sections_de")
+    }
+
+    @Test
+    @Config(qualifiers = "+ru")
+    fun `in Russian every section's title is shown in full`() {
+        showEverySection()
+
+        assertSectionTitlesShownWhole()
+        captureScreen("settings_sections_ru")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-$SIDEWAYS_PHONE")
+    fun `in Russian on a phone every section's title is shown in full`() {
+        showEverySection()
+
+        assertSectionTitlesShownWhole()
+        captureScreen("settings_sections_ru_phone")
+    }
+
+    /** Settings with every section it can have, OpenSubtitles and Crash Reports included. */
+    private fun showEverySection() {
+        val openSubtitles = FakeOpenSubtitles().openSubtitles(testGraph.graph, testGraph.app.filesDir)
+        val crashReports = CrashReports(
+            testGraph.graph.settings,
+            CrashReports.Destination("https://k@sentry.example.org/1", CrashReports.Outbox {}),
+            release = "1.4.0",
+            environment = "test",
+        )
+        compose.setTvContent {
+            SettingsScreen(
+                memory = SettingsMemory(),
+                onBack = {},
+                openSubtitles = openSubtitles,
+                crashReports = crashReports,
+            )
+        }
+    }
+
+    /** Every section's title is drawn whole, on as many lines as it needs. */
+    private fun assertSectionTitlesShownWhole() {
         val text = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
         val titles = compose.onAllNodes(
             hasAnyAncestor(hasTestTag(SettingsTags.SECTION)) and text,
@@ -144,7 +195,6 @@ class SettingsSectionsScrollTest {
         val count = titles.fetchSemanticsNodes().size
         assertThat(count).isEqualTo(compose.onAllNodesWithTag(SettingsTags.SECTION).fetchSemanticsNodes().size)
         repeat(count) { titles[it].assertShownWhole() }
-        captureScreen("settings_sections_font_1_3")
     }
 
     @Test

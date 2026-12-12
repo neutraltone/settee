@@ -149,6 +149,50 @@ class NextEpisodeOverlayTest {
         captureScreen("next_episode_fr")
     }
 
+    @Test
+    @Config(qualifiers = "+de")
+    fun `in German the card shows every word, on the screen`() {
+        showPlayer()
+
+        secondsLeft(12)
+
+        assertCardFits("Als Nächstes", "Nächste Folge in 12 Sekunden", "Jetzt abspielen", "Abspann ansehen")
+        captureScreen("next_episode_de")
+    }
+
+    @Test
+    @Config(qualifiers = "+ru")
+    fun `in Russian the card shows every word, on the screen`() {
+        showPlayer()
+
+        secondsLeft(12)
+
+        assertCardFits("Далее", "Следующая серия через 12 секунд", "Смотреть сейчас", "Смотреть титры")
+        captureScreen("next_episode_ru")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-$SIDEWAYS_PHONE")
+    fun `in Russian on a phone the card shows every word, on the screen`() {
+        showPlayer()
+
+        secondsLeft(12)
+
+        assertCardFits("Далее", "Следующая серия через 12 секунд", "Смотреть сейчас", "Смотреть титры")
+        captureScreen("next_episode_ru_phone")
+    }
+
+    /** Each of [words] is drawn whole on the Next Episode card, and the card is all on the screen. */
+    private fun assertCardFits(vararg words: String) {
+        words.forEach { compose.onNodeWithText(it, useUnmergedTree = true).assertShownWhole() }
+        val card = compose.onNodeWithTag(NEXT_EPISODE_CARD_TAG).getUnclippedBoundsInRoot()
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        assertThat(card.left).isAtLeast(screen.left)
+        assertThat(card.top).isAtLeast(screen.top)
+        assertThat(card.right).isAtMost(screen.right)
+        assertThat(card.bottom).isAtMost(screen.bottom)
+    }
+
     private fun density() = compose.density.density
 
     /**

@@ -65,6 +65,12 @@ val TV_WIDTH = 960.dp
  */
 const val ARABIC = "+ar-ldrtl"
 
+/**
+ * A small phone held sideways, as a phone is held to watch (740 x 360dp). It replaces the class's
+ * [TV_1080P] rather than adding to it, so a language goes in front: `@Config(qualifiers = "ru-$SIDEWAYS_PHONE")`.
+ */
+const val SIDEWAYS_PHONE = "w740dp-h360dp-normal-long-land-xxhdpi"
+
 private val screenNamePattern = Regex("[a-z0-9_]+")
 
 /**

@@ -135,7 +135,15 @@ private fun NextEpisodeCardView(
             .background(SetteeColors.Surface, SetteeShapes.Card)
             .clip(SetteeShapes.Card),
     ) {
-        Box(Modifier.fillMaxWidth().height(CARD_WIDTH * 9 / 16).background(SetteeColors.Raised)) {
+        // The still gives way to the words: on a screen too short for both, as a phone held sideways
+        // is, it takes only the height they leave, rather than push the countdown and buttons off.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .height(CARD_WIDTH * 9 / 16)
+                .background(SetteeColors.Raised),
+        ) {
             card.imageUrl?.let { url ->
                 AsyncImage(
                     model = url,

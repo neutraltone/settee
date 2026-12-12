@@ -75,6 +75,17 @@ class LivePlayerPillsTest {
     }
 
     @Test
+    @Config(qualifiers = "ru-$SIDEWAYS_PHONE")
+    fun `in Russian on a phone no pill's label is cut, and they're all in one row on the screen`() {
+        showPills()
+
+        assertPillsFit(RUSSIAN)
+        compose.assertNoLabelCut(RUSSIAN)
+        compose.assertInOneRow(RUSSIAN, screenRight = compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
+        captureScreen("live_player_pills_ru_phone")
+    }
+
+    @Test
     @Config(qualifiers = "+de")
     fun `in German at a larger font size the highlighted pill keeps its label, all others go to icons`() {
         showPills(fontScale = 1.3f)
