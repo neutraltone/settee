@@ -426,7 +426,7 @@ class PairingServer(
                     "403 Forbidden",
                     "text/html",
                     PairingPage.message(
-        text,
+                        text,
                         text(R.string.pairing_phone_too_many_title),
                         text(R.string.pairing_phone_too_many_body),
                         detail = ErrorCode.of(R.string.pairing_phone_too_many_body)?.name,

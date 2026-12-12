@@ -34,5 +34,4 @@ class PairingPageTest {
         )
         assertThat(page).doesNotContain("nowhere else")
     }
-
 }
