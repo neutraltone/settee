@@ -226,9 +226,13 @@
     <string name="onboarding_default_playlist_name">เพลย์ลิสต์ของฉัน</string>
     <string name="onboarding_add_provider_title">เพิ่มผู้ให้บริการของคุณ</string>
     <string name="onboarding_add_provider_desc">Settee เป็นเครื่องเล่น ไม่มีช่องให้ในตัว — คุณต้องเชื่อมต่อบริการที่คุณจ่ายเงินอยู่แล้ว</string>
+    <string name="onboarding_phone_desc">สแกนโค้ด แล้วพิมพ์ข้อมูลของคุณบนโทรศัพท์ ง่ายกว่าใช้รีโมตมาก</string>
     <string name="onboarding_xtream_login">เข้าสู่ระบบ Xtream Codes</string>
+    <string name="onboarding_xtream_desc">ที่อยู่เซิร์ฟเวอร์ ชื่อผู้ใช้ และรหัสผ่านจากผู้ให้บริการของคุณ</string>
     <string name="onboarding_m3u_url">URL เพลย์ลิสต์ M3U</string>
+    <string name="onboarding_m3u_desc">ลิงก์ไปยังเพลย์ลิสต์ ซึ่งมักลงท้ายด้วย .m3u หรือ .m3u8</string>
     <string name="onboarding_stalker_portal">พอร์ทัล Stalker</string>
+    <string name="onboarding_stalker_desc">ที่อยู่พอร์ทัล และที่อยู่ MAC ที่ผู้ให้บริการผูกไว้กับสายของคุณ</string>
     <string name="onboarding_server_address">ที่อยู่เซิร์ฟเวอร์</string>
     <string name="onboarding_playlist_url">URL เพลย์ลิสต์</string>
     <string name="onboarding_portal_url">URL พอร์ทัล</string>
@@ -248,6 +252,48 @@
     <string name="pairing_stopped">หยุดการจับคู่แล้ว</string>
     <string name="pairing_type_here">พิมพ์ที่นี่แทน</string>
     <string name="progress_still_working">ยังทำงานอยู่</string>
+    <string name="setup_wordplay">กำลังตบหมอนอิงให้ฟู</string>
+    <string name="setup_loading">กำลังโหลดคลังของคุณ</string>
+    <string name="setup_step_channels">กำลังเพิ่มช่องของคุณ</string>
+    <string name="setup_step_guide">กำลังโหลดผังรายการ</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="other">กำลังโหลดผังรายการ: ตอนนี้ได้ %s รายการ</item>
+    </plurals>
+    <string name="setup_step_movies">กำลังดึงภาพยนตร์</string>
+    <string name="setup_step_shows">กำลังดึงซีรีส์</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="other">กำลังดึงภาพยนตร์: ตอนนี้พบ %s เรื่อง</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="other">กำลังดึงซีรีส์: ตอนนี้พบ %s เรื่อง</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="other">เพิ่ม %s ช่องแล้ว</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="other">พบผังรายการสำหรับ %1$s จาก %2$s ช่องของคุณ</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="other">พบภาพยนตร์ %s เรื่อง</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="other">พบซีรีส์ %s เรื่อง</item>
+    </plurals>
+    <string name="setup_watch_live">ดูทีวีสดตอนนี้</string>
+    <string name="setup_finished_title">พร้อมแล้ว</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="other">%s ช่อง</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="other">ภาพยนตร์ %s เรื่อง</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="other">ซีรีส์ %s เรื่อง</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s และ%2$s</string>
+    <string name="setup_summary_three">%1$s %2$s และ%3$s</string>
+    <string name="setup_summary_one">%1$s</string>
+    <string name="setup_summary_film_details">รายละเอียดภาพยนตร์จะเติมต่อไปเรื่อยๆ ระหว่างที่คุณดู</string>
     <string name="pairing_got_it">เข้าใจแล้ว — กำลังเชื่อมต่อกับผู้ให้บริการของคุณ…</string>
     <string name="pairing_qr_desc">คิวอาร์โค้ดที่เชื่อมโยงไปยังหน้าตั้งค่าบนอุปกรณ์นี้</string>
     <string name="pairing_setup_title">ตั้งค่าจากโทรศัพท์ของคุณ</string>
@@ -385,6 +431,8 @@
     <string name="opensubtitles_qr_desc">คิวอาร์โค้ดสำหรับลงชื่อเข้าใช้ OpenSubtitles จากโทรศัพท์</string>
     <string name="tmdb_attribution">ผลิตภัณฑ์นี้ใช้ API ของ TMDB แต่ไม่ได้รับการรับรองหรือสนับสนุนจาก TMDB</string>
     <string name="timings_attribution">เวลาของช่วงเปิดและเครดิตท้ายจาก TheIntroDB (theintrodb.org) และจาก IntroDB (introdb.app) ภายใต้ Open Database License</string>
+    <string name="onboarding_carry_on">ทำต่อ</string>
+    <string name="pairing_phone_skipped_title">ข้ามไว้ก่อน</string>
     <string name="guide_next_prefix">ถัดไป  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">ไม่มีภาพยนตร์ในหมวดหมู่นี้</string>
     <string name="vod_empty_category_shows">ไม่มีซีรีส์ในหมวดหมู่นี้</string>
@@ -425,12 +473,40 @@
     <string name="error_login">ผู้ให้บริการของคุณไม่ยอมรับการเข้าสู่ระบบ ตรวจสอบรายละเอียดผู้ให้บริการของคุณในการตั้งค่า</string>
     <string name="refresh_save_failed">บันทึกผู้ให้บริการไม่ได้</string>
     <string name="status_syncing_devices">กำลังซิงค์กับอุปกรณ์อื่นของคุณ</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="other">โค้ดนี้ไม่ตรงกับโค้ดบนทีวี เหลืออีก %d ครั้ง</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="other">ดูได้พร้อมกัน %d หน้าจอ</item>
+    </plurals>
     <string name="error_catalogue">โหลดช่องจากผู้ให้บริการของคุณไม่สำเร็จ ลองอีกครั้งในอีกสักครู่</string>
     <string name="error_movies_list">ไม่ได้รับรายการภาพยนตร์จากผู้ให้บริการของคุณ ลองอีกครั้งในอีกสักครู่</string>
     <string name="error_shows_list">ไม่ได้รับรายการซีรีส์จากผู้ให้บริการของคุณ ลองอีกครั้งในอีกสักครู่</string>
     <string name="setup_failed_guide">โหลดผังรายการทีวีไม่สำเร็จ Settee จะลองอีกครั้งเมื่อรีเฟรชครั้งถัดไป</string>
     <string name="setup_failed_movies">โหลดภาพยนตร์ไม่สำเร็จ Settee จะลองอีกครั้งเมื่อรีเฟรชครั้งถัดไป หรือเมื่อคุณเปิดภาพยนตร์</string>
     <string name="setup_failed_shows">โหลดซีรีส์ไม่สำเร็จ Settee จะลองอีกครั้งเมื่อรีเฟรชครั้งถัดไป หรือเมื่อคุณเปิดซีรีส์</string>
+    <string name="setup_take_me_in">เข้าสู่ Settee</string>
+    <string name="pairing_phone_all_done_title">เรียบร้อย</string>
+    <string name="pairing_phone_all_done_body">ทำต่อบนทีวีของคุณ</string>
+    <string name="pairing_phone_stopped_title">การตั้งค่าบนทีวีหยุดแล้ว</string>
+    <string name="pairing_phone_stopped_body">เริ่มตั้งค่าจากโทรศัพท์บนทีวีอีกครั้งเพื่อส่งข้อมูลของคุณ</string>
+    <string name="pairing_phone_form_title">ตั้งค่า Settee</string>
+    <string name="pairing_phone_form_body">กรอกตรงนี้ง่ายกว่าใช้รีโมต</string>
+    <string name="pairing_phone_name_optional">ชื่อ (ไม่บังคับ)</string>
+    <string name="pairing_phone_name_example">ผู้ให้บริการห้องนั่งเล่น</string>
+    <string name="pairing_phone_server_help">คุณวางทั้งบรรทัดจากผู้ให้บริการได้ ส่วนที่เกินจะถูกตัดออก</string>
+    <string name="pairing_phone_code">โค้ดที่แสดงบนทีวี</string>
+    <string name="pairing_phone_code_help">เพื่อยืนยันว่าคุณเป็นคนที่อยู่หน้าทีวี</string>
+    <string name="pairing_phone_send">ส่งไปที่ทีวี</string>
+    <string name="pairing_phone_sending">กำลังส่งไปที่ทีวี…</string>
+    <string name="pairing_phone_local_only">เฉพาะโทรศัพท์ที่อยู่ในเครือข่ายเดียวกับทีวีเท่านั้นที่เปิดหน้านี้ได้</string>
+    <string name="pairing_phone_missing_address">ใส่ที่อยู่ของผู้ให้บริการ แล้วส่งอีกครั้ง</string>
+    <string name="pairing_phone_too_many_title">ใส่โค้ดผิดหลายครั้งเกินไป</string>
+    <string name="pairing_phone_too_many_body">เริ่มตั้งค่าจากโทรศัพท์บนทีวีอีกครั้งเพื่อรับโค้ดใหม่</string>
+    <string name="pairing_phone_sent_title">ส่งไปที่ทีวีแล้ว</string>
+    <string name="pairing_phone_sent_body">วางโทรศัพท์ได้เลย ทำต่อบนทีวีของคุณ</string>
+    <string name="pairing_phone_privacy">หน้านี้มาจากทีวีของคุณผ่านเครือข่ายของคุณเอง สิ่งที่คุณพิมพ์จะส่งตรงไปที่ทีวีและไม่ไปที่อื่น Settee ไม่มีบัญชีและไม่มีเซิร์ฟเวอร์ของตัวเอง</string>
+    <string name="pairing_starting">กำลังเตรียมการจับคู่</string>
     <string name="vod_movies_load_failed">โหลดภาพยนตร์ของคุณไม่สำเร็จ</string>
     <string name="vod_shows_load_failed">โหลดซีรีส์ของคุณไม่สำเร็จ</string>
     <string name="error_channel_list_memory_tv">รายการช่องของผู้ให้บริการต้องใช้หน่วยความจำมากกว่าที่ทีวีเครื่องนี้มี</string>
@@ -453,6 +529,11 @@
     <string name="error_addon_no_match_show">ส่วนเสริมของคุณค้นหารายการนี้ไม่ได้ เพราะไม่มีรายการที่ตรงกันใน IMDb</string>
     <string name="error_addon_lookup_show_tv">ค้นหารายการนี้เพื่อถามแอดออนของคุณไม่ได้ ตรวจสอบว่าทีวีเครื่องนี้ออนไลน์อยู่ แล้วลองอีกครั้ง</string>
     <string name="error_addon_lookup_show_device">ค้นหารายการนี้เพื่อถามแอดออนของคุณไม่ได้ ตรวจสอบว่าอุปกรณ์นี้ออนไลน์อยู่ แล้วลองอีกครั้ง</string>
+    <string name="test_ok_xtream">ข้อมูลเข้าสู่ระบบใช้ได้</string>
+    <string name="test_ok_xtream_user">ลงชื่อเข้าใช้เป็น %1$s</string>
+    <string name="test_ok_xtream_expires">การสมัครสมาชิกของคุณใช้ได้ถึง %1$s</string>
+    <string name="test_ok_stalker">พอร์ทัลของคุณยอมรับที่อยู่ MAC แล้ว</string>
+    <string name="test_ok_playlist">พบเพลย์ลิสต์ของคุณแล้ว บันทึกเพื่อโหลดช่องของเพลย์ลิสต์</string>
     <string name="error_device_refused">ผู้ให้บริการของคุณไม่ยอมรับรายละเอียดเหล่านี้ ตรวจสอบรายละเอียดผู้ให้บริการของคุณในการตั้งค่า</string>
     <string name="error_guide">ดาวน์โหลดผังรายการนี้ไม่สำเร็จ ลองอีกครั้งในอีกสักครู่</string>
     <string name="error_guide_empty">ดาวน์โหลดผังรายการนี้แล้ว แต่ไม่มีรายการอยู่ในนั้น ตรวจสอบว่าเป็นลิงก์ที่ถูกต้อง</string>
@@ -577,6 +658,8 @@
     <string name="opensubtitles_timing">จังหวะเวลา</string>
     <string name="opensubtitles_timing_hint">ซ้ายเพื่อเร็วขึ้น ขวาเพื่อช้าลง</string>
     <string name="opensubtitles_fetched">คำบรรยายจาก OpenSubtitles</string>
+    <string name="crash_reports_step_title">ส่งรายงานการขัดข้องและข้อผิดพลาดไหม</string>
+    <string name="crash_reports_step_later">คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า ใต้ความเป็นส่วนตัว</string>
     <string name="opensubtitles_sign_out">ออกจากระบบ</string>
     <string name="opensubtitles_sign_in_here">ลงชื่อเข้าใช้บนทีวีเครื่องนี้</string>
     <string name="opensubtitles_sign_in_again">ลงชื่อเข้าใช้อีกครั้ง</string>
@@ -592,6 +675,11 @@
     <string name="opensubtitles_auto">ดึงคำบรรยายที่ขาดไปให้เอง</string>
     <string name="opensubtitles_auto_detail">เมื่อภาพยนตร์หรือตอนนั้นไม่มีคำบรรยายภาษาของคุณ</string>
     <string name="opensubtitles_signing_in">กำลังลงชื่อเข้าใช้…</string>
+    <string name="pairing_phone_opensubtitles_title">ลงชื่อเข้าใช้ OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">ชื่อผู้ใช้และรหัสผ่านจะส่งไปที่ทีวี ซึ่งจะลงชื่อเข้าใช้ OpenSubtitles และไม่ส่งไปที่อื่น</string>
+    <string name="pairing_phone_opensubtitles_saved_title">ลงชื่อเข้าใช้แล้ว</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">คุณลงชื่อเข้าใช้ภายหลังได้ที่ การตั้งค่า › OpenSubtitles ทำต่อบนทีวีของคุณ</string>
+    <string name="pairing_phone_opensubtitles_saved_body">ทีวีลงชื่อเข้าใช้ OpenSubtitles แล้ว วางโทรศัพท์ได้เลย</string>
     <string name="error_not_a_guide">ที่อยู่นั้นไม่ใช่ผังรายการ ตรวจสอบว่าเป็นลิงก์ที่ถูกต้อง หรือลงชื่อเข้าใช้ Wi-Fi หากระบบขอ</string>
     <string name="settings_guide_bad_address">นี่ไม่ใช่ที่อยู่เว็บ ตรวจสอบว่าพิมพ์ตามที่ลิงก์ของผังรายการแสดง เช่น example.com/guide.xml</string>
     <string name="diagnostics_database_failed">Settee อ่านฐานข้อมูลของตัวเองไม่ได้ จึงไม่มีตัวเลขเหล่านี้</string>

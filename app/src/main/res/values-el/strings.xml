@@ -233,9 +233,13 @@
     <string name="onboarding_default_playlist_name">Η λίστα αναπαραγωγής μου</string>
     <string name="onboarding_add_provider_title">Προσθέστε τον πάροχό σας</string>
     <string name="onboarding_add_provider_desc">Το Settee είναι ένας player. Δεν παρέχει κανάλια — συνδέετε την υπηρεσία που ήδη πληρώνετε.</string>
+    <string name="onboarding_phone_desc">Σαρώστε έναν κωδικό και πληκτρολογήστε τα στοιχεία σας στο τηλέφωνο. Πολύ πιο εύκολο από το τηλεχειριστήριο.</string>
     <string name="onboarding_xtream_login">Σύνδεση Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Μια διεύθυνση διακομιστή, ένα όνομα χρήστη και ένας κωδικός πρόσβασης από τον πάροχό σας.</string>
     <string name="onboarding_m3u_url">URL λίστας αναπαραγωγής M3U</string>
+    <string name="onboarding_m3u_desc">Ένας σύνδεσμος σε λίστα αναπαραγωγής, που συνήθως τελειώνει σε .m3u ή .m3u8.</string>
     <string name="onboarding_stalker_portal">Πύλη Stalker</string>
+    <string name="onboarding_stalker_desc">Μια διεύθυνση πύλης και η διεύθυνση MAC που ο πάροχός σας έχει συνδέσει με τη γραμμή σας.</string>
     <string name="onboarding_server_address">Διεύθυνση διακομιστή</string>
     <string name="onboarding_playlist_url">URL λίστας αναπαραγωγής</string>
     <string name="onboarding_portal_url">URL πύλης</string>
@@ -255,6 +259,58 @@
     <string name="pairing_stopped">Η σύζευξη διακόπηκε</string>
     <string name="pairing_type_here">Πληκτρολογήστε το εδώ αντ\' αυτού</string>
     <string name="progress_still_working">Ακόμα σε εξέλιξη</string>
+    <string name="setup_wordplay">Φουσκώνουμε τα μαξιλάρια.</string>
+    <string name="setup_loading">Φορτώνεται η βιβλιοθήκη σας</string>
+    <string name="setup_step_channels">Προστίθενται τα κανάλια σας</string>
+    <string name="setup_step_guide">Φορτώνεται ο οδηγός προγράμματος</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Φορτώνεται ο οδηγός προγράμματος: %s εκπομπή μέχρι στιγμής</item>
+        <item quantity="other">Φορτώνεται ο οδηγός προγράμματος: %s εκπομπές μέχρι στιγμής</item>
+    </plurals>
+    <string name="setup_step_movies">Λήψη ταινιών</string>
+    <string name="setup_step_shows">Λήψη σειρών</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Λήψη ταινιών: βρέθηκε %s μέχρι στιγμής</item>
+        <item quantity="other">Λήψη ταινιών: βρέθηκαν %s μέχρι στιγμής</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Λήψη σειρών: βρέθηκε %s μέχρι στιγμής</item>
+        <item quantity="other">Λήψη σειρών: βρέθηκαν %s μέχρι στιγμής</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">Προστέθηκε %s κανάλι</item>
+        <item quantity="other">Προστέθηκαν %s κανάλια</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Βρέθηκε οδηγός προγράμματος για %1$s από το %2$s κανάλι σας</item>
+        <item quantity="other">Βρέθηκε οδηγός προγράμματος για %1$s από τα %2$s κανάλια σας</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">Βρέθηκε %s ταινία</item>
+        <item quantity="other">Βρέθηκαν %s ταινίες</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">Βρέθηκε %s σειρά</item>
+        <item quantity="other">Βρέθηκαν %s σειρές</item>
+    </plurals>
+    <string name="setup_watch_live">Δείτε ζωντανή TV τώρα</string>
+    <string name="setup_finished_title">Όλα είναι έτοιμα.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s κανάλι</item>
+        <item quantity="other">%s κανάλια</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s ταινία</item>
+        <item quantity="other">%s ταινίες</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s σειρά</item>
+        <item quantity="other">%s σειρές</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s και %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s και %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Οι λεπτομέρειες των ταινιών θα συμπληρώνονται όσο παρακολουθείτε.</string>
     <string name="pairing_got_it">Ελήφθη — σύνδεση με τον πάροχό σας…</string>
     <string name="pairing_qr_desc">Κωδικός QR που συνδέει με τη σελίδα ρύθμισης σε αυτή τη συσκευή</string>
     <string name="pairing_setup_title">Ρύθμιση από το κινητό σας</string>
@@ -395,6 +451,8 @@
     <string name="opensubtitles_qr_desc">Κωδικός QR για σύνδεση στο OpenSubtitles από το τηλέφωνό σας</string>
     <string name="tmdb_attribution">Αυτό το προϊόν χρησιμοποιεί το API του TMDB, αλλά δεν έχει εγκριθεί ή πιστοποιηθεί από το TMDB.</string>
     <string name="timings_attribution">Χρόνοι εισαγωγών και τίτλων τέλους από το TheIntroDB (theintrodb.org) και το IntroDB (introdb.app) με την άδεια Open Database License.</string>
+    <string name="onboarding_carry_on">Συνέχεια</string>
+    <string name="pairing_phone_skipped_title">Παραλείφθηκε προς το παρόν</string>
     <string name="guide_next_prefix">Επόμενο  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Δεν υπάρχουν ταινίες σε αυτή την κατηγορία.</string>
     <string name="vod_empty_category_shows">Δεν υπάρχουν σειρές σε αυτή την κατηγορία.</string>
@@ -435,12 +493,42 @@
     <string name="error_login">Ο πάροχός σας δεν δέχτηκε τα στοιχεία σύνδεσής σας. Ελέγξτε τα στοιχεία του παρόχου σας στις Ρυθμίσεις.</string>
     <string name="refresh_save_failed">Δεν ήταν δυνατή η αποθήκευση του παρόχου.</string>
     <string name="status_syncing_devices">Συγχρονισμός με τις άλλες συσκευές σας</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Αυτός ο κωδικός δεν ταιριάζει με αυτόν της τηλεόρασης. Απομένει %d προσπάθεια.</item>
+        <item quantity="other">Αυτός ο κωδικός δεν ταιριάζει με αυτόν της τηλεόρασης. Απομένουν %d προσπάθειες.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Παρακολούθηση σε %d οθόνη τη φορά.</item>
+        <item quantity="other">Παρακολούθηση σε %d οθόνες ταυτόχρονα.</item>
+    </plurals>
     <string name="error_catalogue">Δεν ήταν δυνατή η φόρτωση των καναλιών του παρόχου σας. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="error_movies_list">Η λίστα ταινιών του παρόχου σας δεν έφτασε. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="error_shows_list">Η λίστα σειρών του παρόχου σας δεν έφτασε. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="setup_failed_guide">Ο οδηγός TV δεν φορτώθηκε. Το Settee θα δοκιμάσει ξανά στην επόμενη ανανέωση.</string>
     <string name="setup_failed_movies">Οι ταινίες δεν φορτώθηκαν. Το Settee θα δοκιμάσει ξανά στην επόμενη ανανέωση ή όταν ανοίξετε τις Ταινίες.</string>
     <string name="setup_failed_shows">Οι σειρές δεν φορτώθηκαν. Το Settee θα δοκιμάσει ξανά στην επόμενη ανανέωση ή όταν ανοίξετε τις Σειρές.</string>
+    <string name="setup_take_me_in">Μετάβαση στο Settee</string>
+    <string name="pairing_phone_all_done_title">Ολοκληρώθηκε</string>
+    <string name="pairing_phone_all_done_body">Συνεχίστε στην τηλεόραση.</string>
+    <string name="pairing_phone_stopped_title">Η ρύθμιση σταμάτησε στην τηλεόρασή σας</string>
+    <string name="pairing_phone_stopped_body">Ξεκινήστε ξανά στην τηλεόραση τη ρύθμιση από το τηλέφωνο για να στείλετε τα στοιχεία σας.</string>
+    <string name="pairing_phone_form_title">Ρύθμιση του Settee</string>
+    <string name="pairing_phone_form_body">Είναι πιο εύκολο να το συμπληρώσετε εδώ παρά με το τηλεχειριστήριο.</string>
+    <string name="pairing_phone_name_optional">Όνομα, προαιρετικό</string>
+    <string name="pairing_phone_name_example">Πάροχος σαλονιού</string>
+    <string name="pairing_phone_server_help">Μπορείτε να επικολλήσετε ολόκληρη τη γραμμή από τον πάροχο και τα περιττά θα αφαιρεθούν.</string>
+    <string name="pairing_phone_code">Κωδικός που εμφανίζεται στην τηλεόραση</string>
+    <string name="pairing_phone_code_help">Έτσι αποδεικνύεται ότι είστε εσείς μπροστά στην τηλεόραση.</string>
+    <string name="pairing_phone_send">Αποστολή στην τηλεόραση</string>
+    <string name="pairing_phone_sending">Αποστολή στην τηλεόραση…</string>
+    <string name="pairing_phone_local_only">Μόνο ένα τηλέφωνο στο ίδιο δίκτυο με την τηλεόρασή σας μπορεί να ανοίξει αυτή τη σελίδα.</string>
+    <string name="pairing_phone_missing_address">Προσθέστε τη διεύθυνση του παρόχου σας και στείλτε ξανά.</string>
+    <string name="pairing_phone_too_many_title">Πάρα πολλοί λάθος κωδικοί</string>
+    <string name="pairing_phone_too_many_body">Ξεκινήστε ξανά στην τηλεόραση τη ρύθμιση από το τηλέφωνο για να πάρετε νέο κωδικό.</string>
+    <string name="pairing_phone_sent_title">Στάλθηκε στην τηλεόραση</string>
+    <string name="pairing_phone_sent_body">Μπορείτε να αφήσετε το τηλέφωνο. Συνεχίστε στην τηλεόραση.</string>
+    <string name="pairing_phone_privacy">Αυτή η σελίδα προέρχεται από την τηλεόρασή σας, μέσω του δικού σας δικτύου. Ό,τι πληκτρολογείτε πηγαίνει κατευθείαν εκεί και πουθενά αλλού. Το Settee δεν έχει λογαριασμούς ούτε δικό του διακομιστή.</string>
+    <string name="pairing_starting">Προετοιμασία σύζευξης</string>
     <string name="vod_movies_load_failed">Δεν ήταν δυνατή η φόρτωση των ταινιών σας</string>
     <string name="vod_shows_load_failed">Δεν ήταν δυνατή η φόρτωση των σειρών σας</string>
     <string name="error_channel_list_memory_tv">Η λίστα καναλιών του παρόχου σας χρειάζεται περισσότερη μνήμη από όση έχει αυτή η τηλεόραση.</string>
@@ -463,6 +551,11 @@
     <string name="error_addon_no_match_show">Τα πρόσθετά σας δεν μπορούν να αναζητήσουν αυτήν τη σειρά, γιατί δεν έχει αντιστοίχιση στο IMDb.</string>
     <string name="error_addon_lookup_show_tv">Δεν ήταν δυνατή η αναζήτηση της σειράς για να ερωτηθούν τα πρόσθετά σας. Ελέγξτε ότι αυτή η τηλεόραση είναι συνδεδεμένη στο διαδίκτυο και δοκιμάστε ξανά.</string>
     <string name="error_addon_lookup_show_device">Δεν ήταν δυνατή η αναζήτηση της σειράς για να ερωτηθούν τα πρόσθετά σας. Ελέγξτε ότι αυτή η συσκευή είναι συνδεδεμένη στο διαδίκτυο και δοκιμάστε ξανά.</string>
+    <string name="test_ok_xtream">Τα στοιχεία σύνδεσής σας λειτουργούν.</string>
+    <string name="test_ok_xtream_user">Συνδεθήκατε ως %1$s.</string>
+    <string name="test_ok_xtream_expires">Η συνδρομή σας ισχύει έως %1$s.</string>
+    <string name="test_ok_stalker">Η πύλη σας δέχτηκε τη διεύθυνση MAC.</string>
+    <string name="test_ok_playlist">Η λίστα σας βρέθηκε. Αποθηκεύστε για να φορτωθούν τα κανάλια της.</string>
     <string name="error_device_refused">Ο πάροχός σας δεν δέχτηκε αυτά τα στοιχεία. Ελέγξτε τα στοιχεία του παρόχου σας στις Ρυθμίσεις.</string>
     <string name="error_guide">Δεν ήταν δυνατή η λήψη αυτού του οδηγού. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="error_guide_empty">Ο οδηγός λήφθηκε, αλλά δεν περιείχε προγράμματα. Ελέγξτε ότι είναι ο σωστός σύνδεσμος.</string>
@@ -589,6 +682,8 @@
     <string name="opensubtitles_timing">Συγχρονισμός</string>
     <string name="opensubtitles_timing_hint">Αριστερά για νωρίτερα, δεξιά για αργότερα</string>
     <string name="opensubtitles_fetched">Υπότιτλοι από το OpenSubtitles</string>
+    <string name="crash_reports_step_title">Αποστολή αναφορών σφαλμάτων και κατάρρευσης;</string>
+    <string name="crash_reports_step_later">Μπορείτε να το αλλάξετε οποιαδήποτε στιγμή στις Ρυθμίσεις, στο Απόρρητο.</string>
     <string name="opensubtitles_sign_out">Αποσύνδεση</string>
     <string name="opensubtitles_sign_in_here">Σύνδεση σε αυτή την TV</string>
     <string name="opensubtitles_sign_in_again">Συνδεθείτε ξανά</string>
@@ -605,6 +700,11 @@
     <string name="opensubtitles_auto">Αυτόματη λήψη υποτίτλων που λείπουν</string>
     <string name="opensubtitles_auto_detail">Όταν μια ταινία ή ένα επεισόδιο δεν έχει υπότιτλους στη γλώσσα σας</string>
     <string name="opensubtitles_signing_in">Σύνδεση…</string>
+    <string name="pairing_phone_opensubtitles_title">Σύνδεση στο OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Το όνομα χρήστη και ο κωδικός σας πηγαίνουν στην τηλεόραση, που συνδέεται στο OpenSubtitles. Δεν πηγαίνουν πουθενά αλλού.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Συνδεθήκατε</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Μπορείτε να συνδεθείτε αργότερα στις Ρυθμίσεις › OpenSubtitles. Συνεχίστε στην τηλεόραση.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Η τηλεόρασή σας είναι συνδεδεμένη στο OpenSubtitles. Μπορείτε να αφήσετε το τηλέφωνο.</string>
     <string name="error_not_a_guide">Αυτή η διεύθυνση δεν είναι οδηγός προγράμματος. Ελέγξτε ότι είναι ο σωστός σύνδεσμος ή συνδεθείτε στο Wi-Fi, αν σας το ζητά.</string>
     <string name="settings_guide_bad_address">Αυτή δεν είναι διεύθυνση ιστού. Ελέγξτε ότι είναι γραμμένη όπως τη δείχνει ο σύνδεσμος του οδηγού, π.χ. example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Το Settee δεν μπόρεσε να διαβάσει τη βάση δεδομένων του, γι\' αυτό λείπουν αυτοί οι αριθμοί.</string>

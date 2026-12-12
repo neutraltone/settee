@@ -233,9 +233,13 @@
     <string name="onboarding_default_playlist_name">Моят плейлист</string>
     <string name="onboarding_add_provider_title">Добавете своя доставчик</string>
     <string name="onboarding_add_provider_desc">Settee е плейър. Той не предоставя канали — вие свързвате услугата, за която вече плащате.</string>
+    <string name="onboarding_phone_desc">Сканирайте код и после въведете данните си на телефона. Много по-лесно, отколкото с дистанционното.</string>
     <string name="onboarding_xtream_login">Вход с Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Адрес на сървър, потребителско име и парола от вашия доставчик.</string>
     <string name="onboarding_m3u_url">URL адрес на M3U плейлист</string>
+    <string name="onboarding_m3u_desc">Връзка към плейлист, която обикновено завършва на .m3u или .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker портал</string>
+    <string name="onboarding_stalker_desc">Адрес на портал и MAC адресът, към който доставчикът е обвързал линията ви.</string>
     <string name="onboarding_server_address">Адрес на сървъра</string>
     <string name="onboarding_playlist_url">URL адрес на плейлист</string>
     <string name="onboarding_portal_url">URL адрес на портала</string>
@@ -255,6 +259,58 @@
     <string name="pairing_stopped">Свързването е спряно</string>
     <string name="pairing_type_here">Въведете го тук вместо това</string>
     <string name="progress_still_working">Все още работи</string>
+    <string name="setup_wordplay">Подреждаме възглавниците.</string>
+    <string name="setup_loading">Библиотеката ви се зарежда</string>
+    <string name="setup_step_channels">Добавяме каналите ви</string>
+    <string name="setup_step_guide">Зареждаме ТВ справочника</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Зареждаме ТВ справочника: засега %s предаване</item>
+        <item quantity="other">Зареждаме ТВ справочника: засега %s предавания</item>
+    </plurals>
+    <string name="setup_step_movies">Изтегляме филмите</string>
+    <string name="setup_step_shows">Изтегляме сериалите</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Изтегляме филмите: засега е намерен %s</item>
+        <item quantity="other">Изтегляме филмите: засега са намерени %s</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Изтегляме сериалите: засега е намерен %s</item>
+        <item quantity="other">Изтегляме сериалите: засега са намерени %s</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">Добавен е %s канал</item>
+        <item quantity="other">Добавени са %s канала</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Намерен е ТВ справочник за %1$s от вашия %2$s канал</item>
+        <item quantity="other">Намерен е ТВ справочник за %1$s от вашите %2$s канала</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">Намерен е %s филм</item>
+        <item quantity="other">Намерени са %s филма</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">Намерен е %s сериал</item>
+        <item quantity="other">Намерени са %s сериала</item>
+    </plurals>
+    <string name="setup_watch_live">Гледайте на живо сега</string>
+    <string name="setup_finished_title">Всичко е готово.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s канал</item>
+        <item quantity="other">%s канала</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s филм</item>
+        <item quantity="other">%s филма</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s сериал</item>
+        <item quantity="other">%s сериала</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s и %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s и %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Подробностите за филмите ще продължат да се попълват, докато гледате.</string>
     <string name="pairing_got_it">Готово — свързване с вашия доставчик…</string>
     <string name="pairing_qr_desc">QR код, водещ към страницата за настройка на това устройство</string>
     <string name="pairing_setup_title">Настройка от вашия телефон</string>
@@ -395,6 +451,8 @@
     <string name="opensubtitles_qr_desc">QR код за вход в OpenSubtitles от телефона ви</string>
     <string name="tmdb_attribution">Този продукт използва API на TMDB, но не е одобрен или сертифициран от TMDB.</string>
     <string name="timings_attribution">Времена на интрота и надписи от TheIntroDB (theintrodb.org) и от IntroDB (introdb.app) под лиценза Open Database License.</string>
+    <string name="onboarding_carry_on">Продължете</string>
+    <string name="pairing_phone_skipped_title">Пропуснато засега</string>
     <string name="guide_next_prefix">Следва  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Няма филми в тази категория.</string>
     <string name="vod_empty_category_shows">Няма сериали в тази категория.</string>
@@ -435,12 +493,42 @@
     <string name="error_login">Доставчикът ви не прие данните за вход. Проверете данните на доставчика в Настройки.</string>
     <string name="refresh_save_failed">Доставчикът не можа да бъде запазен.</string>
     <string name="status_syncing_devices">Синхронизиране с другите ви устройства</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Този код не съвпада с кода на телевизора. Остава %d опит.</item>
+        <item quantity="other">Този код не съвпада с кода на телевизора. Остават %d опита.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Гледайте на %d екран наведнъж.</item>
+        <item quantity="other">Гледайте на %d екрана едновременно.</item>
+    </plurals>
     <string name="error_catalogue">Каналите на доставчика ви не можаха да се заредят. Опитайте отново след малко.</string>
     <string name="error_movies_list">Списъкът с филми от доставчика ви не пристигна. Опитайте отново след малко.</string>
     <string name="error_shows_list">Списъкът със сериали от доставчика ви не пристигна. Опитайте отново след малко.</string>
     <string name="setup_failed_guide">Програмата не се зареди. Settee ще опита отново при следващото обновяване.</string>
     <string name="setup_failed_movies">Филмите не се заредиха. Settee ще опита отново при следващото обновяване или когато отворите Филми.</string>
     <string name="setup_failed_shows">Сериалите не се заредиха. Settee ще опита отново при следващото обновяване или когато отворите Сериали.</string>
+    <string name="setup_take_me_in">Към Settee</string>
+    <string name="pairing_phone_all_done_title">Готово</string>
+    <string name="pairing_phone_all_done_body">Продължете на телевизора.</string>
+    <string name="pairing_phone_stopped_title">Настройката на телевизора спря</string>
+    <string name="pairing_phone_stopped_body">На телевизора започнете отново настройка от телефона, за да изпратите данните си.</string>
+    <string name="pairing_phone_form_title">Настройка на Settee</string>
+    <string name="pairing_phone_form_body">Тук се попълва по-лесно, отколкото с дистанционното.</string>
+    <string name="pairing_phone_name_optional">Име, по желание</string>
+    <string name="pairing_phone_name_example">Доставчик за хола</string>
+    <string name="pairing_phone_server_help">Можете да поставите целия ред от доставчика, а излишното ще бъде премахнато.</string>
+    <string name="pairing_phone_code">Код, показан на телевизора</string>
+    <string name="pairing_phone_code_help">Така се доказва, че вие сте пред телевизора.</string>
+    <string name="pairing_phone_send">Изпращане към телевизора</string>
+    <string name="pairing_phone_sending">Изпраща се към телевизора…</string>
+    <string name="pairing_phone_local_only">Само телефон в същата мрежа като телевизора ви може да отвори тази страница.</string>
+    <string name="pairing_phone_missing_address">Добавете адреса на доставчика си и после изпратете отново.</string>
+    <string name="pairing_phone_too_many_title">Твърде много грешни кодове</string>
+    <string name="pairing_phone_too_many_body">На телевизора започнете отново настройка от телефона, за да получите нов код.</string>
+    <string name="pairing_phone_sent_title">Изпратено към телевизора</string>
+    <string name="pairing_phone_sent_body">Можете да оставите телефона. Продължете на телевизора.</string>
+    <string name="pairing_phone_privacy">Тази страница идва от вашия телевизор, през собствената ви мрежа. Каквото въведете, отива направо при него и никъде другаде. Settee няма профили и няма собствен сървър.</string>
+    <string name="pairing_starting">Подготвяме сдвояването</string>
     <string name="vod_movies_load_failed">Филмите не можаха да се заредят</string>
     <string name="vod_shows_load_failed">Сериалите не можаха да се заредят</string>
     <string name="error_channel_list_memory_tv">Списъкът с канали на доставчика ви се нуждае от повече памет, отколкото има този телевизор.</string>
@@ -463,6 +551,11 @@
     <string name="error_addon_no_match_show">Добавките ви не могат да потърсят този сериал, защото няма съвпадение в IMDb.</string>
     <string name="error_addon_lookup_show_tv">Сериалът не можа да бъде намерен, за да се попитат добавките ви. Проверете дали този телевизор е свързан с интернет и опитайте отново.</string>
     <string name="error_addon_lookup_show_device">Сериалът не можа да бъде намерен, за да се попитат добавките ви. Проверете дали това устройство е свързано с интернет и опитайте отново.</string>
+    <string name="test_ok_xtream">Данните ви за вход работят.</string>
+    <string name="test_ok_xtream_user">Влезли сте като %1$s.</string>
+    <string name="test_ok_xtream_expires">Абонаментът ви е валиден до %1$s.</string>
+    <string name="test_ok_stalker">Порталът ви прие MAC адреса.</string>
+    <string name="test_ok_playlist">Плейлистът ви е намерен. Запазете, за да заредите каналите му.</string>
     <string name="error_device_refused">Доставчикът ви не прие тези данни. Проверете данните на доставчика в Настройки.</string>
     <string name="error_guide">Тази програма не можа да се изтегли. Опитайте отново след малко.</string>
     <string name="error_guide_empty">Програмата се изтегли, но в нея няма предавания. Проверете дали връзката е правилна.</string>
@@ -589,6 +682,8 @@
     <string name="opensubtitles_timing">Синхронизация</string>
     <string name="opensubtitles_timing_hint">Наляво за по-рано, надясно за по-късно</string>
     <string name="opensubtitles_fetched">Субтитри от OpenSubtitles</string>
+    <string name="crash_reports_step_title">Да се изпращат ли отчети за сривове и грешки?</string>
+    <string name="crash_reports_step_later">Можете да промените това по всяко време в Настройки, в раздел Поверителност.</string>
     <string name="opensubtitles_sign_out">Изход</string>
     <string name="opensubtitles_sign_in_here">Вход на този телевизор</string>
     <string name="opensubtitles_sign_in_again">Влезте отново</string>
@@ -605,6 +700,11 @@
     <string name="opensubtitles_auto">Сам изтегляй липсващите субтитри</string>
     <string name="opensubtitles_auto_detail">Когато филм или епизод няма субтитри на вашия език</string>
     <string name="opensubtitles_signing_in">Влизане…</string>
+    <string name="pairing_phone_opensubtitles_title">Вход в OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Потребителското ви име и паролата отиват към телевизора, който влиза в OpenSubtitles. Никъде другаде не отиват.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Влязохте</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Можете да влезете по-късно от Настройки › OpenSubtitles. Продължете на телевизора.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Телевизорът е влязъл в OpenSubtitles. Можете да оставите телефона.</string>
     <string name="error_not_a_guide">Този адрес не е програма. Проверете дали връзката е правилна или влезте в Wi-Fi мрежата, ако ви поиска.</string>
     <string name="settings_guide_bad_address">Това не е уеб адрес. Проверете дали е въведен както в връзката на програмата, например example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee не можа да прочете базата си данни, затова тези числа липсват.</string>

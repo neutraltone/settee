@@ -233,9 +233,13 @@
     <string name="onboarding_default_playlist_name">मेरी प्लेलिस्ट</string>
     <string name="onboarding_add_provider_title">अपना प्रदाता जोड़ें</string>
     <string name="onboarding_add_provider_desc">Settee एक प्लेयर है। यह चैनल उपलब्ध नहीं कराता — आप उस सेवा को कनेक्ट करते हैं जिसके लिए आप पहले से भुगतान करते हैं।</string>
+    <string name="onboarding_phone_desc">एक कोड स्कैन करें, फिर अपने फ़ोन पर अपनी जानकारी टाइप करें। रिमोट से कहीं आसान।</string>
     <string name="onboarding_xtream_login">Xtream Codes लॉगिन</string>
+    <string name="onboarding_xtream_desc">आपके प्रदाता से मिला सर्वर पता, उपयोगकर्ता नाम और पासवर्ड।</string>
     <string name="onboarding_m3u_url">M3U प्लेलिस्ट URL</string>
+    <string name="onboarding_m3u_desc">किसी प्लेलिस्ट का लिंक, जो आमतौर पर .m3u या .m3u8 पर खत्म होता है।</string>
     <string name="onboarding_stalker_portal">Stalker पोर्टल</string>
+    <string name="onboarding_stalker_desc">एक पोर्टल पता, और वह MAC पता जिसे आपके प्रदाता ने आपकी लाइन से जोड़ा है।</string>
     <string name="onboarding_server_address">सर्वर पता</string>
     <string name="onboarding_playlist_url">प्लेलिस्ट URL</string>
     <string name="onboarding_portal_url">पोर्टल URL</string>
@@ -255,6 +259,58 @@
     <string name="pairing_stopped">पेयरिंग रोक दी गई</string>
     <string name="pairing_type_here">इसके बजाय इसे यहां टाइप करें</string>
     <string name="progress_still_working">अभी भी चल रहा है</string>
+    <string name="setup_wordplay">कुशन ठीक किए जा रहे हैं।</string>
+    <string name="setup_loading">आपकी लाइब्रेरी लोड हो रही है</string>
+    <string name="setup_step_channels">आपके चैनल जोड़े जा रहे हैं</string>
+    <string name="setup_step_guide">टीवी गाइड लोड हो रही है</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">टीवी गाइड लोड हो रही है: अब तक %s कार्यक्रम</item>
+        <item quantity="other">टीवी गाइड लोड हो रही है: अब तक %s कार्यक्रम</item>
+    </plurals>
+    <string name="setup_step_movies">फ़िल्में लाई जा रही हैं</string>
+    <string name="setup_step_shows">शोज़ लाए जा रहे हैं</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">फ़िल्में लाई जा रही हैं: अब तक %s मिली</item>
+        <item quantity="other">फ़िल्में लाई जा रही हैं: अब तक %s मिलीं</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">शोज़ लाए जा रहे हैं: अब तक %s मिला</item>
+        <item quantity="other">शोज़ लाए जा रहे हैं: अब तक %s मिले</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s चैनल जोड़ा गया</item>
+        <item quantity="other">%s चैनल जोड़े गए</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">आपके %2$s चैनल में से %1$s के लिए टीवी गाइड मिली</item>
+        <item quantity="other">आपके %2$s चैनलों में से %1$s के लिए टीवी गाइड मिली</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s फ़िल्म मिली</item>
+        <item quantity="other">%s फ़िल्में मिलीं</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s शो मिला</item>
+        <item quantity="other">%s शोज़ मिले</item>
+    </plurals>
+    <string name="setup_watch_live">अभी लाइव टीवी देखें</string>
+    <string name="setup_finished_title">सब तैयार है।</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s चैनल</item>
+        <item quantity="other">%s चैनल</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s फ़िल्म</item>
+        <item quantity="other">%s फ़िल्में</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s शो</item>
+        <item quantity="other">%s शोज़</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s और %2$s।</string>
+    <string name="setup_summary_three">%1$s, %2$s और %3$s।</string>
+    <string name="setup_summary_one">%1$s।</string>
+    <string name="setup_summary_film_details">आपके देखते-देखते फ़िल्मों की जानकारी भरती रहेगी।</string>
     <string name="pairing_got_it">समझ गए — आपके प्रदाता से कनेक्ट हो रहा है…</string>
     <string name="pairing_qr_desc">इस डिवाइस पर सेटअप पेज से लिंक करने वाला QR कोड</string>
     <string name="pairing_setup_title">अपने फ़ोन से सेटअप करें</string>
@@ -395,6 +451,8 @@
     <string name="opensubtitles_qr_desc">अपने फ़ोन से OpenSubtitles में साइन इन करने के लिए QR कोड</string>
     <string name="tmdb_attribution">यह प्रोडक्ट TMDB API का उपयोग करता है, लेकिन TMDB इसका समर्थन या प्रमाणन नहीं करता।</string>
     <string name="timings_attribution">इंट्रो और क्रेडिट के समय TheIntroDB (theintrodb.org) और IntroDB (introdb.app) से, Open Database License के तहत।</string>
+    <string name="onboarding_carry_on">जारी रखें</string>
+    <string name="pairing_phone_skipped_title">फ़िलहाल छोड़ दिया गया</string>
     <string name="guide_next_prefix">अगला  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">इस श्रेणी में कोई फ़िल्म नहीं है।</string>
     <string name="vod_empty_category_shows">इस श्रेणी में कोई शो नहीं है।</string>
@@ -435,12 +493,42 @@
     <string name="error_login">आपके प्रदाता ने आपका लॉगिन स्वीकार नहीं किया। सेटिंग्स में अपने प्रदाता का विवरण जांचें।</string>
     <string name="refresh_save_failed">प्रदाता सहेजा नहीं जा सका।</string>
     <string name="status_syncing_devices">आपके दूसरे डिवाइस के साथ सिंक हो रहा है</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">यह कोड आपके टीवी वाले कोड से मेल नहीं खाता। %d कोशिश बाकी है।</item>
+        <item quantity="other">यह कोड आपके टीवी वाले कोड से मेल नहीं खाता। %d कोशिशें बाकी हैं।</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">एक बार में %d स्क्रीन पर देखें।</item>
+        <item quantity="other">एक साथ %d स्क्रीन पर देखें।</item>
+    </plurals>
     <string name="error_catalogue">आपके प्रदाता के चैनल लोड नहीं हो सके। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="error_movies_list">आपके प्रदाता की फ़िल्मों की सूची नहीं पहुँची। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="error_shows_list">आपके प्रदाता के शोज़ की सूची नहीं पहुँची। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="setup_failed_guide">टीवी गाइड लोड नहीं हुई। Settee अगली बार रीफ़्रेश होने पर फिर कोशिश करेगा।</string>
     <string name="setup_failed_movies">फ़िल्में लोड नहीं हुईं। Settee अगली बार रीफ़्रेश होने पर, या जब आप फ़िल्में खोलेंगे, फिर कोशिश करेगा।</string>
     <string name="setup_failed_shows">शोज़ लोड नहीं हुए। Settee अगली बार रीफ़्रेश होने पर, या जब आप शोज़ खोलेंगे, फिर कोशिश करेगा।</string>
+    <string name="setup_take_me_in">Settee पर चलें</string>
+    <string name="pairing_phone_all_done_title">सब हो गया</string>
+    <string name="pairing_phone_all_done_body">अपने टीवी पर जारी रखें।</string>
+    <string name="pairing_phone_stopped_title">आपके टीवी पर सेटअप रुक गया</string>
+    <string name="pairing_phone_stopped_body">अपनी जानकारी भेजने के लिए टीवी पर फ़ोन से सेटअप फिर से शुरू करें।</string>
+    <string name="pairing_phone_form_title">Settee सेट अप करें</string>
+    <string name="pairing_phone_form_body">इसे यहाँ भरना रिमोट से कहीं बेहतर है।</string>
+    <string name="pairing_phone_name_optional">नाम, वैकल्पिक</string>
+    <string name="pairing_phone_name_example">लिविंग रूम प्रदाता</string>
+    <string name="pairing_phone_server_help">आप अपने प्रदाता की पूरी लाइन चिपका सकते हैं, अतिरिक्त हिस्से हटा दिए जाते हैं।</string>
+    <string name="pairing_phone_code">आपके टीवी पर दिखा कोड</string>
+    <string name="pairing_phone_code_help">इससे पता चलता है कि टीवी के सामने आप ही हैं।</string>
+    <string name="pairing_phone_send">टीवी पर भेजें</string>
+    <string name="pairing_phone_sending">आपके टीवी पर भेजा जा रहा है…</string>
+    <string name="pairing_phone_local_only">यह पेज सिर्फ़ वही फ़ोन खोल सकता है जो आपके टीवी वाले नेटवर्क पर हो।</string>
+    <string name="pairing_phone_missing_address">अपने प्रदाता का पता जोड़ें, फिर से भेजें।</string>
+    <string name="pairing_phone_too_many_title">बहुत सारे गलत कोड</string>
+    <string name="pairing_phone_too_many_body">नया कोड पाने के लिए टीवी पर फ़ोन से सेटअप फिर से शुरू करें।</string>
+    <string name="pairing_phone_sent_title">आपके टीवी पर भेजा गया</string>
+    <string name="pairing_phone_sent_body">आप फ़ोन रख सकते हैं। अपने टीवी पर जारी रखें।</string>
+    <string name="pairing_phone_privacy">यह पेज आपका टीवी आपके अपने नेटवर्क पर दे रहा है। आप जो टाइप करते हैं, सीधे उसी तक जाता है और कहीं और नहीं। Settee के पास न कोई खाता है, न अपना कोई सर्वर।</string>
+    <string name="pairing_starting">पेयरिंग तैयार हो रही है</string>
     <string name="vod_movies_load_failed">आपकी फ़िल्में लोड नहीं हो सकीं</string>
     <string name="vod_shows_load_failed">आपके शोज़ लोड नहीं हो सके</string>
     <string name="error_channel_list_memory_tv">आपके प्रदाता की चैनल सूची को इस टीवी में मौजूद मेमोरी से ज़्यादा मेमोरी चाहिए।</string>
@@ -463,6 +551,11 @@
     <string name="error_addon_no_match_show">आपके ऐड-ऑन इस शो को नहीं खोज सकते, क्योंकि IMDb पर इसका कोई मेल नहीं है।</string>
     <string name="error_addon_lookup_show_tv">आपके ऐड-ऑन से पूछने के लिए यह शो खोजा नहीं जा सका। जांचें कि यह टीवी ऑनलाइन है, फिर कोशिश करें।</string>
     <string name="error_addon_lookup_show_device">आपके ऐड-ऑन से पूछने के लिए यह शो खोजा नहीं जा सका। जांचें कि यह डिवाइस ऑनलाइन है, फिर कोशिश करें।</string>
+    <string name="test_ok_xtream">आपका लॉगिन काम कर रहा है।</string>
+    <string name="test_ok_xtream_user">%1$s के रूप में साइन इन है।</string>
+    <string name="test_ok_xtream_expires">आपकी सदस्यता %1$s तक है।</string>
+    <string name="test_ok_stalker">आपके पोर्टल ने MAC पता स्वीकार कर लिया।</string>
+    <string name="test_ok_playlist">आपकी प्लेलिस्ट मिल गई। इसके चैनल लोड करने के लिए सहेजें।</string>
     <string name="error_device_refused">आपके प्रदाता ने ये विवरण स्वीकार नहीं किए। सेटिंग्स में अपने प्रदाता का विवरण जांचें।</string>
     <string name="error_guide">यह गाइड डाउनलोड नहीं हो सकी। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="error_guide_empty">यह गाइड डाउनलोड हो गई, लेकिन इसमें कोई प्रोग्राम नहीं था। जांचें कि यह सही लिंक है।</string>
@@ -589,6 +682,8 @@
     <string name="opensubtitles_timing">टाइमिंग</string>
     <string name="opensubtitles_timing_hint">पहले के लिए बाएं, बाद के लिए दाएं</string>
     <string name="opensubtitles_fetched">OpenSubtitles से सबटाइटल</string>
+    <string name="crash_reports_step_title">क्रैश और गड़बड़ी की रिपोर्ट भेजें?</string>
+    <string name="crash_reports_step_later">आप इसे कभी भी सेटिंग्स में, गोपनीयता के तहत बदल सकते हैं।</string>
     <string name="opensubtitles_sign_out">साइन आउट करें</string>
     <string name="opensubtitles_sign_in_here">इस टीवी पर साइन इन करें</string>
     <string name="opensubtitles_sign_in_again">फिर से साइन इन करें</string>
@@ -605,6 +700,11 @@
     <string name="opensubtitles_auto">छूटे हुए सबटाइटल अपने आप लाएं</string>
     <string name="opensubtitles_auto_detail">जब किसी फ़िल्म या एपिसोड में आपकी भाषा में कोई सबटाइटल न हो</string>
     <string name="opensubtitles_signing_in">साइन इन हो रहा है…</string>
+    <string name="pairing_phone_opensubtitles_title">OpenSubtitles में साइन इन करें</string>
+    <string name="pairing_phone_opensubtitles_body">आपका उपयोगकर्ता नाम और पासवर्ड आपके टीवी पर जाते हैं, जो OpenSubtitles में साइन इन करता है। वे कहीं और नहीं जाते।</string>
+    <string name="pairing_phone_opensubtitles_saved_title">साइन इन हो गया</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">आप बाद में सेटिंग्स › OpenSubtitles में साइन इन कर सकते हैं। अपने टीवी पर जारी रखें।</string>
+    <string name="pairing_phone_opensubtitles_saved_body">आपका टीवी OpenSubtitles में साइन इन है। आप फ़ोन रख सकते हैं।</string>
     <string name="error_not_a_guide">यह पता गाइड नहीं है। जांचें कि यह सही लिंक है, या अगर आपका Wi-Fi साइन इन मांगे तो साइन इन करें।</string>
     <string name="settings_guide_bad_address">यह वेब पता नहीं है। जांचें कि यह वैसे ही लिखा है जैसा गाइड के लिंक में है, जैसे example.com/guide.xml।</string>
     <string name="diagnostics_database_failed">Settee अपना डेटाबेस नहीं पढ़ सका, इसलिए ये आंकड़े उपलब्ध नहीं हैं।</string>

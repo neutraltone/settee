@@ -226,9 +226,13 @@
     <string name="onboarding_default_playlist_name">マイプレイリスト</string>
     <string name="onboarding_add_provider_title">プロバイダーを追加</string>
     <string name="onboarding_add_provider_desc">Setteeはプレーヤーです。チャンネルは提供しません——すでに契約しているサービスに接続してください。</string>
+    <string name="onboarding_phone_desc">コードを読み取って、スマートフォンで情報を入力します。リモコンよりずっと簡単です。</string>
     <string name="onboarding_xtream_login">Xtream Codesログイン</string>
+    <string name="onboarding_xtream_desc">プロバイダーから提供されたサーバーアドレス、ユーザー名、パスワード。</string>
     <string name="onboarding_m3u_url">M3Uプレイリスト URL</string>
+    <string name="onboarding_m3u_desc">プレイリストへのリンク。通常は .m3u または .m3u8 で終わります。</string>
     <string name="onboarding_stalker_portal">Stalkerポータル</string>
+    <string name="onboarding_stalker_desc">ポータルのアドレスと、プロバイダーが回線に紐付けた MAC アドレス。</string>
     <string name="onboarding_server_address">サーバーアドレス</string>
     <string name="onboarding_playlist_url">プレイリスト URL</string>
     <string name="onboarding_portal_url">ポータル URL</string>
@@ -248,6 +252,48 @@
     <string name="pairing_stopped">ペアリングを停止しました</string>
     <string name="pairing_type_here">代わりにここに入力</string>
     <string name="progress_still_working">処理中</string>
+    <string name="setup_wordplay">クッションをふかふかにしています。</string>
+    <string name="setup_loading">ライブラリを読み込んでいます</string>
+    <string name="setup_step_channels">チャンネルを追加しています</string>
+    <string name="setup_step_guide">番組表を読み込んでいます</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="other">番組表を読み込んでいます: これまでに %s 件の番組</item>
+    </plurals>
+    <string name="setup_step_movies">映画を取得しています</string>
+    <string name="setup_step_shows">TV番組を取得しています</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="other">映画を取得しています: これまでに %s 件</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="other">TV番組を取得しています: これまでに %s 件</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="other">%s 件のチャンネルを追加しました</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="other">%2$s 件のチャンネルのうち %1$s 件の番組表が見つかりました</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="other">%s 本の映画が見つかりました</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="other">%s 件のTV番組が見つかりました</item>
+    </plurals>
+    <string name="setup_watch_live">今すぐライブTVを見る</string>
+    <string name="setup_finished_title">準備ができました。</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="other">チャンネル %s 件</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="other">映画 %s 本</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="other">TV番組 %s 件</item>
+    </plurals>
+    <string name="setup_summary_two">%1$sと%2$s。</string>
+    <string name="setup_summary_three">%1$s、%2$s、%3$s。</string>
+    <string name="setup_summary_one">%1$s。</string>
+    <string name="setup_summary_film_details">映画の詳細は視聴中も引き続き追加されます。</string>
     <string name="pairing_got_it">受信しました——プロバイダーに接続中…</string>
     <string name="pairing_qr_desc">この端末の設定ページへのQRコード</string>
     <string name="pairing_setup_title">スマホから設定</string>
@@ -385,6 +431,8 @@
     <string name="opensubtitles_qr_desc">スマートフォンからOpenSubtitlesにログインするためのQRコード</string>
     <string name="tmdb_attribution">この製品はTMDB APIを使用していますが、TMDBによる推奨や認定は受けていません。</string>
     <string name="timings_attribution">オープニングとエンドクレジットの時間はTheIntroDB（theintrodb.org）とIntroDB（introdb.app）によるもので、Open Database Licenseで提供されています。</string>
+    <string name="onboarding_carry_on">続ける</string>
+    <string name="pairing_phone_skipped_title">今はスキップしました</string>
     <string name="guide_next_prefix">次  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">このカテゴリには映画がありません。</string>
     <string name="vod_empty_category_shows">このカテゴリにTV番組はありません。</string>
@@ -425,12 +473,40 @@
     <string name="error_login">プロバイダーがログインを受け付けませんでした。「設定」でプロバイダーの情報を確認してください。</string>
     <string name="refresh_save_failed">プロバイダーを保存できませんでした。</string>
     <string name="status_syncing_devices">ほかのデバイスと同期しています</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="other">このコードはテレビのコードと一致しません。残り %d 回です。</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="other">同時に %d 画面で視聴できます。</item>
+    </plurals>
     <string name="error_catalogue">プロバイダーのチャンネルを読み込めませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_movies_list">プロバイダーの映画リストを受け取れませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_shows_list">プロバイダーのTV番組リストを受け取れませんでした。少し待ってからもう一度お試しください。</string>
     <string name="setup_failed_guide">番組表を読み込めませんでした。Settee は次の更新時にもう一度試します。</string>
     <string name="setup_failed_movies">映画を読み込めませんでした。Settee は次の更新時か、映画を開いたときにもう一度試します。</string>
     <string name="setup_failed_shows">TV番組を読み込めませんでした。Settee は次の更新時か、TV番組を開いたときにもう一度試します。</string>
+    <string name="setup_take_me_in">Settee へ</string>
+    <string name="pairing_phone_all_done_title">完了</string>
+    <string name="pairing_phone_all_done_body">テレビで続けてください。</string>
+    <string name="pairing_phone_stopped_title">テレビでの設定が中止されました</string>
+    <string name="pairing_phone_stopped_body">情報を送るには、テレビでスマートフォンからの設定をもう一度始めてください。</string>
+    <string name="pairing_phone_form_title">Settee の設定</string>
+    <string name="pairing_phone_form_body">ここで入力するほうがリモコンより楽です。</string>
+    <string name="pairing_phone_name_optional">名前（任意）</string>
+    <string name="pairing_phone_name_example">リビングのプロバイダー</string>
+    <string name="pairing_phone_server_help">プロバイダーからの行をそのまま貼り付けられます。余分な部分は取り除かれます。</string>
+    <string name="pairing_phone_code">テレビに表示されたコード</string>
+    <string name="pairing_phone_code_help">テレビの前にいるのがご本人であることを確認します。</string>
+    <string name="pairing_phone_send">テレビに送信</string>
+    <string name="pairing_phone_sending">テレビに送信しています…</string>
+    <string name="pairing_phone_local_only">このページを開けるのは、テレビと同じネットワーク上のスマートフォンだけです。</string>
+    <string name="pairing_phone_missing_address">プロバイダーのアドレスを入力してから、もう一度送信してください。</string>
+    <string name="pairing_phone_too_many_title">間違ったコードが多すぎます</string>
+    <string name="pairing_phone_too_many_body">新しいコードを受け取るには、テレビでスマートフォンからの設定をもう一度始めてください。</string>
+    <string name="pairing_phone_sent_title">テレビに送信しました</string>
+    <string name="pairing_phone_sent_body">スマートフォンは置いてかまいません。テレビで続けてください。</string>
+    <string name="pairing_phone_privacy">このページは、ご自宅のネットワークを通じてテレビから提供されています。入力した内容はテレビに直接届き、ほかのどこにも送られません。Settee にはアカウントも独自のサーバーもありません。</string>
+    <string name="pairing_starting">ペアリングを準備しています</string>
     <string name="vod_movies_load_failed">映画を読み込めませんでした</string>
     <string name="vod_shows_load_failed">TV番組を読み込めませんでした</string>
     <string name="error_channel_list_memory_tv">プロバイダーのチャンネルリストには、このテレビのメモリでは足りません。</string>
@@ -453,6 +529,11 @@
     <string name="error_addon_no_match_show">この番組はIMDbに一致する作品がないため、アドオンで検索できません。</string>
     <string name="error_addon_lookup_show_tv">アドオンに問い合わせるための番組の検索ができませんでした。このテレビがオンラインか確認して、もう一度お試しください。</string>
     <string name="error_addon_lookup_show_device">アドオンに問い合わせるための番組の検索ができませんでした。この端末がオンラインか確認して、もう一度お試しください。</string>
+    <string name="test_ok_xtream">ログイン情報は有効です。</string>
+    <string name="test_ok_xtream_user">%1$s としてログインしました。</string>
+    <string name="test_ok_xtream_expires">サブスクリプションは %1$s まで有効です。</string>
+    <string name="test_ok_stalker">ポータルが MAC アドレスを受け付けました。</string>
+    <string name="test_ok_playlist">プレイリストが見つかりました。保存するとチャンネルが読み込まれます。</string>
     <string name="error_device_refused">プロバイダーがこの情報を受け付けませんでした。「設定」でプロバイダーの情報を確認してください。</string>
     <string name="error_guide">この番組表をダウンロードできませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_guide_empty">この番組表はダウンロードできましたが、番組が入っていませんでした。正しいリンクかどうかを確認してください。</string>
@@ -577,6 +658,8 @@
     <string name="opensubtitles_timing">タイミング</string>
     <string name="opensubtitles_timing_hint">左で早く、右で遅く</string>
     <string name="opensubtitles_fetched">OpenSubtitlesの字幕</string>
+    <string name="crash_reports_step_title">クラッシュとエラーのレポートを送信しますか？</string>
+    <string name="crash_reports_step_later">設定の「プライバシー」でいつでも変更できます。</string>
     <string name="opensubtitles_sign_out">ログアウト</string>
     <string name="opensubtitles_sign_in_here">このテレビでログイン</string>
     <string name="opensubtitles_sign_in_again">もう一度ログイン</string>
@@ -592,6 +675,11 @@
     <string name="opensubtitles_auto">足りない字幕を自動で取得</string>
     <string name="opensubtitles_auto_detail">映画やエピソードにお使いの言語の字幕がないとき</string>
     <string name="opensubtitles_signing_in">ログインしています…</string>
+    <string name="pairing_phone_opensubtitles_title">OpenSubtitles にログイン</string>
+    <string name="pairing_phone_opensubtitles_body">ユーザー名とパスワードはテレビに送られ、テレビが OpenSubtitles にログインします。ほかのどこにも送られません。</string>
+    <string name="pairing_phone_opensubtitles_saved_title">ログインしました</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">あとで 設定 › OpenSubtitles からログインできます。テレビで続けてください。</string>
+    <string name="pairing_phone_opensubtitles_saved_body">テレビが OpenSubtitles にログインしました。スマートフォンは置いてかまいません。</string>
     <string name="error_not_a_guide">そのアドレスは番組表ではありません。正しいリンクか確認するか、Wi-Fiのログインを求められた場合はログインしてください。</string>
     <string name="settings_guide_bad_address">ウェブアドレスではありません。番組表のリンクのとおりに入力されているか確認してください（例：example.com/guide.xml）。</string>
     <string name="diagnostics_database_failed">Settee がデータベースを読み込めなかったため、これらの数値はありません。</string>

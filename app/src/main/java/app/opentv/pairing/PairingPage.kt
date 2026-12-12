@@ -28,6 +28,7 @@ object PairingPage {
         fun t(id: Int) = escape(text(id))
         return page(
             token = token,
+            text = text,
             content = """
         <h1>${t(R.string.pairing_phone_form_title)}</h1>
         <p class="sub">${t(R.string.pairing_phone_form_body)}</p>
@@ -130,6 +131,7 @@ $PROVIDER_FORM_SCRIPT
      */
     fun openSubtitles(token: String, text: (Int) -> String, error: Error?, onboarding: Boolean): String = page(
         token = token,
+        text = text,
         content = """
         <h1>${escape(text(R.string.pairing_phone_opensubtitles_title))}</h1>
         <p class="sub">${escape(text(R.string.pairing_phone_opensubtitles_body))}</p>
@@ -174,6 +176,7 @@ $PROVIDER_FORM_SCRIPT
         }.orEmpty()
         return page(
             token = token,
+            text = text,
             content = """
         <h1>${escape(text(R.string.pairing_phone_addon_title))}</h1>
         <p class="sub">${escape(text(R.string.pairing_phone_addon_body))}</p>
@@ -227,9 +230,13 @@ $PROVIDER_FORM_SCRIPT
     /** Why the TV turned a sign-in down: the sentence and detail line `ErrorMessage` draws on the TV. */
     data class Error(val sentence: String, val detail: String)
 
-    /** [detail] is the detail line, when the page is an error. */
-    fun message(title: String, body: String, detail: String? = null): String = page(
+    /**
+     * [detail] is the detail line, when the page is an error. [text] words the page's own title and
+     * privacy note; a wrong typed address has none ([PhoneAddress]), as it may be the channel manager's.
+     */
+    fun message(text: ((Int) -> String)?, title: String, body: String, detail: String? = null): String = page(
         token = null,
+        text = text,
         content = """
         <h1>${escape(title)}</h1>
         <p class="sub">${escape(body)}</p>
@@ -241,14 +248,14 @@ $PROVIDER_FORM_SCRIPT
      * [token] lets the page fetch its fonts, which the TV serves only with it, as every route. A
      * message page has none and falls back to the phone's own fonts.
      */
-    private fun page(token: String?, content: String): String = """
+    private fun page(token: String?, text: ((Int) -> String)?, content: String): String = """
         <!DOCTYPE html>
-        <html lang="en">
+        <html dir="auto">
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="robots" content="noindex, nofollow">
-        <title>Set up Settee</title>
+        <title>${escape(text?.invoke(R.string.pairing_phone_form_title) ?: "Settee")}</title>
         <style>
           ${if (token != null) fontFaces(token) else ""}
           :root { --bg:${SetteeColors.Background.hex}; --surface:${SetteeColors.Surface.hex};
@@ -261,10 +268,7 @@ $PROVIDER_FORM_SCRIPT
         <body><div class="wrap">
         <header class="brand">@@LOCKUP@@</header>
         $content
-        <footer class="privacy">
-          This page is served by your TV, over your own network. What you type goes straight to
-          it and nowhere else. Settee has no accounts and no server of its own.
-        </footer>
+        ${text?.let { "<footer class=\"privacy\">${escape(it(R.string.pairing_phone_privacy))}</footer>" }.orEmpty()}
         </div></body>
         </html>
     """.trimIndent().replace("@@LOCKUP@@", PAIRING_LOCKUP.trim())

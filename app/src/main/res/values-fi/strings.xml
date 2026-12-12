@@ -233,9 +233,13 @@
     <string name="onboarding_default_playlist_name">Soittolistani</string>
     <string name="onboarding_add_provider_title">Lisää palveluntarjoajasi</string>
     <string name="onboarding_add_provider_desc">Settee on soitin. Se ei tarjoa kanavia — yhdistät palvelun, josta jo maksat.</string>
+    <string name="onboarding_phone_desc">Skannaa koodi ja kirjoita tiedot sitten puhelimella. Paljon helpompaa kuin kaukosäätimellä.</string>
     <string name="onboarding_xtream_login">Xtream Codes -kirjautuminen</string>
+    <string name="onboarding_xtream_desc">Palvelimen osoite, käyttäjätunnus ja salasana palveluntarjoajaltasi.</string>
     <string name="onboarding_m3u_url">M3U-soittolistan URL-osoite</string>
+    <string name="onboarding_m3u_desc">Linkki soittolistaan, yleensä päätteellä .m3u tai .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker-portaali</string>
+    <string name="onboarding_stalker_desc">Portaalin osoite ja MAC-osoite, johon palveluntarjoaja on sitonut liittymäsi.</string>
     <string name="onboarding_server_address">Palvelimen osoite</string>
     <string name="onboarding_playlist_url">Soittolistan URL-osoite</string>
     <string name="onboarding_portal_url">Portaalin URL-osoite</string>
@@ -255,6 +259,58 @@
     <string name="pairing_stopped">Pariliitos pysäytetty</string>
     <string name="pairing_type_here">Kirjoita se sen sijaan tähän</string>
     <string name="progress_still_working">Vielä käynnissä</string>
+    <string name="setup_wordplay">Pöyhitään tyynyjä.</string>
+    <string name="setup_loading">Kirjastoasi ladataan</string>
+    <string name="setup_step_channels">Kanaviasi lisätään</string>
+    <string name="setup_step_guide">TV-opasta ladataan</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">TV-opasta ladataan: tähän mennessä %s ohjelma</item>
+        <item quantity="other">TV-opasta ladataan: tähän mennessä %s ohjelmaa</item>
+    </plurals>
+    <string name="setup_step_movies">Haetaan elokuvia</string>
+    <string name="setup_step_shows">Haetaan sarjoja</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Haetaan elokuvia: %s löytynyt tähän mennessä</item>
+        <item quantity="other">Haetaan elokuvia: %s löytynyt tähän mennessä</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Haetaan sarjoja: %s löytynyt tähän mennessä</item>
+        <item quantity="other">Haetaan sarjoja: %s löytynyt tähän mennessä</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s kanava lisätty</item>
+        <item quantity="other">%s kanavaa lisätty</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">TV-opas löytyi %1$s kanavalle %2$s kanavastasi</item>
+        <item quantity="other">TV-opas löytyi %1$s kanavalle %2$s kanavastasi</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s elokuva löytyi</item>
+        <item quantity="other">%s elokuvaa löytyi</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s sarja löytyi</item>
+        <item quantity="other">%s sarjaa löytyi</item>
+    </plurals>
+    <string name="setup_watch_live">Katso live-TV:tä nyt</string>
+    <string name="setup_finished_title">Kaikki on valmista.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s kanava</item>
+        <item quantity="other">%s kanavaa</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s elokuva</item>
+        <item quantity="other">%s elokuvaa</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s sarja</item>
+        <item quantity="other">%s sarjaa</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s ja %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s ja %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Elokuvien tiedot täydentyvät sitä mukaa kuin katsot.</string>
     <string name="pairing_got_it">Selvä — yhdistetään palveluntarjoajaasi…</string>
     <string name="pairing_qr_desc">QR-koodi, joka linkittää tämän laitteen asennussivulle</string>
     <string name="pairing_setup_title">Määritä puhelimellasi</string>
@@ -395,6 +451,8 @@
     <string name="opensubtitles_qr_desc">QR-koodi OpenSubtitlesiin kirjautumiseen puhelimella</string>
     <string name="tmdb_attribution">Tämä tuote käyttää TMDB:n rajapintaa, mutta TMDB ei ole hyväksynyt tai sertifioinut sitä.</string>
     <string name="timings_attribution">Alkutunnusten ja lopputekstien ajat TheIntroDB:stä (theintrodb.org) ja IntroDB:stä (introdb.app) Open Database License -lisenssillä.</string>
+    <string name="onboarding_carry_on">Jatka</string>
+    <string name="pairing_phone_skipped_title">Ohitettu toistaiseksi</string>
     <string name="guide_next_prefix">Seuraavaksi  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Tässä kategoriassa ei ole elokuvia.</string>
     <string name="vod_empty_category_shows">Tässä kategoriassa ei ole sarjoja.</string>
@@ -435,12 +493,42 @@
     <string name="error_login">Palveluntarjoajasi ei hyväksynyt kirjautumistasi. Tarkista palveluntarjoajasi tiedot Asetuksista.</string>
     <string name="refresh_save_failed">Palveluntarjoajaa ei voitu tallentaa.</string>
     <string name="status_syncing_devices">Synkronoidaan muiden laitteidesi kanssa</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Koodi ei vastaa television koodia. %d yritys jäljellä.</item>
+        <item quantity="other">Koodi ei vastaa television koodia. %d yritystä jäljellä.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Katso %d näytöllä kerrallaan.</item>
+        <item quantity="other">Katso %d näytöllä samanaikaisesti.</item>
+    </plurals>
     <string name="error_catalogue">Palveluntarjoajasi kanavia ei voitu ladata. Yritä hetken päästä uudelleen.</string>
     <string name="error_movies_list">Palveluntarjoajasi elokuvaluettelo ei tullut perille. Yritä hetken päästä uudelleen.</string>
     <string name="error_shows_list">Palveluntarjoajasi sarjaluettelo ei tullut perille. Yritä hetken päästä uudelleen.</string>
     <string name="setup_failed_guide">TV-opas ei latautunut. Settee yrittää uudelleen seuraavan päivityksen yhteydessä.</string>
     <string name="setup_failed_movies">Elokuvat eivät latautuneet. Settee yrittää uudelleen seuraavan päivityksen yhteydessä tai kun avaat Elokuvat.</string>
     <string name="setup_failed_shows">Sarjat eivät latautuneet. Settee yrittää uudelleen seuraavan päivityksen yhteydessä tai kun avaat Sarjat.</string>
+    <string name="setup_take_me_in">Siirry Setteehen</string>
+    <string name="pairing_phone_all_done_title">Valmista</string>
+    <string name="pairing_phone_all_done_body">Jatka televisiossa.</string>
+    <string name="pairing_phone_stopped_title">Käyttöönotto pysähtyi televisiossa</string>
+    <string name="pairing_phone_stopped_body">Aloita televisiossa käyttöönotto puhelimesta uudelleen, niin voit lähettää tietosi.</string>
+    <string name="pairing_phone_form_title">Ota Settee käyttöön</string>
+    <string name="pairing_phone_form_body">Tämän täyttäminen täällä on helpompaa kuin kaukosäätimellä.</string>
+    <string name="pairing_phone_name_optional">Nimi, valinnainen</string>
+    <string name="pairing_phone_name_example">Olohuoneen palveluntarjoaja</string>
+    <string name="pairing_phone_server_help">Voit liittää palveluntarjoajalta saamasi koko rivin, ylimääräiset osat poistetaan.</string>
+    <string name="pairing_phone_code">Televisiossa näkyvä koodi</string>
+    <string name="pairing_phone_code_help">Näin varmistetaan, että juuri sinä olet television edessä.</string>
+    <string name="pairing_phone_send">Lähetä televisioon</string>
+    <string name="pairing_phone_sending">Lähetetään televisioon…</string>
+    <string name="pairing_phone_local_only">Vain samassa verkossa televisiosi kanssa oleva puhelin voi avata tämän sivun.</string>
+    <string name="pairing_phone_missing_address">Lisää palveluntarjoajasi osoite ja lähetä sitten uudelleen.</string>
+    <string name="pairing_phone_too_many_title">Liian monta väärää koodia</string>
+    <string name="pairing_phone_too_many_body">Aloita televisiossa käyttöönotto puhelimesta uudelleen, niin saat uuden koodin.</string>
+    <string name="pairing_phone_sent_title">Lähetetty televisioon</string>
+    <string name="pairing_phone_sent_body">Voit laskea puhelimen käsistäsi. Jatka televisiossa.</string>
+    <string name="pairing_phone_privacy">Tämän sivun tarjoaa televisiosi omassa verkossasi. Kirjoittamasi menee suoraan sinne eikä minnekään muualle. Settee ei käytä tilejä eikä sillä ole omaa palvelinta.</string>
+    <string name="pairing_starting">Valmistellaan yhdistämistä</string>
     <string name="vod_movies_load_failed">Elokuvia ei voitu ladata</string>
     <string name="vod_shows_load_failed">Sarjoja ei voitu ladata</string>
     <string name="error_channel_list_memory_tv">Palveluntarjoajasi kanavalista tarvitsee enemmän muistia kuin tässä televisiossa on.</string>
@@ -463,6 +551,11 @@
     <string name="error_addon_no_match_show">Lisäosasi eivät voi hakea tätä sarjaa, koska sille ei löydy vastinetta IMDb:stä.</string>
     <string name="error_addon_lookup_show_tv">Sarjaa ei voitu hakea lisäosiltasi kysymistä varten. Tarkista, että tämä televisio on verkossa, ja yritä sitten uudelleen.</string>
     <string name="error_addon_lookup_show_device">Sarjaa ei voitu hakea lisäosiltasi kysymistä varten. Tarkista, että tämä laite on verkossa, ja yritä sitten uudelleen.</string>
+    <string name="test_ok_xtream">Kirjautumistietosi toimivat.</string>
+    <string name="test_ok_xtream_user">Kirjautunut käyttäjänä %1$s.</string>
+    <string name="test_ok_xtream_expires">Tilauksesi on voimassa %1$s asti.</string>
+    <string name="test_ok_stalker">Portaalisi hyväksyi MAC-osoitteen.</string>
+    <string name="test_ok_playlist">Soittolistasi löytyi. Tallenna, niin sen kanavat ladataan.</string>
     <string name="error_device_refused">Palveluntarjoajasi ei hyväksynyt näitä tietoja. Tarkista palveluntarjoajasi tiedot Asetuksista.</string>
     <string name="error_guide">Opasta ei voitu ladata. Yritä hetken päästä uudelleen.</string>
     <string name="error_guide_empty">Opas ladattiin, mutta siinä ei ollut ohjelmia. Tarkista, että linkki on oikea.</string>
@@ -589,6 +682,8 @@
     <string name="opensubtitles_timing">Ajoitus</string>
     <string name="opensubtitles_timing_hint">Vasemmalle aiemmaksi, oikealle myöhemmäksi</string>
     <string name="opensubtitles_fetched">Tekstitykset OpenSubtitlesista</string>
+    <string name="crash_reports_step_title">Lähetetäänkö kaatumis- ja virheraportit?</string>
+    <string name="crash_reports_step_later">Voit muuttaa tätä milloin tahansa kohdassa Asetukset, Tietosuoja.</string>
     <string name="opensubtitles_sign_out">Kirjaudu ulos</string>
     <string name="opensubtitles_sign_in_here">Kirjaudu tällä televisiolla</string>
     <string name="opensubtitles_sign_in_again">Kirjaudu uudelleen</string>
@@ -605,6 +700,11 @@
     <string name="opensubtitles_auto">Hae puuttuvat tekstitykset itsestään</string>
     <string name="opensubtitles_auto_detail">Kun elokuvalla tai jaksolla ei ole niitä kielelläsi</string>
     <string name="opensubtitles_signing_in">Kirjaudutaan…</string>
+    <string name="pairing_phone_opensubtitles_title">Kirjaudu OpenSubtitlesiin</string>
+    <string name="pairing_phone_opensubtitles_body">Käyttäjätunnuksesi ja salasanasi menevät televisioon, joka kirjautuu OpenSubtitlesiin. Ne eivät mene minnekään muualle.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Kirjautunut</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Voit kirjautua myöhemmin kohdassa Asetukset › OpenSubtitles. Jatka televisiossa.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Televisiosi on kirjautunut OpenSubtitlesiin. Voit laskea puhelimen käsistäsi.</string>
     <string name="error_not_a_guide">Osoite ei ole ohjelmaopas. Tarkista, että linkki on oikea, tai kirjaudu Wi-Fi-verkkoon, jos se pyytää.</string>
     <string name="settings_guide_bad_address">Tämä ei ole verkko-osoite. Tarkista, että se on kirjoitettu kuten oppaan linkki sen näyttää, esimerkiksi example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee ei voinut lukea tietokantaansa, joten nämä luvut puuttuvat.</string>

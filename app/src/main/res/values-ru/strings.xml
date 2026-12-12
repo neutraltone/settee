@@ -247,9 +247,13 @@
     <string name="onboarding_default_playlist_name">Мой плейлист</string>
     <string name="onboarding_add_provider_title">Добавьте своего провайдера</string>
     <string name="onboarding_add_provider_desc">Settee — это плеер. Он не предоставляет каналы — вы подключаете сервис, за который уже платите.</string>
+    <string name="onboarding_phone_desc">Отсканируйте код, а затем введите данные на телефоне. Гораздо проще, чем пультом.</string>
     <string name="onboarding_xtream_login">Вход Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Адрес сервера, имя пользователя и пароль от вашего провайдера.</string>
     <string name="onboarding_m3u_url">Ссылка на плейлист M3U</string>
+    <string name="onboarding_m3u_desc">Ссылка на плейлист, обычно оканчивается на .m3u или .m3u8.</string>
     <string name="onboarding_stalker_portal">Портал Stalker</string>
+    <string name="onboarding_stalker_desc">Адрес портала и MAC-адрес, к которому провайдер привязал вашу линию.</string>
     <string name="onboarding_server_address">Адрес сервера</string>
     <string name="onboarding_playlist_url">Ссылка на плейлист</string>
     <string name="onboarding_portal_url">Ссылка на портал</string>
@@ -269,6 +273,78 @@
     <string name="pairing_stopped">Сопряжение остановлено</string>
     <string name="pairing_type_here">Ввести здесь вместо этого</string>
     <string name="progress_still_working">Ещё работает</string>
+    <string name="setup_wordplay">Взбиваем подушки.</string>
+    <string name="setup_loading">Загружается ваша библиотека</string>
+    <string name="setup_step_channels">Добавляем ваши каналы</string>
+    <string name="setup_step_guide">Загружаем телегид</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Загружаем телегид: пока %s передача</item>
+        <item quantity="few">Загружаем телегид: пока %s передачи</item>
+        <item quantity="many">Загружаем телегид: пока %s передач</item>
+        <item quantity="other">Загружаем телегид: пока %s передачи</item>
+    </plurals>
+    <string name="setup_step_movies">Получаем фильмы</string>
+    <string name="setup_step_shows">Получаем сериалы</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Получаем фильмы: пока найден %s</item>
+        <item quantity="few">Получаем фильмы: пока найдено %s</item>
+        <item quantity="many">Получаем фильмы: пока найдено %s</item>
+        <item quantity="other">Получаем фильмы: пока найдено %s</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Получаем сериалы: пока найден %s</item>
+        <item quantity="few">Получаем сериалы: пока найдено %s</item>
+        <item quantity="many">Получаем сериалы: пока найдено %s</item>
+        <item quantity="other">Получаем сериалы: пока найдено %s</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">Добавлен %s канал</item>
+        <item quantity="few">Добавлено %s канала</item>
+        <item quantity="many">Добавлено %s каналов</item>
+        <item quantity="other">Добавлено %s канала</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Телегид найден для %1$s из %2$s вашего канала</item>
+        <item quantity="few">Телегид найден для %1$s из %2$s ваших каналов</item>
+        <item quantity="many">Телегид найден для %1$s из %2$s ваших каналов</item>
+        <item quantity="other">Телегид найден для %1$s из %2$s ваших каналов</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">Найден %s фильм</item>
+        <item quantity="few">Найдено %s фильма</item>
+        <item quantity="many">Найдено %s фильмов</item>
+        <item quantity="other">Найдено %s фильма</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">Найден %s сериал</item>
+        <item quantity="few">Найдено %s сериала</item>
+        <item quantity="many">Найдено %s сериалов</item>
+        <item quantity="other">Найдено %s сериала</item>
+    </plurals>
+    <string name="setup_watch_live">Смотреть прямой эфир</string>
+    <string name="setup_finished_title">Всё готово.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s канал</item>
+        <item quantity="few">%s канала</item>
+        <item quantity="many">%s каналов</item>
+        <item quantity="other">%s канала</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s фильм</item>
+        <item quantity="few">%s фильма</item>
+        <item quantity="many">%s фильмов</item>
+        <item quantity="other">%s фильма</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s сериал</item>
+        <item quantity="few">%s сериала</item>
+        <item quantity="many">%s сериалов</item>
+        <item quantity="other">%s сериала</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s и %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s и %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Сведения о фильмах будут дополняться, пока вы смотрите.</string>
     <string name="pairing_got_it">Готово — подключение к провайдеру…</string>
     <string name="pairing_qr_desc">QR-код со ссылкой на страницу настройки на этом устройстве</string>
     <string name="pairing_setup_title">Настроить с телефона</string>
@@ -415,6 +491,8 @@
     <string name="opensubtitles_qr_desc">QR-код для входа в OpenSubtitles с телефона</string>
     <string name="tmdb_attribution">Этот продукт использует API TMDB, но не одобрен и не сертифицирован TMDB.</string>
     <string name="timings_attribution">Время заставок и титров из TheIntroDB (theintrodb.org) и из IntroDB (introdb.app) по лицензии Open Database License.</string>
+    <string name="onboarding_carry_on">Продолжить</string>
+    <string name="pairing_phone_skipped_title">Пока пропущено</string>
     <string name="guide_next_prefix">Далее  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">В этой категории нет фильмов.</string>
     <string name="vod_empty_category_shows">В этой категории нет сериалов.</string>
@@ -455,12 +533,46 @@
     <string name="error_login">Провайдер не принял ваш логин. Проверьте данные провайдера в настройках.</string>
     <string name="refresh_save_failed">Не удалось сохранить провайдера.</string>
     <string name="status_syncing_devices">Синхронизация с другими вашими устройствами</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Код не совпадает с кодом на телевизоре. Осталась %d попытка.</item>
+        <item quantity="few">Код не совпадает с кодом на телевизоре. Осталось %d попытки.</item>
+        <item quantity="many">Код не совпадает с кодом на телевизоре. Осталось %d попыток.</item>
+        <item quantity="other">Код не совпадает с кодом на телевизоре. Осталось %d попытки.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Можно смотреть на %d экране одновременно.</item>
+        <item quantity="few">Можно смотреть на %d экранах одновременно.</item>
+        <item quantity="many">Можно смотреть на %d экранах одновременно.</item>
+        <item quantity="other">Можно смотреть на %d экрана одновременно.</item>
+    </plurals>
     <string name="error_catalogue">Не удалось загрузить каналы провайдера. Повторите попытку чуть позже.</string>
     <string name="error_movies_list">Список фильмов от провайдера не пришёл. Повторите попытку чуть позже.</string>
     <string name="error_shows_list">Список сериалов от провайдера не пришёл. Повторите попытку чуть позже.</string>
     <string name="setup_failed_guide">Телегид не загрузился. Settee попробует снова при следующем обновлении.</string>
     <string name="setup_failed_movies">Фильмы не загрузились. Settee попробует снова при следующем обновлении или когда вы откроете Фильмы.</string>
     <string name="setup_failed_shows">Сериалы не загрузились. Settee попробует снова при следующем обновлении или когда вы откроете Сериалы.</string>
+    <string name="setup_take_me_in">Перейти в Settee</string>
+    <string name="pairing_phone_all_done_title">Готово</string>
+    <string name="pairing_phone_all_done_body">Продолжайте на телевизоре.</string>
+    <string name="pairing_phone_stopped_title">Настройка на телевизоре остановлена</string>
+    <string name="pairing_phone_stopped_body">Снова начните на телевизоре настройку с телефона, чтобы отправить данные.</string>
+    <string name="pairing_phone_form_title">Настройка Settee</string>
+    <string name="pairing_phone_form_body">Заполнить это здесь проще, чем пультом.</string>
+    <string name="pairing_phone_name_optional">Название, необязательно</string>
+    <string name="pairing_phone_name_example">Провайдер в гостиной</string>
+    <string name="pairing_phone_server_help">Можно вставить всю строку от провайдера, лишнее будет удалено.</string>
+    <string name="pairing_phone_code">Код на экране телевизора</string>
+    <string name="pairing_phone_code_help">Так понятно, что перед телевизором именно вы.</string>
+    <string name="pairing_phone_send">Отправить на телевизор</string>
+    <string name="pairing_phone_sending">Отправляем на телевизор…</string>
+    <string name="pairing_phone_local_only">Открыть эту страницу может только телефон в той же сети, что и телевизор.</string>
+    <string name="pairing_phone_missing_address">Добавьте адрес провайдера и отправьте ещё раз.</string>
+    <string name="pairing_phone_too_many_title">Слишком много неверных кодов</string>
+    <string name="pairing_phone_too_many_body">Снова начните на телевизоре настройку с телефона, чтобы получить новый код.</string>
+    <string name="pairing_phone_sent_title">Отправлено на телевизор</string>
+    <string name="pairing_phone_sent_body">Телефон можно отложить. Продолжайте на телевизоре.</string>
+    <string name="pairing_phone_privacy">Эту страницу отдаёт ваш телевизор через вашу собственную сеть. Всё, что вы вводите, идёт прямо на него и больше никуда. У Settee нет учётных записей и своего сервера.</string>
+    <string name="pairing_starting">Готовим сопряжение</string>
     <string name="vod_movies_load_failed">Не удалось загрузить фильмы</string>
     <string name="vod_shows_load_failed">Не удалось загрузить сериалы</string>
     <string name="error_channel_list_memory_tv">Списку каналов провайдера нужно больше памяти, чем есть у этого телевизора.</string>
@@ -483,6 +595,11 @@
     <string name="error_addon_no_match_show">Ваши дополнения не могут найти этот сериал, потому что для него нет совпадения в IMDb.</string>
     <string name="error_addon_lookup_show_tv">Не удалось найти сериал, чтобы спросить ваши дополнения. Проверьте, что этот телевизор подключён к интернету, и повторите попытку.</string>
     <string name="error_addon_lookup_show_device">Не удалось найти сериал, чтобы спросить ваши дополнения. Проверьте, что это устройство подключено к интернету, и повторите попытку.</string>
+    <string name="test_ok_xtream">Данные для входа подходят.</string>
+    <string name="test_ok_xtream_user">Вход выполнен как %1$s.</string>
+    <string name="test_ok_xtream_expires">Подписка действует до %1$s.</string>
+    <string name="test_ok_stalker">Портал принял MAC-адрес.</string>
+    <string name="test_ok_playlist">Плейлист найден. Сохраните, чтобы загрузить его каналы.</string>
     <string name="error_device_refused">Провайдер не принял эти данные. Проверьте данные провайдера в настройках.</string>
     <string name="error_guide">Не удалось загрузить этот телегид. Повторите попытку чуть позже.</string>
     <string name="error_guide_empty">Телегид загрузился, но в нём нет передач. Проверьте, что ссылка правильная.</string>
@@ -613,6 +730,8 @@
     <string name="opensubtitles_timing">Синхронизация</string>
     <string name="opensubtitles_timing_hint">Влево раньше, вправо позже</string>
     <string name="opensubtitles_fetched">Субтитры из OpenSubtitles</string>
+    <string name="crash_reports_step_title">Отправлять отчёты о сбоях и ошибках?</string>
+    <string name="crash_reports_step_later">Это можно изменить в любой момент в Настройках, в разделе «Конфиденциальность».</string>
     <string name="opensubtitles_sign_out">Выйти</string>
     <string name="opensubtitles_sign_in_here">Войти на этом телевизоре</string>
     <string name="opensubtitles_sign_in_again">Войти снова</string>
@@ -631,6 +750,11 @@
     <string name="opensubtitles_auto">Загружать недостающие субтитры самостоятельно</string>
     <string name="opensubtitles_auto_detail">Когда у фильма или серии нет субтитров на вашем языке</string>
     <string name="opensubtitles_signing_in">Выполняется вход…</string>
+    <string name="pairing_phone_opensubtitles_title">Вход в OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Имя пользователя и пароль отправляются на телевизор, который входит в OpenSubtitles. Больше они никуда не попадают.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Вход выполнен</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Войти можно позже в разделе Настройки › OpenSubtitles. Продолжайте на телевизоре.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Телевизор вошёл в OpenSubtitles. Телефон можно отложить.</string>
     <string name="error_not_a_guide">Этот адрес не программа передач. Проверьте, что ссылка верная, или войдите в сеть Wi-Fi, если она просит.</string>
     <string name="settings_guide_bad_address">Это не веб-адрес. Проверьте, что он введён так, как в ссылке на программу, например example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee не удалось прочитать свою базу данных, поэтому этих цифр нет.</string>

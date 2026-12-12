@@ -240,9 +240,13 @@
     <string name="onboarding_default_playlist_name">Moja playlista</string>
     <string name="onboarding_add_provider_title">Dodajte svog pružatelja usluge</string>
     <string name="onboarding_add_provider_desc">Settee je player. Ne isporučuje kanale — povezujete uslugu koju već plaćate.</string>
+    <string name="onboarding_phone_desc">Skenirajte kôd, a zatim upišite podatke na telefonu. Puno lakše nego daljinskim upravljačem.</string>
     <string name="onboarding_xtream_login">Xtream Codes prijava</string>
+    <string name="onboarding_xtream_desc">Adresa poslužitelja, korisničko ime i lozinka od vašeg pružatelja usluge.</string>
     <string name="onboarding_m3u_url">URL M3U playliste</string>
+    <string name="onboarding_m3u_desc">Poveznica na popis za reprodukciju, obično završava s .m3u ili .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker portal</string>
+    <string name="onboarding_stalker_desc">Adresa portala i MAC adresa koju je pružatelj usluge vezao uz vašu liniju.</string>
     <string name="onboarding_server_address">Adresa poslužitelja</string>
     <string name="onboarding_playlist_url">URL playliste</string>
     <string name="onboarding_portal_url">URL portala</string>
@@ -262,6 +266,68 @@
     <string name="pairing_stopped">Uparivanje zaustavljeno</string>
     <string name="pairing_type_here">Upišite ovdje umjesto toga</string>
     <string name="progress_still_working">Još radi</string>
+    <string name="setup_wordplay">Namještamo jastuke.</string>
+    <string name="setup_loading">Učitava se vaša zbirka</string>
+    <string name="setup_step_channels">Dodaju se vaši kanali</string>
+    <string name="setup_step_guide">Učitava se TV vodič</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Učitava se TV vodič: zasad %s emisija</item>
+        <item quantity="few">Učitava se TV vodič: zasad %s emisije</item>
+        <item quantity="other">Učitava se TV vodič: zasad %s emisija</item>
+    </plurals>
+    <string name="setup_step_movies">Dohvaćaju se filmovi</string>
+    <string name="setup_step_shows">Dohvaćaju se serije</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Dohvaćaju se filmovi: zasad pronađen %s</item>
+        <item quantity="few">Dohvaćaju se filmovi: zasad pronađena %s</item>
+        <item quantity="other">Dohvaćaju se filmovi: zasad pronađeno %s</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Dohvaćaju se serije: zasad pronađena %s</item>
+        <item quantity="few">Dohvaćaju se serije: zasad pronađene %s</item>
+        <item quantity="other">Dohvaćaju se serije: zasad pronađeno %s</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">Dodan je %s kanal</item>
+        <item quantity="few">Dodana su %s kanala</item>
+        <item quantity="other">Dodano je %s kanala</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">TV vodič pronađen za %1$s od vašeg %2$s kanala</item>
+        <item quantity="few">TV vodič pronađen za %1$s od vaša %2$s kanala</item>
+        <item quantity="other">TV vodič pronađen za %1$s od vaših %2$s kanala</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">Pronađen je %s film</item>
+        <item quantity="few">Pronađena su %s filma</item>
+        <item quantity="other">Pronađeno je %s filmova</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">Pronađena je %s serija</item>
+        <item quantity="few">Pronađene su %s serije</item>
+        <item quantity="other">Pronađeno je %s serija</item>
+    </plurals>
+    <string name="setup_watch_live">Gledaj TV uživo sada</string>
+    <string name="setup_finished_title">Sve je spremno.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s kanal</item>
+        <item quantity="few">%s kanala</item>
+        <item quantity="other">%s kanala</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="few">%s filma</item>
+        <item quantity="other">%s filmova</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s serija</item>
+        <item quantity="few">%s serije</item>
+        <item quantity="other">%s serija</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s i %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s i %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Pojedinosti o filmovima nastavit će se popunjavati dok gledate.</string>
     <string name="pairing_got_it">Primljeno — povezivanje s vašim pružateljem usluge…</string>
     <string name="pairing_qr_desc">QR kod koji vodi na stranicu za postavljanje na ovom uređaju</string>
     <string name="pairing_setup_title">Postavite sa svog telefona</string>
@@ -405,6 +471,8 @@
     <string name="opensubtitles_qr_desc">QR kod za prijavu na OpenSubtitles s telefona</string>
     <string name="tmdb_attribution">Ovaj proizvod koristi TMDB API, ali ga TMDB nije odobrio ni certificirao.</string>
     <string name="timings_attribution">Vremena uvoda i odjavne špice iz TheIntroDB (theintrodb.org) i iz IntroDB (introdb.app) pod licencom Open Database License.</string>
+    <string name="onboarding_carry_on">Nastavi</string>
+    <string name="pairing_phone_skipped_title">Zasad preskočeno</string>
     <string name="guide_next_prefix">Sljedeće  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">U ovoj kategoriji nema filmova.</string>
     <string name="vod_empty_category_shows">U ovoj kategoriji nema serija.</string>
@@ -445,12 +513,44 @@
     <string name="error_login">Vaš pružatelj usluge nije prihvatio vašu prijavu. Provjerite podatke pružatelja usluge u Postavkama.</string>
     <string name="refresh_save_failed">Pružatelja usluge nije bilo moguće spremiti.</string>
     <string name="status_syncing_devices">Sinkronizacija s vašim ostalim uređajima</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Taj se kôd ne podudara s onim na televizoru. Preostao je još %d pokušaj.</item>
+        <item quantity="few">Taj se kôd ne podudara s onim na televizoru. Preostala su još %d pokušaja.</item>
+        <item quantity="other">Taj se kôd ne podudara s onim na televizoru. Preostalo je još %d pokušaja.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Gledajte na %d zaslonu istodobno.</item>
+        <item quantity="few">Gledajte na %d zaslona istodobno.</item>
+        <item quantity="other">Gledajte na %d zaslona istodobno.</item>
+    </plurals>
     <string name="error_catalogue">Nije moguće učitati kanale vašeg pružatelja usluge. Pokušajte ponovno za trenutak.</string>
     <string name="error_movies_list">Popis filmova vašeg pružatelja usluge nije stigao. Pokušajte ponovno za trenutak.</string>
     <string name="error_shows_list">Popis serija vašeg pružatelja usluge nije stigao. Pokušajte ponovno za trenutak.</string>
     <string name="setup_failed_guide">TV vodič se nije učitao. Settee će pokušati ponovno pri sljedećem osvježavanju.</string>
     <string name="setup_failed_movies">Filmovi se nisu učitali. Settee će pokušati ponovno pri sljedećem osvježavanju ili kad otvorite Filmove.</string>
     <string name="setup_failed_shows">Serije se nisu učitale. Settee će pokušati ponovno pri sljedećem osvježavanju ili kad otvorite Serije.</string>
+    <string name="setup_take_me_in">Uđi u Settee</string>
+    <string name="pairing_phone_all_done_title">Gotovo</string>
+    <string name="pairing_phone_all_done_body">Nastavite na televizoru.</string>
+    <string name="pairing_phone_stopped_title">Postavljanje na televizoru je zaustavljeno</string>
+    <string name="pairing_phone_stopped_body">Na televizoru ponovno pokrenite postavljanje s telefona da biste poslali svoje podatke.</string>
+    <string name="pairing_phone_form_title">Postavi Settee</string>
+    <string name="pairing_phone_form_body">Ovdje je to lakše ispuniti nego daljinskim upravljačem.</string>
+    <string name="pairing_phone_name_optional">Naziv, neobavezno</string>
+    <string name="pairing_phone_name_example">Pružatelj u dnevnom boravku</string>
+    <string name="pairing_phone_server_help">Možete zalijepiti cijeli redak od pružatelja usluge, a višak će se ukloniti.</string>
+    <string name="pairing_phone_code">Kôd prikazan na televizoru</string>
+    <string name="pairing_phone_code_help">Time se potvrđuje da ste vi ispred televizora.</string>
+    <string name="pairing_phone_send">Pošalji na televizor</string>
+    <string name="pairing_phone_sending">Šalje se na televizor…</string>
+    <string name="pairing_phone_local_only">Ovu stranicu može otvoriti samo telefon na istoj mreži kao vaš televizor.</string>
+    <string name="pairing_phone_missing_address">Dodajte adresu pružatelja usluge, a zatim pošaljite ponovno.</string>
+    <string name="pairing_phone_too_many_title">Previše pogrešnih kôdova</string>
+    <string name="pairing_phone_too_many_body">Na televizoru ponovno pokrenite postavljanje s telefona da biste dobili novi kôd.</string>
+    <string name="pairing_phone_sent_title">Poslano na televizor</string>
+    <string name="pairing_phone_sent_body">Telefon možete odložiti. Nastavite na televizoru.</string>
+    <string name="pairing_phone_privacy">Ovu stranicu poslužuje vaš televizor, preko vaše vlastite mreže. Ono što upišete ide ravno njemu i nikamo drugamo. Settee nema račune ni vlastiti poslužitelj.</string>
+    <string name="pairing_starting">Priprema se uparivanje</string>
     <string name="vod_movies_load_failed">Nije moguće učitati filmove</string>
     <string name="vod_shows_load_failed">Nije moguće učitati serije</string>
     <string name="error_channel_list_memory_tv">Popis kanala vašeg pružatelja usluge treba više memorije nego što ovaj TV ima.</string>
@@ -473,6 +573,11 @@
     <string name="error_addon_no_match_show">Vaši dodaci ne mogu potražiti ovu seriju jer nema podudaranja na IMDb-u.</string>
     <string name="error_addon_lookup_show_tv">Seriju nije bilo moguće pronaći da bi se pitali vaši dodaci. Provjerite je li ovaj TV povezan s internetom, pa pokušajte ponovno.</string>
     <string name="error_addon_lookup_show_device">Seriju nije bilo moguće pronaći da bi se pitali vaši dodaci. Provjerite je li ovaj uređaj povezan s internetom, pa pokušajte ponovno.</string>
+    <string name="test_ok_xtream">Vaša prijava radi.</string>
+    <string name="test_ok_xtream_user">Prijavljeni ste kao %1$s.</string>
+    <string name="test_ok_xtream_expires">Vaša pretplata vrijedi do %1$s.</string>
+    <string name="test_ok_stalker">Vaš portal prihvatio je MAC adresu.</string>
+    <string name="test_ok_playlist">Vaš popis je pronađen. Spremite da biste učitali njegove kanale.</string>
     <string name="error_device_refused">Vaš pružatelj usluge nije prihvatio ove podatke. Provjerite podatke pružatelja usluge u Postavkama.</string>
     <string name="error_guide">Nije moguće preuzeti ovaj vodič. Pokušajte ponovno za trenutak.</string>
     <string name="error_guide_empty">Ovaj vodič je preuzet, ali u njemu nema emisija. Provjerite je li to prava poveznica.</string>
@@ -601,6 +706,8 @@
     <string name="opensubtitles_timing">Sinkronizacija</string>
     <string name="opensubtitles_timing_hint">Lijevo za ranije, desno za kasnije</string>
     <string name="opensubtitles_fetched">Titlovi s OpenSubtitles</string>
+    <string name="crash_reports_step_title">Slati izvješća o rušenjima i pogreškama?</string>
+    <string name="crash_reports_step_later">To možete promijeniti bilo kada u Postavkama, pod Privatnost.</string>
     <string name="opensubtitles_sign_out">Odjava</string>
     <string name="opensubtitles_sign_in_here">Prijava na ovom televizoru</string>
     <string name="opensubtitles_sign_in_again">Ponovno se prijavite</string>
@@ -618,6 +725,11 @@
     <string name="opensubtitles_auto">Sam preuzimaj titlove koji nedostaju</string>
     <string name="opensubtitles_auto_detail">Kad film ili epizoda nema titlove na vašem jeziku</string>
     <string name="opensubtitles_signing_in">Prijava…</string>
+    <string name="pairing_phone_opensubtitles_title">Prijava na OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Vaše korisničko ime i lozinka idu na televizor, koji se prijavljuje na OpenSubtitles. Nikamo drugamo ne idu.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Prijavljeno</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Prijaviti se možete kasnije u Postavke › OpenSubtitles. Nastavite na televizoru.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Televizor je prijavljen na OpenSubtitles. Telefon možete odložiti.</string>
     <string name="error_not_a_guide">Ta adresa nije vodič. Provjerite je li poveznica ispravna ili se prijavite na Wi-Fi ako to traži.</string>
     <string name="settings_guide_bad_address">To nije web-adresa. Provjerite je li upisana onako kako je prikazuje poveznica vodiča, npr. example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee nije mogao pročitati svoju bazu podataka, pa ovi brojevi nedostaju.</string>

@@ -247,9 +247,13 @@
     <string name="onboarding_default_playlist_name">Môj playlist</string>
     <string name="onboarding_add_provider_title">Pridajte svojho poskytovateľa</string>
     <string name="onboarding_add_provider_desc">Settee je prehrávač. Neposkytuje kanály — pripájate sa k službe, za ktorú už platíte.</string>
+    <string name="onboarding_phone_desc">Naskenujte kód a potom zadajte údaje v telefóne. Oveľa jednoduchšie ako ovládačom.</string>
     <string name="onboarding_xtream_login">Prihlásenie Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Adresa servera, používateľské meno a heslo od vášho poskytovateľa.</string>
     <string name="onboarding_m3u_url">URL adresa playlistu M3U</string>
+    <string name="onboarding_m3u_desc">Odkaz na playlist, ktorý sa zvyčajne končí na .m3u alebo .m3u8.</string>
     <string name="onboarding_stalker_portal">Portál Stalker</string>
+    <string name="onboarding_stalker_desc">Adresa portálu a MAC adresa, ku ktorej poskytovateľ priradil vašu linku.</string>
     <string name="onboarding_server_address">Adresa servera</string>
     <string name="onboarding_playlist_url">URL adresa playlistu</string>
     <string name="onboarding_portal_url">URL adresa portálu</string>
@@ -269,6 +273,78 @@
     <string name="pairing_stopped">Párovanie zastavené</string>
     <string name="pairing_type_here">Zadať radšej tu</string>
     <string name="progress_still_working">Stále pracuje</string>
+    <string name="setup_wordplay">Načechrávame vankúše.</string>
+    <string name="setup_loading">Načítava sa vaša knižnica</string>
+    <string name="setup_step_channels">Pridávajú sa vaše kanály</string>
+    <string name="setup_step_guide">Načítava sa TV program</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Načítava sa TV program: zatiaľ %s relácia</item>
+        <item quantity="few">Načítava sa TV program: zatiaľ %s relácie</item>
+        <item quantity="many">Načítava sa TV program: zatiaľ %s relácie</item>
+        <item quantity="other">Načítava sa TV program: zatiaľ %s relácií</item>
+    </plurals>
+    <string name="setup_step_movies">Získavajú sa filmy</string>
+    <string name="setup_step_shows">Získavajú sa seriály</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Získavajú sa filmy: zatiaľ nájdený %s</item>
+        <item quantity="few">Získavajú sa filmy: zatiaľ nájdené %s</item>
+        <item quantity="many">Získavajú sa filmy: zatiaľ nájdených %s</item>
+        <item quantity="other">Získavajú sa filmy: zatiaľ nájdených %s</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Získavajú sa seriály: zatiaľ nájdený %s</item>
+        <item quantity="few">Získavajú sa seriály: zatiaľ nájdené %s</item>
+        <item quantity="many">Získavajú sa seriály: zatiaľ nájdených %s</item>
+        <item quantity="other">Získavajú sa seriály: zatiaľ nájdených %s</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">Pridaný %s kanál</item>
+        <item quantity="few">Pridané %s kanály</item>
+        <item quantity="many">Pridaných %s kanála</item>
+        <item quantity="other">Pridaných %s kanálov</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">TV program nájdený pre %1$s z %2$s vášho kanála</item>
+        <item quantity="few">TV program nájdený pre %1$s z %2$s vašich kanálov</item>
+        <item quantity="many">TV program nájdený pre %1$s z %2$s vašich kanálov</item>
+        <item quantity="other">TV program nájdený pre %1$s z %2$s vašich kanálov</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">Nájdený %s film</item>
+        <item quantity="few">Nájdené %s filmy</item>
+        <item quantity="many">Nájdených %s filmu</item>
+        <item quantity="other">Nájdených %s filmov</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">Nájdený %s seriál</item>
+        <item quantity="few">Nájdené %s seriály</item>
+        <item quantity="many">Nájdených %s seriálu</item>
+        <item quantity="other">Nájdených %s seriálov</item>
+    </plurals>
+    <string name="setup_watch_live">Pozerať živé TV</string>
+    <string name="setup_finished_title">Všetko je pripravené.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s kanál</item>
+        <item quantity="few">%s kanály</item>
+        <item quantity="many">%s kanála</item>
+        <item quantity="other">%s kanálov</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="few">%s filmy</item>
+        <item quantity="many">%s filmu</item>
+        <item quantity="other">%s filmov</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s seriál</item>
+        <item quantity="few">%s seriály</item>
+        <item quantity="many">%s seriálu</item>
+        <item quantity="other">%s seriálov</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s a %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s a %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Podrobnosti o filmoch sa budú dopĺňať, kým pozeráte.</string>
     <string name="pairing_got_it">Hotovo — pripája sa k vášmu poskytovateľovi…</string>
     <string name="pairing_qr_desc">QR kód odkazujúci na stránku nastavenia na tomto zariadení</string>
     <string name="pairing_setup_title">Nastavenie z vášho telefónu</string>
@@ -415,6 +491,8 @@
     <string name="opensubtitles_qr_desc">QR kód na prihlásenie do OpenSubtitles z telefónu</string>
     <string name="tmdb_attribution">Tento produkt používa API TMDB, ale TMDB ho neschválilo ani necertifikovalo.</string>
     <string name="timings_attribution">Časy úvodov a záverečných titulkov z TheIntroDB (theintrodb.org) a z IntroDB (introdb.app) pod licenciou Open Database License.</string>
+    <string name="onboarding_carry_on">Pokračovať</string>
+    <string name="pairing_phone_skipped_title">Zatiaľ preskočené</string>
     <string name="guide_next_prefix">Ďalej  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">V tejto kategórii nie sú žiadne filmy.</string>
     <string name="vod_empty_category_shows">V tejto kategórii nie sú žiadne seriály.</string>
@@ -455,12 +533,46 @@
     <string name="error_login">Poskytovateľ neprijal vaše prihlasovacie údaje. Skontrolujte údaje poskytovateľa v Nastaveniach.</string>
     <string name="refresh_save_failed">Poskytovateľa sa nepodarilo uložiť.</string>
     <string name="status_syncing_devices">Synchronizácia s vašimi ďalšími zariadeniami</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Kód sa nezhoduje s kódom na televízore. Zostáva %d pokus.</item>
+        <item quantity="few">Kód sa nezhoduje s kódom na televízore. Zostávajú %d pokusy.</item>
+        <item quantity="many">Kód sa nezhoduje s kódom na televízore. Zostáva %d pokusu.</item>
+        <item quantity="other">Kód sa nezhoduje s kódom na televízore. Zostáva %d pokusov.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Pozerajte na %d obrazovke naraz.</item>
+        <item quantity="few">Pozerajte na %d obrazovkách naraz.</item>
+        <item quantity="many">Pozerajte na %d obrazovky naraz.</item>
+        <item quantity="other">Pozerajte na %d obrazovkách naraz.</item>
+    </plurals>
     <string name="error_catalogue">Kanály poskytovateľa sa nepodarilo načítať. Skúste to o chvíľu znova.</string>
     <string name="error_movies_list">Zoznam filmov od poskytovateľa neprišiel. Skúste to o chvíľu znova.</string>
     <string name="error_shows_list">Zoznam seriálov od poskytovateľa neprišiel. Skúste to o chvíľu znova.</string>
     <string name="setup_failed_guide">TV program sa nenačítal. Settee to skúsi znova pri ďalšej aktualizácii.</string>
     <string name="setup_failed_movies">Filmy sa nenačítali. Settee to skúsi znova pri ďalšej aktualizácii alebo keď otvoríte Filmy.</string>
     <string name="setup_failed_shows">Seriály sa nenačítali. Settee to skúsi znova pri ďalšej aktualizácii alebo keď otvoríte Seriály.</string>
+    <string name="setup_take_me_in">Prejsť do Settee</string>
+    <string name="pairing_phone_all_done_title">Hotovo</string>
+    <string name="pairing_phone_all_done_body">Pokračujte na televízore.</string>
+    <string name="pairing_phone_stopped_title">Nastavenie na televízore sa zastavilo</string>
+    <string name="pairing_phone_stopped_body">Na televízore znova spustite nastavenie z telefónu, aby ste mohli odoslať svoje údaje.</string>
+    <string name="pairing_phone_form_title">Nastaviť Settee</string>
+    <string name="pairing_phone_form_body">Vyplniť to tu je pohodlnejšie ako ovládačom.</string>
+    <string name="pairing_phone_name_optional">Názov, nepovinné</string>
+    <string name="pairing_phone_name_example">Poskytovateľ v obývačke</string>
+    <string name="pairing_phone_server_help">Môžete vložiť celý riadok od poskytovateľa, nadbytočné časti sa odstránia.</string>
+    <string name="pairing_phone_code">Kód zobrazený na televízore</string>
+    <string name="pairing_phone_code_help">Tým sa overí, že pred televízorom sedíte vy.</string>
+    <string name="pairing_phone_send">Odoslať do televízora</string>
+    <string name="pairing_phone_sending">Odosiela sa do televízora…</string>
+    <string name="pairing_phone_local_only">Túto stránku môže otvoriť iba telefón v rovnakej sieti ako váš televízor.</string>
+    <string name="pairing_phone_missing_address">Pridajte adresu poskytovateľa a potom to odošlite znova.</string>
+    <string name="pairing_phone_too_many_title">Príliš veľa nesprávnych kódov</string>
+    <string name="pairing_phone_too_many_body">Na televízore znova spustite nastavenie z telefónu, aby ste dostali nový kód.</string>
+    <string name="pairing_phone_sent_title">Odoslané do televízora</string>
+    <string name="pairing_phone_sent_body">Telefón môžete odložiť. Pokračujte na televízore.</string>
+    <string name="pairing_phone_privacy">Túto stránku poskytuje váš televízor cez vašu vlastnú sieť. Čo napíšete, ide priamo doň a nikam inam. Settee nemá žiadne účty ani vlastný server.</string>
+    <string name="pairing_starting">Pripravuje sa párovanie</string>
     <string name="vod_movies_load_failed">Filmy sa nepodarilo načítať</string>
     <string name="vod_shows_load_failed">Seriály sa nepodarilo načítať</string>
     <string name="error_channel_list_memory_tv">Zoznam kanálov poskytovateľa potrebuje viac pamäte, než má tento televízor.</string>
@@ -483,6 +595,11 @@
     <string name="error_addon_no_match_show">Vaše doplnky nemôžu tento seriál vyhľadať, pretože nemá zhodu na IMDb.</string>
     <string name="error_addon_lookup_show_tv">Seriál sa nepodarilo dohľadať, aby sa mohli opýtať vaše doplnky. Skontrolujte, či je tento televízor pripojený na internet, a skúste to znova.</string>
     <string name="error_addon_lookup_show_device">Seriál sa nepodarilo dohľadať, aby sa mohli opýtať vaše doplnky. Skontrolujte, či je toto zariadenie pripojené na internet, a skúste to znova.</string>
+    <string name="test_ok_xtream">Vaše prihlásenie funguje.</string>
+    <string name="test_ok_xtream_user">Prihlásené ako %1$s.</string>
+    <string name="test_ok_xtream_expires">Vaše predplatné platí do %1$s.</string>
+    <string name="test_ok_stalker">Váš portál prijal MAC adresu.</string>
+    <string name="test_ok_playlist">Váš playlist sa našiel. Uložte, aby sa načítali jeho kanály.</string>
     <string name="error_device_refused">Poskytovateľ tieto údaje neprijal. Skontrolujte údaje poskytovateľa v Nastaveniach.</string>
     <string name="error_guide">Tento program sa nepodarilo stiahnuť. Skúste to o chvíľu znova.</string>
     <string name="error_guide_empty">Program sa stiahol, ale nie sú v ňom žiadne relácie. Skontrolujte, či je to správny odkaz.</string>
@@ -613,6 +730,8 @@
     <string name="opensubtitles_timing">Časovanie</string>
     <string name="opensubtitles_timing_hint">Doľava skôr, doprava neskôr</string>
     <string name="opensubtitles_fetched">Titulky z OpenSubtitles</string>
+    <string name="crash_reports_step_title">Odosielať hlásenia o zlyhaniach a chybách?</string>
+    <string name="crash_reports_step_later">Môžete to kedykoľvek zmeniť v Nastaveniach, v časti Súkromie.</string>
     <string name="opensubtitles_sign_out">Odhlásiť sa</string>
     <string name="opensubtitles_sign_in_here">Prihlásiť sa na tomto televízore</string>
     <string name="opensubtitles_sign_in_again">Prihlásiť sa znova</string>
@@ -631,6 +750,11 @@
     <string name="opensubtitles_auto">Sťahovať chýbajúce titulky samy</string>
     <string name="opensubtitles_auto_detail">Keď film alebo epizóda nemá žiadne vo vašom jazyku</string>
     <string name="opensubtitles_signing_in">Prihlasovanie…</string>
+    <string name="pairing_phone_opensubtitles_title">Prihlásiť sa do OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Vaše používateľské meno a heslo idú do televízora, ktorý sa prihlási do OpenSubtitles. Nikam inam nejdú.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Prihlásené</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Prihlásiť sa môžete neskôr v Nastavenia › OpenSubtitles. Pokračujte na televízore.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Televízor je prihlásený do OpenSubtitles. Telefón môžete odložiť.</string>
     <string name="error_not_a_guide">Táto adresa nie je sprievodca. Skontrolujte, že ide o správny odkaz, alebo sa prihláste do Wi-Fi, ak o to žiada.</string>
     <string name="settings_guide_bad_address">To nie je webová adresa. Skontrolujte, že je zadaná tak, ako ju ukazuje odkaz na sprievodcu, napríklad example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee nemohol prečítať svoju databázu, preto tieto čísla chýbajú.</string>

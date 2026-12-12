@@ -233,9 +233,13 @@
     <string name="onboarding_default_playlist_name">Mijn afspeellijst</string>
     <string name="onboarding_add_provider_title">Voeg je provider toe</string>
     <string name="onboarding_add_provider_desc">Settee is een speler. Het levert geen zenders — je verbindt de dienst waarvoor je al betaalt.</string>
+    <string name="onboarding_phone_desc">Scan een code en typ je gegevens dan op je telefoon. Veel makkelijker dan met de afstandsbediening.</string>
     <string name="onboarding_xtream_login">Xtream Codes-login</string>
+    <string name="onboarding_xtream_desc">Een serveradres, gebruikersnaam en wachtwoord van je provider.</string>
     <string name="onboarding_m3u_url">M3U-afspeellijst-URL</string>
+    <string name="onboarding_m3u_desc">Een link naar een playlist, meestal eindigend op .m3u of .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker-portaal</string>
+    <string name="onboarding_stalker_desc">Een portaladres, en het MAC-adres dat je provider aan je abonnement heeft gekoppeld.</string>
     <string name="onboarding_server_address">Serveradres</string>
     <string name="onboarding_playlist_url">Afspeellijst-URL</string>
     <string name="onboarding_portal_url">Portaal-URL</string>
@@ -255,6 +259,58 @@
     <string name="pairing_stopped">Koppelen gestopt</string>
     <string name="pairing_type_here">Typ het hier in plaats daarvan</string>
     <string name="progress_still_working">Nog bezig</string>
+    <string name="setup_wordplay">De kussens worden opgeschud.</string>
+    <string name="setup_loading">Je bibliotheek wordt geladen</string>
+    <string name="setup_step_channels">Je zenders worden toegevoegd</string>
+    <string name="setup_step_guide">De gids wordt geladen</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">De gids wordt geladen: tot nu toe %s programma</item>
+        <item quantity="other">De gids wordt geladen: tot nu toe %s programma\'s</item>
+    </plurals>
+    <string name="setup_step_movies">Films ophalen</string>
+    <string name="setup_step_shows">Series ophalen</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Films ophalen: tot nu toe %s gevonden</item>
+        <item quantity="other">Films ophalen: tot nu toe %s gevonden</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Series ophalen: tot nu toe %s gevonden</item>
+        <item quantity="other">Series ophalen: tot nu toe %s gevonden</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s zender toegevoegd</item>
+        <item quantity="other">%s zenders toegevoegd</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Gids gevonden voor %1$s van je %2$s zender</item>
+        <item quantity="other">Gids gevonden voor %1$s van je %2$s zenders</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s film gevonden</item>
+        <item quantity="other">%s films gevonden</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s serie gevonden</item>
+        <item quantity="other">%s series gevonden</item>
+    </plurals>
+    <string name="setup_watch_live">Nu live tv kijken</string>
+    <string name="setup_finished_title">Alles staat klaar.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s zender</item>
+        <item quantity="other">%s zenders</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="other">%s films</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s serie</item>
+        <item quantity="other">%s series</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s en %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s en %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Filmdetails worden verder aangevuld terwijl je kijkt.</string>
     <string name="pairing_got_it">Begrepen — verbinden met je provider…</string>
     <string name="pairing_qr_desc">QR-code die verwijst naar de installatiepagina op dit apparaat</string>
     <string name="pairing_setup_title">Instellen vanaf je telefoon</string>
@@ -395,6 +451,8 @@
     <string name="opensubtitles_qr_desc">QR-code om met je telefoon in te loggen bij OpenSubtitles</string>
     <string name="tmdb_attribution">Dit product gebruikt de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</string>
     <string name="timings_attribution">Tijden van intro en aftiteling van TheIntroDB (theintrodb.org) en van IntroDB (introdb.app) onder de Open Database License.</string>
+    <string name="onboarding_carry_on">Doorgaan</string>
+    <string name="pairing_phone_skipped_title">Voor nu overgeslagen</string>
     <string name="guide_next_prefix">Volgende  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Geen films in deze categorie.</string>
     <string name="vod_empty_category_shows">Geen series in deze categorie.</string>
@@ -435,12 +493,42 @@
     <string name="error_login">Je provider heeft je inloggegevens niet geaccepteerd. Controleer je providergegevens in Instellingen.</string>
     <string name="refresh_save_failed">De provider kon niet worden opgeslagen.</string>
     <string name="status_syncing_devices">Synchroniseren met je andere apparaten</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Die code komt niet overeen met die op je tv. Nog %d poging.</item>
+        <item quantity="other">Die code komt niet overeen met die op je tv. Nog %d pogingen.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Kijk op %d scherm tegelijk.</item>
+        <item quantity="other">Kijk op %d schermen tegelijk.</item>
+    </plurals>
     <string name="error_catalogue">Kan de zenders van je provider niet laden. Probeer het zo opnieuw.</string>
     <string name="error_movies_list">De filmlijst van je provider is niet aangekomen. Probeer het zo opnieuw.</string>
     <string name="error_shows_list">De serielijst van je provider is niet aangekomen. Probeer het zo opnieuw.</string>
     <string name="setup_failed_guide">De tv-gids is niet geladen. Settee probeert het opnieuw bij de volgende vernieuwing.</string>
     <string name="setup_failed_movies">Films zijn niet geladen. Settee probeert het opnieuw bij de volgende vernieuwing, of wanneer je Films opent.</string>
     <string name="setup_failed_shows">Series zijn niet geladen. Settee probeert het opnieuw bij de volgende vernieuwing, of wanneer je Series opent.</string>
+    <string name="setup_take_me_in">Naar Settee</string>
+    <string name="pairing_phone_all_done_title">Klaar</string>
+    <string name="pairing_phone_all_done_body">Ga verder op je tv.</string>
+    <string name="pairing_phone_stopped_title">Instellen is op je tv gestopt</string>
+    <string name="pairing_phone_stopped_body">Begin op de tv opnieuw met instellen via je telefoon om je gegevens te sturen.</string>
+    <string name="pairing_phone_form_title">Settee instellen</string>
+    <string name="pairing_phone_form_body">Dit hier invullen is makkelijker dan met de afstandsbediening.</string>
+    <string name="pairing_phone_name_optional">Naam, optioneel</string>
+    <string name="pairing_phone_name_example">Provider woonkamer</string>
+    <string name="pairing_phone_server_help">Je kunt de hele regel van je provider plakken; wat te veel is, wordt weggehaald.</string>
+    <string name="pairing_phone_code">Code op je tv</string>
+    <string name="pairing_phone_code_help">Zo is zeker dat jij voor de tv zit.</string>
+    <string name="pairing_phone_send">Naar tv sturen</string>
+    <string name="pairing_phone_sending">Wordt naar je tv gestuurd…</string>
+    <string name="pairing_phone_local_only">Alleen een telefoon op hetzelfde netwerk als je tv kan deze pagina openen.</string>
+    <string name="pairing_phone_missing_address">Voeg het adres van je provider toe en stuur het dan opnieuw.</string>
+    <string name="pairing_phone_too_many_title">Te veel verkeerde codes</string>
+    <string name="pairing_phone_too_many_body">Begin op de tv opnieuw met instellen via je telefoon om een nieuwe code te krijgen.</string>
+    <string name="pairing_phone_sent_title">Naar je tv gestuurd</string>
+    <string name="pairing_phone_sent_body">Je kunt je telefoon wegleggen. Ga verder op je tv.</string>
+    <string name="pairing_phone_privacy">Deze pagina komt van je tv, via je eigen netwerk. Wat je typt, gaat rechtstreeks daarheen en nergens anders. Settee heeft geen accounts en geen eigen server.</string>
+    <string name="pairing_starting">Koppelen wordt voorbereid</string>
     <string name="vod_movies_load_failed">Kan je films niet laden</string>
     <string name="vod_shows_load_failed">Kan je series niet laden</string>
     <string name="error_channel_list_memory_tv">De zenderlijst van je provider heeft meer geheugen nodig dan deze tv heeft.</string>
@@ -463,6 +551,11 @@
     <string name="error_addon_no_match_show">Je add-ons kunnen deze serie niet opzoeken, omdat er geen overeenkomst op IMDb is.</string>
     <string name="error_addon_lookup_show_tv">Kon deze serie niet opzoeken om je add-ons te vragen. Controleer of deze tv online is en probeer het opnieuw.</string>
     <string name="error_addon_lookup_show_device">Kon deze serie niet opzoeken om je add-ons te vragen. Controleer of dit apparaat online is en probeer het opnieuw.</string>
+    <string name="test_ok_xtream">Je inloggegevens werken.</string>
+    <string name="test_ok_xtream_user">Ingelogd als %1$s.</string>
+    <string name="test_ok_xtream_expires">Je abonnement loopt tot %1$s.</string>
+    <string name="test_ok_stalker">Je portal heeft het MAC-adres geaccepteerd.</string>
+    <string name="test_ok_playlist">Je playlist is gevonden. Sla op om de zenders te laden.</string>
     <string name="error_device_refused">Je provider heeft deze gegevens niet geaccepteerd. Controleer je providergegevens in Instellingen.</string>
     <string name="error_guide">Kan deze gids niet downloaden. Probeer het zo opnieuw.</string>
     <string name="error_guide_empty">Deze gids is gedownload, maar er stonden geen programma\'s in. Controleer of het de juiste link is.</string>
@@ -589,6 +682,8 @@
     <string name="opensubtitles_timing">Timing</string>
     <string name="opensubtitles_timing_hint">Links voor eerder, rechts voor later</string>
     <string name="opensubtitles_fetched">Ondertitels van OpenSubtitles</string>
+    <string name="crash_reports_step_title">Crash- en foutrapporten sturen?</string>
+    <string name="crash_reports_step_later">Je kunt dit altijd wijzigen in Instellingen, onder Privacy.</string>
     <string name="opensubtitles_sign_out">Uitloggen</string>
     <string name="opensubtitles_sign_in_here">Inloggen op deze tv</string>
     <string name="opensubtitles_sign_in_again">Opnieuw inloggen</string>
@@ -605,6 +700,11 @@
     <string name="opensubtitles_auto">Ontbrekende ondertitels zelf ophalen</string>
     <string name="opensubtitles_auto_detail">Als een film of aflevering er geen heeft in jouw taal</string>
     <string name="opensubtitles_signing_in">Inloggen…</string>
+    <string name="pairing_phone_opensubtitles_title">Inloggen bij OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Je gebruikersnaam en wachtwoord gaan naar je tv, die inlogt bij OpenSubtitles. Ze gaan nergens anders heen.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Ingelogd</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Je kunt later inloggen via Instellingen › OpenSubtitles. Ga verder op je tv.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Je tv is ingelogd bij OpenSubtitles. Je kunt je telefoon wegleggen.</string>
     <string name="error_not_a_guide">Dat adres is geen gids. Controleer of het de juiste link is, of meld je aan bij je wifi als daarom wordt gevraagd.</string>
     <string name="settings_guide_bad_address">Dat is geen webadres. Controleer of het is getypt zoals de link van de gids het toont, bijvoorbeeld example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee kon zijn database niet lezen, dus deze cijfers ontbreken.</string>

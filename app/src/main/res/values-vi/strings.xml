@@ -226,9 +226,13 @@
     <string name="onboarding_default_playlist_name">Danh sách phát của tôi</string>
     <string name="onboarding_add_provider_title">Thêm nhà cung cấp của bạn</string>
     <string name="onboarding_add_provider_desc">Settee là một trình phát. Nó không cung cấp kênh — bạn kết nối với dịch vụ bạn đã trả phí.</string>
+    <string name="onboarding_phone_desc">Quét một mã, rồi nhập thông tin trên điện thoại. Dễ hơn nhiều so với dùng điều khiển.</string>
     <string name="onboarding_xtream_login">Đăng nhập Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Địa chỉ máy chủ, tên người dùng và mật khẩu từ nhà cung cấp của bạn.</string>
     <string name="onboarding_m3u_url">URL danh sách phát M3U</string>
+    <string name="onboarding_m3u_desc">Một liên kết tới danh sách phát, thường kết thúc bằng .m3u hoặc .m3u8.</string>
     <string name="onboarding_stalker_portal">Cổng Stalker</string>
+    <string name="onboarding_stalker_desc">Địa chỉ cổng và địa chỉ MAC mà nhà cung cấp đã gắn với đường truyền của bạn.</string>
     <string name="onboarding_server_address">Địa chỉ máy chủ</string>
     <string name="onboarding_playlist_url">URL danh sách phát</string>
     <string name="onboarding_portal_url">URL cổng</string>
@@ -248,6 +252,48 @@
     <string name="pairing_stopped">Đã dừng ghép nối</string>
     <string name="pairing_type_here">Nhập ở đây thay thế</string>
     <string name="progress_still_working">Vẫn đang chạy</string>
+    <string name="setup_wordplay">Đang vỗ cho gối êm.</string>
+    <string name="setup_loading">Đang tải thư viện của bạn</string>
+    <string name="setup_step_channels">Đang thêm các kênh của bạn</string>
+    <string name="setup_step_guide">Đang tải lịch phát sóng</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="other">Đang tải lịch phát sóng: đến giờ có %s chương trình</item>
+    </plurals>
+    <string name="setup_step_movies">Đang lấy phim</string>
+    <string name="setup_step_shows">Đang lấy phim bộ</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="other">Đang lấy phim: đến giờ tìm thấy %s</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="other">Đang lấy phim bộ: đến giờ tìm thấy %s</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="other">Đã thêm %s kênh</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="other">Đã tìm thấy lịch phát sóng cho %1$s trong %2$s kênh của bạn</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="other">Đã tìm thấy %s phim</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="other">Đã tìm thấy %s phim bộ</item>
+    </plurals>
+    <string name="setup_watch_live">Xem truyền hình trực tiếp ngay</string>
+    <string name="setup_finished_title">Mọi thứ đã sẵn sàng.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="other">%s kênh</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="other">%s phim</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="other">%s phim bộ</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s và %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s và %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Thông tin phim sẽ tiếp tục được bổ sung trong lúc bạn xem.</string>
     <string name="pairing_got_it">Đã nhận — đang kết nối tới nhà cung cấp của bạn…</string>
     <string name="pairing_qr_desc">Mã QR liên kết đến trang thiết lập trên thiết bị này</string>
     <string name="pairing_setup_title">Thiết lập từ điện thoại của bạn</string>
@@ -385,6 +431,8 @@
     <string name="opensubtitles_qr_desc">Mã QR để đăng nhập OpenSubtitles từ điện thoại</string>
     <string name="tmdb_attribution">Sản phẩm này dùng API của TMDB nhưng không được TMDB xác nhận hay chứng nhận.</string>
     <string name="timings_attribution">Thời điểm đoạn mở đầu và danh đề cuối lấy từ TheIntroDB (theintrodb.org) và IntroDB (introdb.app) theo giấy phép Open Database License.</string>
+    <string name="onboarding_carry_on">Tiếp tục</string>
+    <string name="pairing_phone_skipped_title">Tạm bỏ qua</string>
     <string name="guide_next_prefix">Tiếp theo  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Không có phim nào trong danh mục này.</string>
     <string name="vod_empty_category_shows">Không có phim bộ nào trong danh mục này.</string>
@@ -425,12 +473,40 @@
     <string name="error_login">Nhà cung cấp không chấp nhận đăng nhập của bạn. Kiểm tra thông tin nhà cung cấp trong Cài đặt.</string>
     <string name="refresh_save_failed">Không lưu được nhà cung cấp.</string>
     <string name="status_syncing_devices">Đang đồng bộ với các thiết bị khác của bạn</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="other">Mã này không khớp với mã trên TV. Còn %d lần thử.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="other">Xem trên %d màn hình cùng lúc.</item>
+    </plurals>
     <string name="error_catalogue">Không thể tải các kênh của nhà cung cấp. Thử lại sau giây lát.</string>
     <string name="error_movies_list">Danh sách phim của nhà cung cấp chưa đến. Hãy thử lại sau giây lát.</string>
     <string name="error_shows_list">Danh sách phim bộ của nhà cung cấp chưa đến. Hãy thử lại sau giây lát.</string>
     <string name="setup_failed_guide">Lịch phát sóng chưa tải được. Settee sẽ thử lại ở lần làm mới tiếp theo.</string>
     <string name="setup_failed_movies">Phim chưa tải được. Settee sẽ thử lại ở lần làm mới tiếp theo, hoặc khi bạn mở Phim.</string>
     <string name="setup_failed_shows">Phim bộ chưa tải được. Settee sẽ thử lại ở lần làm mới tiếp theo, hoặc khi bạn mở Phim bộ.</string>
+    <string name="setup_take_me_in">Vào Settee</string>
+    <string name="pairing_phone_all_done_title">Xong rồi</string>
+    <string name="pairing_phone_all_done_body">Tiếp tục trên TV của bạn.</string>
+    <string name="pairing_phone_stopped_title">Quá trình thiết lập trên TV đã dừng</string>
+    <string name="pairing_phone_stopped_body">Bắt đầu lại thiết lập từ điện thoại trên TV để gửi thông tin của bạn.</string>
+    <string name="pairing_phone_form_title">Thiết lập Settee</string>
+    <string name="pairing_phone_form_body">Điền ở đây dễ hơn dùng điều khiển.</string>
+    <string name="pairing_phone_name_optional">Tên, không bắt buộc</string>
+    <string name="pairing_phone_name_example">Nhà cung cấp phòng khách</string>
+    <string name="pairing_phone_server_help">Bạn có thể dán cả dòng từ nhà cung cấp, phần thừa sẽ được cắt bỏ.</string>
+    <string name="pairing_phone_code">Mã hiển thị trên TV</string>
+    <string name="pairing_phone_code_help">Mã này chứng minh chính bạn đang ngồi trước TV.</string>
+    <string name="pairing_phone_send">Gửi tới TV</string>
+    <string name="pairing_phone_sending">Đang gửi tới TV…</string>
+    <string name="pairing_phone_local_only">Chỉ điện thoại cùng mạng với TV của bạn mới mở được trang này.</string>
+    <string name="pairing_phone_missing_address">Thêm địa chỉ của nhà cung cấp, rồi gửi lại.</string>
+    <string name="pairing_phone_too_many_title">Nhập sai mã quá nhiều lần</string>
+    <string name="pairing_phone_too_many_body">Bắt đầu lại thiết lập từ điện thoại trên TV để nhận mã mới.</string>
+    <string name="pairing_phone_sent_title">Đã gửi tới TV</string>
+    <string name="pairing_phone_sent_body">Bạn có thể đặt điện thoại xuống. Tiếp tục trên TV của bạn.</string>
+    <string name="pairing_phone_privacy">Trang này do TV của bạn cung cấp, qua mạng riêng của bạn. Những gì bạn nhập đi thẳng tới TV và không đi đâu khác. Settee không có tài khoản và không có máy chủ riêng.</string>
+    <string name="pairing_starting">Đang chuẩn bị ghép nối</string>
     <string name="vod_movies_load_failed">Không thể tải phim của bạn</string>
     <string name="vod_shows_load_failed">Không thể tải phim bộ của bạn</string>
     <string name="error_channel_list_memory_tv">Danh sách kênh của nhà cung cấp cần nhiều bộ nhớ hơn TV này có.</string>
@@ -453,6 +529,11 @@
     <string name="error_addon_no_match_show">Tiện ích bổ sung của bạn không thể tra cứu chương trình này vì không có kết quả khớp trên IMDb.</string>
     <string name="error_addon_lookup_show_tv">Không thể tra cứu chương trình này để hỏi các tiện ích của bạn. Kiểm tra xem TV này có đang trực tuyến không, rồi thử lại.</string>
     <string name="error_addon_lookup_show_device">Không thể tra cứu chương trình này để hỏi các tiện ích của bạn. Kiểm tra xem thiết bị này có đang trực tuyến không, rồi thử lại.</string>
+    <string name="test_ok_xtream">Thông tin đăng nhập của bạn hoạt động.</string>
+    <string name="test_ok_xtream_user">Đã đăng nhập với tên %1$s.</string>
+    <string name="test_ok_xtream_expires">Gói thuê bao của bạn có hiệu lực đến %1$s.</string>
+    <string name="test_ok_stalker">Cổng của bạn đã chấp nhận địa chỉ MAC.</string>
+    <string name="test_ok_playlist">Đã tìm thấy danh sách phát. Lưu để tải các kênh trong đó.</string>
     <string name="error_device_refused">Nhà cung cấp không chấp nhận các thông tin này. Kiểm tra thông tin nhà cung cấp trong Cài đặt.</string>
     <string name="error_guide">Không thể tải lịch phát này. Thử lại sau giây lát.</string>
     <string name="error_guide_empty">Đã tải lịch phát này, nhưng không có chương trình nào trong đó. Kiểm tra xem liên kết có đúng không.</string>
@@ -577,6 +658,8 @@
     <string name="opensubtitles_timing">Căn thời gian</string>
     <string name="opensubtitles_timing_hint">Trái để sớm hơn, phải để muộn hơn</string>
     <string name="opensubtitles_fetched">Phụ đề từ OpenSubtitles</string>
+    <string name="crash_reports_step_title">Gửi báo cáo sự cố và lỗi?</string>
+    <string name="crash_reports_step_later">Bạn có thể đổi điều này bất cứ lúc nào trong Cài đặt, mục Quyền riêng tư.</string>
     <string name="opensubtitles_sign_out">Đăng xuất</string>
     <string name="opensubtitles_sign_in_here">Đăng nhập trên TV này</string>
     <string name="opensubtitles_sign_in_again">Đăng nhập lại</string>
@@ -592,6 +675,11 @@
     <string name="opensubtitles_auto">Tự lấy phụ đề còn thiếu</string>
     <string name="opensubtitles_auto_detail">Khi một phim hoặc tập phim không có phụ đề bằng ngôn ngữ của bạn</string>
     <string name="opensubtitles_signing_in">Đang đăng nhập…</string>
+    <string name="pairing_phone_opensubtitles_title">Đăng nhập OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Tên người dùng và mật khẩu của bạn được gửi tới TV, TV sẽ đăng nhập OpenSubtitles. Chúng không đi đâu khác.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Đã đăng nhập</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Bạn có thể đăng nhập sau trong Cài đặt › OpenSubtitles. Tiếp tục trên TV của bạn.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">TV của bạn đã đăng nhập OpenSubtitles. Bạn có thể đặt điện thoại xuống.</string>
     <string name="error_not_a_guide">Địa chỉ đó không phải lịch phát sóng. Kiểm tra xem đó có đúng liên kết không, hoặc đăng nhập Wi-Fi nếu được yêu cầu.</string>
     <string name="settings_guide_bad_address">Đó không phải địa chỉ web. Kiểm tra xem đã nhập đúng như liên kết của lịch phát sóng chưa, ví dụ example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee không đọc được cơ sở dữ liệu của mình, nên không có các con số này.</string>
