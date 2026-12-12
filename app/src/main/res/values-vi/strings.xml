@@ -103,6 +103,13 @@
     <string name="rec_reminder_autoswitch">Tự động chuyển</string>
     <string name="rec_cancel_reminder">Hủy nhắc hẹn</string>
     <string name="rec_cancel_recording">Hủy ghi hình</string>
+    <string name="rec_heading_coming_up">Sắp tới</string>
+    <string name="rec_in_progress">Đang ghi</string>
+    <string name="rec_delete_confirm">Xóa “%1$s”? Không thể hoàn tác.</string>
+    <string name="rec_delete_keep">Giữ lại</string>
+    <string name="rec_cancel_recording_confirm">Hủy ghi “%1$s”?</string>
+    <string name="rec_cancel_reminder_confirm">Hủy lời nhắc cho “%1$s”?</string>
+    <string name="rec_series_remove_confirm">Xóa liên kết trọn bộ của “%1$s”? Các lịch ghi của nó cũng bị hủy.</string>
     <string name="rec_status_failed">Thất bại · %1$s</string>
     <string name="rec_notification_one">Đang ghi 1 chương trình</string>
     <plurals name="rec_notification_many">
@@ -112,6 +119,7 @@
     <string name="rec_channel_desc">Hiển thị khi Settee đang ghi hình</string>
     <string name="rec_error_missed">Đã lỡ chương trình này vì Settee không chạy trong lúc phát sóng.</string>
     <string name="rec_error_missed_late">Đã lỡ chương trình này vì Android bắt đầu ghi sau khi chương trình đã kết thúc.</string>
+    <string name="rec_error_interrupted">Bản ghi này đã dừng vì Settee bị đóng trong lúc chương trình đang phát.</string>
     <string name="rec_error_usb_no_folder">Không có thư mục để ghi vào. Chọn một thư mục trên ổ USB của bạn trong Cài đặt ghi hình.</string>
     <string name="rec_error_usb_unavailable">Không tìm thấy ổ USB của bạn. Cắm lại, rồi chọn lại thư mục của nó trong Cài đặt ghi hình.</string>
     <string name="rec_error_full_tv">TV này đã hết dung lượng cho bản ghi. Xoá một số bản ghi bạn đã xem để giải phóng dung lượng.</string>
@@ -171,6 +179,11 @@
     <string name="settings_pane_privacy_hint">Những gì thiết bị này được gửi khi Settee gặp sự cố, và chỉ khi bạn đồng ý</string>
     <string name="settings_privacy_crash_reports">Gửi báo cáo sự cố và lỗi</string>
     <string name="settings_privacy_crash_reports_note">Khi Settee gặp sự cố, bị treo, chạy quá chậm hoặc hiện một lỗi có thể do chính nó, báo cáo sẽ cho biết phiên bản, thiết bị, màn hình và loại lỗi. Không bao giờ có nhà cung cấp của bạn, thông tin đăng nhập của họ, hồ sơ của bạn hay những gì bạn xem.</string>
+    <string name="crash_question_title">Gửi báo cáo sự cố?</string>
+    <string name="crash_question_body">Lần trước Settee đã gặp sự cố hoặc bị treo.</string>
+    <string name="crash_question_send">Gửi</string>
+    <string name="crash_question_dont_send">Không gửi</string>
+    <string name="crash_question_always_send">Luôn gửi</string>
     <string name="addons_checking">Đang kiểm tra…</string>
     <string name="addons_added">Đã thêm %1$s</string>
     <string name="settings_language_system">Mặc định hệ thống</string>
@@ -208,6 +221,7 @@
     <string name="profiles_title">Ai đang xem?</string>
     <string name="whos_watching_heading">Ai đang xem?</string>
     <string name="profiles_name_taken">Đã có hồ sơ khác tên là %1$s.</string>
+    <string name="providers_refresh_again">Làm mới lại</string>
     <string name="recset_save_to">Lưu bản ghi vào</string>
     <string name="recset_usb_no_picker_tv">TV này không thể chọn thư mục trên ổ USB. Hãy ghi hình vào TV này hoặc NAS của bạn.</string>
     <string name="recset_usb_no_picker_device">Thiết bị này không thể chọn thư mục trên ổ USB. Hãy ghi hình vào thiết bị này hoặc NAS của bạn.</string>
@@ -226,6 +240,7 @@
     <string name="recset_background_title">Ghi hình trong nền</string>
     <string name="recset_background_allowed">Được phép</string>
     <string name="recset_background_not_allowed">Không được phép</string>
+    <string name="recset_background_no_setting">Android có thể dừng ghi khi thiết bị ngủ hoặc khi bạn rời Settee. Thiết bị này không có cài đặt nào để ngăn điều đó.</string>
     <string name="recset_background_on_desc">Bản ghi sẽ tiếp tục chạy khi bạn rời khỏi Settee hoặc TV chuyển sang chế độ ngủ.</string>
     <string name="recset_background_toast">Đã bật ghi hình nền — bản ghi sẽ tiếp tục chạy trong nền.</string>
     <string name="epg_name_optional">Tên (không bắt buộc)</string>
@@ -236,19 +251,46 @@
     </plurals>
     <string name="sync_nas_needs_setup">Hãy thiết lập NAS của bạn trong Cài đặt → Ghi hình trước, rồi quay lại đây.</string>
     <string name="sync_nas_syncing">Đang đồng bộ…</string>
+    <string name="sync_nas_done_from">Đã đồng bộ %1$s từ %2$s.</string>
+    <plurals name="sync_items">
+        <item quantity="other">%1$d mục</item>
+    </plurals>
+    <plurals name="sync_devices">
+        <item quantity="other">%1$d thiết bị</item>
+    </plurals>
     <string name="sync_nas_uploaded">Đã lưu thiết bị này vào NAS. Chưa có thiết bị nào khác đồng bộ ở đây.</string>
     <string name="sync_nas_failed">Không thể kết nối tới NAS của bạn. Kiểm tra xem nó đã bật chưa và thông tin trong Cài đặt ghi hình có đúng không.</string>
     <plurals name="sync_nas_unreadable">
         <item quantity="other">Không đọc được dữ liệu mà %1$d thiết bị khác đã lưu trên NAS của bạn. Hãy đồng bộ lại sau giây lát hoặc cập nhật Settee trên thiết bị đó.</item>
     </plurals>
+    <string name="about_based_on">Dựa trên OpenTV</string>
     <string name="about_update_available">Có bản cập nhật: %1$s — xem hướng dẫn để cài đặt.</string>
     <string name="about_up_to_date">Bạn đang dùng phiên bản mới nhất.</string>
+    <string name="about_check_failed">Không kiểm tra được bản cập nhật. Hãy thử lại sau.</string>
     <string name="about_checking">Đang kiểm tra…</string>
     <string name="about_check_updates">Kiểm tra cập nhật</string>
+    <string name="about_whats_new">Có gì mới</string>
+    <string name="whats_new_title">Có gì mới trong %1$s</string>
+    <string name="whats_new_dismiss">Đã hiểu</string>
+    <string name="whats_new_heads_up">Lưu ý</string>
+    <string name="whats_new_new_features">Tính năng mới</string>
+    <string name="whats_new_bug_fixes">Sửa lỗi</string>
+    <string name="whats_new_performance">Cải thiện hiệu năng</string>
+    <string name="whats_new_nothing">Phiên bản này không thay đổi những gì bạn thấy.</string>
     <string name="about_what_is_body">Một trình phát IPTV miễn phí, mã nguồn mở cho Android TV, Fire TV và điện thoại. Đây chỉ là trình phát — nó không cung cấp kênh; bạn kết nối với dịch vụ bạn đã trả phí. Không có gì bạn nhập vào rời khỏi thiết bị của bạn, ngoại trừ để liên lạc với nhà cung cấp của bạn.</string>
     <string name="about_built_open_body">Settee được phát triển công khai, với AI đảm nhận phần lớn việc viết mã dưới sự chỉ đạo của con người — điều này được nêu rõ ràng, không giấu giếm. Vì là mã nguồn mở, không một cá nhân nào rời đi có thể khiến nó biến mất: bất kỳ ai cũng có thể đọc từng dòng mã, biên dịch nó, và tiếp tục phát triển.</string>
     <string name="about_licence_label">Giấy phép</string>
     <string name="about_source_code">Mã nguồn</string>
+    <string name="about_licences_label">Giấy phép</string>
+    <string name="about_licences_value">Phông chữ, FFmpeg, anacrolix/torrent và TMDB</string>
+    <string name="licences_title">Giấy phép</string>
+    <string name="licences_fonts">Phông chữ</string>
+    <string name="licences_fonts_note">Young Serif và Alegreya Sans, theo SIL Open Font License</string>
+    <string name="licences_ffmpeg_note">Phát âm thanh mà thiết bị này không tự giải mã được. Được đi kèm nguyên vẹn, theo GNU Lesser General Public License, phiên bản 2.1 trở lên.</string>
+    <string name="licences_ffmpeg_source">Mã nguồn: %1$s, thẻ v%2$s</string>
+    <string name="licences_torrent_note">Tải torrent. Được đi kèm nguyên vẹn, theo Mozilla Public License 2.0. Các thư viện nó dùng được liệt kê bên dưới, mỗi thư viện theo giấy phép riêng.</string>
+    <string name="licences_torrent_source">Mã nguồn: %1$s, và mỗi thư viện bên dưới tại địa chỉ và phiên bản cạnh tên của nó</string>
+    <string name="licences_tmdb_note">Logo TMDB trong phần Giới thiệu thuộc về TMDB, và chỉ có ở đó để ghi công.</string>
     <string name="onboarding_default_provider_name">Nhà cung cấp của tôi</string>
     <string name="onboarding_default_playlist_name">Danh sách phát của tôi</string>
     <string name="onboarding_add_provider_title">Thêm nhà cung cấp của bạn</string>
@@ -434,11 +476,20 @@
     <string name="programme_quality">Chất lượng</string>
     <string name="rec_source_unknown">Nhà cung cấp</string>
     <string name="rec_clashes">Trùng với bản ghi khác</string>
+    <string name="rec_may_not_fit">Còn chỗ cho khoảng %1$s, nên có thể không đủ</string>
+    <string name="rec_no_room">Không còn chỗ cho bản ghi này, nên có thể không đủ</string>
+    <plurals name="rec_room_minutes">
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <plurals name="rec_room_hours">
+        <item quantity="other">%d giờ</item>
+    </plurals>
+    <string name="rec_room_hours_minutes">%1$s %2$s</string>
     <string name="rec_section_series_links">Liên kết trọn bộ</string>
     <string name="rec_series_waiting">%1$s · đang chờ lần chiếu tiếp theo</string>
     <string name="rec_series_next_at">%1$s · ghi %2$s</string>
     <plurals name="rec_series_next_more">
-        <item quantity="other">Tiếp theo ghi %1$s · +%2$d nữa</item>
+        <item quantity="other">Lần ghi tiếp theo %1$s · thêm %2$d lần nữa</item>
     </plurals>
     <string name="rec_series_remove">Xóa liên kết trọn bộ</string>
     <string name="rec_section_recorded">Đã ghi</string>
@@ -494,6 +545,8 @@
     <string name="error_damaged">Video này bị hỏng và không phát được. Đó là vấn đề phía nhà cung cấp, vì vậy hãy thử nội dung khác.</string>
     <string name="error_behind_live">Kênh này bị chậm quá xa so với trực tiếp. Thử lại để theo kịp.</string>
     <string name="error_gone">Nội dung này không còn trên nhà cung cấp của bạn. Thử làm mới nhà cung cấp trong Cài đặt.</string>
+    <string name="error_recording_missing">Tệp của bản ghi này không còn nữa.</string>
+    <string name="error_recording_usb_missing">Không tìm thấy bản ghi này trên ổ USB của bạn. Hãy kiểm tra ổ đã được cắm, rồi thử lại.</string>
     <string name="error_too_big_tv">Video này quá lớn để TV này phát được.</string>
     <string name="error_too_big_device">Video này quá lớn để thiết bị này phát được.</string>
     <string name="error_no_first_frame_tv">TV này không thể hiển thị video này. Thử lại, hoặc chọn nội dung khác.</string>
@@ -636,7 +689,16 @@
     <string name="update_failed_tv">Không thể tải bản cập nhật. Kiểm tra xem TV này có đang trực tuyến, rồi thử lại.</string>
     <string name="update_failed_device">Không thể tải bản cập nhật. Kiểm tra xem thiết bị này có đang trực tuyến, rồi thử lại.</string>
     <string name="update_close">Đóng</string>
+    <string name="update_available_title">Có bản cập nhật</string>
+    <string name="update_available_body">Đã có Settee %1$s. Bạn đang dùng %2$s.</string>
+    <string name="update_install">Cập nhật</string>
+    <string name="update_later">Để sau</string>
+    <string name="update_recording_title">Đang có bản ghi chạy</string>
+    <string name="update_recording_one">Cập nhật bây giờ sẽ dừng việc ghi %1$s.</string>
+    <string name="update_recording_many">Cập nhật bây giờ sẽ dừng các bản ghi đang chạy.</string>
+    <string name="update_install_anyway">Vẫn cài đặt</string>
     <string name="player_loading">Đang tải</string>
+    <string name="update_downloading">Đang tải bản cập nhật</string>
     <string name="playback_link_refused">Nhà cung cấp không đưa liên kết cho kênh này. Thử làm mới nhà cung cấp trong Cài đặt.</string>
     <string name="playback_no_catchup">Nhà cung cấp của bạn không hỗ trợ catch-up, vì vậy không thể phát các chương trình đã qua.</string>
     <string name="error_video_format_tv">TV này không phát được định dạng video này.</string>
@@ -722,8 +784,12 @@
     <string name="opensubtitles_timing">Căn thời gian</string>
     <string name="opensubtitles_timing_hint">Trái để sớm hơn, phải để muộn hơn</string>
     <string name="opensubtitles_fetched">Phụ đề từ OpenSubtitles</string>
+    <string name="opensubtitles_step_title">Tìm phụ đề với OpenSubtitles</string>
+    <string name="opensubtitles_step_body">Settee có thể tìm phụ đề trên OpenSubtitles khi phim hoặc tập phim không có phụ đề bằng ngôn ngữ của bạn. Không cần tài khoản vẫn dùng được 5 phụ đề mỗi ngày. Đăng nhập tài khoản OpenSubtitles miễn phí của bạn để có hạn mức hằng ngày riêng và được tự động tải phụ đề.</string>
+    <string name="opensubtitles_step_signed_in">Giờ đây phụ đề được tính vào hạn mức hằng ngày của tài khoản bạn, và phụ đề còn thiếu bằng ngôn ngữ của bạn sẽ được tự động tải về.</string>
     <string name="crash_reports_step_title">Gửi báo cáo sự cố và lỗi?</string>
     <string name="crash_reports_step_later">Bạn có thể đổi điều này bất cứ lúc nào trong Cài đặt, mục Quyền riêng tư.</string>
+    <string name="opensubtitles_sign_in">Đăng nhập</string>
     <string name="opensubtitles_sign_out">Đăng xuất</string>
     <string name="opensubtitles_sign_in_here">Đăng nhập trên TV này</string>
     <string name="opensubtitles_sign_in_again">Đăng nhập lại</string>
@@ -771,9 +837,59 @@
     <string name="diagnostics_table_failed">Không đếm được bảng này, nên một phần cơ sở dữ liệu có thể bị hỏng.</string>
     <string name="diagnostics_storage_failed">Settee không đo được dung lượng lưu trữ của mình.</string>
     <string name="diagnostics_memory_failed">Settee không đo được bộ nhớ của mình.</string>
+    <string name="diagnostics_device_value">Settee %1$s trên %2$s</string>
+    <string name="diagnostics_none_yet">Chưa có</string>
+    <string name="diagnostics_seconds">%1$.1f giây</string>
+    <string name="diagnostics_report_title">Báo cáo chẩn đoán</string>
+    <string name="diagnostics_build">Bản dựng</string>
+    <string name="diagnostics_model">Kiểu máy</string>
+    <string name="diagnostics_files">Dung lượng trên thiết bị này</string>
+    <string name="diagnostics_hand_marks">Nội dung được đánh dấu thủ công là đã xem hoặc chưa xem</string>
+    <string name="diagnostics_removed_favourites">Mục yêu thích được đánh dấu đã xóa</string>
+    <string name="diagnostics_free">Còn trống</string>
+    <string name="diagnostics_image_cache">Bộ nhớ đệm hình ảnh</string>
+    <string name="diagnostics_subtitles">Phụ đề đã tải</string>
+    <string name="diagnostics_updates">Bản cập nhật đã tải</string>
+    <string name="diagnostics_temp_files">Tệp tạm còn lại trong bộ nhớ đệm</string>
+    <string name="diagnostics_temp_files_value">%1$d, %2$s</string>
+    <string name="diagnostics_heap">Bộ nhớ của Settee</string>
+    <string name="diagnostics_pss">Bộ nhớ của Settee, theo cách Android tính</string>
+    <string name="diagnostics_low_memory">Hệ thống thiếu bộ nhớ</string>
+    <string name="diagnostics_yes">Có</string>
+    <string name="diagnostics_no">Không</string>
+    <string name="diagnostics_open_played">phát sau %1$s</string>
+    <string name="diagnostics_open_failed">lỗi sau %1$s</string>
+    <plurals name="diagnostics_times">
+        <item quantity="other">%1$d lần</item>
+    </plurals>
+    <string name="diagnostics_kind_film">Phim</string>
+    <string name="diagnostics_kind_episode">Tập</string>
+    <string name="diagnostics_kind_addon">Luồng từ tiện ích</string>
     <string name="diagnostics_log_failed">Settee không đọc được những gì đã ghi lại, nên không có danh sách này.</string>
     <string name="settings_pane_diagnostics">Chẩn đoán</string>
     <string name="settings_pane_diagnostics_hint">Settee chạy thế nào trên thiết bị này, để gửi đi khi có trục trặc.</string>
+    <string name="diagnostics_save">Lưu báo cáo vào NAS của bạn</string>
+    <string name="diagnostics_save_note">Một tệp văn bản trong thư mục của Settee, không chứa thông tin đăng nhập hay địa chỉ.</string>
+    <string name="diagnostics_saving">Đang lưu…</string>
+    <string name="diagnostics_saved">Đã lưu thành %1$s</string>
+    <string name="diagnostics_gathering">Đang thu thập…</string>
+    <string name="diagnostics_database">Cơ sở dữ liệu</string>
+    <string name="diagnostics_storage">Bộ nhớ lưu trữ</string>
+    <string name="diagnostics_memory">Bộ nhớ</string>
+    <string name="diagnostics_opens">Lượt mở</string>
+    <string name="diagnostics_errors">Lỗi</string>
+    <string name="diagnostics_device">Thiết bị này</string>
+    <plurals name="diagnostics_database_value">
+        <item quantity="other">%1$s, %2$d hàng</item>
+    </plurals>
+    <string name="diagnostics_storage_value">Còn trống %1$s / %2$s</string>
+    <string name="diagnostics_memory_value">Đã dùng %1$s / %2$s</string>
+    <plurals name="diagnostics_opens_value">
+        <item quantity="other">Lần gần nhất mất %1$s. %2$d trong %3$d lần gần nhất bị lỗi.</item>
+    </plurals>
+    <plurals name="diagnostics_opens_failed_value">
+        <item quantity="other">Lần gần nhất lỗi sau %1$s. %2$d trong %3$d lần gần nhất bị lỗi.</item>
+    </plurals>
     <string name="report_button">Báo cáo</string>
     <string name="report_sent_to_settee">Đã gửi tới Settee</string>
     <string name="report_question_title">Gửi báo cáo?</string>

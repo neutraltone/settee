@@ -103,6 +103,13 @@
     <string name="rec_reminder_autoswitch">自动切换</string>
     <string name="rec_cancel_reminder">取消提醒</string>
     <string name="rec_cancel_recording">取消录制</string>
+    <string name="rec_heading_coming_up">即将录制</string>
+    <string name="rec_in_progress">录制中</string>
+    <string name="rec_delete_confirm">删除“%1$s”？删除后无法恢复。</string>
+    <string name="rec_delete_keep">保留</string>
+    <string name="rec_cancel_recording_confirm">取消录制“%1$s”？</string>
+    <string name="rec_cancel_reminder_confirm">取消“%1$s”的提醒？</string>
+    <string name="rec_series_remove_confirm">移除“%1$s”的系列录制？它的预约也会一并取消。</string>
     <string name="rec_status_failed">失败 · %1$s</string>
     <string name="rec_notification_one">正在录制 1 个节目</string>
     <plurals name="rec_notification_many">
@@ -112,6 +119,7 @@
     <string name="rec_channel_desc">Settee 录制时显示</string>
     <string name="rec_error_missed">已错过：播出期间 Settee 没有运行。</string>
     <string name="rec_error_missed_late">已错过：Android 在节目结束后才开始录制。</string>
+    <string name="rec_error_interrupted">节目播出期间 Settee 被关闭，所以这次录制停止了。</string>
     <string name="rec_error_usb_no_folder">没有可录制到的文件夹。请在“录制”设置中选择 USB 存储设备上的文件夹。</string>
     <string name="rec_error_usb_unavailable">找不到你的 USB 存储设备。请重新插入，然后在“录制”设置中重新选择文件夹。</string>
     <string name="rec_error_full_tv">这台电视的录制空间已用完。请删除一些已看过的录制内容来腾出空间。</string>
@@ -171,6 +179,11 @@
     <string name="settings_pane_privacy_hint">Settee 出问题时这台设备可以发送什么，且仅在你同意时发送</string>
     <string name="settings_privacy_crash_reports">发送崩溃和错误报告</string>
     <string name="settings_privacy_crash_reports_note">当 Settee 崩溃、卡住、运行太慢，或显示可能是它自身问题的错误时，报告会说明版本、设备、屏幕以及错误类型。绝不包括你的提供商、其登录信息、你的个人资料或你在看什么。</string>
+    <string name="crash_question_title">发送崩溃报告？</string>
+    <string name="crash_question_body">Settee 上次崩溃或卡住了。</string>
+    <string name="crash_question_send">发送</string>
+    <string name="crash_question_dont_send">不发送</string>
+    <string name="crash_question_always_send">始终发送</string>
     <string name="addons_checking">检查中…</string>
     <string name="addons_added">已添加 %1$s</string>
     <string name="settings_language_system">系统默认</string>
@@ -208,6 +221,7 @@
     <string name="profiles_title">谁在看？</string>
     <string name="whos_watching_heading">谁在看？</string>
     <string name="profiles_name_taken">已有另一个名为 %1$s 的个人资料。</string>
+    <string name="providers_refresh_again">再次刷新</string>
     <string name="recset_save_to">录制内容保存到</string>
     <string name="recset_usb_no_picker_tv">这台电视无法选择 USB 存储设备上的文件夹。请改为录制到这台电视或你的 NAS。</string>
     <string name="recset_usb_no_picker_device">本设备无法选择 USB 存储设备上的文件夹。请改为录制到本设备或你的 NAS。</string>
@@ -226,6 +240,7 @@
     <string name="recset_background_title">后台录制</string>
     <string name="recset_background_allowed">已允许</string>
     <string name="recset_background_not_allowed">未允许</string>
+    <string name="recset_background_no_setting">设备休眠或你离开 Settee 时，Android 可能会停止录制。这台设备没有可以阻止这种情况的设置。</string>
     <string name="recset_background_on_desc">离开 Settee 或电视进入休眠时，录制仍会继续进行。</string>
     <string name="recset_background_toast">已启用后台录制——录制将在后台继续进行。</string>
     <string name="epg_name_optional">名称（可选）</string>
@@ -236,19 +251,46 @@
     </plurals>
     <string name="sync_nas_needs_setup">请先在“设置 → 录制”中设置好你的 NAS，然后再回到这里。</string>
     <string name="sync_nas_syncing">同步中…</string>
+    <string name="sync_nas_done_from">已从%2$s同步%1$s。</string>
+    <plurals name="sync_items">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
+    <plurals name="sync_devices">
+        <item quantity="other">%1$d 台设备</item>
+    </plurals>
     <string name="sync_nas_uploaded">已将本设备的数据保存到 NAS。目前还没有其他设备同步到这里。</string>
     <string name="sync_nas_failed">无法连接到你的 NAS。请确认它已开机，并检查“录制”设置中的信息是否正确。</string>
     <plurals name="sync_nas_unreadable">
         <item quantity="other">无法读取其他 %1$d 台设备保存在 NAS 上的内容。请稍后再同步，或在这些设备上更新 Settee。</item>
     </plurals>
+    <string name="about_based_on">基于 OpenTV</string>
     <string name="about_update_available">有可用更新：%1$s——请查看安装提示。</string>
     <string name="about_up_to_date">你使用的已是最新版本。</string>
+    <string name="about_check_failed">无法检查更新。请稍后再试。</string>
     <string name="about_checking">检查中…</string>
     <string name="about_check_updates">检查更新</string>
+    <string name="about_whats_new">新功能</string>
+    <string name="whats_new_title">%1$s 的新功能</string>
+    <string name="whats_new_dismiss">知道了</string>
+    <string name="whats_new_heads_up">请注意</string>
+    <string name="whats_new_new_features">新功能</string>
+    <string name="whats_new_bug_fixes">问题修复</string>
+    <string name="whats_new_performance">性能改进</string>
+    <string name="whats_new_nothing">此版本没有改变你看到的内容。</string>
     <string name="about_what_is_body">一款适用于 Android TV、Fire TV 和手机的免费开源 IPTV 播放器。它只是一个播放器——不提供频道内容，你需要连接自己已付费订阅的服务。你输入的任何信息都不会离开你的设备，除非是与你自己的提供商通信。</string>
     <string name="about_built_open_body">Settee 采用公开开发的方式，其中很大一部分代码由 AI 在人工指导下编写——这一点直接说明，并不隐瞒。由于它是开源的，不会因某一个人的离开而消失：任何人都可以阅读每一行代码、自行构建，并将项目延续下去。</string>
     <string name="about_licence_label">许可</string>
     <string name="about_source_code">源代码</string>
+    <string name="about_licences_label">许可</string>
+    <string name="about_licences_value">字体、FFmpeg、anacrolix/torrent 和 TMDB</string>
+    <string name="licences_title">许可</string>
+    <string name="licences_fonts">字体</string>
+    <string name="licences_fonts_note">Young Serif 和 Alegreya Sans，采用 SIL Open Font License</string>
+    <string name="licences_ffmpeg_note">播放这台设备自身无法解码的声音。未经修改地随附，采用 GNU Lesser General Public License 2.1 或更高版本。</string>
+    <string name="licences_ffmpeg_source">源代码：%1$s，标签 v%2$s</string>
+    <string name="licences_torrent_note">获取种子。未经修改地随附，采用 Mozilla Public License 2.0。它使用的库列在下方，各自采用自己的许可。</string>
+    <string name="licences_torrent_source">源代码：%1$s，下方每个库的地址和版本见其名称旁</string>
+    <string name="licences_tmdb_note">“关于”中的 TMDB 标志属于 TMDB，放在那里只是为了注明出处。</string>
     <string name="onboarding_default_provider_name">我的提供商</string>
     <string name="onboarding_default_playlist_name">我的播放列表</string>
     <string name="onboarding_add_provider_title">添加你的提供商</string>
@@ -434,11 +476,20 @@
     <string name="programme_quality">画质</string>
     <string name="rec_source_unknown">提供商</string>
     <string name="rec_clashes">与另一项录制冲突</string>
+    <string name="rec_may_not_fit">剩余空间约够 %1$s，可能放不下</string>
+    <string name="rec_no_room">没有剩余空间，可能放不下</string>
+    <plurals name="rec_room_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <plurals name="rec_room_hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <string name="rec_room_hours_minutes">%1$s%2$s</string>
     <string name="rec_section_series_links">系列录制</string>
     <string name="rec_series_waiting">%1$s · 等待下一次播出</string>
     <string name="rec_series_next_at">%1$s · 录制 %2$s</string>
     <plurals name="rec_series_next_more">
-        <item quantity="other">下一次录制 %1$s · 另有 %2$d 个</item>
+        <item quantity="other">下次录制 %1$s · 另有 %2$d 个</item>
     </plurals>
     <string name="rec_series_remove">移除系列录制</string>
     <string name="rec_section_recorded">已录制</string>
@@ -494,6 +545,8 @@
     <string name="error_damaged">此视频已损坏，无法播放。这是你的提供商那边的问题，请换个内容试试。</string>
     <string name="error_behind_live">此频道落后直播太多。请重试以追上直播。</string>
     <string name="error_gone">你的提供商已不再提供此内容。请尝试在“设置”中刷新你的提供商。</string>
+    <string name="error_recording_missing">这个录制的文件已经不在了。</string>
+    <string name="error_recording_usb_missing">在你的 USB 驱动器上找不到这个录制。请检查驱动器是否已插好，然后重试。</string>
     <string name="error_too_big_tv">此视频太大，这台电视无法播放。</string>
     <string name="error_too_big_device">此视频太大，本设备无法播放。</string>
     <string name="error_no_first_frame_tv">这台电视无法显示此视频。请重试，或选择其他内容。</string>
@@ -636,7 +689,16 @@
     <string name="update_failed_tv">无法下载更新。请检查这台电视是否已联网，然后重试。</string>
     <string name="update_failed_device">无法下载更新。请检查本设备是否已联网，然后重试。</string>
     <string name="update_close">关闭</string>
+    <string name="update_available_title">有可用更新</string>
+    <string name="update_available_body">Settee %1$s 已推出。你的版本是 %2$s。</string>
+    <string name="update_install">更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_recording_title">有录制正在进行</string>
+    <string name="update_recording_one">现在更新会停止录制%1$s。</string>
+    <string name="update_recording_many">现在更新会停止正在进行的录制。</string>
+    <string name="update_install_anyway">仍然安装</string>
     <string name="player_loading">正在加载</string>
+    <string name="update_downloading">正在下载更新</string>
     <string name="playback_link_refused">你的提供商没有给出此频道的链接。请尝试在“设置”中刷新你的提供商。</string>
     <string name="playback_no_catchup">你的提供商不提供回看，因此无法播放过去的节目。</string>
     <string name="error_video_format_tv">这台电视无法播放此视频格式。</string>
@@ -722,8 +784,12 @@
     <string name="opensubtitles_timing">时间调整</string>
     <string name="opensubtitles_timing_hint">左键提前，右键延后</string>
     <string name="opensubtitles_fetched">来自 OpenSubtitles 的字幕</string>
+    <string name="opensubtitles_step_title">用 OpenSubtitles 查找字幕</string>
+    <string name="opensubtitles_step_body">当电影或剧集没有你的语言的字幕时，Settee 可以在 OpenSubtitles 上查找。无需账号每天可用 5 个。登录你的免费 OpenSubtitles 账号，即可使用账号自己的每日额度，并自动为你获取字幕。</string>
+    <string name="opensubtitles_step_signed_in">现在字幕计入你账号自己的每日额度，缺少你的语言的字幕时会自动为你获取。</string>
     <string name="crash_reports_step_title">发送崩溃和错误报告？</string>
     <string name="crash_reports_step_later">你可以随时在设置的“隐私”中更改此项。</string>
+    <string name="opensubtitles_sign_in">登录</string>
     <string name="opensubtitles_sign_out">退出登录</string>
     <string name="opensubtitles_sign_in_here">在这台电视上登录</string>
     <string name="opensubtitles_sign_in_again">重新登录</string>
@@ -771,9 +837,59 @@
     <string name="diagnostics_table_failed">无法统计此表，数据库的一部分可能已损坏。</string>
     <string name="diagnostics_storage_failed">Settee 无法测量自己的存储空间。</string>
     <string name="diagnostics_memory_failed">Settee 无法测量自己的内存。</string>
+    <string name="diagnostics_device_value">%2$s 上的 Settee %1$s</string>
+    <string name="diagnostics_none_yet">暂无</string>
+    <string name="diagnostics_seconds">%1$.1f 秒</string>
+    <string name="diagnostics_report_title">诊断报告</string>
+    <string name="diagnostics_build">版本号</string>
+    <string name="diagnostics_model">型号</string>
+    <string name="diagnostics_files">在这台设备上的大小</string>
+    <string name="diagnostics_hand_marks">手动标记为已看或未看的影片</string>
+    <string name="diagnostics_removed_favourites">标记为已移除的收藏</string>
+    <string name="diagnostics_free">可用</string>
+    <string name="diagnostics_image_cache">图片缓存</string>
+    <string name="diagnostics_subtitles">已下载的字幕</string>
+    <string name="diagnostics_updates">已下载的更新</string>
+    <string name="diagnostics_temp_files">缓存中残留的临时文件</string>
+    <string name="diagnostics_temp_files_value">%1$d 个、%2$s</string>
+    <string name="diagnostics_heap">Settee 的内存</string>
+    <string name="diagnostics_pss">Settee 的内存（按 Android 的统计）</string>
+    <string name="diagnostics_low_memory">系统内存不足</string>
+    <string name="diagnostics_yes">是</string>
+    <string name="diagnostics_no">否</string>
+    <string name="diagnostics_open_played">%1$s 后开始播放</string>
+    <string name="diagnostics_open_failed">%1$s 后失败</string>
+    <plurals name="diagnostics_times">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
+    <string name="diagnostics_kind_film">电影</string>
+    <string name="diagnostics_kind_episode">剧集</string>
+    <string name="diagnostics_kind_addon">插件流</string>
     <string name="diagnostics_log_failed">Settee 无法读取自己记下的内容，因此缺少此列表。</string>
     <string name="settings_pane_diagnostics">诊断</string>
     <string name="settings_pane_diagnostics_hint">Settee 在这台设备上的运行情况，出问题时可以发送。</string>
+    <string name="diagnostics_save">将报告保存到你的 NAS</string>
+    <string name="diagnostics_save_note">Settee 文件夹中的一个文本文件，不含登录信息或地址。</string>
+    <string name="diagnostics_saving">正在保存…</string>
+    <string name="diagnostics_saved">已保存为 %1$s</string>
+    <string name="diagnostics_gathering">正在收集…</string>
+    <string name="diagnostics_database">数据库</string>
+    <string name="diagnostics_storage">存储空间</string>
+    <string name="diagnostics_memory">内存</string>
+    <string name="diagnostics_opens">开始播放</string>
+    <string name="diagnostics_errors">错误</string>
+    <string name="diagnostics_device">这台设备</string>
+    <plurals name="diagnostics_database_value">
+        <item quantity="other">%1$s，%2$d 行</item>
+    </plurals>
+    <string name="diagnostics_storage_value">可用 %1$s，共 %2$s</string>
+    <string name="diagnostics_memory_value">已用 %1$s，共 %2$s</string>
+    <plurals name="diagnostics_opens_value">
+        <item quantity="other">最近一次用时 %1$s。最近 %3$d 次中有 %2$d 次失败。</item>
+    </plurals>
+    <plurals name="diagnostics_opens_failed_value">
+        <item quantity="other">最近一次在 %1$s 后失败。最近 %3$d 次中有 %2$d 次失败。</item>
+    </plurals>
     <string name="report_button">报告</string>
     <string name="report_sent_to_settee">已发送给 Settee</string>
     <string name="report_question_title">发送报告？</string>
