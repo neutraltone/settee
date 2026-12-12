@@ -12,14 +12,28 @@ import android.graphics.Paint
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import app.opentv.data.repo.TitleLogoSubject
+import app.opentv.data.repo.TitleRef
 import app.opentv.ui.vod.TitleLogos
 
 /**
  * Title Logos for a Hero test: those of the titles in [ready] are in memory to draw at once, and with
- * [readyOnceLookedAt] a title's logo is ready from the moment a Hero first asks to get it ready.
+ * [readyOnceLookedAt] a title's logo is ready from the moment a Hero first asks to get it ready. Those in
+ * [onDisk] were chosen ahead: promoting one makes it ready.
  */
-class FakeTitleLogos(vararg ready: Long, private val readyOnceLookedAt: Boolean = false) : TitleLogos {
+class FakeTitleLogos(
+    vararg ready: Long,
+    private val readyOnceLookedAt: Boolean = false,
+    onDisk: Set<Long> = emptySet(),
+) : TitleLogos {
     val ready: MutableSet<Long> = ready.toMutableSet()
+
+    val onDisk: MutableSet<Long> = onDisk.toMutableSet()
+
+    /** Every title promoted, in order. */
+    val promoted = mutableListOf<TitleLogoSubject>()
+
+    /** Every title chosen ahead, in order. */
+    val choseAhead = mutableListOf<TitleLogoSubject>()
 
     /** Every title a Hero asked to get ready, in order. */
     val prepared = mutableListOf<TitleLogoSubject>()
@@ -29,6 +43,23 @@ class FakeTitleLogos(vararg ready: Long, private val readyOnceLookedAt: Boolean 
     override suspend fun prepare(subject: TitleLogoSubject) {
         prepared += subject
         if (readyOnceLookedAt) ready += subject.id
+    }
+
+    override suspend fun promote(subject: TitleLogoSubject) {
+        promoted += subject
+        if (subject.id in onDisk) ready += subject.id
+    }
+
+    /** Each row's cards offered to be chosen ahead, by row. */
+    val offered = mutableMapOf<String, List<TitleRef>>()
+
+    override fun offerRow(row: String, titles: List<TitleRef>) {
+        offered[row] = titles
+    }
+
+    override suspend fun chooseAhead(subject: TitleLogoSubject) {
+        choseAhead += subject
+        onDisk += subject.id
     }
 }
 

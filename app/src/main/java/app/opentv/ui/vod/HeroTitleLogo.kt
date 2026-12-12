@@ -11,9 +11,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,7 +30,10 @@ import app.opentv.data.repo.LogoLook
 import app.opentv.data.repo.TitleKind
 import app.opentv.data.repo.TitleLogoChoice
 import app.opentv.data.repo.TitleLogoSubject
+import app.opentv.data.repo.TitleLogosAhead
+import app.opentv.data.repo.TitleRef
 import app.opentv.data.repo.chooseTitleLogo
+import app.opentv.data.repo.ref
 import app.opentv.data.repo.splitTitleLogos
 import app.opentv.data.repo.titleLogoUrl
 import app.opentv.ui.design.SetteeType
@@ -40,10 +45,14 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import coil.size.Precision
 import coil.size.Scale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
- * Title Logos as the Heroes get them: whether one is ready to draw at this moment, and getting one ready
- * for the next time its title's Hero shows.
+ * Title Logos as the Heroes get them: whether one is ready to draw at this moment, getting one ready for the
+ * next time its title's Hero shows, choosing one ahead of any Hero, and loading a chosen one from the disk
+ * just before a Hero may need it.
  */
 interface TitleLogos {
     /** [subject]'s chosen logo, if it's in memory to draw in this very frame; null otherwise. */
@@ -52,16 +61,76 @@ interface TitleLogos {
     /** Chooses [subject]'s logo if no Hero has yet, remembering the choice, and loads it into memory. */
     suspend fun prepare(subject: TitleLogoSubject)
 
+    /**
+     * Loads [subject]'s chosen logo into memory from the disk, never the network, for a Hero about to show
+     * it: its card has the Highlight, or it's playing. Nothing for a title whose logo hasn't been chosen.
+     */
+    suspend fun promote(subject: TitleLogoSubject)
+
+    /** Chooses [subject]'s logo if none has been, remembering the choice, with nothing loaded into memory. */
+    suspend fun chooseAhead(subject: TitleLogoSubject)
+
+    /** [titles] are [row]'s cards, as loaded: the first few are worth choosing ahead ([TitleLogosAhead]). */
+    fun offerRow(row: String, titles: List<TitleRef>)
+
     /** No logos: every Hero shows the written title. What a screen has outside the app, as in most tests. */
     object None : TitleLogos {
         override fun ready(subject: TitleLogoSubject): ImageBitmap? = null
 
         override suspend fun prepare(subject: TitleLogoSubject) = Unit
+
+        override suspend fun promote(subject: TitleLogoSubject) = Unit
+
+        override suspend fun chooseAhead(subject: TitleLogoSubject) = Unit
+
+        override fun offerRow(row: String, titles: List<TitleRef>) = Unit
     }
 }
 
-/** The Heroes' [TitleLogos]; the app provides [CoilTitleLogos]. */
+/** The Heroes' [TitleLogos]; the app provides [CoilTitleLogos], through [ProvideTitleLogos]. */
 val LocalTitleLogos = staticCompositionLocalOf<TitleLogos> { TitleLogos.None }
+
+/**
+ * Promotes the Title Logo of the title whose card has the Highlight ([TitleLogos.promote]), so its Hero finds
+ * it in memory: the Listings' as the new name fades in, Details' on their first frame. One at a time: the
+ * Highlight moving to another card gives up on the last one's, so moving along a row doesn't queue a decode
+ * for each card it passes.
+ */
+class TitleLogoPromotion(private val logos: TitleLogos, private val scope: CoroutineScope) {
+    private var promoting: TitleRef? = null
+    private var job: Job? = null
+
+    /** [subject]'s card has taken the Highlight. */
+    fun highlighted(subject: TitleLogoSubject) {
+        // The same card again only while it's still loading: back on screen, its logo may have been let go.
+        if (subject.ref == promoting && job?.isActive == true) return
+        job?.cancel()
+        promoting = subject.ref
+        job = scope.launch { logos.promote(subject) }
+    }
+}
+
+/** The cards' [TitleLogoPromotion]; none outside [ProvideTitleLogos], as in most tests. */
+val LocalTitleLogoPromotion = staticCompositionLocalOf<TitleLogoPromotion?> { null }
+
+/** [titles] are [row]'s cards, as loaded, the first few worth choosing the logos of ahead of any Hero. */
+@Composable
+internal fun ChoosesAhead(row: String, titles: List<TitleRef>) {
+    val logos = LocalTitleLogos.current
+    LaunchedEffect(logos, row, titles) { logos.offerRow(row, titles) }
+}
+
+/** Gives what's in [content] [logos] for its Heroes, and promotes the logos of the cards it highlights. */
+@Composable
+fun ProvideTitleLogos(logos: TitleLogos, content: @Composable () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val promotion = remember(logos, scope) { TitleLogoPromotion(logos, scope) }
+    CompositionLocalProvider(
+        LocalTitleLogos provides logos,
+        LocalTitleLogoPromotion provides promotion,
+        content = content,
+    )
+}
 
 /**
  * The Title Logos got ready lately, as drawn, by address: at most [maxBytes] of them, the least recently
@@ -95,40 +164,94 @@ class TitleLogoMemory(maxBytes: Int) {
 /**
  * [TitleLogos] through the app's Coil loader, so logos share its disk cache rather than having one of their
  * own. A logo counts as ready when it's in [memory], or Coil's memory cache, under its address
- * ([MemoryCache.Key]): the things that can be read without waiting.
+ * ([MemoryCache.Key]): the things that can be read without waiting. One for the process
+ * ([app.opentv.core.ServiceLocator]), since logos are chosen ahead with no screen open.
  */
 class CoilTitleLogos(
     private val context: Context,
     private val loader: () -> ImageLoader,
     private val memory: TitleLogoMemory = TitleLogoMemory.shared,
+    /** A title's row as stored, for a promotion handed only its id; null if it's gone. */
+    private val stored: suspend (TitleKind, Long) -> TitleLogoSubject? = { _, _ -> null },
+    /** Hands a row's cards to the titles chosen ahead ([TitleLogosAhead.offer]). */
+    private val offer: (row: String, titles: List<TitleRef>) -> Unit = { _, _ -> },
     /** Saves a Hero's choice on the title's row ([app.opentv.data.repo.CatalogRepository.saveTitleLogoChoice]). */
     private val save: suspend (TitleLogoSubject, TitleLogoChoice) -> Unit,
 ) : TitleLogos {
 
     /**
-     * The logo each title's Heroes have drawn or got ready since this screen was made, by title. A title
-     * handed to Details by a card or Home's saved rows carries no logo fields, and without this its Details
-     * would show the written title even with its logo in memory from the Listings' Hero. Only paths, not
-     * pictures, so it's no cache of its own; it goes with the activity, which a language change remakes.
+     * The logo chosen, drawn or got ready for each title since Settee started, by title. A title handed to
+     * Details by a card or Home's saved rows carries no logo fields, and without this its Details would show
+     * the written title even with its logo in memory from the Listings' Hero. Only paths, not pictures, so
+     * it's no cache of its own; [forget] empties it when the language in use changes.
      */
-    private val known = java.util.concurrent.ConcurrentHashMap<Pair<TitleKind, Long>, String>()
+    private val known = java.util.concurrent.ConcurrentHashMap<TitleRef, String>()
 
-    override fun ready(subject: TitleLogoSubject): ImageBitmap? =
-        (subject.chosen ?: known[subject.kind to subject.id])?.takeIf { it.isNotEmpty() }
-            ?.let { inMemory(titleLogoUrl(it)) }
+    /** Counts [forget]s, so a choice that was under way during one isn't kept: it's the old language's. */
+    private val language = java.util.concurrent.atomic.AtomicInteger()
 
-    override suspend fun prepare(subject: TitleLogoSubject) {
-        val chosen = (subject.chosen ?: choose(subject))?.takeIf { it.isNotEmpty() } ?: return
-        known[subject.kind to subject.id] = chosen
-        val url = titleLogoUrl(chosen)
-        val logo = inMemory(url)
-            ?: (loader().execute(drawn(url)) as? SuccessResult)?.drawable?.toBitmap()?.asImageBitmap()
-            ?: return
-        memory[url] = logo
+    /** Lets go of every choice known, as the stored ones are cleared for another language. */
+    fun forget() {
+        language.incrementAndGet()
+        known.clear()
     }
 
-    private fun inMemory(url: String): ImageBitmap? =
-        memory[url] ?: loader().memoryCache?.get(MemoryCache.Key(url))?.bitmap?.asImageBitmap()
+    /** Knows [subject]'s logo is [path], unless the language changed since [since]. */
+    private fun know(subject: TitleLogoSubject, path: String, since: Int) {
+        if (language.get() == since) known[subject.ref] = path
+    }
+
+    override fun ready(subject: TitleLogoSubject): ImageBitmap? =
+        (subject.chosen ?: known[subject.ref])?.takeIf { it.isNotEmpty() }
+            ?.let { memory.logoAt(titleLogoUrl(it), loader()) }
+
+    override suspend fun prepare(subject: TitleLogoSubject) {
+        val since = language.get()
+        val chosen = (subject.chosen ?: choose(subject))?.takeIf { it.isNotEmpty() } ?: return
+        know(subject, chosen, since)
+        load(chosen, fromNetwork = true)
+    }
+
+    override suspend fun promote(subject: TitleLogoSubject) {
+        val since = language.get()
+        val chosen = subject.chosen ?: known[subject.ref] ?: stored(subject.kind, subject.id)?.chosen
+        if (chosen.isNullOrEmpty()) return
+        know(subject, chosen, since)
+        load(chosen, fromNetwork = false)
+    }
+
+    override suspend fun chooseAhead(subject: TitleLogoSubject) {
+        if (subject.chosen != null) return
+        val since = language.get()
+        choose(subject)?.takeIf { it.isNotEmpty() }?.let { know(subject, it, since) }
+    }
+
+    override fun offerRow(row: String, titles: List<TitleRef>) = offer(row, titles)
+
+    /**
+     * Puts the logo at [path] in [memory] as the Heroes draw it, if it isn't there: fitted inside the largest
+     * box a Hero gives it, Details' two lines, so it's never drawn larger than it was decoded. Exact, so a PNG
+     * smaller than the box is scaled up to it rather than left small; an SVG is drawn at that size in the
+     * first place. Only from the disk unless [fromNetwork]: a promotion for a title nobody chose ahead then
+     * fails at once, rather than download it while the viewer moves along a row.
+     */
+    private suspend fun load(path: String, fromNetwork: Boolean) {
+        val url = titleLogoUrl(path)
+        if (memory.logoAt(url, loader()) != null) return
+        val density = context.resources.displayMetrics.density
+        // The box HeroTitle fits it in, at the font size in use, since Hero type's lines grow with it.
+        val lineHeight = SetteeType.Hero.lineHeight.value * context.resources.configuration.fontScale
+        val request = ImageRequest.Builder(context)
+            .data(url)
+            .memoryCacheKey(url)
+            .size((TITLE_LOGO_MAX_WIDTH.value * density).toInt(), (lineHeight * DETAILS_TITLE_LINES * density).toInt())
+            .scale(Scale.FIT)
+            .precision(Precision.EXACT)
+            .networkCachePolicy(if (fromNetwork) CachePolicy.ENABLED else CachePolicy.DISABLED)
+            .build()
+        val logo = (loader().execute(request) as? SuccessResult)?.drawable?.toBitmap()?.asImageBitmap() ?: return
+        memory[url] = logo
+    }
 
     /** Looks at [subject]'s candidates and remembers what it found: the path to draw, or null for the written title. */
     private suspend fun choose(subject: TitleLogoSubject): String? {
@@ -161,29 +284,15 @@ class CoilTitleLogos(
         return if (isLightLogo(pixels)) LogoLook.LIGHT else LogoLook.DARK
     }
 
-    /**
-     * The logo at [url] as the Heroes draw it: fitted inside the largest box a Hero gives it, Details' two
-     * lines, so it's never drawn larger than it was decoded. Exact, so a PNG smaller than the box is scaled
-     * up to it rather than left small; an SVG is drawn at that size in the first place.
-     */
-    private fun drawn(url: String): ImageRequest {
-        val density = context.resources.displayMetrics.density
-        // The box HeroTitle fits it in, at the font size in use, since Hero type's lines grow with it.
-        val lineHeight = SetteeType.Hero.lineHeight.value * context.resources.configuration.fontScale
-        return ImageRequest.Builder(context)
-            .data(url)
-            .memoryCacheKey(url)
-            .size((TITLE_LOGO_MAX_WIDTH.value * density).toInt(), (lineHeight * DETAILS_TITLE_LINES * density).toInt())
-            .scale(Scale.FIT)
-            .precision(Precision.EXACT)
-            .build()
-    }
-
     private companion object {
         /** Enough pixels to tell light lettering from dark, few enough to decode in a moment. */
         const val LOOK_SIZE_PX = 160
     }
 }
+
+/** The logo at [url] if it's here or in [loader]'s memory cache, to draw without waiting; null otherwise. */
+private fun TitleLogoMemory.logoAt(url: String, loader: ImageLoader): ImageBitmap? =
+    this[url] ?: loader.memoryCache?.get(MemoryCache.Key(url))?.bitmap?.asImageBitmap()
 
 /**
  * The Title Logo a Hero shows for [subject] on this visit, or null for the written title. Decided once per

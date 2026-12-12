@@ -52,12 +52,14 @@ import app.opentv.data.repo.SyncedCategoryLocks
 import app.opentv.data.repo.SyncedHiddenChannels
 import app.opentv.data.repo.TitleIndex
 import app.opentv.data.repo.TitleLogoLanguage
+import app.opentv.data.repo.TitleLogosAhead
 import app.opentv.data.repo.TmdbTrending
 import app.opentv.data.repo.Trending
 import app.opentv.data.repo.TrendingStore
 import app.opentv.data.repo.ViewerLibrary
 import app.opentv.data.repo.VodQualities
 import app.opentv.data.repo.WaitingProgress
+import app.opentv.data.repo.libraryTitles
 import app.opentv.data.repo.titleLogoLanguage
 import app.opentv.data.repo.trendingPick
 import app.opentv.diagnostics.DiagnosticsExport
@@ -81,7 +83,9 @@ import app.opentv.recording.StreamCapture
 import app.opentv.sync.LastNasSync
 import app.opentv.ui.HomeSnapshots
 import app.opentv.ui.VodFeedSnapshots
+import app.opentv.ui.vod.CoilTitleLogos
 import app.opentv.update.UpdateChecker
+import coil.imageLoader
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -316,6 +320,40 @@ object ServiceLocator {
                 current = ::logoLanguage,
                 stored = { settings.titleLogoLanguage },
                 store = { settings.titleLogoLanguage = it },
+                forgotten = {
+                    titleLogos.forget()
+                    titleLogosAhead.forget()
+                },
+            )
+        }
+
+        /**
+         * Title Logos for the Heroes, through the app's Coil loader: one for the process, so the ones chosen
+         * ahead with no screen open ([titleLogosAhead]) are known to the screens.
+         */
+        val titleLogos: CoilTitleLogos by lazy {
+            CoilTitleLogos(
+                appContext,
+                { appContext.imageLoader },
+                stored = catalogRepository::titleLogoSubject,
+                offer = { row, titles -> titleLogosAhead.offer(row, titles) },
+                save = catalogRepository::saveTitleLogoChoice,
+            )
+        }
+
+        /** Chooses the Title Logos of the titles the viewer is likely to open next, after launch work (#795). */
+        val titleLogosAhead: TitleLogosAhead by lazy {
+            TitleLogosAhead(
+                library = libraryTitles(
+                    continueWatching = viewerLibrary.continueWatching(),
+                    favourites = viewerLibrary.favourites.titles(),
+                    recentFilms = { viewerLibrary.history.recentMovieIds(settings.activeProfileId.value, it) },
+                    recentShows = { viewerLibrary.history.recentSeries(settings.activeProfileId.value, it) },
+                    showId = catalogRepository::seriesIdOf,
+                ),
+                stored = catalogRepository::observeTitleLogos,
+                askTmdb = catalogRepository::lookUpTitleLogos,
+                choose = titleLogos::chooseAhead,
             )
         }
 

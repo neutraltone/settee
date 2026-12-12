@@ -17,6 +17,7 @@ import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.VodQualities
 import app.opentv.data.repo.WatchStatus
 import app.opentv.data.repo.awaitingPick
+import app.opentv.data.repo.titleLogoSubject
 import app.opentv.player.CuePlacement
 import app.opentv.player.NextEpisodeCountdown
 import app.opentv.player.NextEpisodeCountdown.Decision
@@ -25,6 +26,7 @@ import app.opentv.player.PlayerController
 import app.opentv.player.SkipButton
 import app.opentv.player.SkipCue
 import app.opentv.player.UpNextCue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -251,6 +253,25 @@ class VodPlayerViewModel(
         playingTitle?.let(handover::put)
     }
 
+    private var promoting: Job? = null
+
+    /**
+     * Loads [title]'s Title Logo into memory from the disk, if it was chosen, so the Details Back opens show
+     * it on their first frame (#795): leaving Settee during the film empties the logo memory.
+     */
+    private fun promoteLogo(title: HandedTitle?) {
+        val subject = when (title) {
+            is HandedTitle.Film -> title.movie.titleLogoSubject
+            is HandedTitle.Show -> title.series.titleLogoSubject
+            null -> return
+        }
+        promoting?.cancel()
+        promoting = viewModelScope.launch {
+            // A logo is never worth a failure in the player.
+            runCatching { graph.titleLogos.promote(subject) }.onFailure { if (it is CancellationException) throw it }
+        }
+    }
+
     /** [key]'s film, or the series of the episode it plays: [episode], when that's been read already. */
     private suspend fun titleOf(key: MediaKey, episode: Episode? = null): HandedTitle? =
         when (val title = (key as? MediaKey.AddonStream)?.title ?: key) {
@@ -384,6 +405,7 @@ class VodPlayerViewModel(
         val episode = key.episode?.let { graph.catalogRepository.episode(it.episodeId) }
         // Again for what the Plan plays, which may be another Version, whose page Back opens.
         playingTitle = titleOf(key, episode)
+        promoteLogo(playingTitle)
         val (before, after) = graph.viewerLibrary.nextEpisodes.around(episode)
         previous = before
         timings.lookUp(viewModelScope, episode, stillPlaying = { _current.value == key }) { countdown.cue = it }

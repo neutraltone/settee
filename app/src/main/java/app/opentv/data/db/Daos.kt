@@ -1404,6 +1404,17 @@ interface MovieDao : LikeThisPicks {
     @Query("UPDATE movies SET titleLogo = :choice WHERE id = :id AND titleLogos = :logos")
     suspend fun saveTitleLogoChoice(id: Long, logos: String, choice: String)
 
+    /**
+     * The Title Logos stored for these films, and again whenever the table changes: at most the few hundred
+     * titles chosen ahead (`TitleLogosAhead`), never the catalogue.
+     */
+    @Query("SELECT id, titleLogos, titleLogo FROM movies WHERE id IN (:ids)")
+    fun observeTitleLogos(ids: List<Long>): Flow<List<TitleLogoRow>>
+
+    /** Film [id]'s stored Title Logos. */
+    @Query("SELECT id, titleLogos, titleLogo FROM movies WHERE id = :id")
+    suspend fun titleLogosOf(id: Long): TitleLogoRow?
+
     /** See [FORGET_LOGOS_SET]. */
     @Query(FORGET_MOVIE_LOGOS)
     suspend fun forgetTitleLogos()
@@ -1678,6 +1689,18 @@ interface SeriesDao : LikeThisPicks {
     /** As [MovieDao.saveTitleLogoChoice]. */
     @Query("UPDATE series SET titleLogo = :choice WHERE id = :id AND titleLogos = :logos")
     suspend fun saveTitleLogoChoice(id: Long, logos: String, choice: String)
+
+    /** As [MovieDao.observeTitleLogos]. */
+    @Query("SELECT id, titleLogos, titleLogo FROM series WHERE id IN (:ids)")
+    fun observeTitleLogos(ids: List<Long>): Flow<List<TitleLogoRow>>
+
+    /** As [MovieDao.titleLogosOf]. */
+    @Query("SELECT id, titleLogos, titleLogo FROM series WHERE id = :id")
+    suspend fun titleLogosOf(id: Long): TitleLogoRow?
+
+    /** The local id of the show the provider lists as [seriesId]. */
+    @Query("SELECT id FROM series WHERE sourceId = :sourceId AND seriesId = :seriesId LIMIT 1")
+    suspend fun idOf(sourceId: Long, seriesId: String): Long?
 
     /** As [MovieDao.forgetTitleLogos]. */
     @Query(FORGET_SERIES_LOGOS)
@@ -2194,6 +2217,9 @@ interface ReminderDao {
     @Query("DELETE FROM reminders WHERE endUtcMillis < :beforeMillis")
     suspend fun deleteEndedBefore(beforeMillis: Long)
 }
+
+/** A film's or show's stored Title Logos ([Movie.titleLogos], [Movie.titleLogo]) and nothing else. */
+data class TitleLogoRow(val id: Long, val titleLogos: String?, val titleLogo: String?)
 
 /** A Favourite movie and when the Profile last starred it. */
 data class StarredMovie(@Embedded val movie: Movie, val starredAtMillis: Long)

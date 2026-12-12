@@ -212,7 +212,8 @@ open class OpenTvApp :
             failed = { step, cause -> Log.w(TAG, "First-open $step failed", cause) },
             syncingNas = getString(R.string.status_syncing_devices),
         )
-        appScope.launch { work.run() }
+        // Choosing Title Logos ahead waits: the launch refresh is downloading the catalogue.
+        appScope.launch { work.run(afterwards = graph.titleLogosAhead::run) }
     }
 
     private companion object {
