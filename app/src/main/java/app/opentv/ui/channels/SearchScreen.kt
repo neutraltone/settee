@@ -567,7 +567,7 @@ private fun SearchResultRow(row: ChannelsViewModel.Row, onClick: () -> Unit, mod
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                row.now?.let { "${clockTime(it.startUtcMillis)}  ${it.title}" }
+                row.now?.let { stringResource(R.string.common_time_and_title, clockTime(it.startUtcMillis), it.title) }
                     ?: stringResource(R.string.guide_no_info),
                 style = SetteeType.Body,
                 color = SetteeColors.QuietText,

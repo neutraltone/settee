@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settee UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">Settee</string>
     <string name="common_done">Gotovo</string>
     <string name="common_back">Natrag</string>
     <string name="common_save">Spremi</string>
@@ -242,7 +241,6 @@
     <string name="reminder_channel_desc">Upozorava vas kad počne program za koji ste postavili podsjetnik</string>
     <string name="rec_record_from">Snimaj od</string>
     <string name="rec_source_unknown">Pružatelj usluge</string>
-    <string name="rec_quality_sd">SD</string>
     <string name="rec_clashes">Preklapa se s drugim snimanjem</string>
     <string name="rec_section_series_links">Poveznice serija</string>
     <string name="rec_series_waiting">%1$s · čeka sljedeće emitiranje</string>

@@ -67,7 +67,13 @@ object PlaybackErrors {
             ),
         )
         return if (otherQualityMayPlay(error, sentence)) {
-            worded.copy(sentence = "${worded.sentence} ${context.getString(R.string.playback_try_other_quality)}")
+            worded.copy(
+                sentence = context.getString(
+                    R.string.common_two_sentences,
+                    worded.sentence,
+                    context.getString(R.string.playback_try_other_quality),
+                ),
+            )
         } else {
             worded
         }

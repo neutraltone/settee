@@ -33,6 +33,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.opentv.R
+import app.opentv.core.freeSpaceGigabytes
 import app.opentv.core.freeSpaceText
 import app.opentv.data.model.StreamLink
 import app.opentv.data.repo.RankedStream
@@ -42,13 +43,17 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.detailLine
 import java.text.NumberFormat
 
 /** How much free space the torrents greyed for want of it need. */
 @Composable
 internal fun NeedsSpaceLine(freeNeeded: Long, modifier: Modifier = Modifier) {
     Text(
-        stringResource(R.string.vod_addon_needs_space, freeSpaceText(freeNeeded)),
+        stringResource(
+            R.string.vod_addon_needs_space,
+            stringResource(R.string.common_size_gb, freeSpaceGigabytes(freeNeeded)),
+        ),
         style = SetteeType.Body,
         color = SetteeColors.QuietText,
         modifier = modifier,
@@ -156,12 +161,10 @@ private fun TorrentBadge(highlighted: Boolean) {
  * Which add-on sent [stream], its Quality, its size and, for a torrent, how many are sharing it
  * ([sharers]), where known: `Films · FHD · 2.1 GB · 45 people sharing`.
  */
-private fun streamLabel(stream: RankedStream, sharers: String?): String = listOfNotNull(
-    stream.stream.addonName,
-    stream.qualityLabel.ifEmpty { null },
-    stream.sizeBytes?.let(::sizeText),
-    sharers,
-).joinToString(" · ")
+@Composable
+private fun streamLabel(stream: RankedStream, sharers: String?): String = detailLine(
+    listOf(stream.stream.addonName, stream.qualityLabel, stream.sizeBytes?.let { sizeText(it) }, sharers),
+)
 
 @Composable
 private fun sharersText(sharers: Int?): String? =
@@ -172,12 +175,13 @@ private fun sharersText(sharers: Int?): String? =
  * same number as in the stream's title beside it. The free-space line is decimal ([freeSpaceText]), as
  * Android's storage settings are, so the two aren't quite the same unit.
  */
+@Composable
 private fun sizeText(bytes: Long): String {
     val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
     return if (bytes >= GIGABYTE) {
-        "${format.format(bytes.toDouble() / GIGABYTE)} GB"
+        stringResource(R.string.common_size_gb, format.format(bytes.toDouble() / GIGABYTE))
     } else {
-        "${format.format(bytes.toDouble() / MEGABYTE)} MB"
+        stringResource(R.string.common_size_mb, format.format(bytes.toDouble() / MEGABYTE))
     }
 }
 

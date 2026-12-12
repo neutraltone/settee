@@ -187,7 +187,7 @@ private fun ColumnScope.Heading(programme: GuideProgramme, channel: Channel) {
     Text(programme.title, SetteeType.Section, maxLines = 2)
     Text(channel.shownName, SetteeType.Body, maxLines = 1)
     Text(
-        "${clockTime(programme.startUtcMillis)}–${clockTime(programme.endUtcMillis)}",
+        stringResource(R.string.common_time_range, clockTime(programme.startUtcMillis), clockTime(programme.endUtcMillis)),
         SetteeType.Body,
         color = SetteeColors.QuietText,
     )

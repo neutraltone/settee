@@ -176,7 +176,11 @@ private fun summary(setup: Setup): String {
     }
     // Genres, cast and directors are looked up a film at a time, far too long to wait for.
     val films = loaded.any { it.step == SetupStep.MOVIES && it.count > 0 }
-    return if (films) "$sentence ${stringResource(R.string.setup_summary_film_details)}" else sentence
+    return if (films) {
+        stringResource(R.string.common_two_sentences, sentence, stringResource(R.string.setup_summary_film_details))
+    } else {
+        sentence
+    }
 }
 
 /** What the finished screen says when this step didn't load; the channels never get that far. */

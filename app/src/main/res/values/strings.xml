@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Settee</string>
+    <string name="app_name" translatable="false">Settee</string>
 
     <!-- ============================ Common / reused ============================ -->
     <string name="common_done">Done</string>
@@ -43,6 +43,19 @@
     <string name="common_time_range">%1$s–%2$s</string>
     <!-- An option and its current value, as in "Sleep timer · 20 min left". -->
     <string name="player_option_with_value">%1$s · %2$s</string>
+    <!-- Sizes as add-ons write them, the number already in the viewer's digits. -->
+    <string name="common_size_gb">%1$s GB</string>
+    <string name="common_size_mb">%1$s MB</string>
+    <!-- How far subtitles are moved, the signed number already in the viewer's digits: "+0.3 s". -->
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <!-- A subtitle or audio track that says neither its name nor its language, by its place in the list. -->
+    <string name="player_track_numbered">Track %1$d</string>
+    <!-- Two sentences one after the other, as in an error and what to try next. -->
+    <string name="common_two_sentences">%1$s %2$s</string>
+    <!-- A setting or reading and its value, as in "Database: 2 MB, 1,200 rows". -->
+    <string name="common_label_value">%1$s: %2$s</string>
+    <!-- A date, then a time, each already in the device's format. -->
+    <string name="common_date_and_time">%1$s %2$s</string>
 
     <!-- ============================ Navigation rail ============================ -->
     <string name="nav_home">Home</string>
@@ -314,7 +327,7 @@
     <string name="settings_devices_get_hint">Its address and code, such as 192.168.1.20:41234#123456</string>
     <string name="settings_devices_get_needs_code">Add # and the code the other device shows.</string>
     <string name="settings_rec_test_needs_details">Type the server and shared folder first.</string>
-    <string name="settings_about_licence_value">GNU GPL v3.0</string>
+    <string name="settings_about_licence_value" translatable="false">GNU GPL v3.0</string>
     <string name="settings_size_gb">%1$.1f GB</string>
     <string name="settings_size_mb">%1$.0f MB</string>
     <string name="settings_devices_nas_now">Sync through your network drive now</string>
@@ -476,7 +489,7 @@
     <string name="licences_torrent">anacrolix/torrent</string>
     <string name="licences_torrent_note">Fetches torrents. It ships unmodified, under the Mozilla Public License 2.0. The libraries it uses are listed below, each under its own licence.</string>
     <string name="licences_torrent_source">Source: %1$s, and each library below at the address and version beside its name</string>
-    <string name="licences_tmdb">TMDB</string>
+    <string name="licences_tmdb" translatable="false">TMDB</string>
     <string name="licences_tmdb_note">TMDB\'s logo in About belongs to TMDB, and is there only to credit it.</string>
 
     <!-- ============================ Onboarding / add source ============================ -->
@@ -691,7 +704,7 @@
     <!-- A film or show's Versions (#181): the Quality pill, and what Play says when it can't simply play -->
     <string name="vod_quality">Quality</string>
     <string name="vod_quality_other">Other</string>
-    <string name="vod_quality_cam">CAM</string>
+    <string name="vod_quality_cam" translatable="false">CAM</string>
     <string name="vod_quality_dubbed">Dubbed</string>
     <string name="vod_quality_subtitles">%1$s subtitles</string>
     <string name="vod_quality_subtitles_multi">Several subtitles</string>
@@ -766,7 +779,7 @@
     <string name="rec_record_from">Record from</string>
     <string name="programme_quality">Quality</string>
     <string name="rec_source_unknown">Provider</string>
-    <string name="rec_quality_sd">SD</string>
+    <string name="rec_quality_sd" translatable="false">SD</string>
     <string name="rec_clashes">Overlaps another recording</string>
     <!-- A booking whose storage may not have room for it (#473). %1$s is how long there's room for, such as "40 minutes". -->
     <string name="rec_may_not_fit">Room for about %1$s, so it may not fit</string>
@@ -813,7 +826,7 @@
     <string name="opensubtitles_qr_desc">QR code for signing in to OpenSubtitles from your phone</string>
     <string name="tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="timings_attribution">Intro and credits timings from TheIntroDB (theintrodb.org), and from IntroDB (introdb.app) under the Open Database License.</string>
-    <string name="tmdb_logo_desc">TMDB</string>
+    <string name="tmdb_logo_desc" translatable="false">TMDB</string>
     <string name="onboarding_carry_on">Carry on</string>
     <string name="pairing_phone_skipped_title">Skipped for now</string>
     <string name="error_database_checking_tv">Settee can\'t read what it saved on this TV. Checking for an update that fixes it.</string>
@@ -1123,7 +1136,7 @@
     <string name="diagnostics_none_yet">None yet</string>
     <string name="diagnostics_seconds">%1$.1f s</string>
     <string name="diagnostics_report_title">Diagnostics report</string>
-    <string name="diagnostics_app">Settee</string>
+    <string name="diagnostics_app" translatable="false">Settee</string>
     <string name="diagnostics_android">Android</string>
     <string name="diagnostics_build">Build</string>
     <string name="diagnostics_model">Model</string>

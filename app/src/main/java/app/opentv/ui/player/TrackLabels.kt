@@ -5,6 +5,8 @@
  */
 package app.opentv.ui.player
 
+import android.content.res.Resources
+import app.opentv.R
 import java.util.Locale
 
 /**
@@ -17,5 +19,5 @@ internal fun languageName(code: String?): String? = code?.takeIf { it.isNotBlank
 }
 
 /** A stream track's row: its own label, else its language, else its place in the list. */
-internal fun trackLabel(label: String?, language: String?, index: Int): String =
-    label?.takeIf { it.isNotBlank() } ?: languageName(language) ?: "Track ${index + 1}"
+internal fun trackLabel(resources: Resources, label: String?, language: String?, index: Int): String =
+    label?.takeIf { it.isNotBlank() } ?: languageName(language) ?: resources.getString(R.string.player_track_numbered, index + 1)

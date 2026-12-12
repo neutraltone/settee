@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.player
 
+import android.content.res.Resources
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -1028,14 +1029,15 @@ private fun OptionPanel(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalContext.current.resources
     val offLabel = stringResource(R.string.player_subtitles_off)
     val standardLabel = stringResource(R.string.player_quality_standard)
     val fitLabel = stringResource(R.string.player_aspect_fit)
     val fillLabel = stringResource(R.string.player_aspect_fill)
     val stretchLabel = stringResource(R.string.player_aspect_stretch)
     val options: List<Option> = when (panel) {
-        PlayerPanel.SUBTITLES -> buildSubtitleOptions(controller, tracks, offLabel, subtitlePicks, onDone)
-        PlayerPanel.AUDIO -> buildAudioOptions(controller, tracks, onDone)
+        PlayerPanel.SUBTITLES -> buildSubtitleOptions(resources, controller, tracks, offLabel, subtitlePicks, onDone)
+        PlayerPanel.AUDIO -> buildAudioOptions(resources, controller, tracks, onDone)
         PlayerPanel.QUALITY -> variants.map { v ->
             Option(v.qualityLabel.ifEmpty { standardLabel }, v.id == currentId) {
                 onTune(v)
@@ -1080,6 +1082,7 @@ private data class Option(val label: String, val selected: Boolean, val onClick:
 
 @OptIn(UnstableApi::class)
 private fun buildSubtitleOptions(
+    resources: Resources,
     controller: PlayerController,
     tracks: Tracks,
     offLabel: String,
@@ -1098,7 +1101,7 @@ private fun buildSubtitleOptions(
         for (i in 0 until group.length) {
             if (!group.isTrackSupported(i)) continue
             val format = group.getTrackFormat(i)
-            list += Option(trackLabel(format.label, format.language, list.size), group.isTrackSelected(i)) {
+            list += Option(trackLabel(resources, format.label, format.language, list.size), group.isTrackSelected(i)) {
                 controller.selectTrack(group, i)
                 subtitlePicks.onPicked(format.language)
                 onDone()
@@ -1109,14 +1112,19 @@ private fun buildSubtitleOptions(
 }
 
 @OptIn(UnstableApi::class)
-private fun buildAudioOptions(controller: PlayerController, tracks: Tracks, onDone: () -> Unit): List<Option> {
+private fun buildAudioOptions(
+    resources: Resources,
+    controller: PlayerController,
+    tracks: Tracks,
+    onDone: () -> Unit,
+): List<Option> {
     val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
     val list = mutableListOf<Option>()
     audioGroups.forEach { group ->
         for (i in 0 until group.length) {
             if (!group.isTrackSupported(i)) continue
             val format = group.getTrackFormat(i)
-            list += Option(trackLabel(format.label, format.language, list.size), group.isTrackSelected(i)) {
+            list += Option(trackLabel(resources, format.label, format.language, list.size), group.isTrackSelected(i)) {
                 controller.selectTrack(group, i)
                 onDone()
             }

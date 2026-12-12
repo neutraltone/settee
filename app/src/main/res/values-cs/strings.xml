@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settee UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">Settee</string>
     <string name="common_done">Hotovo</string>
     <string name="common_back">Zpět</string>
     <string name="common_save">Uložit</string>
@@ -243,7 +242,6 @@
     <string name="reminder_channel_desc">Upozorní vás, když začne pořad, na který jste si nastavili připomenutí</string>
     <string name="rec_record_from">Nahrávat od</string>
     <string name="rec_source_unknown">Poskytovatel</string>
-    <string name="rec_quality_sd">SD</string>
     <string name="rec_clashes">Překrývá se s jiným nahráváním</string>
     <string name="rec_section_series_links">Propojení seriálů</string>
     <string name="rec_series_waiting">%1$s · čeká na další vysílání</string>
