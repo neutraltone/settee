@@ -130,7 +130,28 @@
     <string name="player_aspect_ratio_title">Tỷ lệ khung hình</string>
     <string name="player_none_available">Không có sẵn</string>
     <string name="player_subtitles_off">Tắt</string>
+    <string name="settings_pane_providers">Nhà cung cấp</string>
+    <string name="settings_pane_providers_hint">Các dịch vụ bạn đã trả tiền, nơi có kênh, phim và phim bộ của bạn</string>
+    <string name="settings_pane_guide">Lịch phát sóng</string>
+    <string name="settings_pane_guide_hint">Lịch phát sóng của bạn lấy từ đâu</string>
+    <string name="settings_pane_channels">Kênh</string>
+    <string name="settings_pane_channels_hint">Kênh nào hiển thị và kênh nào nằm trong Yêu thích</string>
+    <string name="settings_pane_display">Hiển thị và phát</string>
+    <string name="settings_pane_display_hint">Những gì hiển thị và cách phát</string>
+    <string name="settings_pane_recording">Ghi hình</string>
+    <string name="settings_pane_recording_hint">Nơi lưu bản ghi: trên TV này hoặc trên ổ mạng của riêng bạn</string>
+    <string name="settings_pane_parental">Khóa phụ huynh</string>
+    <string name="settings_pane_parental_hint">Ẩn danh mục sau mã PIN, trên TV này cho mọi người</string>
+    <string name="settings_pane_devices">Thiết bị của bạn</string>
+    <string name="settings_pane_devices_hint">Giữ những gì bạn đã xem và đã thêm vào Yêu thích giống nhau trên các TV và điện thoại khác của bạn</string>
     <string name="settings_pane_addons">Tiện ích</string>
+    <string name="settings_pane_addons_hint">Tiện ích Stremio do bạn tự thiết lập</string>
+    <string name="settings_pane_manager">Quản lý trên điện thoại hoặc máy tính</string>
+    <string name="settings_pane_manager_hint">Sắp xếp kênh và bản ghi trong trình duyệt, bằng bàn phím</string>
+    <string name="settings_pane_privacy">Quyền riêng tư</string>
+    <string name="settings_pane_privacy_hint">Những gì thiết bị này được gửi khi Settee gặp sự cố, và chỉ khi bạn đồng ý</string>
+    <string name="settings_privacy_crash_reports">Gửi báo cáo sự cố và lỗi</string>
+    <string name="settings_privacy_crash_reports_note">Khi Settee gặp sự cố, bị treo, chạy quá chậm hoặc hiện một lỗi có thể do chính nó, báo cáo sẽ cho biết phiên bản, thiết bị, màn hình và loại lỗi. Không bao giờ có nhà cung cấp của bạn, thông tin đăng nhập của họ, hồ sơ của bạn hay những gì bạn xem.</string>
     <string name="addons_checking">Đang kiểm tra…</string>
     <string name="addons_added">Đã thêm %1$s</string>
     <string name="settings_language_system">Mặc định hệ thống</string>
@@ -141,8 +162,14 @@
     <plurals name="settings_sleep_minutes">
         <item quantity="other">%1$d phút</item>
     </plurals>
+    <string name="parental_lock_sync_note">Danh mục bạn khóa ở đây cũng bị khóa trên các thiết bị khác của bạn khi đồng bộ. Mở khóa chỉ có tác dụng trên thiết bị này.</string>
     <string name="parental_no_categories">Chưa có danh mục nào. Thêm nhà cung cấp và các danh mục của họ sẽ hiện ở đây.</string>
     <string name="parental_remove_pin">Xóa PIN</string>
+    <string name="parental_locked_categories">Danh mục đã khóa</string>
+    <string name="parental_locked_none">Không có</string>
+    <plurals name="parental_locked_count">
+        <item quantity="other">Đã khóa %d</item>
+    </plurals>
     <string name="profiles_new_heading">Tên hồ sơ mới</string>
     <string name="profiles_rename_heading">Đổi tên hồ sơ</string>
     <string name="profiles_title">Ai đang xem?</string>
@@ -332,6 +359,7 @@
     <string name="rec_switch_keep_watching">Tiếp tục xem</string>
     <string name="rec_switch_channel_name">Tự động chuyển khi ghi hình</string>
     <string name="rec_switch_channel_desc">Cảnh báo trước khi chuyển màn hình sang bản ghi đã lên lịch</string>
+    <string name="settings_pane_opensubtitles_hint">Phụ đề cho phim và tập chưa có phụ đề</string>
     <string name="tmdb_attribution">Sản phẩm này dùng API của TMDB nhưng không được TMDB xác nhận hay chứng nhận.</string>
     <string name="guide_next_prefix">Tiếp theo  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Không có phim nào trong danh mục này.</string>
@@ -372,6 +400,41 @@
     <string name="error_no_first_frame_device">Thiết bị này không thể hiển thị video này. Thử lại, hoặc chọn nội dung khác.</string>
     <string name="error_login">Nhà cung cấp không chấp nhận đăng nhập của bạn. Kiểm tra thông tin nhà cung cấp trong Cài đặt.</string>
     <string name="refresh_save_failed">Không lưu được nhà cung cấp.</string>
+    <string name="refresh_loading_channels">Đang tải kênh</string>
+    <string name="refresh_refreshing">Đang làm mới</string>
+    <string name="refresh_step_channels">Đang làm mới kênh của bạn</string>
+    <string name="refresh_step_guide">Đang làm mới lịch phát sóng</string>
+    <string name="refresh_step_movies_and_shows">Đang làm mới phim và phim bộ</string>
+    <string name="refresh_downloading_guides">Đang tải lịch phát sóng</string>
+    <string name="refresh_guide_unmatched">Kênh đã sẵn sàng. Chưa có dữ liệu lịch phát sóng nào khớp. Thêm một lịch phát sóng miễn phí trong Cài đặt › Lịch phát sóng.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="other">Đã làm mới %1$d kênh, lịch phát sóng khớp %2$d trên %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="other">Đã làm mới %1$d kênh, %2$s. Xem Cài đặt › Lịch phát sóng.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="other">Đã làm mới %1$d kênh, %2$s. Xem Nhà cung cấp.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="other">Đã làm mới %1$d kênh, %2$s. Xem Nhà cung cấp và Cài đặt › Lịch phát sóng.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="other">%d sự cố</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="other">Đã tải %d kênh. Lịch phát sóng đang tải ở chế độ nền; Phim và Phim bộ sẽ tải khi bạn mở.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="other">Lịch phát sóng đã sẵn sàng. Khớp %1$d trên %2$d kênh.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="other">Lịch phát sóng khớp %1$d trên %2$d kênh</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="other">%d nguồn thất bại</item>
+    </plurals>
     <string name="error_catalogue">Không thể tải các kênh của nhà cung cấp. Thử lại sau giây lát.</string>
     <string name="error_movies_list">Danh sách phim của nhà cung cấp chưa đến. Hãy thử lại sau giây lát.</string>
     <string name="error_shows_list">Danh sách phim bộ của nhà cung cấp chưa đến. Hãy thử lại sau giây lát.</string>
@@ -449,6 +512,7 @@
     <string name="error_format_device">Thiết bị này không phát được định dạng này.</string>
     <string name="error_out_of_memory_tv">Luồng này cần nhiều bộ nhớ hơn TV này có.</string>
     <string name="error_out_of_memory_device">Luồng này cần nhiều bộ nhớ hơn thiết bị này có.</string>
+    <string name="refresh_saving_source">Đang lưu nhà cung cấp</string>
     <string name="onboarding_xtream_or_playlist_help">Nếu nhà cung cấp đưa bạn một liên kết dài thay vì thông tin đăng nhập, hãy thêm nó dưới dạng danh sách phát.</string>
     <string name="providers_empty">Chưa có nhà cung cấp nào. Thêm dịch vụ bạn đang trả tiền để bắt đầu.</string>
     <string name="addons_empty">Chưa có tiện ích nào. Dán liên kết của tiện ích ở trên để thêm.</string>
@@ -503,11 +567,34 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles đã chấp nhận đăng nhập, nhưng thiết bị này không lưu được. Hãy khởi động lại thiết bị này rồi đăng nhập lại.</string>
     <string name="error_not_a_guide">Địa chỉ đó không phải lịch phát sóng. Kiểm tra xem đó có đúng liên kết không, hoặc đăng nhập Wi-Fi nếu được yêu cầu.</string>
     <string name="settings_guide_bad_address">Đó không phải địa chỉ web. Kiểm tra xem đã nhập đúng như liên kết của lịch phát sóng chưa, ví dụ example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Lịch phát sóng của riêng bạn</string>
+    <string name="settings_guide_use">Dùng lịch phát sóng này</string>
+    <string name="settings_row_channels">Hiện, ẩn và thêm kênh vào Yêu thích</string>
+    <string name="settings_row_not_set">Chưa đặt</string>
+    <string name="settings_row_saved">Đã lưu</string>
+    <string name="settings_minutes">%1$d phút</string>
+    <string name="settings_rec_internal">TV này</string>
+    <string name="settings_rec_nas">Ổ mạng của bạn</string>
+    <string name="settings_rec_usb">Ổ USB</string>
+    <string name="settings_rec_usb_folder">Thư mục trên ổ USB</string>
+    <string name="settings_rec_server">Máy chủ</string>
+    <string name="settings_rec_share">Thư mục chia sẻ</string>
+    <string name="settings_rec_folder">Thư mục bên trong</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="other">%2$d bản ghi dùng %1$s · còn trống %3$s</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Chuyển sang bản ghi khi bắt đầu</string>
+    <string name="settings_rec_autoswitch_note">Khi chỉ có một kết nối tới nhà cung cấp, màn hình sẽ chuyển sang bản ghi khi nó bắt đầu, sau cảnh báo 30 giây, để không bị cắt ngang</string>
+    <string name="settings_rec_livepause_note">Giữ vài phút truyền hình trực tiếp để bạn có thể tạm dừng và tua lại. Tốn thêm bộ nhớ.</string>
+    <string name="settings_rec_background_note">Android có thể dừng ghi khi TV ngủ hoặc bạn rời Settee. Nhấn OK để tiếp tục ghi.</string>
+    <string name="settings_parental_enter_pin">Nhập mã PIN của bạn</string>
     <string name="diagnostics_database_failed">Settee không đọc được cơ sở dữ liệu của mình, nên không có các con số này.</string>
     <string name="diagnostics_table_failed">Không đếm được bảng này, nên một phần cơ sở dữ liệu có thể bị hỏng.</string>
     <string name="diagnostics_storage_failed">Settee không đo được dung lượng lưu trữ của mình.</string>
     <string name="diagnostics_memory_failed">Settee không đo được bộ nhớ của mình.</string>
     <string name="diagnostics_log_failed">Settee không đọc được những gì đã ghi lại, nên không có danh sách này.</string>
+    <string name="settings_pane_diagnostics">Chẩn đoán</string>
+    <string name="settings_pane_diagnostics_hint">Settee chạy thế nào trên thiết bị này, để gửi đi khi có trục trặc.</string>
     <string name="report_button">Báo cáo</string>
     <string name="report_sent_to_settee">Đã gửi tới Settee</string>
     <string name="report_question_title">Gửi báo cáo?</string>
@@ -525,6 +612,28 @@
     <string name="help_settings">Chức năng của từng cài đặt.</string>
     <string name="help_scan">Quét mã bằng điện thoại hoặc nhập địa chỉ này vào trình duyệt trên điện thoại.</string>
     <string name="help_qr_desc">Mã QR của trang trợ giúp này</string>
+    <string name="settings_pane_about">Giới thiệu</string>
+    <string name="settings_pane_about_hint">Phiên bản, bản cập nhật và giấy phép của Settee</string>
+    <string name="settings_row_on">Bật</string>
+    <string name="settings_row_off">Tắt</string>
+    <string name="settings_row_for_profile">Cho %1$s</string>
+    <string name="settings_row_subtitles">Phụ đề</string>
+    <string name="settings_row_sleep_timer">Hẹn giờ tắt</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="other">Còn %1$d phút</item>
+    </plurals>
+    <string name="settings_row_play_next">Tự phát tập tiếp theo</string>
+    <string name="settings_row_skip_intros">Bỏ qua đoạn mở đầu và danh đề cuối</string>
+    <string name="settings_row_skip_intros_note">Dùng TheIntroDB và IntroDB, các danh sách miễn phí của cộng đồng về thời điểm bắt đầu đoạn mở đầu và danh đề. Họ chỉ biết bạn đang xem tập nào, không gì khác.</string>
+    <string name="settings_row_guide_preview">Phát kênh được chọn trong lịch phát sóng</string>
+    <string name="settings_row_guide_preview_sound">Âm thanh xem trước trong lịch phát sóng</string>
+    <string name="settings_row_language">Ngôn ngữ</string>
+    <string name="settings_row_refresh_content">Tải lại danh sách từ các nhà cung cấp của bạn</string>
+    <string name="settings_row_add_provider">Thêm nhà cung cấp</string>
+    <string name="settings_guide_update">Cập nhật lịch phát sóng ngay</string>
+    <string name="settings_guide_updating">Đang cập nhật lịch phát sóng…</string>
+    <string name="settings_guide_add_own">Thêm lịch phát sóng của riêng bạn</string>
+    <string name="settings_guide_own_address">Địa chỉ lịch phát sóng của bạn</string>
     <string name="error_torrents_off">Torrent đang tắt. Bật trong Cài đặt, Tiện ích bổ sung để phát các mục này.</string>
     <string name="error_torrent_nobody_sharing">Hiện không ai chia sẻ torrent này nên không thể phát. Hãy chọn luồng khác.</string>
     <string name="error_torrent_no_space_tv">TV này quá đầy để phát torrent này. Hãy giải phóng bớt dung lượng rồi thử lại.</string>
@@ -556,8 +665,40 @@
     <plurals name="settings_parental_pin_wait">
         <item quantity="other">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %d phút.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Đặt mã PIN</string>
+    <string name="settings_parental_change_pin">Đổi mã PIN</string>
+    <string name="settings_parental_choose_pin">Chọn mã PIN 4 chữ số</string>
+    <string name="settings_parental_confirm_pin">Nhập lại mã PIN</string>
+    <string name="settings_parental_pin_mismatch">Không khớp với mã đầu tiên.</string>
+    <string name="settings_parental_show_hidden">Hiện danh mục ẩn ngay</string>
+    <string name="settings_parental_show_hidden_note">Cho tới khi Settee đóng. Khóa danh mục trong Danh mục đã khóa để ẩn nó.</string>
+    <string name="settings_devices_share">Chia sẻ từ thiết bị này</string>
+    <string name="settings_devices_share_note">Trong vài phút, được bảo vệ bằng mã, qua Wi-Fi của riêng bạn. Không gì ra khỏi nhà.</string>
+    <string name="settings_devices_type_this">Trên thiết bị kia, vào Thiết bị của bạn, chọn Nhận từ thiết bị khác rồi nhập:</string>
+    <string name="settings_devices_get">Nhận từ thiết bị khác</string>
+    <string name="settings_devices_get_title">Những gì thiết bị kia hiển thị</string>
+    <string name="settings_devices_get_hint">Địa chỉ và mã của nó, ví dụ 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Thêm # và mã mà thiết bị kia hiển thị.</string>
+    <string name="settings_rec_test_needs_details">Nhập máy chủ và thư mục chia sẻ trước.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Đồng bộ qua ổ mạng ngay</string>
+    <string name="settings_devices_nas_note">Mọi thiết bị bạn thiết lập với cùng một ổ đều có cùng Yêu thích và lịch sử xem.</string>
+    <string name="settings_devices_nas_needs_setup">Hãy thiết lập ổ mạng trong Ghi hình trước.</string>
+    <string name="settings_devices_nas_auto">Đồng bộ qua ổ mạng khi mở Settee</string>
+    <string name="settings_addons_add">Thêm tiện ích</string>
+    <string name="settings_addons_add_note">Bằng địa chỉ manifest của nó. Nếu tiện ích dùng dịch vụ debrid, hãy thiết lập khóa của bạn trên trang của tiện ích trước.</string>
+    <string name="settings_addons_address">Địa chỉ tiện ích của bạn</string>
+    <string name="settings_addons_address_hint">Liên kết tới manifest của nó, kết thúc bằng manifest.json</string>
+    <string name="settings_manager_scan">Quét bằng camera điện thoại, hoặc nhập địa chỉ vào trình duyệt trên cùng mạng Wi-Fi:</string>
+    <string name="settings_manager_new_address">Lấy địa chỉ mới</string>
+    <string name="settings_manager_new_address_note">Nếu địa chỉ đã nhập ngừng hoạt động sau vài lần nhập sai</string>
     <string name="profiles_hint">Mỗi người xem trên TV này giữ chỗ đang xem dở của riêng mình, và mục Yêu thích của riêng mình.</string>
     <string name="profiles_watching_now">Đang xem</string>
     <string name="profiles_add_row">Thêm hồ sơ</string>
     <string name="profiles_watch_as">Xem với tư cách %1$s</string>
+    <string name="settings_remove_yes">Có, xóa %1$s</string>
+    <string name="settings_remove_keep">Giữ lại</string>
+    <string name="settings_row_from_phone">Bạn cũng có thể đặt mục này từ điện thoại, trong Quản lý trên điện thoại hoặc máy tính</string>
+    <string name="settings_edit_provider_title">Sửa nhà cung cấp</string>
 </resources>

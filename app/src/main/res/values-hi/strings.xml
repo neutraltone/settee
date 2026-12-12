@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">आकार अनुपात</string>
     <string name="player_none_available">कोई उपलब्ध नहीं</string>
     <string name="player_subtitles_off">बंद</string>
+    <string name="settings_pane_providers">प्रदाता</string>
+    <string name="settings_pane_providers_hint">वे सेवाएँ जिनके लिए आप पहले से भुगतान करते हैं, जहाँ से आपके चैनल, फ़िल्में और शोज़ आते हैं</string>
+    <string name="settings_pane_guide">टीवी गाइड</string>
+    <string name="settings_pane_guide_hint">आपकी टीवी गाइड कहाँ से आती है</string>
+    <string name="settings_pane_channels">चैनल</string>
+    <string name="settings_pane_channels_hint">कौन-से चैनल दिखते हैं, और कौन-से पसंदीदा में हैं</string>
+    <string name="settings_pane_display">डिस्प्ले और प्लेबैक</string>
+    <string name="settings_pane_display_hint">क्या दिखता है, और चीज़ें कैसे चलती हैं</string>
+    <string name="settings_pane_recording">रिकॉर्डिंग</string>
+    <string name="settings_pane_recording_hint">रिकॉर्डिंग कहाँ सेव होती हैं: इस टीवी पर या आपकी अपनी नेटवर्क ड्राइव पर</string>
+    <string name="settings_pane_parental">पैरेंटल लॉक</string>
+    <string name="settings_pane_parental_hint">श्रेणियों को PIN के पीछे छिपाएँ, इस टीवी पर सबके लिए</string>
+    <string name="settings_pane_devices">आपके डिवाइस</string>
+    <string name="settings_pane_devices_hint">आपने जो देखा और पसंदीदा में जोड़ा, वह आपके दूसरे टीवी और फ़ोन पर भी एक जैसा रखें</string>
     <string name="settings_pane_addons">ऐड-ऑन</string>
+    <string name="settings_pane_addons_hint">Stremio ऐड-ऑन जो आपने खुद सेट किए हैं</string>
+    <string name="settings_pane_manager">फ़ोन या लैपटॉप पर मैनेज करें</string>
+    <string name="settings_pane_manager_hint">ब्राउज़र में, कीबोर्ड से चैनल और रिकॉर्डिंग व्यवस्थित करें</string>
+    <string name="settings_pane_privacy">गोपनीयता</string>
+    <string name="settings_pane_privacy_hint">Settee में कुछ गड़बड़ होने पर यह डिवाइस क्या भेज सकता है, और सिर्फ़ तब जब आप अनुमति दें</string>
+    <string name="settings_privacy_crash_reports">क्रैश और त्रुटि रिपोर्ट भेजें</string>
+    <string name="settings_privacy_crash_reports_note">जब Settee क्रैश हो, अटक जाए, बहुत धीमा चले या ऐसी त्रुटि दिखाए जो उसकी अपनी गलती हो सकती है, तो रिपोर्ट में वर्ज़न, डिवाइस, स्क्रीन और त्रुटि का प्रकार होता है। कभी भी आपका प्रदाता, उसका लॉगिन, आपकी प्रोफ़ाइल या आप क्या देखते हैं, नहीं।</string>
     <string name="addons_checking">जांच हो रही है…</string>
     <string name="addons_added">%1$s जोड़ा गया</string>
     <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
@@ -144,8 +165,15 @@
         <item quantity="one">%1$d मिनट</item>
         <item quantity="other">%1$d मिनट</item>
     </plurals>
+    <string name="parental_lock_sync_note">यहाँ लॉक की गई श्रेणियाँ सिंक होने पर आपके दूसरे डिवाइस पर भी लॉक हो जाती हैं। अनलॉक करना सिर्फ़ इसी डिवाइस पर लागू होता है।</string>
     <string name="parental_no_categories">अभी तक कोई श्रेणी नहीं। एक प्रदाता जोड़ें और उसकी श्रेणियां यहां दिखेंगी।</string>
     <string name="parental_remove_pin">PIN हटाएं</string>
+    <string name="parental_locked_categories">लॉक की गई श्रेणियाँ</string>
+    <string name="parental_locked_none">कोई नहीं</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d लॉक</item>
+        <item quantity="other">%d लॉक</item>
+    </plurals>
     <string name="profiles_new_heading">नए प्रोफ़ाइल का नाम</string>
     <string name="profiles_rename_heading">प्रोफ़ाइल का नाम बदलें</string>
     <string name="profiles_title">कौन देख रहा है?</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">देखते रहें</string>
     <string name="rec_switch_channel_name">रिकॉर्डिंग ऑटो-स्विच</string>
     <string name="rec_switch_channel_desc">किसी शेड्यूल्ड रिकॉर्डिंग पर स्क्रीन स्विच करने से पहले चेतावनी देता है</string>
+    <string name="settings_pane_opensubtitles_hint">उन फ़िल्मों और एपिसोड के लिए सबटाइटल जिनमें नहीं हैं</string>
     <string name="tmdb_attribution">यह प्रोडक्ट TMDB API का उपयोग करता है, लेकिन TMDB इसका समर्थन या प्रमाणन नहीं करता।</string>
     <string name="guide_next_prefix">अगला  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">इस श्रेणी में कोई फ़िल्म नहीं है।</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">यह डिवाइस इस वीडियो को नहीं दिखा सका। फिर कोशिश करें, या कुछ और चुनें।</string>
     <string name="error_login">आपके प्रदाता ने आपका लॉगिन स्वीकार नहीं किया। सेटिंग्स में अपने प्रदाता का विवरण जांचें।</string>
     <string name="refresh_save_failed">प्रदाता सहेजा नहीं जा सका।</string>
+    <string name="refresh_loading_channels">चैनल लोड हो रहे हैं</string>
+    <string name="refresh_refreshing">रीफ़्रेश हो रहा है</string>
+    <string name="refresh_step_channels">आपके चैनल रीफ़्रेश हो रहे हैं</string>
+    <string name="refresh_step_guide">टीवी गाइड रीफ़्रेश हो रही है</string>
+    <string name="refresh_step_movies_and_shows">फ़िल्में और शोज़ रीफ़्रेश हो रहे हैं</string>
+    <string name="refresh_downloading_guides">गाइड डाउनलोड हो रही हैं</string>
+    <string name="refresh_guide_unmatched">चैनल तैयार हैं। अभी तक कोई गाइड डेटा मेल नहीं खाया। सेटिंग्स › टीवी गाइड में एक मुफ़्त गाइड जोड़ें।</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d चैनल रीफ़्रेश हुआ, गाइड %3$d में से %2$d से मेल खाई।</item>
+        <item quantity="other">%1$d चैनल रीफ़्रेश हुए, गाइड %3$d में से %2$d से मेल खाई।</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d चैनल रीफ़्रेश हुआ, %2$s। सेटिंग्स › टीवी गाइड देखें।</item>
+        <item quantity="other">%1$d चैनल रीफ़्रेश हुए, %2$s। सेटिंग्स › टीवी गाइड देखें।</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d चैनल रीफ़्रेश हुआ, %2$s। प्रदाता देखें।</item>
+        <item quantity="other">%1$d चैनल रीफ़्रेश हुए, %2$s। प्रदाता देखें।</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d चैनल रीफ़्रेश हुआ, %2$s। प्रदाता और सेटिंग्स › टीवी गाइड देखें।</item>
+        <item quantity="other">%1$d चैनल रीफ़्रेश हुए, %2$s। प्रदाता और सेटिंग्स › टीवी गाइड देखें।</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d समस्या</item>
+        <item quantity="other">%d समस्याएँ</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d चैनल लोड हुआ। गाइड बैकग्राउंड में लोड हो रही है; फ़िल्में और शोज़ खोलने पर लोड होंगे।</item>
+        <item quantity="other">%d चैनल लोड हुए। गाइड बैकग्राउंड में लोड हो रही है; फ़िल्में और शोज़ खोलने पर लोड होंगे।</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">गाइड तैयार है। %2$d चैनल में से %1$d मेल खाया।</item>
+        <item quantity="other">गाइड तैयार है। %2$d चैनलों में से %1$d मेल खाए।</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">गाइड %2$d चैनल में से %1$d से मेल खाई</item>
+        <item quantity="other">गाइड %2$d चैनलों में से %1$d से मेल खाई</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d स्रोत विफल रहा</item>
+        <item quantity="other">%d स्रोत विफल रहे</item>
+    </plurals>
     <string name="error_catalogue">आपके प्रदाता के चैनल लोड नहीं हो सके। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="error_movies_list">आपके प्रदाता की फ़िल्मों की सूची नहीं पहुँची। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="error_shows_list">आपके प्रदाता के शोज़ की सूची नहीं पहुँची। थोड़ी देर में फिर कोशिश करें।</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">यह डिवाइस इस फॉर्मेट को नहीं चला सकता।</string>
     <string name="error_out_of_memory_tv">इस स्ट्रीम को इस टीवी में मौजूद मेमोरी से ज़्यादा मेमोरी चाहिए।</string>
     <string name="error_out_of_memory_device">इस स्ट्रीम को इस डिवाइस में मौजूद मेमोरी से ज़्यादा मेमोरी चाहिए।</string>
+    <string name="refresh_saving_source">प्रदाता सेव हो रहा है</string>
     <string name="onboarding_xtream_or_playlist_help">अगर आपके प्रदाता ने लॉगिन के बजाय एक लंबा लिंक दिया है, तो उसे प्लेलिस्ट के रूप में जोड़ें।</string>
     <string name="providers_empty">अभी तक कोई प्रदाता नहीं। शुरू करने के लिए वह सेवा जोड़ें जिसके लिए आप पहले से भुगतान करते हैं।</string>
     <string name="addons_empty">अभी तक कोई ऐड-ऑन नहीं। एक जोड़ने के लिए ऊपर किसी ऐड-ऑन का लिंक पेस्ट करें।</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles ने साइन इन स्वीकार कर लिया, पर यह डिवाइस उसे सेव नहीं कर पाया। इस डिवाइस को रीस्टार्ट करें, फिर से साइन इन करें।</string>
     <string name="error_not_a_guide">यह पता गाइड नहीं है। जांचें कि यह सही लिंक है, या अगर आपका Wi-Fi साइन इन मांगे तो साइन इन करें।</string>
     <string name="settings_guide_bad_address">यह वेब पता नहीं है। जांचें कि यह वैसे ही लिखा है जैसा गाइड के लिंक में है, जैसे example.com/guide.xml।</string>
+    <string name="settings_guide_own_name">आपकी अपनी गाइड</string>
+    <string name="settings_guide_use">यह गाइड इस्तेमाल करें</string>
+    <string name="settings_row_channels">चैनल दिखाएँ, छिपाएँ और पसंदीदा में जोड़ें</string>
+    <string name="settings_row_not_set">सेट नहीं है</string>
+    <string name="settings_row_saved">सेव हो गया</string>
+    <string name="settings_minutes">%1$d मिनट</string>
+    <string name="settings_rec_internal">यह टीवी</string>
+    <string name="settings_rec_nas">आपकी नेटवर्क ड्राइव</string>
+    <string name="settings_rec_usb">एक USB ड्राइव</string>
+    <string name="settings_rec_usb_folder">USB ड्राइव पर फ़ोल्डर</string>
+    <string name="settings_rec_server">सर्वर</string>
+    <string name="settings_rec_share">शेयर किया गया फ़ोल्डर</string>
+    <string name="settings_rec_folder">उसके अंदर का फ़ोल्डर</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%2$d रिकॉर्डिंग ने %1$s लिया · %3$s खाली</item>
+        <item quantity="other">%2$d रिकॉर्डिंग्स ने %1$s लिया · %3$s खाली</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">रिकॉर्डिंग शुरू होने पर उस पर जाएँ</string>
+    <string name="settings_rec_autoswitch_note">अगर आपके प्रदाता से सिर्फ़ एक कनेक्शन है, तो रिकॉर्डिंग शुरू होने पर 30 सेकंड की चेतावनी के बाद स्क्रीन उस पर चली जाती है, ताकि वह कटे नहीं</string>
+    <string name="settings_rec_livepause_note">लाइव टीवी के कुछ मिनट रखता है, ताकि आप रोक सकें और पीछे जा सकें। इसमें ज़्यादा मेमोरी लगती है।</string>
+    <string name="settings_rec_background_note">जब टीवी स्लीप में जाए या आप Settee छोड़ें, तो Android रिकॉर्डिंग रोक सकता है। उसे चलने देने के लिए OK दबाएँ।</string>
+    <string name="settings_parental_enter_pin">अपना PIN डालें</string>
     <string name="diagnostics_database_failed">Settee अपना डेटाबेस नहीं पढ़ सका, इसलिए ये आंकड़े उपलब्ध नहीं हैं।</string>
     <string name="diagnostics_table_failed">इस तालिका की गिनती नहीं हो सकी, इसलिए डेटाबेस का कुछ हिस्सा खराब हो सकता है।</string>
     <string name="diagnostics_storage_failed">Settee अपनी स्टोरेज नहीं माप सका।</string>
     <string name="diagnostics_memory_failed">Settee अपनी मेमोरी नहीं माप सका।</string>
     <string name="diagnostics_log_failed">Settee अपने नोट किए गए विवरण नहीं पढ़ सका, इसलिए यह सूची उपलब्ध नहीं है।</string>
+    <string name="settings_pane_diagnostics">डायग्नोस्टिक्स</string>
+    <string name="settings_pane_diagnostics_hint">इस डिवाइस पर Settee कैसा चल रहा है, गड़बड़ होने पर भेजने के लिए।</string>
     <string name="report_button">रिपोर्ट करें</string>
     <string name="report_sent_to_settee">Settee को भेजी गई</string>
     <string name="report_question_title">रिपोर्ट भेजें?</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">हर सेटिंग क्या करती है।</string>
     <string name="help_scan">कोड को अपने फ़ोन से स्कैन करें, या उसके ब्राउज़र में यह पता टाइप करें।</string>
     <string name="help_qr_desc">इस सहायता पेज का QR कोड</string>
+    <string name="settings_pane_about">जानकारी</string>
+    <string name="settings_pane_about_hint">Settee का वर्ज़न, अपडेट और लाइसेंस</string>
+    <string name="settings_row_on">चालू</string>
+    <string name="settings_row_off">बंद</string>
+    <string name="settings_row_for_profile">%1$s के लिए</string>
+    <string name="settings_row_subtitles">सबटाइटल</string>
+    <string name="settings_row_sleep_timer">स्लीप टाइमर</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">%1$d मिनट बाकी</item>
+        <item quantity="other">%1$d मिनट बाकी</item>
+    </plurals>
+    <string name="settings_row_play_next">अगला एपिसोड अपने-आप चलाएँ</string>
+    <string name="settings_row_skip_intros">इंट्रो और क्रेडिट छोड़ें</string>
+    <string name="settings_row_skip_intros_note">TheIntroDB और IntroDB का उपयोग करता है, जो मुफ़्त सामुदायिक सूचियाँ हैं कि इंट्रो और क्रेडिट कब शुरू होते हैं। उन्हें सिर्फ़ यह बताया जाता है कि आप कौन-सा एपिसोड देख रहे हैं, और कुछ नहीं।</string>
+    <string name="settings_row_guide_preview">गाइड में हाइलाइट किया गया चैनल चलाएँ</string>
+    <string name="settings_row_guide_preview_sound">गाइड प्रीव्यू की आवाज़</string>
+    <string name="settings_row_language">भाषा</string>
+    <string name="settings_row_refresh_content">अपने प्रदाताओं की सूचियाँ फिर से लाएँ</string>
+    <string name="settings_row_add_provider">प्रदाता जोड़ें</string>
+    <string name="settings_guide_update">गाइड अभी अपडेट करें</string>
+    <string name="settings_guide_updating">गाइड अपडेट हो रही है…</string>
+    <string name="settings_guide_add_own">अपनी गाइड जोड़ें</string>
+    <string name="settings_guide_own_address">आपकी गाइड का पता</string>
     <string name="error_torrents_off">टोरेंट बंद हैं। इन्हें चलाने के लिए सेटिंग्स, ऐड-ऑन में इन्हें चालू करें।</string>
     <string name="error_torrent_nobody_sharing">अभी कोई भी इस टोरेंट को शेयर नहीं कर रहा, इसलिए यह नहीं चल सकता। कोई दूसरी स्ट्रीम चुनें।</string>
     <string name="error_torrent_no_space_tv">यह टीवी इस टोरेंट को चलाने के लिए बहुत भरा हुआ है। कुछ जगह खाली करें, फिर से कोशिश करें।</string>
@@ -566,8 +687,40 @@
         <item quantity="one">बहुत सारे गलत PIN। %d मिनट बाद फिर से कोशिश करें।</item>
         <item quantity="other">बहुत सारे गलत PIN। %d मिनट बाद फिर से कोशिश करें।</item>
     </plurals>
+    <string name="settings_parental_set_pin">PIN सेट करें</string>
+    <string name="settings_parental_change_pin">PIN बदलें</string>
+    <string name="settings_parental_choose_pin">4 अंकों का PIN चुनें</string>
+    <string name="settings_parental_confirm_pin">PIN फिर से टाइप करें</string>
+    <string name="settings_parental_pin_mismatch">यह पहले वाले से मेल नहीं खाता।</string>
+    <string name="settings_parental_show_hidden">छिपी श्रेणियाँ अभी दिखाएँ</string>
+    <string name="settings_parental_show_hidden_note">Settee बंद होने तक। किसी श्रेणी को छिपाने के लिए उसे लॉक की गई श्रेणियाँ में लॉक करें।</string>
+    <string name="settings_devices_share">इस डिवाइस से शेयर करें</string>
+    <string name="settings_devices_share_note">कुछ मिनटों के लिए, एक कोड के पीछे, आपके अपने वाई-फ़ाई पर। कुछ भी घर से बाहर नहीं जाता।</string>
+    <string name="settings_devices_type_this">दूसरे डिवाइस पर आपके डिवाइस में जाएँ, दूसरे डिवाइस से लें चुनें और टाइप करें:</string>
+    <string name="settings_devices_get">दूसरे डिवाइस से लें</string>
+    <string name="settings_devices_get_title">दूसरा डिवाइस क्या दिखाता है</string>
+    <string name="settings_devices_get_hint">उसका पता और कोड, जैसे 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code"># और वह कोड जोड़ें जो दूसरा डिवाइस दिखाता है।</string>
+    <string name="settings_rec_test_needs_details">पहले सर्वर और शेयर किया गया फ़ोल्डर टाइप करें।</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">अभी नेटवर्क ड्राइव से सिंक करें</string>
+    <string name="settings_devices_nas_note">एक ही ड्राइव से सेट किए गए हर डिवाइस में एक जैसे पसंदीदा और देखने का इतिहास रहता है।</string>
+    <string name="settings_devices_nas_needs_setup">पहले रिकॉर्डिंग में अपनी नेटवर्क ड्राइव सेट करें।</string>
+    <string name="settings_devices_nas_auto">Settee खुलने पर नेटवर्क ड्राइव से सिंक करें</string>
+    <string name="settings_addons_add">ऐड-ऑन जोड़ें</string>
+    <string name="settings_addons_add_note">उसके मैनिफ़ेस्ट के पते से। अगर वह debrid सेवा इस्तेमाल करता है, तो पहले ऐड-ऑन की अपनी साइट पर अपनी कुंजी सेट करें।</string>
+    <string name="settings_addons_address">आपके ऐड-ऑन का पता</string>
+    <string name="settings_addons_address_hint">उसके मैनिफ़ेस्ट का लिंक, जो manifest.json पर खत्म होता है</string>
+    <string name="settings_manager_scan">इसे अपने फ़ोन के कैमरे से स्कैन करें, या उसी वाई-फ़ाई पर किसी ब्राउज़र में पता टाइप करें:</string>
+    <string name="settings_manager_new_address">नया पता पाएँ</string>
+    <string name="settings_manager_new_address_note">अगर कुछ गलत कोशिशों के बाद टाइप किया गया पता काम करना बंद कर दे</string>
     <string name="profiles_hint">इस टीवी पर देखने वाले हर व्यक्ति की अपनी जगह रहती है कि वह क्या देख रहा है, और उसके अपने पसंदीदा भी।</string>
     <string name="profiles_watching_now">अभी देख रहे हैं</string>
     <string name="profiles_add_row">प्रोफ़ाइल जोड़ें</string>
     <string name="profiles_watch_as">%1$s के रूप में देखें</string>
+    <string name="settings_remove_yes">हाँ, %1$s हटाएँ</string>
+    <string name="settings_remove_keep">रहने दें</string>
+    <string name="settings_row_from_phone">आप इसे अपने फ़ोन से भी, फ़ोन या लैपटॉप पर मैनेज करें में सेट कर सकते हैं</string>
+    <string name="settings_edit_provider_title">प्रदाता संपादित करें</string>
 </resources>

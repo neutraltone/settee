@@ -130,7 +130,28 @@
     <string name="player_aspect_ratio_title">Rasio aspek</string>
     <string name="player_none_available">Tidak ada yang tersedia</string>
     <string name="player_subtitles_off">Nonaktif</string>
+    <string name="settings_pane_providers">Penyedia</string>
+    <string name="settings_pane_providers_hint">Layanan yang sudah Anda bayar, sumber saluran, film, dan acara TV Anda</string>
+    <string name="settings_pane_guide">Panduan TV</string>
+    <string name="settings_pane_guide_hint">Dari mana panduan TV Anda berasal</string>
+    <string name="settings_pane_channels">Saluran</string>
+    <string name="settings_pane_channels_hint">Saluran mana yang tampil dan mana yang ada di Favorit</string>
+    <string name="settings_pane_display">Tampilan dan pemutaran</string>
+    <string name="settings_pane_display_hint">Apa yang tampil dan bagaimana semuanya diputar</string>
+    <string name="settings_pane_recording">Rekaman</string>
+    <string name="settings_pane_recording_hint">Tempat rekaman disimpan: di TV ini atau di drive jaringan Anda sendiri</string>
+    <string name="settings_pane_parental">Kunci orang tua</string>
+    <string name="settings_pane_parental_hint">Sembunyikan kategori di balik PIN, di TV ini untuk semua orang</string>
+    <string name="settings_pane_devices">Perangkat Anda</string>
+    <string name="settings_pane_devices_hint">Samakan yang sudah Anda tonton dan tambahkan ke Favorit di TV dan ponsel Anda yang lain</string>
     <string name="settings_pane_addons">Add-on</string>
+    <string name="settings_pane_addons_hint">Add-on Stremio yang Anda siapkan sendiri</string>
+    <string name="settings_pane_manager">Kelola di ponsel atau laptop</string>
+    <string name="settings_pane_manager_hint">Atur saluran dan rekaman di browser, dengan keyboard</string>
+    <string name="settings_pane_privacy">Privasi</string>
+    <string name="settings_pane_privacy_hint">Apa yang boleh dikirim perangkat ini saat Settee bermasalah, dan hanya jika Anda mengizinkan</string>
+    <string name="settings_privacy_crash_reports">Kirim laporan crash dan error</string>
+    <string name="settings_privacy_crash_reports_note">Saat Settee crash, macet, berjalan terlalu lambat, atau menampilkan error yang mungkin kesalahannya sendiri, laporan menyebutkan versi, perangkat, layar, dan jenis errornya. Tidak pernah penyedia Anda, info loginnya, profil Anda, atau apa yang Anda tonton.</string>
     <string name="addons_checking">Memeriksa…</string>
     <string name="addons_added">%1$s ditambahkan</string>
     <string name="settings_language_system">Default sistem</string>
@@ -141,8 +162,14 @@
     <plurals name="settings_sleep_minutes">
         <item quantity="other">%1$d menit</item>
     </plurals>
+    <string name="parental_lock_sync_note">Kategori yang Anda kunci di sini juga terkunci di perangkat Anda yang lain saat sinkron. Membuka kunci hanya berlaku di perangkat ini.</string>
     <string name="parental_no_categories">Belum ada kategori. Tambahkan penyedia dan kategorinya akan muncul di sini.</string>
     <string name="parental_remove_pin">Hapus PIN</string>
+    <string name="parental_locked_categories">Kategori terkunci</string>
+    <string name="parental_locked_none">Tidak ada</string>
+    <plurals name="parental_locked_count">
+        <item quantity="other">%d terkunci</item>
+    </plurals>
     <string name="profiles_new_heading">Nama profil baru</string>
     <string name="profiles_rename_heading">Ganti nama profil</string>
     <string name="profiles_title">Siapa yang menonton?</string>
@@ -332,6 +359,7 @@
     <string name="rec_switch_keep_watching">Tetap menonton</string>
     <string name="rec_switch_channel_name">Alih otomatis rekaman</string>
     <string name="rec_switch_channel_desc">Memperingatkan sebelum mengalihkan layar ke rekaman terjadwal</string>
+    <string name="settings_pane_opensubtitles_hint">Subtitel untuk film dan episode yang belum punya</string>
     <string name="tmdb_attribution">Produk ini menggunakan API TMDB tetapi tidak didukung atau disertifikasi oleh TMDB.</string>
     <string name="guide_next_prefix">Berikutnya  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Tidak ada film di kategori ini.</string>
@@ -372,6 +400,41 @@
     <string name="error_no_first_frame_device">Perangkat ini tidak dapat menampilkan video ini. Coba lagi, atau pilih yang lain.</string>
     <string name="error_login">Penyedia Anda tidak menerima login Anda. Periksa detail penyedia Anda di Pengaturan.</string>
     <string name="refresh_save_failed">Penyedia tidak dapat disimpan.</string>
+    <string name="refresh_loading_channels">Memuat saluran</string>
+    <string name="refresh_refreshing">Menyegarkan</string>
+    <string name="refresh_step_channels">Menyegarkan saluran Anda</string>
+    <string name="refresh_step_guide">Menyegarkan panduan TV</string>
+    <string name="refresh_step_movies_and_shows">Menyegarkan film dan acara TV</string>
+    <string name="refresh_downloading_guides">Mengunduh panduan</string>
+    <string name="refresh_guide_unmatched">Saluran siap. Belum ada data panduan yang cocok. Tambahkan panduan gratis di Pengaturan › Panduan TV.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="other">%1$d saluran disegarkan, panduan cocok untuk %2$d dari %3$d.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="other">%1$d saluran disegarkan, %2$s. Lihat Pengaturan › Panduan TV.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="other">%1$d saluran disegarkan, %2$s. Lihat Penyedia.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="other">%1$d saluran disegarkan, %2$s. Lihat Penyedia dan Pengaturan › Panduan TV.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="other">%d masalah</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="other">%d saluran dimuat. Panduan dimuat di latar belakang; Film dan Acara TV dimuat saat Anda membukanya.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="other">Panduan siap. Cocok %1$d dari %2$d saluran.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="other">Panduan cocok untuk %1$d dari %2$d saluran</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="other">%d sumber gagal</item>
+    </plurals>
     <string name="error_catalogue">Gagal memuat saluran penyedia Anda. Coba lagi sebentar lagi.</string>
     <string name="error_movies_list">Daftar film dari penyedia Anda tidak sampai. Coba lagi sebentar lagi.</string>
     <string name="error_shows_list">Daftar acara TV dari penyedia Anda tidak sampai. Coba lagi sebentar lagi.</string>
@@ -449,6 +512,7 @@
     <string name="error_format_device">Perangkat ini tidak dapat memutar format ini.</string>
     <string name="error_out_of_memory_tv">Stream ini membutuhkan lebih banyak memori daripada yang dimiliki TV ini.</string>
     <string name="error_out_of_memory_device">Stream ini membutuhkan lebih banyak memori daripada yang dimiliki perangkat ini.</string>
+    <string name="refresh_saving_source">Menyimpan penyedia</string>
     <string name="onboarding_xtream_or_playlist_help">Jika penyedia Anda memberi satu tautan panjang alih-alih info login, tambahkan sebagai playlist.</string>
     <string name="providers_empty">Belum ada penyedia. Tambahkan layanan yang sudah Anda bayar untuk memulai.</string>
     <string name="addons_empty">Belum ada add-on. Tempelkan tautan add-on di atas untuk menambahkannya.</string>
@@ -503,11 +567,34 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles menerima proses masuk, tetapi perangkat ini tidak dapat menyimpannya. Mulai ulang perangkat ini, lalu masuk lagi.</string>
     <string name="error_not_a_guide">Alamat itu bukan panduan acara. Periksa apakah tautannya benar, atau masuk ke Wi-Fi Anda jika diminta.</string>
     <string name="settings_guide_bad_address">Itu bukan alamat web. Periksa apakah sudah diketik seperti yang ditunjukkan tautan panduan, misalnya example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">Panduan Anda sendiri</string>
+    <string name="settings_guide_use">Gunakan panduan ini</string>
+    <string name="settings_row_channels">Tampilkan, sembunyikan, dan tambahkan saluran ke Favorit</string>
+    <string name="settings_row_not_set">Belum diatur</string>
+    <string name="settings_row_saved">Tersimpan</string>
+    <string name="settings_minutes">%1$d mnt</string>
+    <string name="settings_rec_internal">TV ini</string>
+    <string name="settings_rec_nas">Drive jaringan Anda</string>
+    <string name="settings_rec_usb">Drive USB</string>
+    <string name="settings_rec_usb_folder">Folder di drive USB</string>
+    <string name="settings_rec_server">Server</string>
+    <string name="settings_rec_share">Folder bersama</string>
+    <string name="settings_rec_folder">Folder di dalamnya</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="other">%1$s dipakai %2$d rekaman · %3$s kosong</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">Beralih ke rekaman saat dimulai</string>
+    <string name="settings_rec_autoswitch_note">Jika hanya ada satu koneksi ke penyedia, layar beralih ke rekaman saat dimulai, setelah peringatan 30 detik, agar tidak terpotong</string>
+    <string name="settings_rec_livepause_note">Menyimpan beberapa menit siaran langsung agar Anda bisa menjeda dan memutar mundur. Memakai lebih banyak memori.</string>
+    <string name="settings_rec_background_note">Android bisa menghentikan rekaman saat TV tidur atau Anda keluar dari Settee. Tekan OK agar terus berjalan.</string>
+    <string name="settings_parental_enter_pin">Masukkan PIN Anda</string>
     <string name="diagnostics_database_failed">Settee tidak dapat membaca databasenya, jadi angka ini tidak tersedia.</string>
     <string name="diagnostics_table_failed">Tabel ini tidak dapat dihitung, jadi sebagian database mungkin rusak.</string>
     <string name="diagnostics_storage_failed">Settee tidak dapat mengukur penyimpanannya.</string>
     <string name="diagnostics_memory_failed">Settee tidak dapat mengukur memorinya.</string>
     <string name="diagnostics_log_failed">Settee tidak dapat membaca catatannya, jadi daftar ini tidak tersedia.</string>
+    <string name="settings_pane_diagnostics">Diagnostik</string>
+    <string name="settings_pane_diagnostics_hint">Kondisi Settee di perangkat ini, untuk dikirim saat bermasalah.</string>
     <string name="report_button">Laporkan</string>
     <string name="report_sent_to_settee">Terkirim ke Settee</string>
     <string name="report_question_title">Kirim laporan?</string>
@@ -525,6 +612,28 @@
     <string name="help_settings">Kegunaan setiap pengaturan.</string>
     <string name="help_scan">Pindai kode dengan ponsel Anda, atau ketik alamat ini di browsernya.</string>
     <string name="help_qr_desc">Kode QR untuk halaman bantuan ini</string>
+    <string name="settings_pane_about">Tentang</string>
+    <string name="settings_pane_about_hint">Versi Settee, pembaruan, dan lisensi</string>
+    <string name="settings_row_on">Aktif</string>
+    <string name="settings_row_off">Nonaktif</string>
+    <string name="settings_row_for_profile">Untuk %1$s</string>
+    <string name="settings_row_subtitles">Subtitel</string>
+    <string name="settings_row_sleep_timer">Timer tidur</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="other">Sisa %1$d mnt</item>
+    </plurals>
+    <string name="settings_row_play_next">Putar episode berikutnya secara otomatis</string>
+    <string name="settings_row_skip_intros">Lewati intro dan kredit</string>
+    <string name="settings_row_skip_intros_note">Menggunakan TheIntroDB dan IntroDB, daftar komunitas gratis tentang kapan intro dan kredit dimulai. Mereka hanya diberi tahu episode yang Anda tonton, tidak lebih.</string>
+    <string name="settings_row_guide_preview">Putar saluran yang disorot di panduan</string>
+    <string name="settings_row_guide_preview_sound">Suara pratinjau panduan</string>
+    <string name="settings_row_language">Bahasa</string>
+    <string name="settings_row_refresh_content">Ambil ulang daftar dari penyedia Anda</string>
+    <string name="settings_row_add_provider">Tambah penyedia</string>
+    <string name="settings_guide_update">Perbarui panduan sekarang</string>
+    <string name="settings_guide_updating">Memperbarui panduan…</string>
+    <string name="settings_guide_add_own">Tambah panduan sendiri</string>
+    <string name="settings_guide_own_address">Alamat panduan Anda</string>
     <string name="error_torrents_off">Torrent nonaktif. Aktifkan di Pengaturan, Add-on, untuk memutarnya.</string>
     <string name="error_torrent_nobody_sharing">Tidak ada yang membagikan torrent ini sekarang, jadi tidak bisa diputar. Pilih stream lain.</string>
     <string name="error_torrent_no_space_tv">TV ini terlalu penuh untuk memutar torrent ini. Kosongkan sebagian ruang, lalu coba lagi.</string>
@@ -556,8 +665,40 @@
     <plurals name="settings_parental_pin_wait">
         <item quantity="other">Terlalu banyak PIN yang salah. Coba lagi dalam %d menit.</item>
     </plurals>
+    <string name="settings_parental_set_pin">Atur PIN</string>
+    <string name="settings_parental_change_pin">Ubah PIN</string>
+    <string name="settings_parental_choose_pin">Pilih PIN 4 digit</string>
+    <string name="settings_parental_confirm_pin">Ketik PIN sekali lagi</string>
+    <string name="settings_parental_pin_mismatch">Tidak cocok dengan yang pertama.</string>
+    <string name="settings_parental_show_hidden">Tampilkan kategori tersembunyi sekarang</string>
+    <string name="settings_parental_show_hidden_note">Sampai Settee ditutup. Kunci kategori di Kategori terkunci untuk menyembunyikannya.</string>
+    <string name="settings_devices_share">Bagikan dari perangkat ini</string>
+    <string name="settings_devices_share_note">Selama beberapa menit, di balik kode, lewat Wi-Fi Anda sendiri. Tidak ada yang keluar rumah.</string>
+    <string name="settings_devices_type_this">Di perangkat lain, buka Perangkat Anda, pilih Ambil dari perangkat lain, lalu ketik:</string>
+    <string name="settings_devices_get">Ambil dari perangkat lain</string>
+    <string name="settings_devices_get_title">Yang ditampilkan perangkat lain</string>
+    <string name="settings_devices_get_hint">Alamat dan kodenya, misalnya 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code">Tambahkan # dan kode yang ditampilkan perangkat lain.</string>
+    <string name="settings_rec_test_needs_details">Ketik server dan folder bersama terlebih dahulu.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">Sinkronkan lewat drive jaringan sekarang</string>
+    <string name="settings_devices_nas_note">Setiap perangkat yang Anda siapkan dengan drive yang sama memiliki Favorit dan riwayat tontonan yang sama.</string>
+    <string name="settings_devices_nas_needs_setup">Siapkan drive jaringan Anda di Rekaman terlebih dahulu.</string>
+    <string name="settings_devices_nas_auto">Sinkronkan lewat drive jaringan saat Settee dibuka</string>
+    <string name="settings_addons_add">Tambah add-on</string>
+    <string name="settings_addons_add_note">Lewat alamat manifest-nya. Jika memakai layanan debrid, atur dulu kunci Anda di situs add-on itu sendiri.</string>
+    <string name="settings_addons_address">Alamat add-on Anda</string>
+    <string name="settings_addons_address_hint">Tautan ke manifest-nya, berakhiran manifest.json</string>
+    <string name="settings_manager_scan">Pindai ini dengan kamera ponsel, atau ketik alamatnya di browser pada Wi-Fi yang sama:</string>
+    <string name="settings_manager_new_address">Dapatkan alamat baru</string>
+    <string name="settings_manager_new_address_note">Jika alamat yang diketik berhenti berfungsi setelah beberapa kali salah coba</string>
     <string name="profiles_hint">Setiap orang yang menonton di TV ini menyimpan posisinya sendiri di tontonannya, dan Favoritnya sendiri.</string>
     <string name="profiles_watching_now">Sedang menonton</string>
     <string name="profiles_add_row">Tambah profil</string>
     <string name="profiles_watch_as">Tonton sebagai %1$s</string>
+    <string name="settings_remove_yes">Ya, hapus %1$s</string>
+    <string name="settings_remove_keep">Simpan</string>
+    <string name="settings_row_from_phone">Anda juga bisa mengatur ini dari ponsel, di Kelola di ponsel atau laptop</string>
+    <string name="settings_edit_provider_title">Edit penyedia</string>
 </resources>
