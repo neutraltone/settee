@@ -28,7 +28,7 @@
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d h %2$d min</string>
     <string name="common_runtime_minutes">%1$d min</string>
-    <string name="common_time_and_title">"%1$s   %2$s"</string>
+    <string name="common_time_and_title">"%1$s  %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
     <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s Go</string>
@@ -811,12 +811,12 @@
     <string name="live_pause_prompt_not_now">Pas maintenant</string>
     <string name="live_pause_prompt_dont_ask">Ne plus demander</string>
     <plurals name="live_pause_prompt_body">
-        <item quantity="one">La pause du direct garde en mémoire la dernière minute de cette chaîne, pour mettre en pause jusqu\'à une minute et revenir en arrière jusqu\'au moment où vous l\'avez activée. Elle utilise plus de mémoire : sur des boîtiers comme le Fire TV Stick, la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+        <item quantity="one">La pause du direct garde en mémoire la dernière minute de cette chaîne, pour mettre en pause jusqu\'à %1$d minute et revenir en arrière jusqu\'au moment où vous l\'avez activée. Elle utilise plus de mémoire : sur des boîtiers comme le Fire TV Stick, la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
         <item quantity="many">La pause du direct garde en mémoire les %1$d dernières minutes de cette chaîne, pour mettre en pause jusqu\'à %1$d minutes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Elle utilise plus de mémoire : sur des boîtiers comme le Fire TV Stick, la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
         <item quantity="other">La pause du direct garde en mémoire les %1$d dernières minutes de cette chaîne, pour mettre en pause jusqu\'à %1$d minutes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Elle utilise plus de mémoire : sur des boîtiers comme le Fire TV Stick, la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
     </plurals>
     <plurals name="live_pause_prompt_body_seconds">
-        <item quantity="one">La pause du direct garde en mémoire la dernière seconde de cette chaîne, pour mettre en pause jusqu\'à une seconde et revenir en arrière jusqu\'au moment où vous l\'avez activée. Cet appareil a peu de mémoire disponible, donc la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+        <item quantity="one">La pause du direct garde en mémoire la dernière seconde de cette chaîne, pour mettre en pause jusqu\'à %1$d seconde et revenir en arrière jusqu\'au moment où vous l\'avez activée. Cet appareil a peu de mémoire disponible, donc la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
         <item quantity="many">La pause du direct garde en mémoire les %1$d dernières secondes de cette chaîne, pour mettre en pause jusqu\'à %1$d secondes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Cet appareil a peu de mémoire disponible, donc la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
         <item quantity="other">La pause du direct garde en mémoire les %1$d dernières secondes de cette chaîne, pour mettre en pause jusqu\'à %1$d secondes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Cet appareil a peu de mémoire disponible, donc la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
     </plurals>

@@ -7,6 +7,7 @@ package app.opentv.pairing
 
 import android.util.Log
 import app.opentv.R
+import app.opentv.core.ErrorCode
 import app.opentv.core.ErrorWording
 import java.io.IOException
 import java.net.NetworkInterface
@@ -90,12 +91,14 @@ class PhoneAddress private constructor(
                 text,
                 text(R.string.pairing_phone_address_off_title),
                 text(R.string.pairing_phone_address_off_body),
+                detail = ErrorCode.of(R.string.pairing_phone_address_off_body)?.name,
             )
         } else {
             PairingPage.message(
                 text,
                 text(R.string.pairing_phone_address_wrong_title),
                 text(R.string.pairing_phone_address_wrong_body),
+                detail = ErrorCode.of(R.string.pairing_phone_address_wrong_body)?.name,
             )
         }
         return Check.Refused("404 Not Found", "text/html", page)

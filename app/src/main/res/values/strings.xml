@@ -38,7 +38,7 @@
     <string name="common_runtime_hours_minutes">%1$dh %2$dm</string>
     <string name="common_runtime_minutes">%1$dm</string>
     <!-- A programme's start time, then its title, as in a list of later programmes. -->
-    <string name="common_time_and_title">"%1$s   %2$s"</string>
+    <string name="common_time_and_title">"%1$s  %2$s"</string>
     <!-- From one time to another, as in "21:00–22:00". -->
     <string name="common_time_range">%1$s–%2$s</string>
     <!-- An option and its current value, as in "Sleep timer · 20 min left". -->

@@ -123,7 +123,12 @@ enum class ErrorCode(@AnyRes vararg val sentences: Int) {
     G4(R.string.settings_guide_bad_address),
 
     // Other devices: sync, setting up from a phone, and the channel manager.
-    D1(R.string.sync_wrong_code, R.plurals.pairing_phone_wrong_code),
+    D1(
+        R.string.sync_wrong_code,
+        R.plurals.pairing_phone_wrong_code,
+        R.string.pairing_phone_address_wrong_title,
+        R.string.pairing_phone_address_wrong_body,
+    ),
     D2(R.string.sync_receive_failed),
     D3(
         R.string.sync_share_no_network_tv,
@@ -148,6 +153,8 @@ enum class ErrorCode(@AnyRes vararg val sentences: Int) {
         R.string.manager_too_many_codes,
         R.string.pairing_phone_too_many_title,
         R.string.pairing_phone_too_many_body,
+        R.string.pairing_phone_address_off_title,
+        R.string.pairing_phone_address_off_body,
     ),
     D7(R.string.pairing_phone_local_only),
     D8(

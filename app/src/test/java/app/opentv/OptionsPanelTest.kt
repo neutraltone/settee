@@ -151,7 +151,7 @@ class OptionsPanelTest {
     fun `a later programme starts with its time, then its title`() {
         var expected = ""
         compose.setTvContent {
-            expected = "${clockTime(0)}   Quiz"
+            expected = "${clockTime(0)}  Quiz"
             OptionsPanel(title = "BBC One", options = listOf(later("Quiz")), onChoose = {}, onDismiss = {})
         }
 
