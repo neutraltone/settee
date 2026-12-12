@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Settee</string>
+    <string name="app_name" translatable="false">Settee</string>
 
     <!-- ============================ Common / reused ============================ -->
     <string name="common_done">Done</string>
@@ -22,6 +22,40 @@
     <string name="common_try_again">Try again</string>
     <string name="common_not_now">Not now</string>
     <string name="common_percent">%1$d%%</string>
+    <!-- Text the app puts together (#811): each language owns the order and the separators. -->
+    <string name="common_season_episode">S%1$d E%2$d</string>
+    <!-- What an episode the provider gave no title is called. -->
+    <string name="episode_untitled">Episode</string>
+    <!-- The player's title line: the season and episode (common_season_episode), then the episode's title. -->
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <!-- The player's title line for catch-up: the channel, then the programme. -->
+    <string name="player_title_catchup">%1$s · %2$s</string>
+    <!-- Between the items of a list of details, as in "Channel · 1h 20m · 1.5 GB". -->
+    <string name="common_list_separator">" · "</string>
+    <!-- Between the names in a list of names or genres, as in "Drama, Crime". -->
+    <string name="common_list_comma">", "</string>
+    <!-- A running time over an hour, as in "1h 52m"; and under one, "45m". -->
+    <string name="common_runtime_hours_minutes">%1$dh %2$dm</string>
+    <string name="common_runtime_minutes">%1$dm</string>
+    <!-- A programme's start time, then its title, as in a list of later programmes. -->
+    <string name="common_time_and_title">"%1$s   %2$s"</string>
+    <!-- From one time to another, as in "21:00–22:00". -->
+    <string name="common_time_range">%1$s–%2$s</string>
+    <!-- An option and its current value, as in "Sleep timer · 20 min left". -->
+    <string name="player_option_with_value">%1$s · %2$s</string>
+    <!-- Sizes as add-ons write them, the number already in the viewer's digits. -->
+    <string name="common_size_gb">%1$s GB</string>
+    <string name="common_size_mb">%1$s MB</string>
+    <!-- How far subtitles are moved, the signed number already in the viewer's digits: "+0.3 s". -->
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <!-- A subtitle or audio track that says neither its name nor its language, by its place in the list. -->
+    <string name="player_track_numbered">Track %1$d</string>
+    <!-- Two sentences one after the other, as in an error and what to try next. -->
+    <string name="common_two_sentences">%1$s %2$s</string>
+    <!-- A setting or reading and its value, as in "Database: 2 MB, 1,200 rows". -->
+    <string name="common_label_value">%1$s: %2$s</string>
+    <!-- A date, then a time, each already in the device's format. -->
+    <string name="common_date_and_time">%1$s %2$s</string>
 
     <!-- ============================ Navigation rail ============================ -->
     <string name="nav_home">Home</string>
@@ -104,7 +138,10 @@
     <string name="rec_series_remove_confirm">Remove the series link for “%1$s”? Its bookings are cancelled too.</string>
     <string name="rec_status_failed">Failed · %1$s</string>
     <string name="rec_notification_one">Recording 1 programme</string>
-    <string name="rec_notification_many">Recording %1$d programmes</string>
+    <plurals name="rec_notification_many">
+        <item quantity="one">Recording %1$d programme</item>
+        <item quantity="other">Recording %1$d programmes</item>
+    </plurals>
     <string name="rec_channel_name">Recording</string>
     <string name="rec_channel_desc">Shown while Settee is recording</string>
     <string name="rec_error_missed">This was missed because Settee wasn\'t running while it was on.</string>
@@ -160,7 +197,10 @@
     <string name="player_quality">Quality</string>
     <string name="player_record">Record</string>
     <string name="player_options">Options</string>
-    <string name="player_sleep_left">%1$d min left</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">%1$d min left</item>
+        <item quantity="other">%1$d min left</item>
+    </plurals>
     <string name="player_pop_out">Pop out</string>
     <string name="player_last">Last</string>
     <string name="player_quality_standard">Standard</string>
@@ -228,7 +268,10 @@
     <string name="settings_row_for_profile">For %1$s</string>
     <string name="settings_row_subtitles">Subtitles</string>
     <string name="settings_row_sleep_timer">Sleep timer</string>
-    <string name="settings_row_sleep_left">%1$d min left</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">%1$d min left</item>
+        <item quantity="other">%1$d min left</item>
+    </plurals>
     <string name="settings_row_play_next">Play the next episode by itself</string>
     <string name="settings_row_skip_intros">Skip intros and credits</string>
     <string name="settings_row_skip_intros_note">Uses TheIntroDB and IntroDB, free community lists of when intros and credits start. They\'re told which episode you\'re watching, nothing else.</string>
@@ -255,7 +298,10 @@
     <string name="settings_rec_server">Server</string>
     <string name="settings_rec_share">Shared folder</string>
     <string name="settings_rec_folder">Folder inside it</string>
-    <string name="settings_rec_storage">%1$s used by %2$d recordings · %3$s free</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s used by %2$d recording · %3$s free</item>
+        <item quantity="other">%1$s used by %2$d recordings · %3$s free</item>
+    </plurals>
     <string name="settings_rec_autoswitch">Switch to a recording as it starts</string>
     <string name="settings_rec_autoswitch_note">With only one connection to your provider, the screen moves onto a recording as it starts, after a 30-second warning, so it isn\'t cut off</string>
     <string name="settings_rec_livepause_note">Keeps a couple of minutes of live TV, so you can pause and rewind it. It uses more memory.</string>
@@ -281,7 +327,7 @@
     <string name="settings_devices_get_hint">Its address and code, such as 192.168.1.20:41234#123456</string>
     <string name="settings_devices_get_needs_code">Add # and the code the other device shows.</string>
     <string name="settings_rec_test_needs_details">Type the server and shared folder first.</string>
-    <string name="settings_about_licence_value">GNU GPL v3.0</string>
+    <string name="settings_about_licence_value" translatable="false">GNU GPL v3.0</string>
     <string name="settings_size_gb">%1$.1f GB</string>
     <string name="settings_size_mb">%1$.0f MB</string>
     <string name="settings_devices_nas_now">Sync through your network drive now</string>
@@ -318,8 +364,10 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
     <string name="player_next_episode_label">Up Next</string>
-    <string name="player_next_episode_number">S%1$d E%2$d</string>
-    <string name="player_next_episode_in">Next episode in %1$d</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Next episode in %1$d</item>
+        <item quantity="other">Next episode in %1$d</item>
+    </plurals>
     <string name="player_next_episode_press_ok">Press OK to play</string>
     <string name="player_watch_credits">Watch credits</string>
     <string name="player_play_now">Play now</string>
@@ -332,7 +380,10 @@
     <string name="player_stop">Stop</string>
     <string name="settings_sleep_timer">Sleep timer</string>
     <string name="settings_sleep_off">Off</string>
-    <string name="settings_sleep_minutes">%1$d minutes</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
 
     <!-- ============================ Parental controls ============================ -->
     <string name="parental_lock_sync_note">Categories you lock here are also locked on your other devices when they sync. Unlocking one only unlocks it on this device.</string>
@@ -385,10 +436,22 @@
     <!-- ============================ Sync watch history ============================ -->
     <string name="sync_stop_sharing">Stop sharing</string>
     <string name="sync_connecting">Connecting…</string>
-    <string name="sync_synced_items">Synced %1$d item(s).</string>
+    <plurals name="sync_synced_items">
+        <item quantity="one">Synced %1$d item.</item>
+        <item quantity="other">Synced %1$d items.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Set up your NAS under Settings → Recording first, then come back here.</string>
     <string name="sync_nas_syncing">Syncing…</string>
-    <string name="sync_nas_done">Synced %1$d item(s) from %2$d device(s).</string>
+    <!-- %1$s is sync_items, %2$s sync_devices: "Synced 4 items from 2 devices." -->
+    <string name="sync_nas_done_from">Synced %1$s from %2$s.</string>
+    <plurals name="sync_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="sync_devices">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
     <string name="sync_nas_uploaded">Saved this device to the NAS. No other devices have synced here yet.</string>
     <string name="sync_nas_failed">Couldn\'t reach your NAS. Check it\'s on and the details in Recording settings are right.</string>
     <plurals name="sync_nas_unreadable">
@@ -426,7 +489,7 @@
     <string name="licences_torrent">anacrolix/torrent</string>
     <string name="licences_torrent_note">Fetches torrents. It ships unmodified, under the Mozilla Public License 2.0. The libraries it uses are listed below, each under its own licence.</string>
     <string name="licences_torrent_source">Source: %1$s, and each library below at the address and version beside its name</string>
-    <string name="licences_tmdb">TMDB</string>
+    <string name="licences_tmdb" translatable="false">TMDB</string>
     <string name="licences_tmdb_note">TMDB\'s logo in About belongs to TMDB, and is there only to credit it.</string>
 
     <!-- ============================ Onboarding / add source ============================ -->
@@ -615,7 +678,6 @@
     <string name="home_live_now">Now: %1$s</string>
     <string name="home_live_next">Next: %1$s</string>
     <!-- A show's season and episode on a cover's status line, e.g. "S4 E3". -->
-    <string name="home_cover_episode">S%1$d E%2$d</string>
     <string name="home_live_gone">No longer in your channel list</string>
     <string name="home_empty_hint">What you watch and favourite will show up here.</string>
     <string name="home_rows_title">Home rows</string>
@@ -642,7 +704,7 @@
     <!-- A film or show's Versions (#181): the Quality pill, and what Play says when it can't simply play -->
     <string name="vod_quality">Quality</string>
     <string name="vod_quality_other">Other</string>
-    <string name="vod_quality_cam">CAM</string>
+    <string name="vod_quality_cam" translatable="false">CAM</string>
     <string name="vod_quality_dubbed">Dubbed</string>
     <string name="vod_quality_subtitles">%1$s subtitles</string>
     <string name="vod_quality_subtitles_multi">Several subtitles</string>
@@ -656,8 +718,9 @@
     <string name="vod_language_play_unnamed">Play it anyway</string>
     <string name="vod_language_keep">Not now</string>
     <!-- The series page's main button: season and episode numbers. -->
-    <string name="vod_resume_episode">Resume S%1$d E%2$d</string>
-    <string name="vod_play_episode">Play S%1$d E%2$d</string>
+    <!-- %1$s is the season and episode, as common_season_episode words them. -->
+    <string name="vod_resume_episode">Resume %1$s</string>
+    <string name="vod_play_episode">Play %1$s</string>
     <string name="vod_addon_sources">Add-on sources</string>
     <string name="vod_addon_pick_title">Choose a stream</string>
     <string name="vod_addon_loading">Finding streams from your add-ons…</string>
@@ -678,8 +741,6 @@
     <string name="vod_studio">Studio</string>
     <string name="vod_specials">Specials</string>
     <!-- A film's running time on its page: hours and minutes, or minutes alone. -->
-    <string name="vod_runtime_hours_minutes">%1$dh %2$dm</string>
-    <string name="vod_runtime_minutes">%1$dm</string>
     <plurals name="vod_season_count">
         <item quantity="one">%1$d season</item>
         <item quantity="other">%1$d seasons</item>
@@ -718,7 +779,7 @@
     <string name="rec_record_from">Record from</string>
     <string name="programme_quality">Quality</string>
     <string name="rec_source_unknown">Provider</string>
-    <string name="rec_quality_sd">SD</string>
+    <string name="rec_quality_sd" translatable="false">SD</string>
     <string name="rec_clashes">Overlaps another recording</string>
     <!-- A booking whose storage may not have room for it (#473). %1$s is how long there's room for, such as "40 minutes". -->
     <string name="rec_may_not_fit">Room for about %1$s, so it may not fit</string>
@@ -738,7 +799,10 @@
     <string name="rec_section_series_links">Series links</string>
     <string name="rec_series_waiting">%1$s · waiting for next airing</string>
     <string name="rec_series_next_at">%1$s · records %2$s</string>
-    <string name="rec_series_next_more">Next records %1$s · +%2$d more</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="one">Next records %1$s · +%2$d more</item>
+        <item quantity="other">Next records %1$s · +%2$d more</item>
+    </plurals>
     <string name="rec_series_remove">Remove series link</string>
     <string name="rec_section_recorded">Recorded</string>
     <string name="rec_for_profile">For %1$s</string>
@@ -762,7 +826,7 @@
     <string name="opensubtitles_qr_desc">QR code for signing in to OpenSubtitles from your phone</string>
     <string name="tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="timings_attribution">Intro and credits timings from TheIntroDB (theintrodb.org), and from IntroDB (introdb.app) under the Open Database License.</string>
-    <string name="tmdb_logo_desc">TMDB</string>
+    <string name="tmdb_logo_desc" translatable="false">TMDB</string>
     <string name="onboarding_carry_on">Carry on</string>
     <string name="pairing_phone_skipped_title">Skipped for now</string>
     <string name="error_database_checking_tv">Settee can\'t read what it saved on this TV. Checking for an update that fixes it.</string>
@@ -818,7 +882,10 @@
     <string name="opensubtitles_create_account">No account? Create a free one at opensubtitles.com</string>
     <string name="opensubtitles_signed_in_as">Signed in as %1$s</string>
     <string name="opensubtitles_not_signed_in">Not signed in. 5 subtitles a day work without an account.</string>
-    <string name="opensubtitles_downloads_left">%1$d downloads left today</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">%1$d download left today</item>
+        <item quantity="other">%1$d downloads left today</item>
+    </plurals>
     <string name="opensubtitles_auto">Fetch missing subtitles by themselves</string>
     <string name="opensubtitles_auto_detail">When a film or episode has none in your language</string>
     <string name="opensubtitles_signing_in">Signing in…</string>
@@ -1050,17 +1117,26 @@
     <string name="diagnostics_opens">Opens</string>
     <string name="diagnostics_errors">Errors</string>
     <string name="diagnostics_device">This device</string>
-    <string name="diagnostics_database_value">%1$s, %2$d rows</string>
+    <plurals name="diagnostics_database_value">
+        <item quantity="one">%1$s, %2$d row</item>
+        <item quantity="other">%1$s, %2$d rows</item>
+    </plurals>
     <string name="diagnostics_storage_value">%1$s free of %2$s</string>
     <string name="diagnostics_memory_value">%1$s of %2$s used</string>
-    <string name="diagnostics_opens_value">The last took %1$s. %2$d of the last %3$d failed.</string>
-    <string name="diagnostics_opens_failed_value">The last failed after %1$s. %2$d of the last %3$d failed.</string>
+    <plurals name="diagnostics_opens_value">
+        <item quantity="one">The last took %1$s. %2$d of the last %3$d failed.</item>
+        <item quantity="other">The last took %1$s. %2$d of the last %3$d failed.</item>
+    </plurals>
+    <plurals name="diagnostics_opens_failed_value">
+        <item quantity="one">The last failed after %1$s. %2$d of the last %3$d failed.</item>
+        <item quantity="other">The last failed after %1$s. %2$d of the last %3$d failed.</item>
+    </plurals>
     <string name="diagnostics_memory_failed">Settee couldn\'t measure its memory.</string>
     <string name="diagnostics_device_value">Settee %1$s on %2$s</string>
     <string name="diagnostics_none_yet">None yet</string>
     <string name="diagnostics_seconds">%1$.1f s</string>
     <string name="diagnostics_report_title">Diagnostics report</string>
-    <string name="diagnostics_app">Settee</string>
+    <string name="diagnostics_app" translatable="false">Settee</string>
     <string name="diagnostics_android">Android</string>
     <string name="diagnostics_build">Build</string>
     <string name="diagnostics_model">Model</string>
@@ -1080,7 +1156,10 @@
     <string name="diagnostics_no">No</string>
     <string name="diagnostics_open_played">played after %1$s</string>
     <string name="diagnostics_open_failed">failed after %1$s</string>
-    <string name="diagnostics_times">%1$d times</string>
+    <plurals name="diagnostics_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
     <string name="diagnostics_kind_film">Film</string>
     <string name="diagnostics_kind_episode">Episode</string>
     <string name="diagnostics_kind_addon">Add-on stream</string>

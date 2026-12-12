@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -156,15 +157,22 @@ private fun NextEpisodeCardView(
             Text(stringResource(R.string.player_next_episode_label), SetteeType.Body, color = SetteeColors.Accent)
             Spacer(Modifier.height(4.dp))
             Text(
-                stringResource(R.string.player_next_episode_number, card.season, card.episode),
+                stringResource(R.string.common_season_episode, card.season, card.episode),
                 SetteeType.Body,
                 color = SetteeColors.QuietText,
             )
-            Text(card.title, SetteeType.RowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                card.title.ifBlank {
+                    stringResource(R.string.episode_untitled)
+                },
+                SetteeType.RowTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 if (showing.counting) {
-                    stringResource(R.string.player_next_episode_in, showing.secondsLeft)
+                    pluralStringResource(R.plurals.player_next_episode_in, showing.secondsLeft, showing.secondsLeft)
                 } else {
                     stringResource(R.string.player_next_episode_press_ok)
                 },

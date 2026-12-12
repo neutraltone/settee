@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settee UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">Settee</string>
     <string name="common_done">Kész</string>
     <string name="common_back">Vissza</string>
     <string name="common_save">Mentés</string>
@@ -70,7 +69,10 @@
     <string name="rec_cancel_reminder">Emlékeztető törlése</string>
     <string name="rec_status_failed">Sikertelen · %1$s</string>
     <string name="rec_notification_one">1 műsor rögzítése</string>
-    <string name="rec_notification_many">%1$d műsor rögzítése</string>
+    <plurals name="rec_notification_many">
+        <item quantity="one">%1$d műsor rögzítése</item>
+        <item quantity="other">%1$d műsor rögzítése</item>
+    </plurals>
     <string name="rec_channel_name">Felvétel</string>
     <string name="rec_channel_desc">Akkor jelenik meg, amikor az Settee felvételt készít</string>
     <string name="rec_error_missed">Ez kimaradt, mert a Settee nem futott, amíg ment.</string>
@@ -111,7 +113,10 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Elalváskapcsoló</string>
     <string name="settings_sleep_off">Kikapcsolva</string>
-    <string name="settings_sleep_minutes">%1$d perc</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d perc</item>
+        <item quantity="other">%1$d perc</item>
+    </plurals>
     <string name="parental_no_categories">Még nincsenek kategóriák. Adjon hozzá egy szolgáltatót, és a kategóriái itt jelennek meg.</string>
     <string name="parental_remove_pin">PIN kód eltávolítása</string>
     <string name="profiles_new_heading">Új profil neve</string>
@@ -140,10 +145,12 @@
     <string name="epg_name_optional">Név (nem kötelező)</string>
     <string name="sync_stop_sharing">Megosztás leállítása</string>
     <string name="sync_connecting">Csatlakozás…</string>
-    <string name="sync_synced_items">%1$d elem szinkronizálva.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="one">%1$d elem szinkronizálva.</item>
+        <item quantity="other">%1$d elem szinkronizálva.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Először állítsa be a NAS-t a Beállítások → Felvétel menüben, majd térjen vissza ide.</string>
     <string name="sync_nas_syncing">Szinkronizálás…</string>
-    <string name="sync_nas_done">%1$d elem szinkronizálva %2$d eszközről.</string>
     <string name="sync_nas_uploaded">Ez az eszköz mentve a NAS-ra. Még egyetlen másik eszköz sem szinkronizált ide.</string>
     <string name="sync_nas_failed">Nem sikerült elérni a NAS-t. Ellenőrizze, hogy be van-e kapcsolva, és hogy a Felvétel beállításaiban megadott adatok helyesek-e.</string>
     <plurals name="sync_nas_unreadable">
@@ -236,12 +243,14 @@
     <string name="reminder_channel_desc">Értesíti, amikor elkezdődik egy olyan műsor, amelyhez emlékeztetőt állított be</string>
     <string name="rec_record_from">Felvétel innen</string>
     <string name="rec_source_unknown">Szolgáltató</string>
-    <string name="rec_quality_sd">SD</string>
     <string name="rec_clashes">Ütközik egy másik felvétellel</string>
     <string name="rec_section_series_links">Sorozatfelvételek</string>
     <string name="rec_series_waiting">%1$s · várakozás a következő adásra</string>
     <string name="rec_series_next_at">%1$s · felvétel: %2$s</string>
-    <string name="rec_series_next_more">Következő felvétel: %1$s · +%2$d további</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="one">Következő felvétel: %1$s · +%2$d további</item>
+        <item quantity="other">Következő felvétel: %1$s · +%2$d további</item>
+    </plurals>
     <string name="rec_series_remove">Sorozatfelvétel eltávolítása</string>
     <string name="rec_section_recorded">Rögzítve</string>
     <string name="rec_for_profile">%1$s részére</string>

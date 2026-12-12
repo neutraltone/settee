@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settee UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">Settee</string>
     <string name="common_done">تمام</string>
     <string name="common_back">بازگشت</string>
     <string name="common_save">ذخیره</string>
@@ -70,7 +69,10 @@
     <string name="rec_cancel_reminder">لغو یادآور</string>
     <string name="rec_status_failed">ناموفق · %1$s</string>
     <string name="rec_notification_one">در حال ضبط ۱ برنامه</string>
-    <string name="rec_notification_many">در حال ضبط %1$d برنامه</string>
+    <plurals name="rec_notification_many">
+        <item quantity="one">در حال ضبط %1$d برنامه</item>
+        <item quantity="other">در حال ضبط %1$d برنامه</item>
+    </plurals>
     <string name="rec_channel_name">ضبط</string>
     <string name="rec_channel_desc">هنگام ضبط Settee نمایش داده می‌شود</string>
     <string name="rec_error_missed">این برنامه از دست رفت چون Settee هنگام پخش آن اجرا نمی‌شد.</string>
@@ -111,7 +113,10 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">زمان‌سنج خواب</string>
     <string name="settings_sleep_off">خاموش</string>
-    <string name="settings_sleep_minutes">%1$d دقیقه</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d دقیقه</item>
+        <item quantity="other">%1$d دقیقه</item>
+    </plurals>
     <string name="parental_no_categories">هنوز دسته‌ای وجود ندارد. یک ارائه‌دهنده اضافه کنید تا دسته‌های آن اینجا نمایش داده شوند.</string>
     <string name="parental_remove_pin">حذف PIN</string>
     <string name="profiles_new_heading">نام پروفایل جدید</string>
@@ -140,10 +145,12 @@
     <string name="epg_name_optional">نام (اختیاری)</string>
     <string name="sync_stop_sharing">توقف اشتراک‌گذاری</string>
     <string name="sync_connecting">در حال اتصال…</string>
-    <string name="sync_synced_items">%1$d مورد همگام‌سازی شد.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="one">%1$d مورد همگام‌سازی شد.</item>
+        <item quantity="other">%1$d مورد همگام‌سازی شد.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">ابتدا NAS خود را در تنظیمات ← ضبط راه‌اندازی کنید، سپس به اینجا برگردید.</string>
     <string name="sync_nas_syncing">در حال همگام‌سازی…</string>
-    <string name="sync_nas_done">%1$d مورد از %2$d دستگاه همگام‌سازی شد.</string>
     <string name="sync_nas_uploaded">این دستگاه در NAS ذخیره شد. هنوز هیچ دستگاه دیگری اینجا همگام‌سازی نکرده است.</string>
     <string name="sync_nas_failed">اتصال به NAS شما ممکن نشد. بررسی کنید روشن باشد و اطلاعات آن در تنظیمات ضبط درست باشد.</string>
     <plurals name="sync_nas_unreadable">
@@ -236,12 +243,14 @@
     <string name="reminder_channel_desc">هنگام شروع برنامه‌ای که برایش یادآور تنظیم کرده‌اید، به شما اطلاع می‌دهد</string>
     <string name="rec_record_from">ضبط از</string>
     <string name="rec_source_unknown">ارائه‌دهنده</string>
-    <string name="rec_quality_sd">SD</string>
     <string name="rec_clashes">با ضبط دیگری تداخل دارد</string>
     <string name="rec_section_series_links">پیوندهای مجموعه</string>
     <string name="rec_series_waiting">%1$s · در انتظار پخش بعدی</string>
     <string name="rec_series_next_at">%1$s · ضبط %2$s</string>
-    <string name="rec_series_next_more">ضبط بعدی %1$s · +%2$d مورد دیگر</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="one">ضبط بعدی %1$s · +%2$d مورد دیگر</item>
+        <item quantity="other">ضبط بعدی %1$s · +%2$d مورد دیگر</item>
+    </plurals>
     <string name="rec_series_remove">حذف پیوند مجموعه</string>
     <string name="rec_section_recorded">ضبط‌شده</string>
     <string name="rec_for_profile">برای %1$s</string>

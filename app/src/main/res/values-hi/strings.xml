@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settee UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">Settee</string>
     <string name="common_done">हो गया</string>
     <string name="common_back">वापस</string>
     <string name="common_save">सेव करें</string>
@@ -70,7 +69,10 @@
     <string name="rec_cancel_reminder">रिमाइंडर रद्द करें</string>
     <string name="rec_status_failed">विफल · %1$s</string>
     <string name="rec_notification_one">1 प्रोग्राम रिकॉर्ड हो रहा है</string>
-    <string name="rec_notification_many">%1$d प्रोग्राम रिकॉर्ड हो रहे हैं</string>
+    <plurals name="rec_notification_many">
+        <item quantity="one">%1$d प्रोग्राम रिकॉर्ड हो रहे हैं</item>
+        <item quantity="other">%1$d प्रोग्राम रिकॉर्ड हो रहे हैं</item>
+    </plurals>
     <string name="rec_channel_name">रिकॉर्डिंग</string>
     <string name="rec_channel_desc">Settee के रिकॉर्ड करते समय दिखाया जाता है</string>
     <string name="rec_error_missed">यह छूट गया क्योंकि इसके प्रसारण के दौरान Settee चल नहीं रहा था।</string>
@@ -111,7 +113,10 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">स्लीप टाइमर</string>
     <string name="settings_sleep_off">बंद</string>
-    <string name="settings_sleep_minutes">%1$d मिनट</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d मिनट</item>
+        <item quantity="other">%1$d मिनट</item>
+    </plurals>
     <string name="parental_no_categories">अभी तक कोई श्रेणी नहीं। एक प्रदाता जोड़ें और उसकी श्रेणियां यहां दिखेंगी।</string>
     <string name="parental_remove_pin">PIN हटाएं</string>
     <string name="profiles_new_heading">नए प्रोफ़ाइल का नाम</string>
@@ -140,10 +145,12 @@
     <string name="epg_name_optional">नाम (वैकल्पिक)</string>
     <string name="sync_stop_sharing">शेयर करना बंद करें</string>
     <string name="sync_connecting">कनेक्ट हो रहा है…</string>
-    <string name="sync_synced_items">%1$d आइटम सिंक किए गए।</string>
+    <plurals name="sync_synced_items">
+        <item quantity="one">%1$d आइटम सिंक किए गए।</item>
+        <item quantity="other">%1$d आइटम सिंक किए गए।</item>
+    </plurals>
     <string name="sync_nas_needs_setup">पहले सेटिंग्स → रिकॉर्डिंग में अपना NAS सेट करें, फिर यहां वापस आएं।</string>
     <string name="sync_nas_syncing">सिंक हो रहा है…</string>
-    <string name="sync_nas_done">%2$d डिवाइस से %1$d आइटम सिंक किए गए।</string>
     <string name="sync_nas_uploaded">इस डिवाइस को NAS पर सेव किया गया। अभी तक किसी अन्य डिवाइस ने यहां सिंक नहीं किया है।</string>
     <string name="sync_nas_failed">आपके NAS तक नहीं पहुंचा जा सका। जांचें कि वह चालू है और रिकॉर्डिंग सेटिंग्स में विवरण सही हैं।</string>
     <plurals name="sync_nas_unreadable">
@@ -236,12 +243,14 @@
     <string name="reminder_channel_desc">जिस प्रोग्राम के लिए आपने रिमाइंडर सेट किया है वह शुरू होने पर आपको सूचित करता है</string>
     <string name="rec_record_from">इससे रिकॉर्ड करें</string>
     <string name="rec_source_unknown">प्रदाता</string>
-    <string name="rec_quality_sd">SD</string>
     <string name="rec_clashes">किसी अन्य रिकॉर्डिंग से ओवरलैप होता है</string>
     <string name="rec_section_series_links">सीरीज़ लिंक</string>
     <string name="rec_series_waiting">%1$s · अगले प्रसारण का इंतज़ार</string>
     <string name="rec_series_next_at">%1$s · %2$s रिकॉर्ड करता है</string>
-    <string name="rec_series_next_more">अगला %1$s रिकॉर्ड करेगा · +%2$d और</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="one">अगला %1$s रिकॉर्ड करेगा · +%2$d और</item>
+        <item quantity="other">अगला %1$s रिकॉर्ड करेगा · +%2$d और</item>
+    </plurals>
     <string name="rec_series_remove">सीरीज़ लिंक हटाएं</string>
     <string name="rec_section_recorded">रिकॉर्ड किया गया</string>
     <string name="rec_for_profile">%1$s के लिए</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settee UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">Settee</string>
     <string name="common_done">Listo</string>
     <string name="common_back">Atrás</string>
     <string name="common_save">Guardar</string>
@@ -70,7 +69,11 @@
     <string name="rec_cancel_reminder">Cancelar recordatorio</string>
     <string name="rec_status_failed">Fallida · %1$s</string>
     <string name="rec_notification_one">Grabando 1 programa</string>
-    <string name="rec_notification_many">Grabando %1$d programas</string>
+    <plurals name="rec_notification_many">
+        <item quantity="one">Grabando %1$d programas</item>
+        <item quantity="many">Grabando %1$d programas</item>
+        <item quantity="other">Grabando %1$d programas</item>
+    </plurals>
     <string name="rec_channel_name">Grabación</string>
     <string name="rec_channel_desc">Se muestra mientras Settee está grabando</string>
     <string name="rec_error_missed">Esto se perdió porque Settee no estaba abierto mientras se emitía.</string>
@@ -111,7 +114,11 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">Temporizador para dormir</string>
     <string name="settings_sleep_off">Desactivado</string>
-    <string name="settings_sleep_minutes">%1$d minutos</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="one">%1$d minutos</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
     <string name="parental_no_categories">Todavía no hay categorías. Agrega un proveedor y sus categorías aparecerán aquí.</string>
     <string name="parental_remove_pin">Quitar PIN</string>
     <string name="profiles_new_heading">Nombre del nuevo perfil</string>
@@ -140,10 +147,13 @@
     <string name="epg_name_optional">Nombre (opcional)</string>
     <string name="sync_stop_sharing">Dejar de compartir</string>
     <string name="sync_connecting">Conectando…</string>
-    <string name="sync_synced_items">Se sincronizaron %1$d elementos.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="one">Se sincronizaron %1$d elementos.</item>
+        <item quantity="many">Se sincronizaron %1$d elementos.</item>
+        <item quantity="other">Se sincronizaron %1$d elementos.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Configura primero tu NAS en Ajustes → Grabación y luego vuelve aquí.</string>
     <string name="sync_nas_syncing">Sincronizando…</string>
-    <string name="sync_nas_done">Se sincronizaron %1$d elementos de %2$d dispositivos.</string>
     <string name="sync_nas_uploaded">Este dispositivo se guardó en el NAS. Todavía ningún otro dispositivo se ha sincronizado aquí.</string>
     <string name="sync_nas_failed">No se pudo conectar con tu NAS. Comprueba que esté encendido y que los datos en Ajustes de grabación sean correctos.</string>
     <plurals name="sync_nas_unreadable">
@@ -237,12 +247,15 @@
     <string name="reminder_channel_desc">Te avisa cuando empieza un programa para el que configuraste un recordatorio</string>
     <string name="rec_record_from">Grabar desde</string>
     <string name="rec_source_unknown">Proveedor</string>
-    <string name="rec_quality_sd">SD</string>
     <string name="rec_clashes">Se superpone con otra grabación</string>
     <string name="rec_section_series_links">Enlaces de series</string>
     <string name="rec_series_waiting">%1$s · esperando la próxima emisión</string>
     <string name="rec_series_next_at">%1$s · graba %2$s</string>
-    <string name="rec_series_next_more">La próxima graba %1$s · +%2$d más</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="one">La próxima graba %1$s · +%2$d más</item>
+        <item quantity="many">La próxima graba %1$s · +%2$d más</item>
+        <item quantity="other">La próxima graba %1$s · +%2$d más</item>
+    </plurals>
     <string name="rec_series_remove">Quitar enlace de serie</string>
     <string name="rec_section_recorded">Grabadas</string>
     <string name="rec_for_profile">Para %1$s</string>

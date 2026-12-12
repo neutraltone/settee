@@ -833,6 +833,7 @@ private fun TrackPanel(
     modifier: Modifier = Modifier,
 ) {
     val trackType = if (panel == VodPanel.SUBTITLES) C.TRACK_TYPE_TEXT else C.TRACK_TYPE_AUDIO
+    val resources = LocalContext.current.resources
     val groups = tracks.groups.filter { it.type == trackType }
     val options = mutableListOf<PlayerChoice>()
     val above = if (panel == VodPanel.SUBTITLES && subtitles != null) {
@@ -858,7 +859,7 @@ private fun TrackPanel(
             if (!group.isTrackSupported(i)) continue
             val format = group.getTrackFormat(i)
             val selected = group.isTrackSelected(i) && !(trackType == C.TRACK_TYPE_TEXT && downloadedShowing)
-            options += PlayerChoice(trackLabel(format.label, format.language, options.size), selected, {
+            options += PlayerChoice(trackLabel(resources, format.label, format.language, options.size), selected, {
                 controller.selectTrack(group, i)
                 if (trackType == C.TRACK_TYPE_TEXT) subtitlePicks.onPicked(format.language)
                 onDone()

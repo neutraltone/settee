@@ -38,6 +38,7 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.detailLine
 import app.opentv.ui.player.PlayerChoice
 import app.opentv.ui.player.SubtitlePicks
 import app.opentv.ui.player.languageName
@@ -174,8 +175,9 @@ internal fun openSubtitlesChoices(subtitles: VodSubtitles, onFind: () -> Unit, o
             stringResource(R.string.opensubtitles_timing),
             selected = false,
             onClick = {},
-            detail = timingLabel(current.subtitle.offsetMillis) + " · " +
-                stringResource(R.string.opensubtitles_timing_hint),
+            detail = detailLine(
+                listOf(timingLabel(current.subtitle.offsetMillis), stringResource(R.string.opensubtitles_timing_hint)),
+            ),
             onAdjust = subtitles::nudge,
         )
     }
@@ -187,13 +189,14 @@ internal fun openSubtitlesChoices(subtitles: VodSubtitles, onFind: () -> Unit, o
                 subtitles.show(subtitle, picked = true)
                 onDone()
             },
-            detail = listOfNotNull(downloadedLabel, kindLabels[subtitle.kind]).joinToString(" · "),
+            detail = detailLine(listOf(downloadedLabel, kindLabels[subtitle.kind])),
         )
     }
     return listOfNotNull(entry, timing) + saved
 }
 
 /** "+0.3 s", "−1.2 s", "0.0 s". */
+@Composable
 internal fun timingLabel(offsetMillis: Long): String {
     val tenths = offsetMillis / TENTH
     val sign = when {
@@ -202,7 +205,10 @@ internal fun timingLabel(offsetMillis: Long): String {
         else -> ""
     }
     val abs = kotlin.math.abs(tenths)
-    return "$sign${abs / TENTHS_PER_SECOND}.${abs % TENTHS_PER_SECOND} s"
+    return stringResource(
+        R.string.subtitles_timing_seconds,
+        "$sign${abs / TENTHS_PER_SECOND}.${abs % TENTHS_PER_SECOND}",
+    )
 }
 
 /** The film player's OpenSubtitles side, from [VodPlayerScreen]; null without Settee's key. */

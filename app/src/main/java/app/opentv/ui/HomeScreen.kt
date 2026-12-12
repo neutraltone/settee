@@ -632,7 +632,7 @@ internal fun ScreenFrameScope.ContinueWatchingShelf(
 private fun resumeStatusText(card: ResumeItem): List<String> = listOfNotNull(
     when {
         card.newEpisode -> stringResource(R.string.watch_badge_new_episode)
-        else -> card.episode?.let { stringResource(R.string.home_cover_episode, it.season, it.episode) }
+        else -> card.episode?.let { stringResource(R.string.common_season_episode, it.season, it.episode) }
     },
 )
 
