@@ -44,6 +44,7 @@ class PlaybackSourcesTest {
         XtreamApi(test.panel.http),
         StalkerApi(test.panel.http),
         test.lineup,
+        context,
         clock = { NOW },
         torrentsOn = { torrentsOn },
     )
@@ -219,7 +220,7 @@ class PlaybackSourcesTest {
                 url = "https://example.com/1-2.mkv",
                 userAgent = "Panel/1",
                 source = ReportedSource.XTREAM,
-                title = "S1E2 · Episode 2",
+                title = "S1 E2 · Episode 2",
                 isLive = false,
             ),
         )
@@ -244,7 +245,7 @@ class PlaybackSourcesTest {
                     key,
                     "https://example.org/addon/s1e2.mp4",
                     "OpenTV/0.1 (Android)",
-                    "S1E2 · Episode 2",
+                    "S1 E2 · Episode 2",
                     isLive = false,
                     source = ReportedSource.STREMIO,
                     requestHeaders = mapOf("Referer" to "https://example.org/"),

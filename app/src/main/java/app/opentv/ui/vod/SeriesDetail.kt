@@ -334,8 +334,7 @@ private fun mainActionLabel(action: SeriesMainAction): String = stringResource(
         is SeriesMainAction.Resume -> R.string.vod_resume_episode
         is SeriesMainAction.Play -> R.string.vod_play_episode
     },
-    action.episode.season,
-    action.episode.episodeNumber,
+    stringResource(R.string.common_season_episode, action.episode.season, action.episode.episodeNumber),
 )
 
 /**

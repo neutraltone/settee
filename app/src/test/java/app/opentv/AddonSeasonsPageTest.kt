@@ -102,7 +102,7 @@ class AddonSeasonsPageTest {
         runBlocking { graph.viewerLibrary.recordProgress(tenth.mediaKey, DURATION / 4, DURATION) }
         openPage(show)
 
-        compose.onNodeWithText(app.getString(R.string.vod_resume_episode, 10, 1)).assertIsFocused()
+        compose.onNodeWithText("Resume S10 E1").assertIsFocused()
         press(Key.DirectionCenter)
 
         compose.onNodeWithText("Choose a stream").assertIsDisplayed()

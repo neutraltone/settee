@@ -34,6 +34,7 @@ import app.opentv.ui.design.ErrorMessage
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.detailLine
 import app.opentv.ui.player.PlayerChoice
 import app.opentv.ui.player.PlayerChoicePanel
 import app.opentv.ui.player.RowEnd
@@ -87,9 +88,7 @@ internal fun OpenSubtitlesResultsPanel(
                     }
                 }
             },
-            detail = listOfNotNull(resultDetail(result, kindLabels), downloadedLabel.takeIf { onThisBox })
-                .filter { it.isNotBlank() }
-                .joinToString(" · "),
+            detail = detailLine(listOf(resultDetail(result, kindLabels), downloadedLabel.takeIf { onThisBox })),
             end = when {
                 fetching == result.fileId -> RowEnd.Waiting(downloading)
                 onThisBox -> RowEnd.Mark(Icons.Filled.DownloadDone)
@@ -139,5 +138,6 @@ internal fun kindLabels(): Map<SubtitleKind, String> = mapOf(
     SubtitleKind.FORCED to stringResource(R.string.opensubtitles_forced),
 )
 
+@Composable
 private fun resultDetail(result: SubtitleResult, kindLabels: Map<SubtitleKind, String>): String =
-    listOfNotNull(result.release.takeIf { it.isNotBlank() }, kindLabels[result.kind]).joinToString(" · ")
+    detailLine(listOf(result.release, kindLabels[result.kind]))

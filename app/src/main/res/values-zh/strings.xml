@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settee UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">Settee</string>
     <string name="common_done">完成</string>
     <string name="common_back">返回</string>
     <string name="common_save">保存</string>
@@ -70,7 +69,9 @@
     <string name="rec_cancel_reminder">取消提醒</string>
     <string name="rec_status_failed">失败 · %1$s</string>
     <string name="rec_notification_one">正在录制 1 个节目</string>
-    <string name="rec_notification_many">正在录制 %1$d 个节目</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">正在录制 %1$d 个节目</item>
+    </plurals>
     <string name="rec_channel_name">录制</string>
     <string name="rec_channel_desc">Settee 录制时显示</string>
     <string name="rec_error_missed">已错过：播出期间 Settee 没有运行。</string>
@@ -111,7 +112,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_sleep_timer">睡眠定时器</string>
     <string name="settings_sleep_off">关闭</string>
-    <string name="settings_sleep_minutes">%1$d 分钟</string>
+    <plurals name="settings_sleep_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
     <string name="parental_no_categories">还没有分类。添加提供商后，它的分类会显示在这里。</string>
     <string name="parental_remove_pin">移除 PIN</string>
     <string name="profiles_new_heading">新个人资料名称</string>
@@ -140,10 +143,11 @@
     <string name="epg_name_optional">名称（可选）</string>
     <string name="sync_stop_sharing">停止共享</string>
     <string name="sync_connecting">连接中…</string>
-    <string name="sync_synced_items">已同步 %1$d 项。</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">已同步 %1$d 项。</item>
+    </plurals>
     <string name="sync_nas_needs_setup">请先在“设置 → 录制”中设置好你的 NAS，然后再回到这里。</string>
     <string name="sync_nas_syncing">同步中…</string>
-    <string name="sync_nas_done">已从 %2$d 台设备同步 %1$d 项。</string>
     <string name="sync_nas_uploaded">已将本设备的数据保存到 NAS。目前还没有其他设备同步到这里。</string>
     <string name="sync_nas_failed">无法连接到你的 NAS。请确认它已开机，并检查“录制”设置中的信息是否正确。</string>
     <plurals name="sync_nas_unreadable">
@@ -235,12 +239,13 @@
     <string name="reminder_channel_desc">当你设置提醒的节目开始时通知你</string>
     <string name="rec_record_from">录制来源</string>
     <string name="rec_source_unknown">提供商</string>
-    <string name="rec_quality_sd">SD</string>
     <string name="rec_clashes">与另一项录制冲突</string>
     <string name="rec_section_series_links">系列录制</string>
     <string name="rec_series_waiting">%1$s · 等待下一次播出</string>
     <string name="rec_series_next_at">%1$s · 录制 %2$s</string>
-    <string name="rec_series_next_more">下一次录制 %1$s · 另有 %2$d 个</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">下一次录制 %1$s · 另有 %2$d 个</item>
+    </plurals>
     <string name="rec_series_remove">移除系列录制</string>
     <string name="rec_section_recorded">已录制</string>
     <string name="rec_for_profile">适用于 %1$s</string>

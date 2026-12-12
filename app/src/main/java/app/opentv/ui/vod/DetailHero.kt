@@ -32,8 +32,9 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeMotion
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.detailLine
+import app.opentv.ui.nameList
 import coil.compose.AsyncImage
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -154,7 +155,8 @@ private val AcrossHero = Brush.horizontalGradient(
 private val Clear = SetteeColors.Background.copy(alpha = 0f)
 
 /** A hero's meta line: the parts the provider gave, joined with middle dots. */
-internal fun heroMeta(vararg parts: String?): String = parts.filterNot { it.isNullOrBlank() }.joinToString(" · ")
+@Composable
+internal fun heroMeta(vararg parts: String?): String = detailLine(parts.toList())
 
 /**
  * Where the Profile is with a title, worded as the covers word it, for the end of the hero's meta
@@ -163,7 +165,7 @@ internal fun heroMeta(vararg parts: String?): String = parts.filterNot { it.isNu
 @Composable
 internal fun heroStatusText(status: CoverStatus?): String? = when (status) {
     null, is CoverStatus.UpNext -> null
-    else -> coverStatusText(status).joinToString(" · ")
+    else -> detailLine(coverStatusText(status))
 }
 
 /** The first genre a provider lists ("Drama, Crime" is Drama), as the meta line has room for one. */
@@ -178,22 +180,12 @@ internal fun firstGenre(genre: String?): String? =
 internal fun heroCredits(cast: String?, director: String?): String? {
     val names = cast?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.take(CREDITED_CAST).orEmpty()
     return heroMeta(
-        names.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.vod_credits_cast, it.joinToString(", ")) },
+        names.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.vod_credits_cast, nameList(it)) },
         director?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.vod_credits_director, it) },
     ).takeIf { it.isNotEmpty() }
 }
 
 private const val CREDITED_CAST = 3
-
-/** A film's running time, as "1h 52m" or "45m". */
-@Composable
-internal fun runtimeText(seconds: Int): String = seconds.seconds.toComponents { hours, minutes, _, _ ->
-    if (hours > 0) {
-        stringResource(R.string.vod_runtime_hours_minutes, hours, minutes)
-    } else {
-        stringResource(R.string.vod_runtime_minutes, minutes)
-    }
-}
 
 /** A hero's meta line, in Quiet text: see [heroMeta]. */
 @Composable

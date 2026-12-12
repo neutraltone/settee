@@ -568,6 +568,33 @@ class RecordingsContentTest {
     }
 
     @Test
+    fun `a recording over an hour gives its length in hours and minutes`() {
+        val long = completed(1).let { it.copy(endedAtMillis = it.startedAtMillis + 80 * MINUTE) }
+        show(recordings = listOf(long))
+
+        row("Recorded 1").assert(hasText("Channel 1 · 1h 20m · 1.5 GB", substring = true))
+    }
+
+    @Test
+    fun `a series link with one more booked counts it`() {
+        show(recordings = (10L..11L).map { booking(it).copy(seriesRuleId = 1) }, seriesRules = listOf(seriesLink(1)))
+
+        row("Series 1").assert(hasText("+1 more", substring = true))
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun `in German, a recording's line is put together by the German resources`() {
+        val long = completed(1).let { it.copy(endedAtMillis = it.startedAtMillis + 80 * MINUTE) }
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        show(recordings = listOf(long))
+
+        val separator = context.getString(R.string.common_list_separator)
+        val length = context.getString(R.string.common_runtime_hours_minutes, 1, 20)
+        row("Recorded 1").assert(hasText("Channel 1$separator$length", substring = true))
+    }
+
+    @Test
     fun `a Reminder that will switch to its channel by itself says so, and one that only reminds doesn't`() {
         show(reminders = listOf(reminder(1, autoTune = true), reminder(2, autoTune = false)))
 

@@ -40,6 +40,9 @@ import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberHighlightTextHeight
+import app.opentv.ui.detailLine
+import app.opentv.ui.nameList
+import app.opentv.ui.runtimeText
 import coil.compose.AsyncImage
 import java.util.Objects
 import kotlinx.coroutines.delay
@@ -128,7 +131,7 @@ private val FACTS_GAP = 10.dp
 @Composable
 private fun factsOf(backdrop: Backdrop): List<String> = listOfNotNull(
     backdrop.year?.toString(),
-    backdrop.genres.takeIf { it.isNotEmpty() }?.joinToString(", "),
+    backdrop.genres.takeIf { it.isNotEmpty() }?.let { nameList(it) },
     backdrop.runtimeSeconds?.let { runtimeText(it) },
 )
 
@@ -149,7 +152,7 @@ internal fun BackdropText(backdrop: Backdrop?) {
         // One line, always there even when empty, so the synopsis starts in the same place for every
         // title: a status line only some titles had moved it down and back up as the Highlight moved.
         // Home's words for the status first, then the facts: `S4 E3 · 22 min left · 2010 · Drama`.
-        val facts = backdrop?.let { (coverStatusText(it.status) + factsOf(it)).joinToString(" · ") }?.ifEmpty { null }
+        val facts = backdrop?.let { detailLine(coverStatusText(it.status) + factsOf(it)) }?.ifEmpty { null }
         Box(Modifier.padding(bottom = FACTS_GAP)) {
             // Holds the line's height while it has nothing to say.
             QuietLabel(" ")

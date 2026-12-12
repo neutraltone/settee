@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -76,7 +77,7 @@ internal fun OpenSubtitlesPane(openSubtitles: OpenSubtitles) {
             CodeBlock(
                 lead = stringResource(R.string.opensubtitles_signed_in_as, name),
                 // Room kept while checking, so the number arriving moves nothing; none once the error stands in for it.
-                code = left?.let { stringResource(R.string.opensubtitles_downloads_left, it) }
+                code = left?.let { pluralStringResource(R.plurals.opensubtitles_downloads_left, it, it) }
                     ?: "".takeIf { entry.accountProblem == null },
             )
             entry.accountProblem?.let {
