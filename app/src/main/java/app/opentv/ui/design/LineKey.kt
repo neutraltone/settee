@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * The remote's Left or Right as the layout reads it: towards where a line starts, or where it ends.
- * In Arabic and Persian the screen mirrors, so the key towards the side menu is Right, and a
+ * In Arabic and Persian the screen mirrors, so the key towards the Rail is Right, and a
  * handler that checked for Left would send the Highlight the wrong way (#802).
  */
 enum class LineKey { Start, End }
@@ -41,7 +41,7 @@ fun LineKey.focusDirection(layoutDirection: LayoutDirection): FocusDirection {
 
 /**
  * Puts the Highlight in the row [this] is on, at the card nearest the row's start, as a press from
- * the side menu or a sidebar would. A plain requestFocus enters a group at its leftmost child
+ * the Rail or a sidebar would. A plain requestFocus enters a group at its leftmost child
  * whatever the layout direction, which in right-to-left is the far end of the row: entering it
  * moving towards the end does it from the start's side. For a single row: a group of rows would be
  * entered at the bottom one in right-to-left.
