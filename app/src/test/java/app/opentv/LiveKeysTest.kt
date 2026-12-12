@@ -6,6 +6,7 @@
 package app.opentv
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.unit.LayoutDirection
 import app.opentv.ui.player.ErrorButton
 import app.opentv.ui.player.LiveKey
 import app.opentv.ui.player.LiveScreen
@@ -118,6 +119,22 @@ class LiveKeysTest {
         assertThat(liveKey(Key.DirectionLeft, nothingShowing)).isEqualTo(LiveKey.OpenChannelList)
         assertThat(liveKey(Key.DirectionRight, nothingShowing)).isEqualTo(LiveKey.OpenQualities)
         assertThat(liveKey(Key.Menu, nothingShowing)).isEqualTo(LiveKey.OpenOptions)
+    }
+
+    @Test
+    fun `in Arabic, with nothing showing, the key towards the start opens the channel list and the other the qualities`() {
+        assertThat(liveKey(Key.DirectionRight, nothingShowing, LayoutDirection.Rtl)).isEqualTo(LiveKey.OpenChannelList)
+        assertThat(liveKey(Key.DirectionLeft, nothingShowing, LayoutDirection.Rtl)).isEqualTo(LiveKey.OpenQualities)
+    }
+
+    @Test
+    fun `in Arabic, the error's buttons run right to left, with the keys past either end opening the panels`() {
+        val onHelp = retryableError.copy(errorButton = ErrorButton.HELP)
+
+        assertThat(liveKey(Key.DirectionLeft, retryableError, LayoutDirection.Rtl)).isEqualTo(LiveKey.ToFocused)
+        assertThat(liveKey(Key.DirectionRight, retryableError, LayoutDirection.Rtl)).isEqualTo(LiveKey.OpenChannelList)
+        assertThat(liveKey(Key.DirectionRight, onHelp, LayoutDirection.Rtl)).isEqualTo(LiveKey.ToFocused)
+        assertThat(liveKey(Key.DirectionLeft, onHelp, LayoutDirection.Rtl)).isEqualTo(LiveKey.OpenQualities)
     }
 
     @Test
