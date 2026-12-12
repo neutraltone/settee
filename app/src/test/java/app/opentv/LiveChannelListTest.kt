@@ -180,6 +180,45 @@ class LiveChannelListTest {
     }
 
     @Test
+    @Config(qualifiers = "+de")
+    fun `in German the Last tag and the list's title are shown whole`() {
+        showLastWatched()
+
+        compose.onNodeWithText("Zuletzt", useUnmergedTree = true).assertShownWhole()
+        compose.onNodeWithText("Sender", useUnmergedTree = true).assertShownWhole()
+        captureScreen("player_channel_list_de")
+    }
+
+    @Test
+    @Config(qualifiers = "+ru")
+    fun `in Russian the Last tag and the list's title are shown whole`() {
+        showLastWatched()
+
+        compose.onNodeWithText("Предыдущий", useUnmergedTree = true).assertShownWhole()
+        compose.onNodeWithText("Каналы", useUnmergedTree = true).assertShownWhole()
+        captureScreen("player_channel_list_ru")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-$SIDEWAYS_PHONE")
+    fun `in Russian on a phone the Last tag and the list's title are shown whole`() {
+        showLastWatched()
+
+        compose.onNodeWithText("Предыдущий", useUnmergedTree = true).assertShownWhole()
+        compose.onNodeWithText("Каналы", useUnmergedTree = true).assertShownWhole()
+        captureScreen("player_channel_list_ru_phone")
+    }
+
+    /** The channel list open on Two, with Twelve, watched before, pinned at the top as Last. */
+    private fun showLastWatched() {
+        onNow = mapOf(12L to "Darts")
+        previous = 12L
+        showPlayer(current = 11L)
+        press(Key.DirectionLeft)
+        compose.mainClock.advanceTimeBy(FOCUS_MILLIS)
+    }
+
+    @Test
     fun `what's on in the channel list moves on while the list stays open`() {
         onNow = mapOf(12L to "Darts")
         showPlayer(current = 11L)
