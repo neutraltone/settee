@@ -9,6 +9,7 @@ import com.google.common.truth.Truth.assertThat
 import io.sentry.SentryEvent
 import io.sentry.protocol.DebugImage
 import io.sentry.protocol.DebugMeta
+import io.sentry.protocol.SentryThread
 import org.junit.Test
 
 /**
@@ -75,6 +76,37 @@ class CrashScrubbingTest {
             "since-start-s",
             "120",
         )
+    }
+
+    @Test
+    fun `a slow return's thread samples keep their summary tags and fixed thread names, and no other name`() {
+        val event = SentryEvent().apply {
+            setTag("journey", "back-from-player")
+            setTag("db-3s", "writer:3,sql:1")
+            setTag("db-10s", "idle:4")
+            setTag("db-5s", "writer:1")
+            threads = listOf(
+                "db-3s arch_disk_io_0 writer",
+                "db-10s main idle",
+                "db-3s thread other",
+                "OkHttp https://example.com/get.php",
+                "db-3s The Quiet Road writer",
+            ).map { thread -> SentryThread().apply { name = thread } }
+        }
+
+        val scrubbed = CrashScrubbing.event(event, installId = null, screen = null)
+
+        assertThat(scrubbed.tags).containsExactly(
+            "journey",
+            "back-from-player",
+            "db-3s",
+            "writer:3,sql:1",
+            "db-10s",
+            "idle:4",
+        )
+        assertThat(scrubbed.threads!!.map { it.name })
+            .containsExactly("db-3s arch_disk_io_0 writer", "db-10s main idle", "db-3s thread other", null, null)
+            .inOrder()
     }
 
     private companion object {
