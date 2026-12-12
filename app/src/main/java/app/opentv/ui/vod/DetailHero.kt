@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -32,6 +33,7 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeMotion
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.startToEndGradient
 import app.opentv.ui.detailLine
 import app.opentv.ui.nameList
 import coil.compose.AsyncImage
@@ -86,8 +88,8 @@ internal fun BoxScope.HeroBackdrop(backdropUrl: String?, posterUrl: String?, fad
         crossing.done = true
         drawn = url
     }
-    // Text sits at the left and the rows below, so the art fades into the background towards both.
-    Box(Modifier.fillMaxSize().background(AcrossHero))
+    // Text sits at the start and the rows below, so the art fades into the background towards both.
+    Box(Modifier.fillMaxSize().drawBehind { drawRect(startToEndGradient(layoutDirection, size.width, *AcrossHero)) })
     Box(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(fade.clearUntil to Clear, fade.solidFrom to SetteeColors.Background),
@@ -144,10 +146,11 @@ private const val SHOW_CLEAR_UNTIL = 0.15f
 private const val SHOW_SOLID_FROM = 0.45f
 
 /**
- * Dark under the hero's text, which runs to a little over half the width, and clear past it. Fading
- * out from the left edge left a synopsis's line ends on the art at about 0.15 of the background.
+ * Dark under the hero's text, which runs to a little over half the width from the start edge, and
+ * clear past it. Fading out from the start edge left a synopsis's line ends on the art at about 0.15
+ * of the background.
  */
-private val AcrossHero = Brush.horizontalGradient(
+private val AcrossHero = arrayOf(
     0f to SetteeColors.Background.copy(alpha = 0.94f),
     0.5f to SetteeColors.Background.copy(alpha = 0.85f),
     0.8f to SetteeColors.Background.copy(alpha = 0f),

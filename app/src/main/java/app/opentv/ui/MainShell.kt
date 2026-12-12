@@ -73,6 +73,7 @@ import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.enterRow
+import app.opentv.ui.design.towardsEnd
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -141,6 +142,7 @@ internal fun MainShell(
         }
     }
     val travel = RAIL_OPEN - RAIL_CLOSED
+    val layoutDirection = LocalLayoutDirection.current
     Box(
         modifier
             .fillMaxWidth()
@@ -155,7 +157,7 @@ internal fun MainShell(
                     .padding(start = if (slide.contentLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                     .graphicsLayer {
                         val settled = if (slide.contentLaidOutOpen) travel.toPx() else 0f
-                        translationX = slide.open() * travel.toPx() - settled
+                        translationX = (slide.open() * travel.toPx() - settled) * layoutDirection.towardsEnd
                     }
                     .fillMaxHeight()
                     .onFocusChanged { shellReturn.contentHasFocus = it.hasFocus }
@@ -194,12 +196,15 @@ internal fun MainShell(
             currentItem = currentItem,
             railReturn = railReturn,
             entry = entry,
-            // Drawn last, over the tab's left edge while it slides, and clipped to the sliding edge.
+            // Drawn last, over the tab's near edge while it slides, and clipped to the sliding edge:
+            // the part beside the screen's edge shows, which is its right part in right-to-left.
             modifier = Modifier
                 .zIndex(1f)
                 .width(if (slide.railLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                 .drawWithContent {
-                    clipRect(right = (RAIL_CLOSED + travel * slide.open()).toPx()) {
+                    val shown = (RAIL_CLOSED + travel * slide.open()).toPx()
+                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - shown else 0f
+                    clipRect(left = left, right = left + shown) {
                         this@drawWithContent.drawContent()
                     }
                 }
@@ -335,8 +340,7 @@ private fun EnterContentAfterPick(
             if (entry.tabTakesItself && attempt < ENTRY_TRIES - 1) return@repeat
             // The row left is entered as a press out of the rail would, so it takes the Highlight at
             // its first card in right-to-left too ([enterRow]).
-            val moved = railReturn.enter(layoutDirection) ||
-                runCatching { contentFocus.requestFocus() }.getOrDefault(false)
+            val moved = railReturn.enter(layoutDirection) || railReturn.enterContent(contentFocus, layoutDirection)
             if (moved) {
                 entry.entering = false
                 return@LaunchedEffect
@@ -370,6 +374,34 @@ internal class RailReturn {
         return runCatching { if (targetIsGrid) into.requestFocus() else into.enterRow(layoutDirection) }
             .getOrDefault(false)
     }
+
+    /** The first cover of the grid on show, if it's composed ([gridStart]). */
+    var gridStart: FocusRequester? = null
+
+    /**
+     * Puts the Highlight in a tab's [content] with no row to go back to, at its first row's first
+     * card. Compose enters content at its top-left card, which in right-to-left is the far end of
+     * the first row: there the row it landed in is entered again from its start, and a grid's first
+     * cover is asked for by name, since no direction enters a grid at its top-right.
+     */
+    fun enterContent(content: FocusRequester, layoutDirection: LayoutDirection): Boolean {
+        if (runCatching { gridStart?.requestFocus() }.getOrNull() == true) return true
+        val entered = runCatching { content.requestFocus() }.getOrDefault(false)
+        if (entered && layoutDirection == LayoutDirection.Rtl && !targetIsGrid) enter(layoutDirection)
+        return entered
+    }
+}
+
+/** Marks a grid's first cover, where entering the tab lands when there's no row to go back to. */
+@Composable
+internal fun Modifier.gridStart(): Modifier {
+    val railReturn = LocalRailReturn.current
+    val requester = remember { FocusRequester() }
+    DisposableEffect(railReturn, requester) {
+        railReturn.gridStart = requester
+        onDispose { if (railReturn.gridStart === requester) railReturn.gridStart = null }
+    }
+    return focusRequester(requester)
 }
 
 internal val LocalRailReturn = staticCompositionLocalOf { RailReturn() }
