@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d %%</string>
     <string name="common_season_episode">S%1$d É%2$d</string>
     <string name="episode_untitled">Épisode</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d h %2$d min</string>
     <string name="common_runtime_minutes">%1$d min</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s Go</string>
     <string name="common_size_mb">%1$s Mo</string>
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <string name="player_track_numbered">Piste %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s : %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -66,6 +71,10 @@
     <string name="guide_loading_channels">Chargement de vos chaînes</string>
     <string name="guide_fetching_desc">Récupération de la liste des chaînes et du guide auprès de votre fournisseur. Un fournisseur avec beaucoup de chaînes peut prendre quelques minutes la première fois.</string>
     <string name="guide_no_favourites_title">Aucun favori pour l\'instant</string>
+    <string name="guide_no_favourites_hint">Vos chaînes favorites apparaîtront ici. Maintenez Sélection sur une chaîne pour l\'ajouter.</string>
+    <string name="guide_choose_category">Choisissez une catégorie</string>
+    <string name="guide_empty_category_title">Rien à afficher ici</string>
+    <string name="guide_empty_category_hint">Toutes les chaînes ici sont masquées. Vous pouvez les réafficher dans le Gestionnaire de chaînes, dans les Paramètres.</string>
     <string name="no_provider_title">Aucune chaîne pour l\'instant</string>
     <string name="no_provider_desc">Les chaînes de votre fournisseur apparaîtront ici. Ajoutez votre fournisseur pour commencer.</string>
     <string name="add_provider_button">Ajouter un fournisseur</string>
@@ -86,6 +95,7 @@
     <string name="rec_record_now">Enregistrer maintenant</string>
     <string name="rec_schedule_recording">Programmer l\'enregistrement</string>
     <string name="rec_scheduled_title">Programmé : %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Programmé : %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Enregistrement de %1$s</string>
     <string name="rec_record_series">Enregistrer toute la série</string>
     <string name="rec_record_series_named">Enregistrer toute la série — %1$s</string>
@@ -94,6 +104,7 @@
     <string name="rec_empty_state">Aucun enregistrement pour l\'instant. Appuyez sur Enregistrer pendant que vous regardez, ou choisissez un programme dans le guide.</string>
     <string name="rec_reminder_autoswitch">Bascule automatique</string>
     <string name="rec_cancel_reminder">Annuler le rappel</string>
+    <string name="rec_cancel_recording">Annuler l\'enregistrement</string>
     <string name="rec_status_failed">Échec · %1$s</string>
     <string name="rec_notification_one">Enregistrement d\'1 programme</string>
     <plurals name="rec_notification_many">
@@ -121,10 +132,20 @@
     <string name="rec_background_prompt_allow">Autoriser</string>
     <string name="rec_background_prompt_not_now">Pas maintenant</string>
     <string name="player_pause">Pause</string>
+    <string name="player_close">Fermer</string>
+    <string name="player_previous_episode">Épisode précédent</string>
+    <string name="player_next_episode">Épisode suivant</string>
+    <string name="player_paused_left">En pause · encore %1$s</string>
     <string name="player_subtitles">Sous-titres</string>
     <string name="player_audio">Audio</string>
     <string name="player_quality">Qualité</string>
     <string name="player_record">Enregistrer</string>
+    <string name="player_options">Options</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">%1$d min restante</item>
+        <item quantity="many">%1$d min restantes</item>
+        <item quantity="other">%1$d min restantes</item>
+    </plurals>
     <string name="player_pop_out">Fenêtre flottante</string>
     <string name="player_last">Dernier</string>
     <string name="player_quality_standard">Standard</string>
@@ -140,6 +161,22 @@
     <string name="settings_language_system">Langue du système</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">À suivre</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Épisode suivant dans %1$d seconde</item>
+        <item quantity="many">Épisode suivant dans %1$d secondes</item>
+        <item quantity="other">Épisode suivant dans %1$d secondes</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Appuyez sur OK pour lire</string>
+    <string name="player_watch_credits">Regarder le générique</string>
+    <string name="player_play_now">Lire maintenant</string>
+    <string name="player_skip_intro">Passer l\'intro</string>
+    <string name="player_skip_recap">Passer le récap</string>
+    <string name="player_skip_recap_and_intro">Passer le récap et l\'intro</string>
+    <string name="player_skip_intro_and_recap">Passer l\'intro et le récap</string>
+    <string name="player_still_watching">Vous regardez toujours ?</string>
+    <string name="player_continue_watching">Continuer à regarder</string>
+    <string name="player_stop">Arrêter</string>
     <string name="settings_sleep_timer">Minuterie de veille</string>
     <string name="settings_sleep_off">Désactivée</string>
     <plurals name="settings_sleep_minutes">
@@ -301,6 +338,7 @@
     <string name="webmanager_qr_desc">Code QR menant au gestionnaire de chaînes sur cet appareil</string>
     <string name="webmanager_local_only">Cette page est hébergée par cette télévision, sur votre propre réseau — elle ne quitte jamais votre domicile.</string>
     <string name="channels_manager_title">Gestionnaire de chaînes</string>
+    <string name="channels_manager_search">Rechercher des chaînes</string>
     <string name="channels_manager_hint">Recherchez pour masquer ou mettre des chaînes en favori</string>
     <string name="channels_manager_search_hint">Recherchez une chaîne, puis masquez-la du guide ou marquez-la d\'une étoile.</string>
     <string name="channels_manager_no_match">Aucune chaîne ne correspond à « %1$s ». Essayez avec moins de mots ou d\'autres mots.</string>
@@ -353,6 +391,15 @@
     <string name="vod_play">Lire</string>
     <string name="options_mark_watched">Marquer comme vu</string>
     <string name="options_mark_unwatched">Marquer comme non vu</string>
+    <string name="options_mark_watched_up_to_here">Marquer comme vu jusqu\'ici</string>
+    <string name="options_mark_season_watched">Marquer la saison comme vue</string>
+    <string name="options_mark_season_unwatched">Marquer la saison comme non vue</string>
+    <string name="options_remove_continue_watching">Retirer de Continuer à regarder</string>
+    <string name="options_add_favourite">Ajouter aux Favoris</string>
+    <string name="options_remove_favourite">Retirer des Favoris</string>
+    <string name="options_hide_channel">Masquer la chaîne</string>
+    <string name="options_channel_hidden">%1$s masquée. Réaffichez-la dans Paramètres → Gestionnaire de chaînes.</string>
+    <string name="options_schedule_later">Programmer une diffusion ultérieure</string>
     <string name="watch_badge_in_progress">En cours</string>
     <string name="watch_badge_new_episode">Nouvel épisode</string>
     <plurals name="watch_badge_minutes_left">
@@ -361,6 +408,7 @@
         <item quantity="other">%1$d min restantes</item>
     </plurals>
     <string name="options_play_from_start">Lire depuis le début</string>
+    <string name="options_show_info">Afficher les infos</string>
     <string name="vod_play_from_start_title">Lire depuis le début ?</string>
     <string name="vod_quality">Qualité</string>
     <string name="vod_quality_other">Autre</string>
@@ -394,6 +442,7 @@
     <string name="reminder_channel_name">Rappels de programmes</string>
     <string name="reminder_channel_desc">Vous alerte au début d\'un programme pour lequel vous avez défini un rappel</string>
     <string name="rec_record_from">Enregistrer depuis</string>
+    <string name="programme_quality">Qualité</string>
     <string name="rec_source_unknown">Fournisseur</string>
     <string name="rec_clashes">Chevauche un autre enregistrement</string>
     <string name="rec_section_series_links">Liens de série</string>
@@ -407,14 +456,21 @@
     <string name="rec_series_remove">Supprimer le lien de série</string>
     <string name="rec_section_recorded">Enregistrés</string>
     <string name="rec_for_profile">Pour %1$s</string>
+    <string name="rec_watching_live_badge">Enregistrement · direct</string>
     <string name="rec_switch_now_title">Enregistrement de %1$s</string>
     <string name="rec_switch_now_text">Enregistrement en cours sur %1$s — appuyez pour regarder</string>
     <string name="rec_switch_soon_title">Enregistrement bientôt : %1$s</string>
     <string name="rec_switch_soon_text">Démarre sur %1$s dans 30 s — cet écran basculera dessus</string>
     <string name="rec_switch_keep_watching">Rester ici</string>
+    <string name="rec_live_warn_title">Enregistrement en cours</string>
+    <string name="rec_live_warn_body">Vous n\'avez qu\'une seule connexion : regarder le direct maintenant arrêtera votre enregistrement de « %1$s ».</string>
+    <string name="rec_live_warn_watch">Regarder le direct (arrêter l\'enregistrement)</string>
+    <string name="rec_live_warn_keep">Continuer l\'enregistrement</string>
     <string name="rec_switch_channel_name">Bascule automatique d\'enregistrement</string>
     <string name="rec_switch_channel_desc">Avertit avant de basculer l\'écran vers un enregistrement programmé</string>
+    <string name="opensubtitles_qr_desc">Code QR pour vous connecter à OpenSubtitles depuis votre téléphone</string>
     <string name="tmdb_attribution">Ce produit utilise l\'API TMDB mais n\'est ni approuvé ni certifié par TMDB.</string>
+    <string name="timings_attribution">Horaires des intros et génériques fournis par TheIntroDB (theintrodb.org) et par IntroDB (introdb.app) sous licence Open Database License.</string>
     <string name="onboarding_carry_on">Continuer</string>
     <string name="pairing_phone_skipped_title">Ignoré pour l\'instant</string>
     <string name="guide_next_prefix">Ensuite  %1$s  %2$s</string>
@@ -456,6 +512,7 @@
     <string name="error_no_first_frame_device">Cet appareil n\'a pas pu afficher cette vidéo. Réessayez, ou choisissez autre chose.</string>
     <string name="error_login">Votre fournisseur n\'a pas accepté votre identifiant. Vérifiez les informations de votre fournisseur dans les Paramètres.</string>
     <string name="refresh_save_failed">Impossible d\'enregistrer le fournisseur.</string>
+    <string name="status_syncing_devices">Synchronisation avec vos autres appareils</string>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Ce code ne correspond pas à celui de votre TV. Il reste %d essai.</item>
         <item quantity="many">Ce code ne correspond pas à celui de votre TV. Il reste %d essais.</item>
@@ -560,6 +617,7 @@
     <string name="update_failed_tv">Impossible de télécharger la mise à jour. Vérifiez que cette télévision est connectée, puis réessayez.</string>
     <string name="update_failed_device">Impossible de télécharger la mise à jour. Vérifiez que cet appareil est connecté, puis réessayez.</string>
     <string name="update_close">Fermer</string>
+    <string name="player_loading">Chargement</string>
     <string name="playback_link_refused">Votre fournisseur n\'a pas fourni de lien pour cette chaîne. Essayez d\'actualiser votre fournisseur dans les Paramètres.</string>
     <string name="playback_no_catchup">Votre fournisseur ne propose pas le rattrapage, les programmes passés ne peuvent donc pas être lus.</string>
     <string name="error_video_format_tv">Cette télévision ne peut pas lire ce format vidéo.</string>
@@ -570,6 +628,7 @@
     <string name="error_format_device">Cet appareil ne peut pas lire ce format.</string>
     <string name="error_out_of_memory_tv">Ce flux demande plus de mémoire que cette télévision n\'en a.</string>
     <string name="error_out_of_memory_device">Ce flux demande plus de mémoire que cet appareil n\'en a.</string>
+    <string name="playback_try_other_quality">Une autre qualité pourrait fonctionner.</string>
     <string name="onboarding_xtream_or_playlist_help">Si votre fournisseur vous a donné un seul long lien plutôt qu’un identifiant, ajoutez-le plutôt comme playlist.</string>
     <string name="providers_empty">Aucun fournisseur pour l\'instant. Ajoutez le service pour lequel vous payez déjà pour commencer.</string>
     <string name="addons_empty">Aucune extension pour l\'instant. Collez le lien d\'une extension ci-dessus pour en ajouter une.</string>
@@ -586,6 +645,21 @@
     <string name="player_stepped_down_for_sound_device">Cet appareil ne peut pas lire ce format audio (%1$s). Une autre version est lue à la place. Si votre télévision ou votre barre de son le prend en charge, activer le son surround dans les réglages de cet appareil peut aider.</string>
     <string name="player_stepped_down_unnamed_tv">Cette TV ne peut pas lire cette qualité. Lecture dans une autre qualité à la place.</string>
     <string name="player_stepped_down_unnamed_device">Cet appareil ne peut pas lire cette qualité. Lecture dans une autre qualité à la place.</string>
+    <string name="player_back_to_live">En pause trop longtemps. Retour au direct.</string>
+    <string name="live_pause_prompt_title">Mettre la TV en direct en pause ?</string>
+    <string name="live_pause_prompt_turn_on">Activer et mettre en pause</string>
+    <string name="live_pause_prompt_not_now">Pas maintenant</string>
+    <string name="live_pause_prompt_dont_ask">Ne plus demander</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">La pause du direct garde en mémoire la dernière minute de cette chaîne, pour mettre en pause jusqu\'à une minute et revenir en arrière jusqu\'au moment où vous l\'avez activée. Elle utilise plus de mémoire : sur des boîtiers comme le Fire TV Stick, la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+        <item quantity="many">La pause du direct garde en mémoire les %1$d dernières minutes de cette chaîne, pour mettre en pause jusqu\'à %1$d minutes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Elle utilise plus de mémoire : sur des boîtiers comme le Fire TV Stick, la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+        <item quantity="other">La pause du direct garde en mémoire les %1$d dernières minutes de cette chaîne, pour mettre en pause jusqu\'à %1$d minutes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Elle utilise plus de mémoire : sur des boîtiers comme le Fire TV Stick, la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">La pause du direct garde en mémoire la dernière seconde de cette chaîne, pour mettre en pause jusqu\'à une seconde et revenir en arrière jusqu\'au moment où vous l\'avez activée. Cet appareil a peu de mémoire disponible, donc la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+        <item quantity="many">La pause du direct garde en mémoire les %1$d dernières secondes de cette chaîne, pour mettre en pause jusqu\'à %1$d secondes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Cet appareil a peu de mémoire disponible, donc la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+        <item quantity="other">La pause du direct garde en mémoire les %1$d dernières secondes de cette chaîne, pour mettre en pause jusqu\'à %1$d secondes et revenir en arrière jusqu\'au moment où vous l\'avez activée. Cet appareil a peu de mémoire disponible, donc la lecture peut saccader ou l\'application peut être fermée. L\'image redémarre brièvement pour l\'activer. Vous pouvez la désactiver dans Paramètres › Enregistrement.</item>
+    </plurals>
     <string name="vod_language_title">Seulement en %1$s ici</string>
     <string name="vod_language_title_unnamed">Seulement dans une autre langue ici</string>
     <string name="vod_language_body_tv">Cette TV ne peut pas lire de version dans votre langue.</string>
@@ -622,8 +696,35 @@
     <string name="error_opensubtitles_not_kept_device">Cet appareil n\'a pas pu garder ces sous-titres. Réessayez, ou choisissez-en d\'autres.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles a accepté la connexion, mais ce téléviseur n\'a pas pu l\'enregistrer. Redémarrez ce téléviseur, puis reconnectez-vous.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles a accepté la connexion, mais cet appareil n\'a pas pu l\'enregistrer. Redémarrez cet appareil, puis reconnectez-vous.</string>
+    <string name="opensubtitles_attribution">Sous-titres fournis par OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Trouver des sous-titres en ligne</string>
+    <string name="opensubtitles_searching">Recherche de sous-titres…</string>
+    <string name="opensubtitles_downloading">Téléchargement</string>
+    <string name="opensubtitles_hearing_impaired">Pour malentendants</string>
+    <string name="opensubtitles_forced">Forcés</string>
+    <string name="opensubtitles_downloaded">Téléchargés</string>
+    <string name="opensubtitles_timing">Synchronisation</string>
+    <string name="opensubtitles_timing_hint">Gauche pour plus tôt, droite pour plus tard</string>
+    <string name="opensubtitles_fetched">Sous-titres d\'OpenSubtitles</string>
     <string name="crash_reports_step_title">Envoyer les rapports de plantage et d\'erreur ?</string>
     <string name="crash_reports_step_later">Vous pouvez changer cela à tout moment dans les Paramètres, sous Confidentialité.</string>
+    <string name="opensubtitles_sign_out">Se déconnecter</string>
+    <string name="opensubtitles_sign_in_here">Se connecter sur cette TV</string>
+    <string name="opensubtitles_sign_in_again">Se reconnecter</string>
+    <string name="opensubtitles_sign_in_phone">Ou scannez avec votre téléphone pour vous y connecter</string>
+    <string name="opensubtitles_username">Nom d\'utilisateur</string>
+    <string name="opensubtitles_password">Mot de passe</string>
+    <string name="opensubtitles_create_account">Pas de compte ? Créez-en un gratuitement sur opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="opensubtitles_not_signed_in">Non connecté. Sans compte, vous avez droit à 5 sous-titres par jour.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">%1$d téléchargement restant aujourd\'hui</item>
+        <item quantity="many">%1$d téléchargements restants aujourd\'hui</item>
+        <item quantity="other">%1$d téléchargements restants aujourd\'hui</item>
+    </plurals>
+    <string name="opensubtitles_auto">Récupérer seul les sous-titres manquants</string>
+    <string name="opensubtitles_auto_detail">Quand un film ou un épisode n\'en a pas dans votre langue</string>
+    <string name="opensubtitles_signing_in">Connexion…</string>
     <string name="pairing_phone_opensubtitles_title">Se connecter à OpenSubtitles</string>
     <string name="pairing_phone_opensubtitles_body">Votre nom d\'utilisateur et votre mot de passe vont à votre TV, qui se connecte à OpenSubtitles. Ils ne vont nulle part ailleurs.</string>
     <string name="pairing_phone_opensubtitles_saved_title">Connecté</string>
@@ -662,6 +763,19 @@
     <string name="error_torrent_unsupported">Les torrents nécessitent Android 8.0 ou une version ultérieure. Choisissez un flux qui n\'est pas un torrent.</string>
     <string name="error_torrent_failed">Le torrent s\'est arrêté à cause d\'un problème qui lui est propre. Réessayez ou choisissez un autre flux.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Recherche de personnes qui partagent ce torrent</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">%1$d personne trouvée qui le partage</item>
+        <item quantity="many">%1$d personnes trouvées qui le partagent</item>
+        <item quantity="other">%1$d personnes trouvées qui le partagent</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Récupération auprès de %1$d personne</item>
+        <item quantity="many">Récupération auprès de %1$d personnes</item>
+        <item quantity="other">Récupération auprès de %1$d personnes</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Cette partie a été effacée pour faire de la place, elle est donc récupérée à nouveau.</string>
+    <string name="player_torrent_too_slow">Il arrive moins vite qu\'il ne se lit, donc il va s\'arrêter sans cesse. Une copie plus petite pourrait se lire sans à-coups.</string>
     <string name="settings_addons_torrents">Torrents</string>
     <string name="settings_addons_torrents_off">Désactivés. Les torrents trouvés par vos extensions s\'affichent, mais ne se lisent pas.</string>
     <string name="settings_addons_torrents_on">Activés. Toute personne qui partage un torrent que vous lisez peut voir votre adresse internet.</string>

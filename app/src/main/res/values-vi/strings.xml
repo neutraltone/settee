@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">Mùa %1$d Tập %2$d</string>
     <string name="episode_untitled">Tập</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d giờ %2$d phút</string>
     <string name="common_runtime_minutes">%1$d phút</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s giây</string>
+    <string name="player_track_numbered">Bản âm thanh %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -64,6 +69,10 @@
     <string name="guide_loading_channels">Đang tải kênh của bạn</string>
     <string name="guide_fetching_desc">Đang lấy danh sách kênh và lịch phát từ nhà cung cấp của bạn. Với nhà cung cấp lớn, lần đầu có thể mất vài phút.</string>
     <string name="guide_no_favourites_title">Chưa có kênh yêu thích</string>
+    <string name="guide_no_favourites_hint">Các kênh yêu thích của bạn sẽ hiện ở đây. Nhấn giữ nút Chọn trên một kênh để thêm kênh đó.</string>
+    <string name="guide_choose_category">Chọn một danh mục</string>
+    <string name="guide_empty_category_title">Không có gì để hiển thị ở đây</string>
+    <string name="guide_empty_category_hint">Mọi kênh ở đây đều đang bị ẩn. Bạn có thể hiện lại trong Trình quản lý kênh, ở Cài đặt.</string>
     <string name="no_provider_title">Chưa có kênh nào</string>
     <string name="no_provider_desc">Các kênh từ nhà cung cấp của bạn sẽ hiện ở đây. Thêm nhà cung cấp của bạn để bắt đầu.</string>
     <string name="add_provider_button">Thêm nhà cung cấp</string>
@@ -84,6 +93,7 @@
     <string name="rec_record_now">Ghi ngay</string>
     <string name="rec_schedule_recording">Lên lịch ghi hình</string>
     <string name="rec_scheduled_title">Đã lên lịch: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Đã lên lịch: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Đang ghi %1$s</string>
     <string name="rec_record_series">Ghi trọn bộ</string>
     <string name="rec_record_series_named">Ghi trọn bộ — %1$s</string>
@@ -92,6 +102,7 @@
     <string name="rec_empty_state">Chưa có bản ghi nào. Nhấn Ghi hình khi bạn đang xem, hoặc chọn một chương trình trong lịch phát.</string>
     <string name="rec_reminder_autoswitch">Tự động chuyển</string>
     <string name="rec_cancel_reminder">Hủy nhắc hẹn</string>
+    <string name="rec_cancel_recording">Hủy ghi hình</string>
     <string name="rec_status_failed">Thất bại · %1$s</string>
     <string name="rec_notification_one">Đang ghi 1 chương trình</string>
     <plurals name="rec_notification_many">
@@ -117,10 +128,18 @@
     <string name="rec_background_prompt_allow">Cho phép</string>
     <string name="rec_background_prompt_not_now">Để sau</string>
     <string name="player_pause">Tạm dừng</string>
+    <string name="player_close">Đóng</string>
+    <string name="player_previous_episode">Tập trước</string>
+    <string name="player_next_episode">Tập sau</string>
+    <string name="player_paused_left">Đã tạm dừng · còn %1$s</string>
     <string name="player_subtitles">Phụ đề</string>
     <string name="player_audio">Âm thanh</string>
     <string name="player_quality">Chất lượng</string>
     <string name="player_record">Ghi hình</string>
+    <string name="player_options">Tùy chọn</string>
+    <plurals name="player_sleep_left">
+        <item quantity="other">Còn %1$d phút</item>
+    </plurals>
     <string name="player_pop_out">Thu nhỏ</string>
     <string name="player_last">Kênh trước</string>
     <string name="player_quality_standard">Tiêu chuẩn</string>
@@ -136,6 +155,20 @@
     <string name="settings_language_system">Mặc định hệ thống</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Tiếp theo</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="other">Tập tiếp theo sau %1$d giây</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Nhấn OK để phát</string>
+    <string name="player_watch_credits">Xem danh đề cuối</string>
+    <string name="player_play_now">Phát ngay</string>
+    <string name="player_skip_intro">Bỏ qua đoạn mở đầu</string>
+    <string name="player_skip_recap">Bỏ qua đoạn tóm tắt</string>
+    <string name="player_skip_recap_and_intro">Bỏ qua tóm tắt và mở đầu</string>
+    <string name="player_skip_intro_and_recap">Bỏ qua mở đầu và tóm tắt</string>
+    <string name="player_still_watching">Bạn vẫn đang xem chứ?</string>
+    <string name="player_continue_watching">Xem tiếp</string>
+    <string name="player_stop">Dừng</string>
     <string name="settings_sleep_timer">Hẹn giờ tắt</string>
     <string name="settings_sleep_off">Tắt</string>
     <plurals name="settings_sleep_minutes">
@@ -271,6 +304,7 @@
     <string name="webmanager_qr_desc">Mã QR liên kết đến trình quản lý kênh trên thiết bị này</string>
     <string name="webmanager_local_only">Trang này do chính TV này cung cấp, qua mạng riêng của bạn — nó không bao giờ rời khỏi nhà bạn.</string>
     <string name="channels_manager_title">Trình quản lý kênh</string>
+    <string name="channels_manager_search">Tìm kênh</string>
     <string name="channels_manager_hint">Tìm kiếm để ẩn hoặc đánh dấu yêu thích kênh</string>
     <string name="channels_manager_search_hint">Tìm một kênh, sau đó ẩn khỏi lịch phát hoặc đánh dấu sao.</string>
     <string name="channels_manager_no_match">Không có kênh nào khớp với “%1$s”. Thử ít từ hơn hoặc từ khác.</string>
@@ -323,12 +357,22 @@
     <string name="vod_play">Phát</string>
     <string name="options_mark_watched">Đánh dấu đã xem</string>
     <string name="options_mark_unwatched">Đánh dấu chưa xem</string>
+    <string name="options_mark_watched_up_to_here">Đánh dấu đã xem đến đây</string>
+    <string name="options_mark_season_watched">Đánh dấu đã xem cả mùa</string>
+    <string name="options_mark_season_unwatched">Đánh dấu chưa xem cả mùa</string>
+    <string name="options_remove_continue_watching">Xóa khỏi Tiếp tục xem</string>
+    <string name="options_add_favourite">Thêm vào Yêu thích</string>
+    <string name="options_remove_favourite">Xóa khỏi Yêu thích</string>
+    <string name="options_hide_channel">Ẩn kênh</string>
+    <string name="options_channel_hidden">Đã ẩn %1$s. Bạn có thể đưa lại trong Cài đặt → Trình quản lý kênh.</string>
+    <string name="options_schedule_later">Lên lịch một buổi phát sau</string>
     <string name="watch_badge_in_progress">Đang xem</string>
     <string name="watch_badge_new_episode">Tập mới</string>
     <plurals name="watch_badge_minutes_left">
         <item quantity="other">Còn %1$d phút</item>
     </plurals>
     <string name="options_play_from_start">Phát từ đầu</string>
+    <string name="options_show_info">Hiện thông tin</string>
     <string name="vod_play_from_start_title">Phát từ đầu?</string>
     <string name="vod_quality">Chất lượng</string>
     <string name="vod_quality_other">Khác</string>
@@ -360,6 +404,7 @@
     <string name="reminder_channel_name">Nhắc hẹn chương trình</string>
     <string name="reminder_channel_desc">Thông báo cho bạn khi chương trình bạn đã đặt nhắc hẹn bắt đầu</string>
     <string name="rec_record_from">Ghi từ</string>
+    <string name="programme_quality">Chất lượng</string>
     <string name="rec_source_unknown">Nhà cung cấp</string>
     <string name="rec_clashes">Trùng với bản ghi khác</string>
     <string name="rec_section_series_links">Liên kết trọn bộ</string>
@@ -371,14 +416,21 @@
     <string name="rec_series_remove">Xóa liên kết trọn bộ</string>
     <string name="rec_section_recorded">Đã ghi</string>
     <string name="rec_for_profile">Cho %1$s</string>
+    <string name="rec_watching_live_badge">Đang ghi · trực tiếp</string>
     <string name="rec_switch_now_title">Đang ghi %1$s</string>
     <string name="rec_switch_now_text">Đang ghi trên %1$s — chạm để xem</string>
     <string name="rec_switch_soon_title">Sắp ghi: %1$s</string>
     <string name="rec_switch_soon_text">Bắt đầu trên %1$s sau 30 giây — màn hình này sẽ chuyển sang đó</string>
     <string name="rec_switch_keep_watching">Tiếp tục xem</string>
+    <string name="rec_live_warn_title">Đang ghi hình</string>
+    <string name="rec_live_warn_body">Bạn chỉ có một kết nối, nên xem trực tiếp bây giờ sẽ dừng bản ghi “%1$s”.</string>
+    <string name="rec_live_warn_watch">Xem trực tiếp (dừng ghi)</string>
+    <string name="rec_live_warn_keep">Tiếp tục ghi</string>
     <string name="rec_switch_channel_name">Tự động chuyển khi ghi hình</string>
     <string name="rec_switch_channel_desc">Cảnh báo trước khi chuyển màn hình sang bản ghi đã lên lịch</string>
+    <string name="opensubtitles_qr_desc">Mã QR để đăng nhập OpenSubtitles từ điện thoại</string>
     <string name="tmdb_attribution">Sản phẩm này dùng API của TMDB nhưng không được TMDB xác nhận hay chứng nhận.</string>
+    <string name="timings_attribution">Thời điểm đoạn mở đầu và danh đề cuối lấy từ TheIntroDB (theintrodb.org) và IntroDB (introdb.app) theo giấy phép Open Database License.</string>
     <string name="onboarding_carry_on">Tiếp tục</string>
     <string name="pairing_phone_skipped_title">Tạm bỏ qua</string>
     <string name="guide_next_prefix">Tiếp theo  %1$s  %2$s</string>
@@ -420,6 +472,7 @@
     <string name="error_no_first_frame_device">Thiết bị này không thể hiển thị video này. Thử lại, hoặc chọn nội dung khác.</string>
     <string name="error_login">Nhà cung cấp không chấp nhận đăng nhập của bạn. Kiểm tra thông tin nhà cung cấp trong Cài đặt.</string>
     <string name="refresh_save_failed">Không lưu được nhà cung cấp.</string>
+    <string name="status_syncing_devices">Đang đồng bộ với các thiết bị khác của bạn</string>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="other">Mã này không khớp với mã trên TV. Còn %d lần thử.</item>
     </plurals>
@@ -520,6 +573,7 @@
     <string name="update_failed_tv">Không thể tải bản cập nhật. Kiểm tra xem TV này có đang trực tuyến, rồi thử lại.</string>
     <string name="update_failed_device">Không thể tải bản cập nhật. Kiểm tra xem thiết bị này có đang trực tuyến, rồi thử lại.</string>
     <string name="update_close">Đóng</string>
+    <string name="player_loading">Đang tải</string>
     <string name="playback_link_refused">Nhà cung cấp không đưa liên kết cho kênh này. Thử làm mới nhà cung cấp trong Cài đặt.</string>
     <string name="playback_no_catchup">Nhà cung cấp của bạn không hỗ trợ catch-up, vì vậy không thể phát các chương trình đã qua.</string>
     <string name="error_video_format_tv">TV này không phát được định dạng video này.</string>
@@ -530,6 +584,7 @@
     <string name="error_format_device">Thiết bị này không phát được định dạng này.</string>
     <string name="error_out_of_memory_tv">Luồng này cần nhiều bộ nhớ hơn TV này có.</string>
     <string name="error_out_of_memory_device">Luồng này cần nhiều bộ nhớ hơn thiết bị này có.</string>
+    <string name="playback_try_other_quality">Một chất lượng khác có thể sẽ phát được.</string>
     <string name="onboarding_xtream_or_playlist_help">Nếu nhà cung cấp đưa bạn một liên kết dài thay vì thông tin đăng nhập, hãy thêm nó dưới dạng danh sách phát.</string>
     <string name="providers_empty">Chưa có nhà cung cấp nào. Thêm dịch vụ bạn đang trả tiền để bắt đầu.</string>
     <string name="addons_empty">Chưa có tiện ích nào. Dán liên kết của tiện ích ở trên để thêm.</string>
@@ -546,6 +601,17 @@
     <string name="player_stepped_down_for_sound_device">Thiết bị này không phát được định dạng âm thanh này (%1$s). Đang phát phiên bản khác thay thế. Nếu TV hoặc loa thanh của bạn hỗ trợ, bật âm thanh vòm trong phần cài đặt của thiết bị này có thể giúp ích.</string>
     <string name="player_stepped_down_unnamed_tv">TV này không phát được chất lượng đó. Đang phát chất lượng khác thay thế.</string>
     <string name="player_stepped_down_unnamed_device">Thiết bị này không phát được chất lượng đó. Đang phát chất lượng khác thay thế.</string>
+    <string name="player_back_to_live">Tạm dừng quá lâu. Quay lại phát trực tiếp.</string>
+    <string name="live_pause_prompt_title">Tạm dừng truyền hình trực tiếp?</string>
+    <string name="live_pause_prompt_turn_on">Bật và tạm dừng</string>
+    <string name="live_pause_prompt_not_now">Để sau</string>
+    <string name="live_pause_prompt_dont_ask">Không hỏi lại</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="other">Tạm dừng trực tiếp giữ %1$d phút gần nhất của kênh này trong bộ nhớ, để bạn có thể tạm dừng tối đa %1$d phút và tua lại đến lúc bạn bật nó. Tính năng này dùng nhiều bộ nhớ hơn: trên các thiết bị như Fire TV Stick, việc phát có thể bị giật hoặc ứng dụng có thể bị đóng. Hình ảnh sẽ khởi động lại trong giây lát để bật tính năng. Bạn có thể tắt nó trong Cài đặt › Bản ghi.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="other">Tạm dừng trực tiếp giữ %1$d giây gần nhất của kênh này trong bộ nhớ, để bạn có thể tạm dừng tối đa %1$d giây và tua lại đến lúc bạn bật nó. Thiết bị này còn ít bộ nhớ trống, nên việc phát có thể bị giật hoặc ứng dụng có thể bị đóng. Hình ảnh sẽ khởi động lại trong giây lát để bật tính năng. Bạn có thể tắt nó trong Cài đặt › Bản ghi.</item>
+    </plurals>
     <string name="vod_language_title">Ở đây chỉ có tiếng %1$s</string>
     <string name="vod_language_title_unnamed">Ở đây chỉ có ngôn ngữ khác</string>
     <string name="vod_language_body_tv">TV này không phát được phiên bản bằng ngôn ngữ của bạn.</string>
@@ -582,8 +648,33 @@
     <string name="error_opensubtitles_not_kept_device">Thiết bị này không lưu được phụ đề đó. Hãy thử lại hoặc chọn phụ đề khác.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles đã chấp nhận đăng nhập, nhưng TV này không lưu được. Hãy khởi động lại TV này rồi đăng nhập lại.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles đã chấp nhận đăng nhập, nhưng thiết bị này không lưu được. Hãy khởi động lại thiết bị này rồi đăng nhập lại.</string>
+    <string name="opensubtitles_attribution">Phụ đề do OpenSubtitles.com cung cấp</string>
+    <string name="opensubtitles_find">Tìm phụ đề trực tuyến</string>
+    <string name="opensubtitles_searching">Đang tìm phụ đề…</string>
+    <string name="opensubtitles_downloading">Đang tải xuống</string>
+    <string name="opensubtitles_hearing_impaired">Cho người khiếm thính</string>
+    <string name="opensubtitles_forced">Bắt buộc</string>
+    <string name="opensubtitles_downloaded">Đã tải xuống</string>
+    <string name="opensubtitles_timing">Căn thời gian</string>
+    <string name="opensubtitles_timing_hint">Trái để sớm hơn, phải để muộn hơn</string>
+    <string name="opensubtitles_fetched">Phụ đề từ OpenSubtitles</string>
     <string name="crash_reports_step_title">Gửi báo cáo sự cố và lỗi?</string>
     <string name="crash_reports_step_later">Bạn có thể đổi điều này bất cứ lúc nào trong Cài đặt, mục Quyền riêng tư.</string>
+    <string name="opensubtitles_sign_out">Đăng xuất</string>
+    <string name="opensubtitles_sign_in_here">Đăng nhập trên TV này</string>
+    <string name="opensubtitles_sign_in_again">Đăng nhập lại</string>
+    <string name="opensubtitles_sign_in_phone">Hoặc quét bằng điện thoại để đăng nhập trên đó</string>
+    <string name="opensubtitles_username">Tên người dùng</string>
+    <string name="opensubtitles_password">Mật khẩu</string>
+    <string name="opensubtitles_create_account">Chưa có tài khoản? Tạo miễn phí tại opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Đã đăng nhập là %1$s</string>
+    <string name="opensubtitles_not_signed_in">Chưa đăng nhập. Không cần tài khoản vẫn có 5 phụ đề mỗi ngày.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="other">Hôm nay còn %1$d lượt tải xuống</item>
+    </plurals>
+    <string name="opensubtitles_auto">Tự lấy phụ đề còn thiếu</string>
+    <string name="opensubtitles_auto_detail">Khi một phim hoặc tập phim không có phụ đề bằng ngôn ngữ của bạn</string>
+    <string name="opensubtitles_signing_in">Đang đăng nhập…</string>
     <string name="pairing_phone_opensubtitles_title">Đăng nhập OpenSubtitles</string>
     <string name="pairing_phone_opensubtitles_body">Tên người dùng và mật khẩu của bạn được gửi tới TV, TV sẽ đăng nhập OpenSubtitles. Chúng không đi đâu khác.</string>
     <string name="pairing_phone_opensubtitles_saved_title">Đã đăng nhập</string>
@@ -622,6 +713,15 @@
     <string name="error_torrent_unsupported">Torrent cần Android 8.0 trở lên để phát. Hãy chọn luồng không phải torrent.</string>
     <string name="error_torrent_failed">Torrent đã dừng do lỗi của chính nó. Hãy thử lại hoặc chọn luồng khác.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Đang tìm người chia sẻ torrent này</string>
+    <plurals name="player_torrent_found">
+        <item quantity="other">Đã tìm thấy %1$d người chia sẻ</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="other">Đang lấy từ %1$d người</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Phần này đã bị xóa để giải phóng dung lượng, nên đang được lấy lại.</string>
+    <string name="player_torrent_too_slow">Dữ liệu đến chậm hơn tốc độ phát, nên sẽ liên tục dừng. Một bản nhỏ hơn có thể phát mượt.</string>
     <string name="settings_addons_torrents">Torrent</string>
     <string name="settings_addons_torrents_off">Tắt. Torrent mà tiện ích của bạn tìm thấy vẫn hiện trong danh sách nhưng không phát được.</string>
     <string name="settings_addons_torrents_on">Bật. Mọi người đang chia sẻ torrent bạn phát đều có thể thấy địa chỉ internet của bạn.</string>

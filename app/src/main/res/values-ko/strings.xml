@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">시즌 %1$d %2$d화</string>
     <string name="episode_untitled">에피소드</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d시간 %2$d분</string>
     <string name="common_runtime_minutes">%1$d분</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s초</string>
+    <string name="player_track_numbered">트랙 %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -64,6 +69,10 @@
     <string name="guide_loading_channels">채널을 불러오는 중</string>
     <string name="guide_fetching_desc">공급자로부터 채널 목록과 편성표를 가져오는 중입니다. 채널이 많은 공급자는 처음 로드할 때 몇 분 정도 걸릴 수 있습니다.</string>
     <string name="guide_no_favourites_title">아직 즐겨찾기가 없습니다</string>
+    <string name="guide_no_favourites_hint">즐겨찾기한 채널이 여기에 표시됩니다. 채널에서 선택 버튼을 길게 누르면 추가할 수 있어요.</string>
+    <string name="guide_choose_category">카테고리를 선택하세요</string>
+    <string name="guide_empty_category_title">여기에는 표시할 항목이 없습니다</string>
+    <string name="guide_empty_category_hint">여기 있는 채널은 모두 숨겨져 있습니다. 설정의 채널 관리자에서 다시 표시할 수 있어요.</string>
     <string name="no_provider_title">아직 채널이 없습니다</string>
     <string name="no_provider_desc">공급자의 채널이 여기에 표시됩니다. 공급자를 추가하여 시작하세요.</string>
     <string name="add_provider_button">공급자 추가</string>
@@ -84,6 +93,7 @@
     <string name="rec_record_now">지금 녹화</string>
     <string name="rec_schedule_recording">녹화 예약</string>
     <string name="rec_scheduled_title">예약됨: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">예약됨: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● %1$s 녹화 중</string>
     <string name="rec_record_series">시리즈 전체 녹화</string>
     <string name="rec_record_series_named">시리즈 전체 녹화 — %1$s</string>
@@ -92,6 +102,7 @@
     <string name="rec_empty_state">아직 녹화가 없습니다. 시청 중에 녹화를 누르거나 편성표에서 프로그램을 선택하세요.</string>
     <string name="rec_reminder_autoswitch">자동 전환</string>
     <string name="rec_cancel_reminder">알림 취소</string>
+    <string name="rec_cancel_recording">녹화 취소</string>
     <string name="rec_status_failed">실패 · %1$s</string>
     <string name="rec_notification_one">프로그램 1개 녹화 중</string>
     <plurals name="rec_notification_many">
@@ -117,10 +128,18 @@
     <string name="rec_background_prompt_allow">허용</string>
     <string name="rec_background_prompt_not_now">나중에</string>
     <string name="player_pause">일시정지</string>
+    <string name="player_close">닫기</string>
+    <string name="player_previous_episode">이전 에피소드</string>
+    <string name="player_next_episode">다음 에피소드</string>
+    <string name="player_paused_left">일시정지됨 · %1$s 남음</string>
     <string name="player_subtitles">자막</string>
     <string name="player_audio">오디오</string>
     <string name="player_quality">화질</string>
     <string name="player_record">녹화</string>
+    <string name="player_options">옵션</string>
+    <plurals name="player_sleep_left">
+        <item quantity="other">%1$d분 남음</item>
+    </plurals>
     <string name="player_pop_out">팝업 재생</string>
     <string name="player_last">이전 채널</string>
     <string name="player_quality_standard">표준</string>
@@ -136,6 +155,20 @@
     <string name="settings_language_system">시스템 기본값</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">다음 화</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="other">%1$d초 후 다음 에피소드</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">OK를 눌러 재생</string>
+    <string name="player_watch_credits">엔딩 크레딧 보기</string>
+    <string name="player_play_now">지금 재생</string>
+    <string name="player_skip_intro">오프닝 건너뛰기</string>
+    <string name="player_skip_recap">지난 줄거리 건너뛰기</string>
+    <string name="player_skip_recap_and_intro">지난 줄거리와 오프닝 건너뛰기</string>
+    <string name="player_skip_intro_and_recap">오프닝과 지난 줄거리 건너뛰기</string>
+    <string name="player_still_watching">계속 시청하시겠어요?</string>
+    <string name="player_continue_watching">계속 보기</string>
+    <string name="player_stop">그만 보기</string>
     <string name="settings_sleep_timer">수면 타이머</string>
     <string name="settings_sleep_off">꺼짐</string>
     <plurals name="settings_sleep_minutes">
@@ -271,6 +304,7 @@
     <string name="webmanager_qr_desc">이 기기의 채널 관리자로 연결되는 QR 코드</string>
     <string name="webmanager_local_only">이 페이지는 이 TV가 사용자의 네트워크를 통해 제공하며, 집 밖으로 나가지 않습니다.</string>
     <string name="channels_manager_title">채널 관리자</string>
+    <string name="channels_manager_search">채널 검색</string>
     <string name="channels_manager_hint">검색하여 채널을 숨기거나 즐겨찾기에 추가하세요</string>
     <string name="channels_manager_search_hint">채널을 검색한 후 편성표에서 숨기거나 즐겨찾기 표시를 하세요.</string>
     <string name="channels_manager_no_match">“%1$s”와(과) 일치하는 채널이 없습니다. 더 적거나 다른 단어로 시도해 보세요.</string>
@@ -323,12 +357,22 @@
     <string name="vod_play">재생</string>
     <string name="options_mark_watched">시청함으로 표시</string>
     <string name="options_mark_unwatched">시청 안 함으로 표시</string>
+    <string name="options_mark_watched_up_to_here">여기까지 시청함으로 표시</string>
+    <string name="options_mark_season_watched">시즌을 시청함으로 표시</string>
+    <string name="options_mark_season_unwatched">시즌을 시청 안 함으로 표시</string>
+    <string name="options_remove_continue_watching">이어보기에서 삭제</string>
+    <string name="options_add_favourite">즐겨찾기에 추가</string>
+    <string name="options_remove_favourite">즐겨찾기에서 삭제</string>
+    <string name="options_hide_channel">채널 숨기기</string>
+    <string name="options_channel_hidden">%1$s 채널을 숨겼습니다. 설정 → 채널 관리자에서 되돌릴 수 있어요.</string>
+    <string name="options_schedule_later">이후 방송 예약</string>
     <string name="watch_badge_in_progress">시청 중</string>
     <string name="watch_badge_new_episode">새 에피소드</string>
     <plurals name="watch_badge_minutes_left">
         <item quantity="other">%1$d분 남음</item>
     </plurals>
     <string name="options_play_from_start">처음부터 재생</string>
+    <string name="options_show_info">정보 보기</string>
     <string name="vod_play_from_start_title">처음부터 재생할까요?</string>
     <string name="vod_quality">화질</string>
     <string name="vod_quality_other">기타</string>
@@ -360,6 +404,7 @@
     <string name="reminder_channel_name">프로그램 알림</string>
     <string name="reminder_channel_desc">알림을 설정한 프로그램이 시작되면 알려줍니다</string>
     <string name="rec_record_from">녹화 소스</string>
+    <string name="programme_quality">화질</string>
     <string name="rec_source_unknown">공급자</string>
     <string name="rec_clashes">다른 녹화와 겹칩니다</string>
     <string name="rec_section_series_links">시리즈 녹화</string>
@@ -371,14 +416,21 @@
     <string name="rec_series_remove">시리즈 녹화 해제</string>
     <string name="rec_section_recorded">녹화됨</string>
     <string name="rec_for_profile">%1$s용</string>
+    <string name="rec_watching_live_badge">녹화 중 · 실시간</string>
     <string name="rec_switch_now_title">%1$s 녹화 중</string>
     <string name="rec_switch_now_text">%1$s에서 녹화 중 - 탭하여 시청</string>
     <string name="rec_switch_soon_title">곧 녹화 시작: %1$s</string>
     <string name="rec_switch_soon_text">%1$s에서 30초 후 시작 - 이 화면이 자동으로 전환됩니다</string>
     <string name="rec_switch_keep_watching">계속 시청</string>
+    <string name="rec_live_warn_title">녹화 중</string>
+    <string name="rec_live_warn_body">연결이 하나뿐이라 지금 실시간으로 보면 ‘%1$s’ 녹화가 중지됩니다.</string>
+    <string name="rec_live_warn_watch">실시간 보기(녹화 중지)</string>
+    <string name="rec_live_warn_keep">계속 녹화</string>
     <string name="rec_switch_channel_name">녹화 자동 전환</string>
     <string name="rec_switch_channel_desc">예약된 녹화로 화면이 전환되기 전에 알려줍니다</string>
+    <string name="opensubtitles_qr_desc">휴대폰에서 OpenSubtitles에 로그인하기 위한 QR 코드</string>
     <string name="tmdb_attribution">이 제품은 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받지 않았습니다.</string>
+    <string name="timings_attribution">오프닝과 엔딩 크레딧 시간은 TheIntroDB(theintrodb.org)와 IntroDB(introdb.app)에서 Open Database License에 따라 제공됩니다.</string>
     <string name="onboarding_carry_on">계속</string>
     <string name="pairing_phone_skipped_title">지금은 건너뜀</string>
     <string name="guide_next_prefix">다음  %1$s  %2$s</string>
@@ -420,6 +472,7 @@
     <string name="error_no_first_frame_device">이 기기에서 이 동영상을 표시하지 못했습니다. 다시 시도하거나 다른 항목을 선택하세요.</string>
     <string name="error_login">공급자가 로그인을 거부했습니다. 설정에서 공급자 정보를 확인하세요.</string>
     <string name="refresh_save_failed">공급자를 저장하지 못했습니다.</string>
+    <string name="status_syncing_devices">다른 기기와 동기화 중</string>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="other">이 코드는 TV에 표시된 코드와 달라요. %d번 남았어요.</item>
     </plurals>
@@ -520,6 +573,7 @@
     <string name="update_failed_tv">업데이트를 다운로드하지 못했습니다. 이 TV가 온라인 상태인지 확인한 후 다시 시도하세요.</string>
     <string name="update_failed_device">업데이트를 다운로드하지 못했습니다. 이 기기가 온라인 상태인지 확인한 후 다시 시도하세요.</string>
     <string name="update_close">닫기</string>
+    <string name="player_loading">로드 중</string>
     <string name="playback_link_refused">공급자가 이 채널의 링크를 주지 않았습니다. 설정에서 공급자를 새로고침해 보세요.</string>
     <string name="playback_no_catchup">공급자가 다시보기를 제공하지 않아 지난 프로그램은 재생할 수 없습니다.</string>
     <string name="error_video_format_tv">이 TV에서는 이 동영상 형식을 재생할 수 없습니다.</string>
@@ -530,6 +584,7 @@
     <string name="error_format_device">이 기기에서는 이 형식을 재생할 수 없습니다.</string>
     <string name="error_out_of_memory_tv">이 스트림에는 이 TV의 메모리보다 더 많은 메모리가 필요합니다.</string>
     <string name="error_out_of_memory_device">이 스트림에는 이 기기의 메모리보다 더 많은 메모리가 필요합니다.</string>
+    <string name="playback_try_other_quality">다른 화질로 재생될 수도 있습니다.</string>
     <string name="onboarding_xtream_or_playlist_help">제공업체가 로그인 정보 대신 긴 링크 하나를 주었다면 재생목록으로 추가하세요.</string>
     <string name="providers_empty">아직 공급자가 없습니다. 이미 이용 중인 서비스를 추가하여 시작하세요.</string>
     <string name="addons_empty">아직 애드온이 없습니다. 위에 애드온 링크를 붙여넣어 추가하세요.</string>
@@ -546,6 +601,17 @@
     <string name="player_stepped_down_for_sound_device">이 기기에서는 이 오디오 형식을 재생할 수 없습니다 (%1$s). 대신 다른 버전을 재생합니다. TV나 사운드바가 지원한다면 이 기기의 설정에서 서라운드 사운드를 켜면 도움이 될 수 있습니다.</string>
     <string name="player_stepped_down_unnamed_tv">이 TV에서는 해당 화질을 재생할 수 없습니다. 대신 다른 화질로 재생합니다.</string>
     <string name="player_stepped_down_unnamed_device">이 기기에서는 해당 화질을 재생할 수 없습니다. 대신 다른 화질로 재생합니다.</string>
+    <string name="player_back_to_live">너무 오래 일시정지되어 실시간으로 돌아갑니다.</string>
+    <string name="live_pause_prompt_title">실시간 TV를 일시정지할까요?</string>
+    <string name="live_pause_prompt_turn_on">켜고 일시정지</string>
+    <string name="live_pause_prompt_not_now">나중에</string>
+    <string name="live_pause_prompt_dont_ask">다시 묻지 않기</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="other">실시간 일시정지는 이 채널의 최근 %1$d분을 메모리에 보관하므로, 최대 %1$d분 동안 일시정지하고 켠 시점까지 되감을 수 있습니다. 메모리를 더 사용합니다. Fire TV Stick 같은 기기에서는 재생이 끊기거나 앱이 종료될 수 있어요. 켜기 위해 화면이 잠시 다시 시작됩니다. 설정 › 녹화에서 끌 수 있습니다.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="other">실시간 일시정지는 이 채널의 최근 %1$d초를 메모리에 보관하므로, 최대 %1$d초 동안 일시정지하고 켠 시점까지 되감을 수 있습니다. 이 기기는 여유 메모리가 적어 재생이 끊기거나 앱이 종료될 수 있어요. 켜기 위해 화면이 잠시 다시 시작됩니다. 설정 › 녹화에서 끌 수 있습니다.</item>
+    </plurals>
     <string name="vod_language_title">여기서는 %1$s만 있습니다</string>
     <string name="vod_language_title_unnamed">여기서는 다른 언어로만 있음</string>
     <string name="vod_language_body_tv">이 TV에서는 사용자 언어로 된 버전을 재생할 수 없습니다.</string>
@@ -582,8 +648,33 @@
     <string name="error_opensubtitles_not_kept_device">이 기기에 자막을 저장하지 못했습니다. 다시 시도하거나 다른 자막을 선택하세요.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles에서 로그인을 받아들였지만 이 TV에 저장하지 못했습니다. 이 TV를 다시 시작한 후 다시 로그인하세요.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles에서 로그인을 받아들였지만 이 기기에 저장하지 못했습니다. 이 기기를 다시 시작한 후 다시 로그인하세요.</string>
+    <string name="opensubtitles_attribution">자막 제공: OpenSubtitles.com</string>
+    <string name="opensubtitles_find">온라인에서 자막 찾기</string>
+    <string name="opensubtitles_searching">자막을 찾는 중…</string>
+    <string name="opensubtitles_downloading">다운로드 중</string>
+    <string name="opensubtitles_hearing_impaired">청각 장애인용</string>
+    <string name="opensubtitles_forced">강제 자막</string>
+    <string name="opensubtitles_downloaded">다운로드됨</string>
+    <string name="opensubtitles_timing">싱크</string>
+    <string name="opensubtitles_timing_hint">왼쪽은 더 일찍, 오른쪽은 더 늦게</string>
+    <string name="opensubtitles_fetched">OpenSubtitles 자막</string>
     <string name="crash_reports_step_title">충돌 및 오류 보고서를 보낼까요?</string>
     <string name="crash_reports_step_later">설정의 개인정보 보호에서 언제든지 바꿀 수 있어요.</string>
+    <string name="opensubtitles_sign_out">로그아웃</string>
+    <string name="opensubtitles_sign_in_here">이 TV에서 로그인</string>
+    <string name="opensubtitles_sign_in_again">다시 로그인</string>
+    <string name="opensubtitles_sign_in_phone">또는 휴대폰으로 스캔해 휴대폰에서 로그인하세요</string>
+    <string name="opensubtitles_username">사용자 이름</string>
+    <string name="opensubtitles_password">비밀번호</string>
+    <string name="opensubtitles_create_account">계정이 없나요? opensubtitles.com에서 무료로 만드세요</string>
+    <string name="opensubtitles_signed_in_as">%1$s(으)로 로그인됨</string>
+    <string name="opensubtitles_not_signed_in">로그인하지 않았습니다. 계정 없이 하루 5개의 자막을 받을 수 있어요.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="other">오늘 남은 다운로드 %1$d회</item>
+    </plurals>
+    <string name="opensubtitles_auto">없는 자막 자동으로 가져오기</string>
+    <string name="opensubtitles_auto_detail">영화나 에피소드에 내 언어 자막이 없을 때</string>
+    <string name="opensubtitles_signing_in">로그인 중…</string>
     <string name="pairing_phone_opensubtitles_title">OpenSubtitles에 로그인</string>
     <string name="pairing_phone_opensubtitles_body">사용자 이름과 비밀번호는 TV로 가고, TV가 OpenSubtitles에 로그인해요. 다른 곳으로는 가지 않아요.</string>
     <string name="pairing_phone_opensubtitles_saved_title">로그인됨</string>
@@ -622,6 +713,15 @@
     <string name="error_torrent_unsupported">토렌트를 재생하려면 Android 8.0 이상이 필요합니다. 토렌트가 아닌 스트림을 선택하세요.</string>
     <string name="error_torrent_failed">토렌트 자체 문제로 멈췄습니다. 다시 시도하거나 다른 스트림을 선택하세요.</string>
     <string name="vod_addon_torrent">토렌트</string>
+    <string name="player_torrent_connecting">이 토렌트를 공유하는 사람을 찾는 중</string>
+    <plurals name="player_torrent_found">
+        <item quantity="other">공유하는 사람 %1$d명을 찾았습니다</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="other">%1$d명에게서 가져오는 중</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">공간을 확보하느라 이 부분이 지워져서 다시 가져오는 중입니다.</string>
+    <string name="player_torrent_too_slow">재생 속도보다 느리게 도착해서 계속 멈출 거예요. 더 작은 파일이라면 매끄럽게 재생될 수 있습니다.</string>
     <string name="settings_addons_torrents">토렌트</string>
     <string name="settings_addons_torrents_off">꺼짐. 애드온이 찾은 토렌트는 목록에 표시되지만 재생되지 않습니다.</string>
     <string name="settings_addons_torrents_on">켜짐. 재생하는 토렌트를 공유하는 모든 사람이 내 인터넷 주소를 볼 수 있습니다.</string>

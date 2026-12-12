@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">Σ%1$d Ε%2$d</string>
     <string name="episode_untitled">Επεισόδιο</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d ώ. %2$d λ.</string>
     <string name="common_runtime_minutes">%1$d λ.</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s δ</string>
+    <string name="player_track_numbered">Κομμάτι %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -65,6 +70,10 @@
     <string name="guide_loading_channels">Φόρτωση των καναλιών σας</string>
     <string name="guide_fetching_desc">Λήψη της λίστας καναλιών και του οδηγού από τον πάροχό σας. Ένας μεγάλος πάροχος μπορεί να χρειαστεί μερικά λεπτά την πρώτη φορά.</string>
     <string name="guide_no_favourites_title">Δεν υπάρχουν ακόμη αγαπημένα</string>
+    <string name="guide_no_favourites_hint">Τα αγαπημένα σας κανάλια θα εμφανίζονται εδώ. Κρατήστε πατημένο το Επιλογή σε ένα κανάλι για να το προσθέσετε.</string>
+    <string name="guide_choose_category">Επιλέξτε κατηγορία</string>
+    <string name="guide_empty_category_title">Δεν υπάρχει τίποτα για εμφάνιση εδώ</string>
+    <string name="guide_empty_category_hint">Όλα τα κανάλια εδώ είναι κρυμμένα. Μπορείτε να τα εμφανίσετε ξανά από τη Διαχείριση καναλιών, στις Ρυθμίσεις.</string>
     <string name="no_provider_title">Δεν υπάρχουν ακόμη κανάλια</string>
     <string name="no_provider_desc">Τα κανάλια του παρόχου σας θα εμφανίζονται εδώ. Προσθέστε τον πάροχό σας για να ξεκινήσετε.</string>
     <string name="add_provider_button">Προσθήκη παρόχου</string>
@@ -85,6 +94,7 @@
     <string name="rec_record_now">Εγγραφή τώρα</string>
     <string name="rec_schedule_recording">Προγραμματισμός εγγραφής</string>
     <string name="rec_scheduled_title">Προγραμματίστηκε: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Προγραμματίστηκε: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Εγγραφή %1$s</string>
     <string name="rec_record_series">Εγγραφή ολόκληρης της σειράς</string>
     <string name="rec_record_series_named">Εγγραφή ολόκληρης της σειράς — %1$s</string>
@@ -93,6 +103,7 @@
     <string name="rec_empty_state">Δεν υπάρχουν ακόμη εγγραφές. Πατήστε Εγγραφή ενώ παρακολουθείτε ή επιλέξτε ένα πρόγραμμα στον οδηγό.</string>
     <string name="rec_reminder_autoswitch">Αυτόματη εναλλαγή</string>
     <string name="rec_cancel_reminder">Ακύρωση υπενθύμισης</string>
+    <string name="rec_cancel_recording">Ακύρωση εγγραφής</string>
     <string name="rec_status_failed">Απέτυχε · %1$s</string>
     <string name="rec_notification_one">Εγγραφή 1 προγράμματος</string>
     <plurals name="rec_notification_many">
@@ -119,10 +130,19 @@
     <string name="rec_background_prompt_allow">Αποδοχή</string>
     <string name="rec_background_prompt_not_now">Όχι τώρα</string>
     <string name="player_pause">Παύση</string>
+    <string name="player_close">Κλείσιμο</string>
+    <string name="player_previous_episode">Προηγούμενο επεισόδιο</string>
+    <string name="player_next_episode">Επόμενο επεισόδιο</string>
+    <string name="player_paused_left">Σε παύση · απομένουν %1$s</string>
     <string name="player_subtitles">Υπότιτλοι</string>
     <string name="player_audio">Ήχος</string>
     <string name="player_quality">Ποιότητα</string>
     <string name="player_record">Εγγραφή</string>
+    <string name="player_options">Επιλογές</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">Απομένει %1$d λεπτό</item>
+        <item quantity="other">Απομένουν %1$d λεπτά</item>
+    </plurals>
     <string name="player_pop_out">Αναδυόμενο παράθυρο</string>
     <string name="player_last">Τελευταίο</string>
     <string name="player_quality_standard">Τυπική</string>
@@ -138,6 +158,21 @@
     <string name="settings_language_system">Προεπιλογή συστήματος</string>
     <string name="settings_language_english">Αγγλικά</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Επόμενο</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Επόμενο επεισόδιο σε %1$d δευτερόλεπτο</item>
+        <item quantity="other">Επόμενο επεισόδιο σε %1$d δευτερόλεπτα</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Πατήστε OK για αναπαραγωγή</string>
+    <string name="player_watch_credits">Παρακολούθηση τίτλων τέλους</string>
+    <string name="player_play_now">Αναπαραγωγή τώρα</string>
+    <string name="player_skip_intro">Παράλειψη εισαγωγής</string>
+    <string name="player_skip_recap">Παράλειψη ανακεφαλαίωσης</string>
+    <string name="player_skip_recap_and_intro">Παράλειψη ανακεφαλαίωσης και εισαγωγής</string>
+    <string name="player_skip_intro_and_recap">Παράλειψη εισαγωγής και ανακεφαλαίωσης</string>
+    <string name="player_still_watching">Παρακολουθείτε ακόμα;</string>
+    <string name="player_continue_watching">Συνέχεια παρακολούθησης</string>
+    <string name="player_stop">Διακοπή</string>
     <string name="settings_sleep_timer">Χρονοδιακόπτης ύπνου</string>
     <string name="settings_sleep_off">Απενεργοποιημένο</string>
     <plurals name="settings_sleep_minutes">
@@ -286,6 +321,7 @@
     <string name="webmanager_qr_desc">Κωδικός QR που συνδέει με τη διαχείριση καναλιών σε αυτή τη συσκευή</string>
     <string name="webmanager_local_only">Αυτή η σελίδα προσφέρεται από αυτή την τηλεόραση, μέσω του δικού σας δικτύου — δεν βγαίνει ποτέ από το σπίτι σας.</string>
     <string name="channels_manager_title">Διαχείριση καναλιών</string>
+    <string name="channels_manager_search">Αναζήτηση καναλιών</string>
     <string name="channels_manager_hint">Αναζητήστε για απόκρυψη ή προσθήκη καναλιών στα αγαπημένα</string>
     <string name="channels_manager_search_hint">Αναζητήστε ένα κανάλι και, στη συνέχεια, αποκρύψτε το από τον οδηγό ή προσθέστε το στα αγαπημένα.</string>
     <string name="channels_manager_no_match">Κανένα κανάλι δεν ταιριάζει με «%1$s». Δοκιμάστε λιγότερες ή διαφορετικές λέξεις.</string>
@@ -338,6 +374,15 @@
     <string name="vod_play">Αναπαραγωγή</string>
     <string name="options_mark_watched">Σήμανση ως προβλημένο</string>
     <string name="options_mark_unwatched">Σήμανση ως μη προβλημένο</string>
+    <string name="options_mark_watched_up_to_here">Σήμανση ως προβλημένο ως εδώ</string>
+    <string name="options_mark_season_watched">Σήμανση σεζόν ως προβλημένης</string>
+    <string name="options_mark_season_unwatched">Σήμανση σεζόν ως μη προβλημένης</string>
+    <string name="options_remove_continue_watching">Αφαίρεση από τη Συνέχιση παρακολούθησης</string>
+    <string name="options_add_favourite">Προσθήκη στα Αγαπημένα</string>
+    <string name="options_remove_favourite">Αφαίρεση από τα Αγαπημένα</string>
+    <string name="options_hide_channel">Απόκρυψη καναλιού</string>
+    <string name="options_channel_hidden">Το %1$s κρύφτηκε. Επαναφέρετέ το από Ρυθμίσεις → Διαχείριση καναλιών.</string>
+    <string name="options_schedule_later">Προγραμματισμός μεταγενέστερης προβολής</string>
     <string name="watch_badge_in_progress">Σε εξέλιξη</string>
     <string name="watch_badge_new_episode">Νέο επεισόδιο</string>
     <plurals name="watch_badge_minutes_left">
@@ -345,6 +390,7 @@
         <item quantity="other">Απομένουν %1$d λεπτά</item>
     </plurals>
     <string name="options_play_from_start">Αναπαραγωγή από την αρχή</string>
+    <string name="options_show_info">Εμφάνιση πληροφοριών</string>
     <string name="vod_play_from_start_title">Αναπαραγωγή από την αρχή;</string>
     <string name="vod_quality">Ποιότητα</string>
     <string name="vod_quality_other">Άλλη</string>
@@ -377,6 +423,7 @@
     <string name="reminder_channel_name">Υπενθυμίσεις προγράμματος</string>
     <string name="reminder_channel_desc">Σας ειδοποιεί όταν ξεκινά ένα πρόγραμμα για το οποίο έχετε ορίσει υπενθύμιση</string>
     <string name="rec_record_from">Εγγραφή από</string>
+    <string name="programme_quality">Ποιότητα</string>
     <string name="rec_source_unknown">Πάροχος</string>
     <string name="rec_clashes">Επικαλύπτεται με άλλη εγγραφή</string>
     <string name="rec_section_series_links">Συνδέσεις σειρών</string>
@@ -389,14 +436,21 @@
     <string name="rec_series_remove">Αφαίρεση σύνδεσης σειράς</string>
     <string name="rec_section_recorded">Εγγεγραμμένες</string>
     <string name="rec_for_profile">Για %1$s</string>
+    <string name="rec_watching_live_badge">Εγγραφή · ζωντανά</string>
     <string name="rec_switch_now_title">Εγγραφή %1$s</string>
     <string name="rec_switch_now_text">Γίνεται εγγραφή τώρα στο %1$s — πατήστε για παρακολούθηση</string>
     <string name="rec_switch_soon_title">Εγγραφή σύντομα: %1$s</string>
     <string name="rec_switch_soon_text">Ξεκινά στο %1$s σε 30 δευτ. — αυτή η οθόνη θα μεταβεί σε αυτό</string>
     <string name="rec_switch_keep_watching">Συνέχιση παρακολούθησης</string>
+    <string name="rec_live_warn_title">Εγγραφή σε εξέλιξη</string>
+    <string name="rec_live_warn_body">Έχετε μόνο μία σύνδεση, οπότε αν παρακολουθήσετε ζωντανά τώρα θα σταματήσει η εγγραφή του «%1$s».</string>
+    <string name="rec_live_warn_watch">Ζωντανή παρακολούθηση (διακοπή εγγραφής)</string>
+    <string name="rec_live_warn_keep">Συνέχιση εγγραφής</string>
     <string name="rec_switch_channel_name">Αυτόματη εναλλαγή εγγραφής</string>
     <string name="rec_switch_channel_desc">Προειδοποιεί πριν από τη μετάβαση της οθόνης σε μια προγραμματισμένη εγγραφή</string>
+    <string name="opensubtitles_qr_desc">Κωδικός QR για σύνδεση στο OpenSubtitles από το τηλέφωνό σας</string>
     <string name="tmdb_attribution">Αυτό το προϊόν χρησιμοποιεί το API του TMDB, αλλά δεν έχει εγκριθεί ή πιστοποιηθεί από το TMDB.</string>
+    <string name="timings_attribution">Χρόνοι εισαγωγών και τίτλων τέλους από το TheIntroDB (theintrodb.org) και το IntroDB (introdb.app) με την άδεια Open Database License.</string>
     <string name="onboarding_carry_on">Συνέχεια</string>
     <string name="pairing_phone_skipped_title">Παραλείφθηκε προς το παρόν</string>
     <string name="guide_next_prefix">Επόμενο  %1$s  %2$s</string>
@@ -438,6 +492,7 @@
     <string name="error_no_first_frame_device">Αυτή η συσκευή δεν μπόρεσε να προβάλει αυτό το βίντεο. Δοκιμάστε ξανά ή επιλέξτε κάτι άλλο.</string>
     <string name="error_login">Ο πάροχός σας δεν δέχτηκε τα στοιχεία σύνδεσής σας. Ελέγξτε τα στοιχεία του παρόχου σας στις Ρυθμίσεις.</string>
     <string name="refresh_save_failed">Δεν ήταν δυνατή η αποθήκευση του παρόχου.</string>
+    <string name="status_syncing_devices">Συγχρονισμός με τις άλλες συσκευές σας</string>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Αυτός ο κωδικός δεν ταιριάζει με αυτόν της τηλεόρασης. Απομένει %d προσπάθεια.</item>
         <item quantity="other">Αυτός ο κωδικός δεν ταιριάζει με αυτόν της τηλεόρασης. Απομένουν %d προσπάθειες.</item>
@@ -540,6 +595,7 @@
     <string name="update_failed_tv">Δεν ήταν δυνατή η λήψη της ενημέρωσης. Ελέγξτε ότι αυτή η τηλεόραση είναι συνδεδεμένη στο διαδίκτυο και δοκιμάστε ξανά.</string>
     <string name="update_failed_device">Δεν ήταν δυνατή η λήψη της ενημέρωσης. Ελέγξτε ότι αυτή η συσκευή είναι συνδεδεμένη στο διαδίκτυο και δοκιμάστε ξανά.</string>
     <string name="update_close">Κλείσιμο</string>
+    <string name="player_loading">Φόρτωση</string>
     <string name="playback_link_refused">Ο πάροχός σας δεν έδωσε σύνδεσμο για αυτό το κανάλι. Δοκιμάστε να ανανεώσετε τον πάροχό σας στις Ρυθμίσεις.</string>
     <string name="playback_no_catchup">Ο πάροχός σας δεν προσφέρει catch-up, οπότε δεν μπορούν να αναπαραχθούν προγράμματα που έχουν περάσει.</string>
     <string name="error_video_format_tv">Αυτή η τηλεόραση δεν μπορεί να αναπαραγάγει αυτή τη μορφή βίντεο.</string>
@@ -550,6 +606,7 @@
     <string name="error_format_device">Αυτή η συσκευή δεν μπορεί να αναπαραγάγει αυτή τη μορφή.</string>
     <string name="error_out_of_memory_tv">Αυτή η ροή χρειάζεται περισσότερη μνήμη από όση έχει αυτή η τηλεόραση.</string>
     <string name="error_out_of_memory_device">Αυτή η ροή χρειάζεται περισσότερη μνήμη από όση έχει αυτή η συσκευή.</string>
+    <string name="playback_try_other_quality">Μια άλλη ποιότητα ίσως λειτουργήσει.</string>
     <string name="onboarding_xtream_or_playlist_help">Αν ο πάροχός σας σάς έδωσε έναν μεγάλο σύνδεσμο αντί για στοιχεία σύνδεσης, προσθέστε τον ως λίστα αναπαραγωγής.</string>
     <string name="providers_empty">Δεν υπάρχουν ακόμη πάροχοι. Προσθέστε την υπηρεσία που ήδη πληρώνετε για να ξεκινήσετε.</string>
     <string name="addons_empty">Δεν υπάρχουν ακόμη πρόσθετα. Επικολλήστε τον σύνδεσμο ενός πρόσθετου παραπάνω για να το προσθέσετε.</string>
@@ -566,6 +623,19 @@
     <string name="player_stepped_down_for_sound_device">Αυτή η συσκευή δεν μπορεί να αναπαραγάγει αυτή τη μορφή ήχου (%1$s). Αναπαράγεται άλλη έκδοση στη θέση του. Αν η τηλεόραση ή το soundbar σας το υποστηρίζει, ίσως βοηθήσει να ενεργοποιήσετε τον ήχο surround στις ρυθμίσεις αυτής της συσκευής.</string>
     <string name="player_stepped_down_unnamed_tv">Αυτή η τηλεόραση δεν μπορεί να παίξει αυτή την ποιότητα. Αναπαράγεται άλλη στη θέση της.</string>
     <string name="player_stepped_down_unnamed_device">Αυτή η συσκευή δεν μπορεί να παίξει αυτή την ποιότητα. Αναπαράγεται άλλη στη θέση της.</string>
+    <string name="player_back_to_live">Πολύ μεγάλη παύση. Επιστροφή στη ζωντανή μετάδοση.</string>
+    <string name="live_pause_prompt_title">Παύση της ζωντανής TV;</string>
+    <string name="live_pause_prompt_turn_on">Ενεργοποίηση και παύση</string>
+    <string name="live_pause_prompt_not_now">Όχι τώρα</string>
+    <string name="live_pause_prompt_dont_ask">Να μην ξαναρωτηθώ</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">Η ζωντανή παύση κρατά στη μνήμη το τελευταίο λεπτό αυτού του καναλιού, ώστε να μπορείτε να κάνετε παύση έως ένα λεπτό και να γυρίσετε πίσω ως τη στιγμή που την ενεργοποιήσατε. Χρησιμοποιεί περισσότερη μνήμη: σε συσκευές όπως το Fire TV Stick η αναπαραγωγή μπορεί να κολλάει ή η εφαρμογή να κλείσει. Η εικόνα θα επανεκκινηθεί για λίγο για να την ενεργοποιήσει. Μπορείτε να την απενεργοποιήσετε από Ρυθμίσεις › Εγγραφή.</item>
+        <item quantity="other">Η ζωντανή παύση κρατά στη μνήμη τα τελευταία %1$d λεπτά αυτού του καναλιού, ώστε να μπορείτε να κάνετε παύση έως %1$d λεπτά και να γυρίσετε πίσω ως τη στιγμή που την ενεργοποιήσατε. Χρησιμοποιεί περισσότερη μνήμη: σε συσκευές όπως το Fire TV Stick η αναπαραγωγή μπορεί να κολλάει ή η εφαρμογή να κλείσει. Η εικόνα θα επανεκκινηθεί για λίγο για να την ενεργοποιήσει. Μπορείτε να την απενεργοποιήσετε από Ρυθμίσεις › Εγγραφή.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">Η ζωντανή παύση κρατά στη μνήμη το τελευταίο δευτερόλεπτο αυτού του καναλιού, ώστε να μπορείτε να κάνετε παύση έως ένα δευτερόλεπτο και να γυρίσετε πίσω ως τη στιγμή που την ενεργοποιήσατε. Αυτή η συσκευή έχει λίγη ελεύθερη μνήμη, οπότε η αναπαραγωγή μπορεί να κολλάει ή η εφαρμογή να κλείσει. Η εικόνα θα επανεκκινηθεί για λίγο για να την ενεργοποιήσει. Μπορείτε να την απενεργοποιήσετε από Ρυθμίσεις › Εγγραφή.</item>
+        <item quantity="other">Η ζωντανή παύση κρατά στη μνήμη τα τελευταία %1$d δευτερόλεπτα αυτού του καναλιού, ώστε να μπορείτε να κάνετε παύση έως %1$d δευτερόλεπτα και να γυρίσετε πίσω ως τη στιγμή που την ενεργοποιήσατε. Αυτή η συσκευή έχει λίγη ελεύθερη μνήμη, οπότε η αναπαραγωγή μπορεί να κολλάει ή η εφαρμογή να κλείσει. Η εικόνα θα επανεκκινηθεί για λίγο για να την ενεργοποιήσει. Μπορείτε να την απενεργοποιήσετε από Ρυθμίσεις › Εγγραφή.</item>
+    </plurals>
     <string name="vod_language_title">Εδώ μόνο στα %1$s</string>
     <string name="vod_language_title_unnamed">Εδώ μόνο σε άλλη γλώσσα</string>
     <string name="vod_language_body_tv">Αυτή η τηλεόραση δεν μπορεί να παίξει έκδοση στη γλώσσα σας.</string>
@@ -602,8 +672,34 @@
     <string name="error_opensubtitles_not_kept_device">Αυτή η συσκευή δεν μπόρεσε να αποθηκεύσει αυτούς τους υπότιτλους. Δοκιμάστε ξανά ή επιλέξτε άλλους.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">Το OpenSubtitles δέχτηκε τη σύνδεση, αλλά αυτή η τηλεόραση δεν μπόρεσε να την αποθηκεύσει. Επανεκκινήστε αυτή την τηλεόραση και συνδεθείτε ξανά.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">Το OpenSubtitles δέχτηκε τη σύνδεση, αλλά αυτή η συσκευή δεν μπόρεσε να την αποθηκεύσει. Επανεκκινήστε αυτή τη συσκευή και συνδεθείτε ξανά.</string>
+    <string name="opensubtitles_attribution">Υπότιτλοι από το OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Εύρεση υποτίτλων στο διαδίκτυο</string>
+    <string name="opensubtitles_searching">Αναζήτηση υποτίτλων…</string>
+    <string name="opensubtitles_downloading">Λήψη</string>
+    <string name="opensubtitles_hearing_impaired">Για άτομα με προβλήματα ακοής</string>
+    <string name="opensubtitles_forced">Υποχρεωτικοί</string>
+    <string name="opensubtitles_downloaded">Ελήφθησαν</string>
+    <string name="opensubtitles_timing">Συγχρονισμός</string>
+    <string name="opensubtitles_timing_hint">Αριστερά για νωρίτερα, δεξιά για αργότερα</string>
+    <string name="opensubtitles_fetched">Υπότιτλοι από το OpenSubtitles</string>
     <string name="crash_reports_step_title">Αποστολή αναφορών σφαλμάτων και κατάρρευσης;</string>
     <string name="crash_reports_step_later">Μπορείτε να το αλλάξετε οποιαδήποτε στιγμή στις Ρυθμίσεις, στο Απόρρητο.</string>
+    <string name="opensubtitles_sign_out">Αποσύνδεση</string>
+    <string name="opensubtitles_sign_in_here">Σύνδεση σε αυτή την TV</string>
+    <string name="opensubtitles_sign_in_again">Συνδεθείτε ξανά</string>
+    <string name="opensubtitles_sign_in_phone">Ή σαρώστε με το τηλέφωνο για να συνδεθείτε από εκεί</string>
+    <string name="opensubtitles_username">Όνομα χρήστη</string>
+    <string name="opensubtitles_password">Κωδικός πρόσβασης</string>
+    <string name="opensubtitles_create_account">Δεν έχετε λογαριασμό; Δημιουργήστε δωρεάν στο opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Συνδεδεμένοι ως %1$s</string>
+    <string name="opensubtitles_not_signed_in">Δεν έχετε συνδεθεί. Χωρίς λογαριασμό έχετε 5 υπότιτλους την ημέρα.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">Απομένει %1$d λήψη σήμερα</item>
+        <item quantity="other">Απομένουν %1$d λήψεις σήμερα</item>
+    </plurals>
+    <string name="opensubtitles_auto">Αυτόματη λήψη υποτίτλων που λείπουν</string>
+    <string name="opensubtitles_auto_detail">Όταν μια ταινία ή ένα επεισόδιο δεν έχει υπότιτλους στη γλώσσα σας</string>
+    <string name="opensubtitles_signing_in">Σύνδεση…</string>
     <string name="pairing_phone_opensubtitles_title">Σύνδεση στο OpenSubtitles</string>
     <string name="pairing_phone_opensubtitles_body">Το όνομα χρήστη και ο κωδικός σας πηγαίνουν στην τηλεόραση, που συνδέεται στο OpenSubtitles. Δεν πηγαίνουν πουθενά αλλού.</string>
     <string name="pairing_phone_opensubtitles_saved_title">Συνδεθήκατε</string>
@@ -642,6 +738,17 @@
     <string name="error_torrent_unsupported">Τα torrent χρειάζονται Android 8.0 ή νεότερο. Διαλέξτε ροή που δεν είναι torrent.</string>
     <string name="error_torrent_failed">Το torrent σταμάτησε λόγω δικού του σφάλματος. Δοκιμάστε ξανά ή διαλέξτε άλλη ροή.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Αναζήτηση ατόμων που μοιράζονται αυτό το torrent</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">Βρέθηκε %1$d άτομο που το μοιράζεται</item>
+        <item quantity="other">Βρέθηκαν %1$d άτομα που το μοιράζονται</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Λήψη από %1$d άτομο</item>
+        <item quantity="other">Λήψη από %1$d άτομα</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Αυτό το κομμάτι διαγράφηκε για να ελευθερωθεί χώρος, οπότε λαμβάνεται ξανά.</string>
+    <string name="player_torrent_too_slow">Φτάνει πιο αργά απ’ όσο παίζει, οπότε θα σταματά συνέχεια. Ένα μικρότερο αντίγραφο ίσως παίξει ομαλά.</string>
     <string name="settings_addons_torrents">Torrent</string>
     <string name="settings_addons_torrents_off">Ανενεργά. Τα torrent που βρίσκουν τα πρόσθετά σας εμφανίζονται, αλλά δεν παίζουν.</string>
     <string name="settings_addons_torrents_on">Ενεργά. Όποιος μοιράζεται ένα torrent που παίζετε μπορεί να δει τη διεύθυνσή σας στο διαδίκτυο.</string>

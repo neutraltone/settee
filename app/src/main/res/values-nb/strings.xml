@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d %%</string>
     <string name="common_season_episode">S%1$d E%2$d</string>
     <string name="episode_untitled">Episode</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d t %2$d min</string>
     <string name="common_runtime_minutes">%1$d min</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s sek</string>
+    <string name="player_track_numbered">Spor %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -65,6 +70,10 @@
     <string name="guide_loading_channels">Laster kanalene dine</string>
     <string name="guide_fetching_desc">Henter kanallisten og guiden fra leverandøren din. Hos en stor leverandør kan dette ta et par minutter første gang.</string>
     <string name="guide_no_favourites_title">Ingen favoritter ennå</string>
+    <string name="guide_no_favourites_hint">Favorittkanalene dine vises her. Hold inne Velg på en kanal for å legge den til.</string>
+    <string name="guide_choose_category">Velg en kategori</string>
+    <string name="guide_empty_category_title">Her er det ingenting å vise</string>
+    <string name="guide_empty_category_hint">Alle kanalene her er skjult. Du kan vise dem igjen i Kanalbehandling, under Innstillinger.</string>
     <string name="no_provider_title">Ingen kanaler ennå</string>
     <string name="no_provider_desc">Kanalene fra leverandøren din vises her. Legg til leverandøren din for å komme i gang.</string>
     <string name="add_provider_button">Legg til leverandør</string>
@@ -85,6 +94,7 @@
     <string name="rec_record_now">Ta opp nå</string>
     <string name="rec_schedule_recording">Planlegg opptak</string>
     <string name="rec_scheduled_title">Planlagt: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Planlagt: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Tar opp %1$s</string>
     <string name="rec_record_series">Ta opp hele serien</string>
     <string name="rec_record_series_named">Ta opp hele serien — %1$s</string>
@@ -93,6 +103,7 @@
     <string name="rec_empty_state">Ingen opptak ennå. Trykk Ta opp mens du ser, eller velg et program i guiden.</string>
     <string name="rec_reminder_autoswitch">Automatisk bytte</string>
     <string name="rec_cancel_reminder">Avbryt påminnelse</string>
+    <string name="rec_cancel_recording">Avbryt opptak</string>
     <string name="rec_status_failed">Mislyktes · %1$s</string>
     <string name="rec_notification_one">Tar opp 1 program</string>
     <plurals name="rec_notification_many">
@@ -119,10 +130,19 @@
     <string name="rec_background_prompt_allow">Tillat</string>
     <string name="rec_background_prompt_not_now">Ikke nå</string>
     <string name="player_pause">Pause</string>
+    <string name="player_close">Lukk</string>
+    <string name="player_previous_episode">Forrige episode</string>
+    <string name="player_next_episode">Neste episode</string>
+    <string name="player_paused_left">Satt på pause · %1$s igjen</string>
     <string name="player_subtitles">Undertekster</string>
     <string name="player_audio">Lyd</string>
     <string name="player_quality">Kvalitet</string>
     <string name="player_record">Ta opp</string>
+    <string name="player_options">Alternativer</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">%1$d min igjen</item>
+        <item quantity="other">%1$d min igjen</item>
+    </plurals>
     <string name="player_pop_out">Løsne</string>
     <string name="player_last">Forrige</string>
     <string name="player_quality_standard">Standard</string>
@@ -138,6 +158,21 @@
     <string name="settings_language_system">Systemstandard</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Neste</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Neste episode om %1$d sekund</item>
+        <item quantity="other">Neste episode om %1$d sekunder</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Trykk OK for å spille av</string>
+    <string name="player_watch_credits">Se rulleteksten</string>
+    <string name="player_play_now">Spill av nå</string>
+    <string name="player_skip_intro">Hopp over intro</string>
+    <string name="player_skip_recap">Hopp over sammendrag</string>
+    <string name="player_skip_recap_and_intro">Hopp over sammendrag og intro</string>
+    <string name="player_skip_intro_and_recap">Hopp over intro og sammendrag</string>
+    <string name="player_still_watching">Ser du fortsatt på?</string>
+    <string name="player_continue_watching">Fortsett å se</string>
+    <string name="player_stop">Stopp</string>
     <string name="settings_sleep_timer">Innsovningstimer</string>
     <string name="settings_sleep_off">Av</string>
     <plurals name="settings_sleep_minutes">
@@ -286,6 +321,7 @@
     <string name="webmanager_qr_desc">QR-kode som lenker til kanalbehandleren på denne enheten</string>
     <string name="webmanager_local_only">Denne siden serveres av denne TV-en, over ditt eget nettverk — den forlater aldri hjemmet ditt.</string>
     <string name="channels_manager_title">Kanalbehandling</string>
+    <string name="channels_manager_search">Søk etter kanaler</string>
     <string name="channels_manager_hint">Søk for å skjule eller favorittmerke kanaler</string>
     <string name="channels_manager_search_hint">Søk etter en kanal, og skjul den så fra guiden eller stjernemerk den.</string>
     <string name="channels_manager_no_match">Ingen kanaler passer med «%1$s». Prøv færre eller andre ord.</string>
@@ -338,6 +374,15 @@
     <string name="vod_play">Spill av</string>
     <string name="options_mark_watched">Merk som sett</string>
     <string name="options_mark_unwatched">Merk som ikke sett</string>
+    <string name="options_mark_watched_up_to_here">Merk som sett frem hit</string>
+    <string name="options_mark_season_watched">Merk sesongen som sett</string>
+    <string name="options_mark_season_unwatched">Merk sesongen som ikke sett</string>
+    <string name="options_remove_continue_watching">Fjern fra Fortsett å se</string>
+    <string name="options_add_favourite">Legg til i Favoritter</string>
+    <string name="options_remove_favourite">Fjern fra Favoritter</string>
+    <string name="options_hide_channel">Skjul kanal</string>
+    <string name="options_channel_hidden">%1$s er skjult. Hent den tilbake under Innstillinger → Kanalbehandling.</string>
+    <string name="options_schedule_later">Planlegg et senere program</string>
     <string name="watch_badge_in_progress">Påbegynt</string>
     <string name="watch_badge_new_episode">Ny episode</string>
     <plurals name="watch_badge_minutes_left">
@@ -345,6 +390,7 @@
         <item quantity="other">%1$d min igjen</item>
     </plurals>
     <string name="options_play_from_start">Spill av fra start</string>
+    <string name="options_show_info">Vis info</string>
     <string name="vod_play_from_start_title">Spille av fra start?</string>
     <string name="vod_quality">Kvalitet</string>
     <string name="vod_quality_other">Annen</string>
@@ -377,6 +423,7 @@
     <string name="reminder_channel_name">Programpåminnelser</string>
     <string name="reminder_channel_desc">Varsler deg når et program du har satt en påminnelse for, begynner</string>
     <string name="rec_record_from">Ta opp fra</string>
+    <string name="programme_quality">Kvalitet</string>
     <string name="rec_source_unknown">Leverandør</string>
     <string name="rec_clashes">Overlapper et annet opptak</string>
     <string name="rec_section_series_links">Serielenker</string>
@@ -389,14 +436,21 @@
     <string name="rec_series_remove">Fjern serielenke</string>
     <string name="rec_section_recorded">Tatt opp</string>
     <string name="rec_for_profile">For %1$s</string>
+    <string name="rec_watching_live_badge">Tar opp · direkte</string>
     <string name="rec_switch_now_title">Tar opp %1$s</string>
     <string name="rec_switch_now_text">Tar nå opp på %1$s — trykk for å se</string>
     <string name="rec_switch_soon_title">Opptak snart: %1$s</string>
     <string name="rec_switch_soon_text">Starter på %1$s om 30 sek — denne skjermen bytter til den</string>
     <string name="rec_switch_keep_watching">Fortsett å se</string>
+    <string name="rec_live_warn_title">Opptak pågår</string>
+    <string name="rec_live_warn_body">Du har bare én tilkobling, så hvis du ser direkte nå, stopper opptaket ditt av «%1$s».</string>
+    <string name="rec_live_warn_watch">Se direkte (stopp opptaket)</string>
+    <string name="rec_live_warn_keep">Fortsett opptaket</string>
     <string name="rec_switch_channel_name">Automatisk bytte ved opptak</string>
     <string name="rec_switch_channel_desc">Varsler før skjermen bytter til et planlagt opptak</string>
+    <string name="opensubtitles_qr_desc">QR-kode for å logge på OpenSubtitles fra telefonen</string>
     <string name="tmdb_attribution">Dette produktet bruker TMDB-API-et, men er ikke godkjent eller sertifisert av TMDB.</string>
+    <string name="timings_attribution">Tider for intro og rulletekst fra TheIntroDB (theintrodb.org) og fra IntroDB (introdb.app) under Open Database License.</string>
     <string name="onboarding_carry_on">Fortsett</string>
     <string name="pairing_phone_skipped_title">Hoppet over inntil videre</string>
     <string name="guide_next_prefix">Neste  %1$s  %2$s</string>
@@ -438,6 +492,7 @@
     <string name="error_no_first_frame_device">Denne enheten kunne ikke vise videoen. Prøv igjen, eller velg noe annet.</string>
     <string name="error_login">Leverandøren din godtok ikke innloggingen din. Sjekk leverandørdetaljene dine i Innstillinger.</string>
     <string name="refresh_save_failed">Leverandøren kunne ikke lagres.</string>
+    <string name="status_syncing_devices">Synkroniserer med de andre enhetene dine</string>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Koden stemmer ikke med den på TV-en. %d forsøk igjen.</item>
         <item quantity="other">Koden stemmer ikke med den på TV-en. %d forsøk igjen.</item>
@@ -540,6 +595,7 @@
     <string name="update_failed_tv">Kunne ikke laste ned oppdateringen. Sjekk at denne TV-en er på nett, og prøv så igjen.</string>
     <string name="update_failed_device">Kunne ikke laste ned oppdateringen. Sjekk at denne enheten er på nett, og prøv så igjen.</string>
     <string name="update_close">Lukk</string>
+    <string name="player_loading">Laster inn</string>
     <string name="playback_link_refused">Leverandøren din ga ingen lenke til denne kanalen. Prøv å oppdatere leverandøren din i Innstillinger.</string>
     <string name="playback_no_catchup">Leverandøren din tilbyr ikke catch-up, så tidligere programmer kan ikke spilles av.</string>
     <string name="error_video_format_tv">Denne TV-en kan ikke spille av dette videoformatet.</string>
@@ -550,6 +606,7 @@
     <string name="error_format_device">Denne enheten kan ikke spille av dette formatet.</string>
     <string name="error_out_of_memory_tv">Denne strømmen trenger mer minne enn denne TV-en har.</string>
     <string name="error_out_of_memory_device">Denne strømmen trenger mer minne enn denne enheten har.</string>
+    <string name="playback_try_other_quality">En annen kvalitet kan fungere.</string>
     <string name="onboarding_xtream_or_playlist_help">Hvis leverandøren din ga deg én lang lenke i stedet for innlogging, legg den til som spilleliste i stedet.</string>
     <string name="providers_empty">Ingen leverandører ennå. Legg til tjenesten du allerede betaler for, for å komme i gang.</string>
     <string name="addons_empty">Ingen tillegg ennå. Lim inn lenken til et tillegg ovenfor for å legge det til.</string>
@@ -566,6 +623,19 @@
     <string name="player_stepped_down_for_sound_device">Denne enheten kan ikke spille av dette lydformatet (%1$s). Spiller av en annen versjon i stedet. Hvis TV-en eller lydplanken din støtter det, kan det hjelpe å slå på surroundlyd i innstillingene på denne enheten.</string>
     <string name="player_stepped_down_unnamed_tv">Denne TV-en kan ikke spille av den kvaliteten. Spiller av en annen i stedet.</string>
     <string name="player_stepped_down_unnamed_device">Denne enheten kan ikke spille av den kvaliteten. Spiller av en annen i stedet.</string>
+    <string name="player_back_to_live">For lenge på pause. Tilbake til direkte.</string>
+    <string name="live_pause_prompt_title">Sette Live-TV på pause?</string>
+    <string name="live_pause_prompt_turn_on">Slå på og sett på pause</string>
+    <string name="live_pause_prompt_not_now">Ikke nå</string>
+    <string name="live_pause_prompt_dont_ask">Ikke spør igjen</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">Live-pause holder siste minutt av denne kanalen i minnet, så du kan sette på pause i opptil ett minutt og spole tilbake til da du slo den på. Den bruker mer minne: på bokser som Fire TV Stick kan avspillingen hakke, eller appen kan bli lukket. Bildet starter kort på nytt for å slå den på. Du kan slå den av under Innstillinger › Opptak.</item>
+        <item quantity="other">Live-pause holder de siste %1$d minuttene av denne kanalen i minnet, så du kan sette på pause i opptil %1$d minutter og spole tilbake til da du slo den på. Den bruker mer minne: på bokser som Fire TV Stick kan avspillingen hakke, eller appen kan bli lukket. Bildet starter kort på nytt for å slå den på. Du kan slå den av under Innstillinger › Opptak.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">Live-pause holder siste sekund av denne kanalen i minnet, så du kan sette på pause i opptil ett sekund og spole tilbake til da du slo den på. Denne enheten har lite minne til overs, så avspillingen kan hakke, eller appen kan bli lukket. Bildet starter kort på nytt for å slå den på. Du kan slå den av under Innstillinger › Opptak.</item>
+        <item quantity="other">Live-pause holder de siste %1$d sekundene av denne kanalen i minnet, så du kan sette på pause i opptil %1$d sekunder og spole tilbake til da du slo den på. Denne enheten har lite minne til overs, så avspillingen kan hakke, eller appen kan bli lukket. Bildet starter kort på nytt for å slå den på. Du kan slå den av under Innstillinger › Opptak.</item>
+    </plurals>
     <string name="vod_language_title">Bare på %1$s her</string>
     <string name="vod_language_title_unnamed">Bare på et annet språk her</string>
     <string name="vod_language_body_tv">Denne TV-en kan ikke spille av en versjon på ditt språk.</string>
@@ -602,8 +672,34 @@
     <string name="error_opensubtitles_not_kept_device">Denne enheten klarte ikke å lagre de undertekstene. Prøv igjen, eller velg noen andre.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles godtok påloggingen, men denne TV-en klarte ikke å lagre den. Start denne TV-en på nytt, og logg på igjen.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles godtok påloggingen, men denne enheten klarte ikke å lagre den. Start denne enheten på nytt, og logg på igjen.</string>
+    <string name="opensubtitles_attribution">Undertekster levert av OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Finn undertekster på nettet</string>
+    <string name="opensubtitles_searching">Ser etter undertekster…</string>
+    <string name="opensubtitles_downloading">Laster ned</string>
+    <string name="opensubtitles_hearing_impaired">For hørselshemmede</string>
+    <string name="opensubtitles_forced">Tvungne</string>
+    <string name="opensubtitles_downloaded">Lastet ned</string>
+    <string name="opensubtitles_timing">Tidsjustering</string>
+    <string name="opensubtitles_timing_hint">Venstre for tidligere, høyre for senere</string>
+    <string name="opensubtitles_fetched">Undertekster fra OpenSubtitles</string>
     <string name="crash_reports_step_title">Sende krasj- og feilrapporter?</string>
     <string name="crash_reports_step_later">Du kan endre dette når som helst i Innstillinger, under Personvern.</string>
+    <string name="opensubtitles_sign_out">Logg av</string>
+    <string name="opensubtitles_sign_in_here">Logg på denne TV-en</string>
+    <string name="opensubtitles_sign_in_again">Logg på igjen</string>
+    <string name="opensubtitles_sign_in_phone">Eller skann med telefonen for å logge på der</string>
+    <string name="opensubtitles_username">Brukernavn</string>
+    <string name="opensubtitles_password">Passord</string>
+    <string name="opensubtitles_create_account">Ingen konto? Opprett en gratis på opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Logget på som %1$s</string>
+    <string name="opensubtitles_not_signed_in">Ikke logget på. Uten konto får du 5 undertekster om dagen.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">%1$d nedlasting igjen i dag</item>
+        <item quantity="other">%1$d nedlastinger igjen i dag</item>
+    </plurals>
+    <string name="opensubtitles_auto">Hent manglende undertekster automatisk</string>
+    <string name="opensubtitles_auto_detail">Når en film eller episode ikke har noen på ditt språk</string>
+    <string name="opensubtitles_signing_in">Logger på…</string>
     <string name="pairing_phone_opensubtitles_title">Logg på OpenSubtitles</string>
     <string name="pairing_phone_opensubtitles_body">Brukernavnet og passordet ditt går til TV-en, som logger på OpenSubtitles. De går ingen andre steder.</string>
     <string name="pairing_phone_opensubtitles_saved_title">Pålogget</string>
@@ -642,6 +738,17 @@
     <string name="error_torrent_unsupported">Torrenter krever Android 8.0 eller nyere. Velg en strøm som ikke er en torrent.</string>
     <string name="error_torrent_failed">Torrenten stoppet på grunn av en feil i seg selv. Prøv igjen, eller velg en annen strøm.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Ser etter folk som deler denne torrenten</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">Fant %1$d person som deler den</item>
+        <item quantity="other">Fant %1$d personer som deler den</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Henter den fra %1$d person</item>
+        <item quantity="other">Henter den fra %1$d personer</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Denne delen ble ryddet bort for å gi plass, så den hentes på nytt.</string>
+    <string name="player_torrent_too_slow">Den kommer saktere enn den spilles av, så den vil stoppe hele tiden. En mindre kopi kan kanskje spilles jevnt.</string>
     <string name="settings_addons_torrents">Torrenter</string>
     <string name="settings_addons_torrents_off">Av. Torrenter tilleggene dine finner, vises i listen, men spilles ikke av.</string>
     <string name="settings_addons_torrents_on">På. Alle som deler en torrent du spiller av, kan se internettadressen din.</string>

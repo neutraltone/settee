@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d %%</string>
     <string name="common_season_episode">S%1$d E%2$d</string>
     <string name="episode_untitled">Epizoda</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d h %2$d min</string>
     <string name="common_runtime_minutes">%1$d min</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <string name="player_track_numbered">Zapis %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -66,6 +71,10 @@
     <string name="guide_loading_channels">Učitavanje vaših kanala</string>
     <string name="guide_fetching_desc">Dohvaćanje popisa kanala i vodiča od vašeg pružatelja usluge. Kod velikog pružatelja usluge prvi put može potrajati nekoliko minuta.</string>
     <string name="guide_no_favourites_title">Još nema favorita</string>
+    <string name="guide_no_favourites_hint">Ovdje će se pojaviti vaši omiljeni kanali. Držite Odaberi na kanalu da biste ga dodali.</string>
+    <string name="guide_choose_category">Odaberite kategoriju</string>
+    <string name="guide_empty_category_title">Ovdje nema ništa za prikaz</string>
+    <string name="guide_empty_category_hint">Svi su kanali ovdje skriveni. Ponovno ih možete prikazati u Upravitelju kanalima, u Postavkama.</string>
     <string name="no_provider_title">Još nema kanala</string>
     <string name="no_provider_desc">Kanali vašeg pružatelja usluge pojavit će se ovdje. Dodajte svog pružatelja usluge za početak.</string>
     <string name="add_provider_button">Dodaj pružatelja usluge</string>
@@ -86,6 +95,7 @@
     <string name="rec_record_now">Snimaj sada</string>
     <string name="rec_schedule_recording">Zakaži snimanje</string>
     <string name="rec_scheduled_title">Zakazano: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Zakazano: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Snimanje %1$s</string>
     <string name="rec_record_series">Snimi cijelu seriju</string>
     <string name="rec_record_series_named">Snimi cijelu seriju — %1$s</string>
@@ -94,6 +104,7 @@
     <string name="rec_empty_state">Još nema snimki. Pritisnite Snimaj dok gledate ili odaberite emisiju u vodiču.</string>
     <string name="rec_reminder_autoswitch">Automatski prijelaz</string>
     <string name="rec_cancel_reminder">Otkaži podsjetnik</string>
+    <string name="rec_cancel_recording">Otkaži snimanje</string>
     <string name="rec_status_failed">Neuspjelo · %1$s</string>
     <string name="rec_notification_one">Snimanje 1 programa</string>
     <plurals name="rec_notification_many">
@@ -121,10 +132,20 @@
     <string name="rec_background_prompt_allow">Dopusti</string>
     <string name="rec_background_prompt_not_now">Ne sada</string>
     <string name="player_pause">Pauza</string>
+    <string name="player_close">Zatvori</string>
+    <string name="player_previous_episode">Prethodna epizoda</string>
+    <string name="player_next_episode">Sljedeća epizoda</string>
+    <string name="player_paused_left">Pauzirano · preostalo %1$s</string>
     <string name="player_subtitles">Titlovi</string>
     <string name="player_audio">Zvuk</string>
     <string name="player_quality">Kvaliteta</string>
     <string name="player_record">Snimaj</string>
+    <string name="player_options">Opcije</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">Preostala je %1$d minuta</item>
+        <item quantity="few">Preostale su %1$d minute</item>
+        <item quantity="other">Preostalo je %1$d minuta</item>
+    </plurals>
     <string name="player_pop_out">Izdvoji</string>
     <string name="player_last">Prethodni</string>
     <string name="player_quality_standard">Standardna</string>
@@ -140,6 +161,22 @@
     <string name="settings_language_system">Zadano sustavom</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Sljedeće</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Sljedeća epizoda za %1$d sekundu</item>
+        <item quantity="few">Sljedeća epizoda za %1$d sekunde</item>
+        <item quantity="other">Sljedeća epizoda za %1$d sekundi</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Pritisnite OK za reprodukciju</string>
+    <string name="player_watch_credits">Gledaj odjavnu špicu</string>
+    <string name="player_play_now">Reproduciraj sada</string>
+    <string name="player_skip_intro">Preskoči uvod</string>
+    <string name="player_skip_recap">Preskoči sažetak</string>
+    <string name="player_skip_recap_and_intro">Preskoči sažetak i uvod</string>
+    <string name="player_skip_intro_and_recap">Preskoči uvod i sažetak</string>
+    <string name="player_still_watching">Još gledate?</string>
+    <string name="player_continue_watching">Nastavi gledati</string>
+    <string name="player_stop">Zaustavi</string>
     <string name="settings_sleep_timer">Odbrojavanje za spavanje</string>
     <string name="settings_sleep_off">Isključeno</string>
     <plurals name="settings_sleep_minutes">
@@ -301,6 +338,7 @@
     <string name="webmanager_qr_desc">QR kod koji vodi na upravitelj kanala na ovom uređaju</string>
     <string name="webmanager_local_only">Ovu stranicu poslužuje ovaj televizor, putem vaše vlastite mreže — nikad ne napušta vaš dom.</string>
     <string name="channels_manager_title">Upravitelj kanalima</string>
+    <string name="channels_manager_search">Pretraži kanale</string>
     <string name="channels_manager_hint">Pretražite za skrivanje ili označavanje kanala kao favorita</string>
     <string name="channels_manager_search_hint">Pretražite kanal, zatim ga sakrijte iz vodiča ili označite zvjezdicom.</string>
     <string name="channels_manager_no_match">Nijedan kanal ne odgovara pojmu „%1$s”. Pokušajte s manje ili drugim riječima.</string>
@@ -353,6 +391,15 @@
     <string name="vod_play">Reproduciraj</string>
     <string name="options_mark_watched">Označi kao pogledano</string>
     <string name="options_mark_unwatched">Označi kao nepogledano</string>
+    <string name="options_mark_watched_up_to_here">Označi kao pogledano do ovdje</string>
+    <string name="options_mark_season_watched">Označi sezonu kao pogledanu</string>
+    <string name="options_mark_season_unwatched">Označi sezonu kao nepogledanu</string>
+    <string name="options_remove_continue_watching">Ukloni iz Nastavi gledati</string>
+    <string name="options_add_favourite">Dodaj u Favorite</string>
+    <string name="options_remove_favourite">Ukloni iz Favorita</string>
+    <string name="options_hide_channel">Sakrij kanal</string>
+    <string name="options_channel_hidden">%1$s je skriven. Vratite ga u Postavke → Upravitelj kanalima.</string>
+    <string name="options_schedule_later">Zakaži kasnije emitiranje</string>
     <string name="watch_badge_in_progress">U tijeku</string>
     <string name="watch_badge_new_episode">Nova epizoda</string>
     <plurals name="watch_badge_minutes_left">
@@ -361,6 +408,7 @@
         <item quantity="other">Preostalo je %1$d minuta</item>
     </plurals>
     <string name="options_play_from_start">Reproduciraj od početka</string>
+    <string name="options_show_info">Prikaži informacije</string>
     <string name="vod_play_from_start_title">Reproducirati od početka?</string>
     <string name="vod_quality">Kvaliteta</string>
     <string name="vod_quality_other">Ostalo</string>
@@ -394,6 +442,7 @@
     <string name="reminder_channel_name">Podsjetnici za programe</string>
     <string name="reminder_channel_desc">Upozorava vas kad počne program za koji ste postavili podsjetnik</string>
     <string name="rec_record_from">Snimaj od</string>
+    <string name="programme_quality">Kvaliteta</string>
     <string name="rec_source_unknown">Pružatelj usluge</string>
     <string name="rec_clashes">Preklapa se s drugim snimanjem</string>
     <string name="rec_section_series_links">Poveznice serija</string>
@@ -407,14 +456,21 @@
     <string name="rec_series_remove">Ukloni poveznicu serije</string>
     <string name="rec_section_recorded">Snimljeno</string>
     <string name="rec_for_profile">Za %1$s</string>
+    <string name="rec_watching_live_badge">Snima se · uživo</string>
     <string name="rec_switch_now_title">Snimanje %1$s</string>
     <string name="rec_switch_now_text">Trenutno snima na %1$s — dodirnite za gledanje</string>
     <string name="rec_switch_soon_title">Snimanje uskoro: %1$s</string>
     <string name="rec_switch_soon_text">Počinje na %1$s za 30 s — ovaj zaslon prijeći će na to</string>
     <string name="rec_switch_keep_watching">Nastavi gledati</string>
+    <string name="rec_live_warn_title">Snimanje u tijeku</string>
+    <string name="rec_live_warn_body">Imate samo jednu vezu, pa će gledanje uživo sada zaustaviti snimanje „%1$s”.</string>
+    <string name="rec_live_warn_watch">Gledaj uživo (zaustavi snimanje)</string>
+    <string name="rec_live_warn_keep">Nastavi snimati</string>
     <string name="rec_switch_channel_name">Automatski prijelaz snimanja</string>
     <string name="rec_switch_channel_desc">Upozorava prije prebacivanja zaslona na zakazano snimanje</string>
+    <string name="opensubtitles_qr_desc">QR kod za prijavu na OpenSubtitles s telefona</string>
     <string name="tmdb_attribution">Ovaj proizvod koristi TMDB API, ali ga TMDB nije odobrio ni certificirao.</string>
+    <string name="timings_attribution">Vremena uvoda i odjavne špice iz TheIntroDB (theintrodb.org) i iz IntroDB (introdb.app) pod licencom Open Database License.</string>
     <string name="onboarding_carry_on">Nastavi</string>
     <string name="pairing_phone_skipped_title">Zasad preskočeno</string>
     <string name="guide_next_prefix">Sljedeće  %1$s  %2$s</string>
@@ -456,6 +512,7 @@
     <string name="error_no_first_frame_device">Ovaj uređaj nije mogao prikazati ovaj video. Pokušajte ponovno ili odaberite nešto drugo.</string>
     <string name="error_login">Vaš pružatelj usluge nije prihvatio vašu prijavu. Provjerite podatke pružatelja usluge u Postavkama.</string>
     <string name="refresh_save_failed">Pružatelja usluge nije bilo moguće spremiti.</string>
+    <string name="status_syncing_devices">Sinkronizacija s vašim ostalim uređajima</string>
     <plurals name="pairing_phone_wrong_code">
         <item quantity="one">Taj se kôd ne podudara s onim na televizoru. Preostao je još %d pokušaj.</item>
         <item quantity="few">Taj se kôd ne podudara s onim na televizoru. Preostala su još %d pokušaja.</item>
@@ -560,6 +617,7 @@
     <string name="update_failed_tv">Nije moguće preuzeti ažuriranje. Provjerite je li ovaj TV povezan s internetom, zatim pokušajte ponovno.</string>
     <string name="update_failed_device">Nije moguće preuzeti ažuriranje. Provjerite je li ovaj uređaj povezan s internetom, zatim pokušajte ponovno.</string>
     <string name="update_close">Zatvori</string>
+    <string name="player_loading">Učitavanje</string>
     <string name="playback_link_refused">Vaš pružatelj usluge nije dao poveznicu za ovaj kanal. Pokušajte osvježiti pružatelja usluge u Postavkama.</string>
     <string name="playback_no_catchup">Vaš pružatelj usluge ne nudi catch-up, pa se prošle emisije ne mogu reproducirati.</string>
     <string name="error_video_format_tv">Ovaj TV ne može reproducirati ovaj format videa.</string>
@@ -570,6 +628,7 @@
     <string name="error_format_device">Ovaj uređaj ne može reproducirati ovaj format.</string>
     <string name="error_out_of_memory_tv">Ovaj stream treba više memorije nego što ovaj TV ima.</string>
     <string name="error_out_of_memory_device">Ovaj stream treba više memorije nego što ovaj uređaj ima.</string>
+    <string name="playback_try_other_quality">Druga kvaliteta mogla bi raditi.</string>
     <string name="onboarding_xtream_or_playlist_help">Ako vam je pružatelj dao jednu dugu poveznicu umjesto podataka za prijavu, dodajte je kao popis za reprodukciju.</string>
     <string name="providers_empty">Još nema pružatelja usluga. Dodajte uslugu koju već plaćate za početak.</string>
     <string name="addons_empty">Još nema dodataka. Zalijepite poveznicu dodatka iznad da ga dodate.</string>
@@ -586,6 +645,21 @@
     <string name="player_stepped_down_for_sound_device">Ovaj uređaj ne može reproducirati ovaj format zvuka (%1$s). Umjesto toga reproducira se druga verzija. Ako ga vaš TV ili soundbar podržava, moglo bi pomoći uključiti surround zvuk u postavkama ovog uređaja.</string>
     <string name="player_stepped_down_unnamed_tv">Ovaj televizor ne može reproducirati tu kvalitetu. Umjesto toga reproducira se druga.</string>
     <string name="player_stepped_down_unnamed_device">Ovaj uređaj ne može reproducirati tu kvalitetu. Umjesto toga reproducira se druga.</string>
+    <string name="player_back_to_live">Predugo pauzirano. Natrag na uživo.</string>
+    <string name="live_pause_prompt_title">Pauzirati TV uživo?</string>
+    <string name="live_pause_prompt_turn_on">Uključi i pauziraj</string>
+    <string name="live_pause_prompt_not_now">Ne sada</string>
+    <string name="live_pause_prompt_dont_ask">Ne pitaj ponovno</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">Pauza uživo drži u memoriji zadnju %1$d minutu ovog kanala, pa možete pauzirati do %1$d minute i premotati unatrag do trenutka kad ste je uključili. Troši više memorije: na uređajima poput Fire TV Sticka reprodukcija može zastajkivati ili se aplikacija može zatvoriti. Slika će se nakratko ponovno pokrenuti da bi se uključila. Možete je isključiti u Postavke › Snimka.</item>
+        <item quantity="few">Pauza uživo drži u memoriji zadnje %1$d minute ovog kanala, pa možete pauzirati do %1$d minute i premotati unatrag do trenutka kad ste je uključili. Troši više memorije: na uređajima poput Fire TV Sticka reprodukcija može zastajkivati ili se aplikacija može zatvoriti. Slika će se nakratko ponovno pokrenuti da bi se uključila. Možete je isključiti u Postavke › Snimka.</item>
+        <item quantity="other">Pauza uživo drži u memoriji zadnjih %1$d minuta ovog kanala, pa možete pauzirati do %1$d minuta i premotati unatrag do trenutka kad ste je uključili. Troši više memorije: na uređajima poput Fire TV Sticka reprodukcija može zastajkivati ili se aplikacija može zatvoriti. Slika će se nakratko ponovno pokrenuti da bi se uključila. Možete je isključiti u Postavke › Snimka.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">Pauza uživo drži u memoriji zadnju %1$d sekundu ovog kanala, pa možete pauzirati do %1$d sekunde i premotati unatrag do trenutka kad ste je uključili. Ovaj uređaj ima malo slobodne memorije, pa reprodukcija može zastajkivati ili se aplikacija može zatvoriti. Slika će se nakratko ponovno pokrenuti da bi se uključila. Možete je isključiti u Postavke › Snimka.</item>
+        <item quantity="few">Pauza uživo drži u memoriji zadnje %1$d sekunde ovog kanala, pa možete pauzirati do %1$d sekunde i premotati unatrag do trenutka kad ste je uključili. Ovaj uređaj ima malo slobodne memorije, pa reprodukcija može zastajkivati ili se aplikacija može zatvoriti. Slika će se nakratko ponovno pokrenuti da bi se uključila. Možete je isključiti u Postavke › Snimka.</item>
+        <item quantity="other">Pauza uživo drži u memoriji zadnjih %1$d sekundi ovog kanala, pa možete pauzirati do %1$d sekundi i premotati unatrag do trenutka kad ste je uključili. Ovaj uređaj ima malo slobodne memorije, pa reprodukcija može zastajkivati ili se aplikacija može zatvoriti. Slika će se nakratko ponovno pokrenuti da bi se uključila. Možete je isključiti u Postavke › Snimka.</item>
+    </plurals>
     <string name="vod_language_title">Ovdje samo na jeziku %1$s</string>
     <string name="vod_language_title_unnamed">Ovdje samo na drugom jeziku</string>
     <string name="vod_language_body_tv">Ovaj televizor ne može reproducirati verziju na vašem jeziku.</string>
@@ -622,8 +696,35 @@
     <string name="error_opensubtitles_not_kept_device">Ovaj uređaj nije mogao spremiti te titlove. Pokušajte ponovno ili odaberite druge.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles je prihvatio prijavu, ali je ovaj televizor nije mogao spremiti. Ponovno pokrenite ovaj televizor pa se ponovno prijavite.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles je prihvatio prijavu, ali je ovaj uređaj nije mogao spremiti. Ponovno pokrenite ovaj uređaj pa se ponovno prijavite.</string>
+    <string name="opensubtitles_attribution">Titlove pruža OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Pronađi titlove na internetu</string>
+    <string name="opensubtitles_searching">Traže se titlovi…</string>
+    <string name="opensubtitles_downloading">Preuzimanje</string>
+    <string name="opensubtitles_hearing_impaired">Za osobe oštećena sluha</string>
+    <string name="opensubtitles_forced">Prisilni</string>
+    <string name="opensubtitles_downloaded">Preuzeto</string>
+    <string name="opensubtitles_timing">Sinkronizacija</string>
+    <string name="opensubtitles_timing_hint">Lijevo za ranije, desno za kasnije</string>
+    <string name="opensubtitles_fetched">Titlovi s OpenSubtitles</string>
     <string name="crash_reports_step_title">Slati izvješća o rušenjima i pogreškama?</string>
     <string name="crash_reports_step_later">To možete promijeniti bilo kada u Postavkama, pod Privatnost.</string>
+    <string name="opensubtitles_sign_out">Odjava</string>
+    <string name="opensubtitles_sign_in_here">Prijava na ovom televizoru</string>
+    <string name="opensubtitles_sign_in_again">Ponovno se prijavite</string>
+    <string name="opensubtitles_sign_in_phone">Ili skenirajte telefonom da biste se prijavili na njemu</string>
+    <string name="opensubtitles_username">Korisničko ime</string>
+    <string name="opensubtitles_password">Lozinka</string>
+    <string name="opensubtitles_create_account">Nemate račun? Napravite besplatan na opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Prijavljeni ste kao %1$s</string>
+    <string name="opensubtitles_not_signed_in">Niste prijavljeni. Bez računa imate 5 titlova dnevno.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">Danas je preostalo %1$d preuzimanje</item>
+        <item quantity="few">Danas su preostala %1$d preuzimanja</item>
+        <item quantity="other">Danas je preostalo %1$d preuzimanja</item>
+    </plurals>
+    <string name="opensubtitles_auto">Sam preuzimaj titlove koji nedostaju</string>
+    <string name="opensubtitles_auto_detail">Kad film ili epizoda nema titlove na vašem jeziku</string>
+    <string name="opensubtitles_signing_in">Prijava…</string>
     <string name="pairing_phone_opensubtitles_title">Prijava na OpenSubtitles</string>
     <string name="pairing_phone_opensubtitles_body">Vaše korisničko ime i lozinka idu na televizor, koji se prijavljuje na OpenSubtitles. Nikamo drugamo ne idu.</string>
     <string name="pairing_phone_opensubtitles_saved_title">Prijavljeno</string>
@@ -662,6 +763,19 @@
     <string name="error_torrent_unsupported">Torrenti trebaju Android 8.0 ili noviji. Odaberite stream koji nije torrent.</string>
     <string name="error_torrent_failed">Torrent se zaustavio zbog vlastite greške. Pokušajte ponovno ili odaberite drugi stream.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Traže se ljudi koji dijele ovaj torrent</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">Pronađena je %1$d osoba koja ga dijeli</item>
+        <item quantity="few">Pronađene su %1$d osobe koje ga dijele</item>
+        <item quantity="other">Pronađeno je %1$d osoba koje ga dijele</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Preuzima se od %1$d osobe</item>
+        <item quantity="few">Preuzima se od %1$d osobe</item>
+        <item quantity="other">Preuzima se od %1$d osoba</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Ovaj je dio obrisan da bi se oslobodilo mjesto, pa se ponovno preuzima.</string>
+    <string name="player_torrent_too_slow">Stiže sporije nego što se reproducira, pa će stalno zastajati. Manja kopija mogla bi se reproducirati glatko.</string>
     <string name="settings_addons_torrents">Torrenti</string>
     <string name="settings_addons_torrents_off">Isključeno. Torrenti koje vaši dodaci pronađu prikazuju se, ali se ne reproduciraju.</string>
     <string name="settings_addons_torrents_on">Uključeno. Svi koji dijele torrent koji reproducirate mogu vidjeti vašu internetsku adresu.</string>
