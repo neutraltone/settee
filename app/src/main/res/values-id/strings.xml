@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">S%1$d E%2$d</string>
     <string name="episode_untitled">Episode</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d j %2$d m</string>
     <string name="common_runtime_minutes">%1$d m</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s dtk</string>
+    <string name="player_track_numbered">Trek %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -64,6 +69,10 @@
     <string name="guide_loading_channels">Memuat saluran Anda</string>
     <string name="guide_fetching_desc">Mengambil daftar saluran dan panduan dari penyedia Anda. Penyedia besar bisa memakan waktu beberapa menit pada percobaan pertama.</string>
     <string name="guide_no_favourites_title">Belum ada favorit</string>
+    <string name="guide_no_favourites_hint">Saluran favorit Anda akan muncul di sini. Tahan tombol Pilih pada saluran untuk menambahkannya.</string>
+    <string name="guide_choose_category">Pilih kategori</string>
+    <string name="guide_empty_category_title">Tidak ada yang bisa ditampilkan di sini</string>
+    <string name="guide_empty_category_hint">Semua saluran di sini disembunyikan. Anda bisa menampilkannya lagi di Pengelola saluran, di Pengaturan.</string>
     <string name="no_provider_title">Belum ada saluran</string>
     <string name="no_provider_desc">Saluran dari penyedia Anda akan muncul di sini. Tambahkan penyedia Anda untuk memulai.</string>
     <string name="add_provider_button">Tambah penyedia</string>
@@ -84,6 +93,7 @@
     <string name="rec_record_now">Rekam sekarang</string>
     <string name="rec_schedule_recording">Jadwalkan rekaman</string>
     <string name="rec_scheduled_title">Dijadwalkan: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Dijadwalkan: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Merekam %1$s</string>
     <string name="rec_record_series">Rekam seluruh series</string>
     <string name="rec_record_series_named">Rekam seluruh series — %1$s</string>
@@ -92,6 +102,7 @@
     <string name="rec_empty_state">Belum ada rekaman. Tekan Rekam saat Anda menonton, atau pilih acara di panduan.</string>
     <string name="rec_reminder_autoswitch">Alih otomatis</string>
     <string name="rec_cancel_reminder">Batalkan pengingat</string>
+    <string name="rec_cancel_recording">Batalkan rekaman</string>
     <string name="rec_status_failed">Gagal · %1$s</string>
     <string name="rec_notification_one">Merekam 1 acara</string>
     <plurals name="rec_notification_many">
@@ -117,10 +128,18 @@
     <string name="rec_background_prompt_allow">Izinkan</string>
     <string name="rec_background_prompt_not_now">Nanti saja</string>
     <string name="player_pause">Jeda</string>
+    <string name="player_close">Tutup</string>
+    <string name="player_previous_episode">Episode sebelumnya</string>
+    <string name="player_next_episode">Episode berikutnya</string>
+    <string name="player_paused_left">Dijeda · sisa %1$s</string>
     <string name="player_subtitles">Subtitel</string>
     <string name="player_audio">Audio</string>
     <string name="player_quality">Kualitas</string>
     <string name="player_record">Rekam</string>
+    <string name="player_options">Opsi</string>
+    <plurals name="player_sleep_left">
+        <item quantity="other">Sisa %1$d menit</item>
+    </plurals>
     <string name="player_pop_out">Jendela lepas</string>
     <string name="player_last">Terakhir</string>
     <string name="player_quality_standard">Standar</string>
@@ -157,6 +176,20 @@
     <string name="settings_language_system">Default sistem</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Berikutnya</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="other">Episode berikutnya dalam %1$d detik</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Tekan OK untuk memutar</string>
+    <string name="player_watch_credits">Tonton kredit</string>
+    <string name="player_play_now">Putar sekarang</string>
+    <string name="player_skip_intro">Lewati intro</string>
+    <string name="player_skip_recap">Lewati kilas balik</string>
+    <string name="player_skip_recap_and_intro">Lewati kilas balik dan intro</string>
+    <string name="player_skip_intro_and_recap">Lewati intro dan kilas balik</string>
+    <string name="player_still_watching">Masih menonton?</string>
+    <string name="player_continue_watching">Terus menonton</string>
+    <string name="player_stop">Berhenti</string>
     <string name="settings_sleep_timer">Pewaktu tidur</string>
     <string name="settings_sleep_off">Nonaktif</string>
     <plurals name="settings_sleep_minutes">
@@ -220,9 +253,13 @@
     <string name="onboarding_default_playlist_name">Playlist saya</string>
     <string name="onboarding_add_provider_title">Tambahkan penyedia Anda</string>
     <string name="onboarding_add_provider_desc">Settee adalah pemutar. Tidak menyediakan saluran — Anda menghubungkan layanan yang sudah Anda bayar.</string>
+    <string name="onboarding_phone_desc">Pindai kode, lalu ketik detail Anda di ponsel. Jauh lebih mudah daripada dengan remote.</string>
     <string name="onboarding_xtream_login">Login Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Alamat server, nama pengguna, dan kata sandi dari penyedia Anda.</string>
     <string name="onboarding_m3u_url">URL playlist M3U</string>
+    <string name="onboarding_m3u_desc">Tautan ke playlist, biasanya berakhiran .m3u atau .m3u8.</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
+    <string name="onboarding_stalker_desc">Alamat portal, dan alamat MAC yang dikaitkan penyedia Anda ke langganan Anda.</string>
     <string name="onboarding_server_address">Alamat server</string>
     <string name="onboarding_playlist_url">URL playlist</string>
     <string name="onboarding_portal_url">URL portal</string>
@@ -242,6 +279,48 @@
     <string name="pairing_stopped">Pemasangan dihentikan</string>
     <string name="pairing_type_here">Ketik di sini sebagai gantinya</string>
     <string name="progress_still_working">Masih berjalan</string>
+    <string name="setup_wordplay">Merapikan bantal sofa.</string>
+    <string name="setup_loading">Memuat koleksi Anda</string>
+    <string name="setup_step_channels">Menambahkan saluran Anda</string>
+    <string name="setup_step_guide">Memuat Panduan TV</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="other">Memuat Panduan TV: sejauh ini %s acara</item>
+    </plurals>
+    <string name="setup_step_movies">Mengambil film</string>
+    <string name="setup_step_shows">Mengambil acara TV</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="other">Mengambil film: sejauh ini %s ditemukan</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="other">Mengambil acara TV: sejauh ini %s ditemukan</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="other">%s saluran ditambahkan</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="other">Panduan TV ditemukan untuk %1$s dari %2$s saluran Anda</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="other">%s film ditemukan</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="other">%s acara TV ditemukan</item>
+    </plurals>
+    <string name="setup_watch_live">Tonton TV Langsung sekarang</string>
+    <string name="setup_finished_title">Semua siap.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="other">%s saluran</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="other">%s film</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="other">%s acara TV</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s dan %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s, dan %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Detail film akan terus dilengkapi selagi Anda menonton.</string>
     <string name="pairing_got_it">Mengerti — menghubungkan ke penyedia Anda…</string>
     <string name="pairing_qr_desc">Kode QR yang tertaut ke halaman penyiapan di perangkat ini</string>
     <string name="pairing_setup_title">Siapkan dari ponsel Anda</string>
@@ -252,6 +331,7 @@
     <string name="webmanager_qr_desc">Kode QR yang tertaut ke pengelola saluran di perangkat ini</string>
     <string name="webmanager_local_only">Halaman ini dilayani oleh televisi ini, melalui jaringan Anda sendiri — tidak pernah keluar dari rumah Anda.</string>
     <string name="channels_manager_title">Pengelola saluran</string>
+    <string name="channels_manager_search">Cari saluran</string>
     <string name="channels_manager_hint">Cari untuk menyembunyikan atau memfavoritkan saluran</string>
     <string name="channels_manager_search_hint">Cari saluran, lalu sembunyikan dari panduan atau beri bintang.</string>
     <string name="channels_manager_no_match">Tidak ada saluran yang cocok dengan “%1$s”. Coba kata yang lebih sedikit atau berbeda.</string>
@@ -304,12 +384,22 @@
     <string name="vod_play">Putar</string>
     <string name="options_mark_watched">Tandai sudah ditonton</string>
     <string name="options_mark_unwatched">Tandai belum ditonton</string>
+    <string name="options_mark_watched_up_to_here">Tandai sudah ditonton sampai sini</string>
+    <string name="options_mark_season_watched">Tandai musim sudah ditonton</string>
+    <string name="options_mark_season_unwatched">Tandai musim belum ditonton</string>
+    <string name="options_remove_continue_watching">Hapus dari Lanjutkan menonton</string>
+    <string name="options_add_favourite">Tambahkan ke Favorit</string>
+    <string name="options_remove_favourite">Hapus dari Favorit</string>
+    <string name="options_hide_channel">Sembunyikan saluran</string>
+    <string name="options_channel_hidden">%1$s disembunyikan. Kembalikan di Pengaturan → Pengelola saluran.</string>
+    <string name="options_schedule_later">Jadwalkan penayangan berikutnya</string>
     <string name="watch_badge_in_progress">Sedang ditonton</string>
     <string name="watch_badge_new_episode">Episode baru</string>
     <plurals name="watch_badge_minutes_left">
         <item quantity="other">Sisa %1$d menit</item>
     </plurals>
     <string name="options_play_from_start">Putar dari awal</string>
+    <string name="options_show_info">Tampilkan info</string>
     <string name="vod_play_from_start_title">Putar dari awal?</string>
     <string name="vod_quality">Kualitas</string>
     <string name="vod_quality_other">Lainnya</string>
@@ -341,6 +431,7 @@
     <string name="reminder_channel_name">Pengingat acara</string>
     <string name="reminder_channel_desc">Memberi tahu Anda saat acara yang Anda pasang pengingat dimulai</string>
     <string name="rec_record_from">Rekam dari</string>
+    <string name="programme_quality">Kualitas</string>
     <string name="rec_source_unknown">Penyedia</string>
     <string name="rec_clashes">Tumpang tindih dengan rekaman lain</string>
     <string name="rec_section_series_links">Tautan series</string>
@@ -352,15 +443,24 @@
     <string name="rec_series_remove">Hapus tautan series</string>
     <string name="rec_section_recorded">Terekam</string>
     <string name="rec_for_profile">Untuk %1$s</string>
+    <string name="rec_watching_live_badge">Merekam · langsung</string>
     <string name="rec_switch_now_title">Merekam %1$s</string>
     <string name="rec_switch_now_text">Sedang merekam di %1$s — ketuk untuk menonton</string>
     <string name="rec_switch_soon_title">Segera merekam: %1$s</string>
     <string name="rec_switch_soon_text">Dimulai di %1$s dalam 30 detik — layar ini akan beralih ke sana</string>
     <string name="rec_switch_keep_watching">Tetap menonton</string>
+    <string name="rec_live_warn_title">Sedang merekam</string>
+    <string name="rec_live_warn_body">Anda hanya punya satu koneksi, jadi menonton langsung sekarang akan menghentikan rekaman “%1$s”.</string>
+    <string name="rec_live_warn_watch">Tonton langsung (hentikan rekaman)</string>
+    <string name="rec_live_warn_keep">Tetap merekam</string>
     <string name="rec_switch_channel_name">Alih otomatis rekaman</string>
     <string name="rec_switch_channel_desc">Memperingatkan sebelum mengalihkan layar ke rekaman terjadwal</string>
     <string name="settings_pane_opensubtitles_hint">Subtitel untuk film dan episode yang belum punya</string>
+    <string name="opensubtitles_qr_desc">Kode QR untuk masuk ke OpenSubtitles dari ponsel Anda</string>
     <string name="tmdb_attribution">Produk ini menggunakan API TMDB tetapi tidak didukung atau disertifikasi oleh TMDB.</string>
+    <string name="timings_attribution">Waktu intro dan kredit dari TheIntroDB (theintrodb.org) dan dari IntroDB (introdb.app) di bawah Open Database License.</string>
+    <string name="onboarding_carry_on">Lanjutkan</string>
+    <string name="pairing_phone_skipped_title">Dilewati untuk sekarang</string>
     <string name="guide_next_prefix">Berikutnya  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Tidak ada film di kategori ini.</string>
     <string name="vod_empty_category_shows">Tidak ada acara TV di kategori ini.</string>
@@ -402,6 +502,7 @@
     <string name="refresh_save_failed">Penyedia tidak dapat disimpan.</string>
     <string name="refresh_loading_channels">Memuat saluran</string>
     <string name="refresh_refreshing">Menyegarkan</string>
+    <string name="status_syncing_devices">Menyinkronkan dengan perangkat Anda yang lain</string>
     <string name="refresh_step_channels">Menyegarkan saluran Anda</string>
     <string name="refresh_step_guide">Menyegarkan panduan TV</string>
     <string name="refresh_step_movies_and_shows">Menyegarkan film dan acara TV</string>
@@ -423,6 +524,12 @@
     <plurals name="refresh_problems">
         <item quantity="other">%d masalah</item>
     </plurals>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="other">Kode itu tidak cocok dengan kode di TV Anda. Sisa %d percobaan.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="other">Tonton di %d layar sekaligus.</item>
+    </plurals>
     <plurals name="refresh_channels_loaded">
         <item quantity="other">%d saluran dimuat. Panduan dimuat di latar belakang; Film dan Acara TV dimuat saat Anda membukanya.</item>
     </plurals>
@@ -441,6 +548,28 @@
     <string name="setup_failed_guide">Panduan TV tidak termuat. Settee akan mencoba lagi saat penyegaran berikutnya.</string>
     <string name="setup_failed_movies">Film tidak termuat. Settee akan mencoba lagi saat penyegaran berikutnya, atau saat Anda membuka Film.</string>
     <string name="setup_failed_shows">Acara TV tidak termuat. Settee akan mencoba lagi saat penyegaran berikutnya, atau saat Anda membuka Acara TV.</string>
+    <string name="setup_take_me_in">Masuk ke Settee</string>
+    <string name="pairing_phone_all_done_title">Selesai</string>
+    <string name="pairing_phone_all_done_body">Lanjutkan di TV Anda.</string>
+    <string name="pairing_phone_stopped_title">Penyiapan berhenti di TV Anda</string>
+    <string name="pairing_phone_stopped_body">Mulai lagi penyiapan dari ponsel di TV untuk mengirim detail Anda.</string>
+    <string name="pairing_phone_form_title">Siapkan Settee</string>
+    <string name="pairing_phone_form_body">Mengisinya di sini lebih mudah daripada dengan remote.</string>
+    <string name="pairing_phone_name_optional">Nama, opsional</string>
+    <string name="pairing_phone_name_example">Penyedia ruang keluarga</string>
+    <string name="pairing_phone_server_help">Anda bisa menempelkan seluruh baris dari penyedia, bagian yang berlebih akan dipangkas.</string>
+    <string name="pairing_phone_code">Kode yang tampil di TV Anda</string>
+    <string name="pairing_phone_code_help">Ini membuktikan bahwa Anda yang berada di depan TV.</string>
+    <string name="pairing_phone_send">Kirim ke TV</string>
+    <string name="pairing_phone_sending">Mengirim ke TV Anda…</string>
+    <string name="pairing_phone_local_only">Hanya ponsel di jaringan yang sama dengan TV Anda yang dapat membuka halaman ini.</string>
+    <string name="pairing_phone_missing_address">Tambahkan alamat penyedia Anda, lalu kirim lagi.</string>
+    <string name="pairing_phone_too_many_title">Terlalu banyak kode yang salah</string>
+    <string name="pairing_phone_too_many_body">Mulai lagi penyiapan dari ponsel di TV untuk mendapatkan kode baru.</string>
+    <string name="pairing_phone_sent_title">Terkirim ke TV Anda</string>
+    <string name="pairing_phone_sent_body">Anda bisa meletakkan ponsel. Lanjutkan di TV Anda.</string>
+    <string name="pairing_phone_privacy">Halaman ini disajikan oleh TV Anda, melalui jaringan Anda sendiri. Apa yang Anda ketik langsung dikirim ke sana dan tidak ke mana pun. Settee tidak punya akun dan tidak punya server sendiri.</string>
+    <string name="pairing_starting">Menyiapkan penyambungan</string>
     <string name="vod_movies_load_failed">Gagal memuat film Anda</string>
     <string name="vod_shows_load_failed">Gagal memuat acara TV Anda</string>
     <string name="error_channel_list_memory_tv">Daftar saluran penyedia Anda membutuhkan lebih banyak memori daripada yang dimiliki TV ini.</string>
@@ -463,6 +592,11 @@
     <string name="error_addon_no_match_show">Add-on Anda tidak dapat mencari serial ini, karena tidak ada kecocokan di IMDb.</string>
     <string name="error_addon_lookup_show_tv">Tidak dapat mencari serial ini untuk ditanyakan ke add-on Anda. Periksa apakah TV ini online, lalu coba lagi.</string>
     <string name="error_addon_lookup_show_device">Tidak dapat mencari serial ini untuk ditanyakan ke add-on Anda. Periksa apakah perangkat ini online, lalu coba lagi.</string>
+    <string name="test_ok_xtream">Login Anda berfungsi.</string>
+    <string name="test_ok_xtream_user">Masuk sebagai %1$s.</string>
+    <string name="test_ok_xtream_expires">Langganan Anda berlaku hingga %1$s.</string>
+    <string name="test_ok_stalker">Portal Anda menerima alamat MAC.</string>
+    <string name="test_ok_playlist">Playlist Anda ditemukan. Simpan untuk memuat salurannya.</string>
     <string name="error_device_refused">Penyedia Anda tidak menerima detail ini. Periksa detail penyedia Anda di Pengaturan.</string>
     <string name="error_guide">Gagal mengunduh panduan ini. Coba lagi sebentar lagi.</string>
     <string name="error_guide_empty">Panduan ini berhasil diunduh, tetapi tidak berisi acara. Periksa apakah tautannya benar.</string>
@@ -502,6 +636,7 @@
     <string name="update_failed_tv">Gagal mengunduh pembaruan. Periksa apakah TV ini online, lalu coba lagi.</string>
     <string name="update_failed_device">Gagal mengunduh pembaruan. Periksa apakah perangkat ini online, lalu coba lagi.</string>
     <string name="update_close">Tutup</string>
+    <string name="player_loading">Memuat</string>
     <string name="playback_link_refused">Penyedia Anda tidak memberikan tautan untuk saluran ini. Coba segarkan penyedia Anda di Pengaturan.</string>
     <string name="playback_no_catchup">Penyedia Anda tidak menyediakan catch-up, jadi acara yang sudah lewat tidak dapat diputar.</string>
     <string name="error_video_format_tv">TV ini tidak dapat memutar format video ini.</string>
@@ -512,6 +647,7 @@
     <string name="error_format_device">Perangkat ini tidak dapat memutar format ini.</string>
     <string name="error_out_of_memory_tv">Stream ini membutuhkan lebih banyak memori daripada yang dimiliki TV ini.</string>
     <string name="error_out_of_memory_device">Stream ini membutuhkan lebih banyak memori daripada yang dimiliki perangkat ini.</string>
+    <string name="playback_try_other_quality">Kualitas lain mungkin bisa.</string>
     <string name="refresh_saving_source">Menyimpan penyedia</string>
     <string name="onboarding_xtream_or_playlist_help">Jika penyedia Anda memberi satu tautan panjang alih-alih info login, tambahkan sebagai playlist.</string>
     <string name="providers_empty">Belum ada penyedia. Tambahkan layanan yang sudah Anda bayar untuk memulai.</string>
@@ -529,6 +665,17 @@
     <string name="player_stepped_down_for_sound_device">Perangkat ini tidak dapat memutar format audio ini (%1$s). Memutar versi lain sebagai gantinya. Jika TV atau soundbar Anda mendukungnya, menyalakan suara surround di pengaturan perangkat ini mungkin membantu.</string>
     <string name="player_stepped_down_unnamed_tv">TV ini tidak bisa memutar kualitas itu. Memutar kualitas lain sebagai gantinya.</string>
     <string name="player_stepped_down_unnamed_device">Perangkat ini tidak bisa memutar kualitas itu. Memutar kualitas lain sebagai gantinya.</string>
+    <string name="player_back_to_live">Dijeda terlalu lama. Kembali ke siaran langsung.</string>
+    <string name="live_pause_prompt_title">Jeda TV Langsung?</string>
+    <string name="live_pause_prompt_turn_on">Aktifkan dan jeda</string>
+    <string name="live_pause_prompt_not_now">Nanti saja</string>
+    <string name="live_pause_prompt_dont_ask">Jangan tanya lagi</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="other">Jeda siaran langsung menyimpan %1$d menit terakhir saluran ini di memori, jadi Anda bisa menjeda hingga %1$d menit dan memutar mundur sampai saat Anda mengaktifkannya. Fitur ini memakai lebih banyak memori: di perangkat seperti Fire TV Stick, pemutaran bisa tersendat atau aplikasi bisa ditutup. Gambar akan dimulai ulang sebentar untuk mengaktifkannya. Anda bisa menonaktifkannya di Pengaturan › Rekaman.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="other">Jeda siaran langsung menyimpan %1$d detik terakhir saluran ini di memori, jadi Anda bisa menjeda hingga %1$d detik dan memutar mundur sampai saat Anda mengaktifkannya. Perangkat ini hanya punya sedikit memori kosong, jadi pemutaran bisa tersendat atau aplikasi bisa ditutup. Gambar akan dimulai ulang sebentar untuk mengaktifkannya. Anda bisa menonaktifkannya di Pengaturan › Rekaman.</item>
+    </plurals>
     <string name="vod_language_title">Di sini hanya dalam bahasa %1$s</string>
     <string name="vod_language_title_unnamed">Di sini hanya dalam bahasa lain</string>
     <string name="vod_language_body_tv">TV ini tidak bisa memutar versi dalam bahasamu.</string>
@@ -565,6 +712,38 @@
     <string name="error_opensubtitles_not_kept_device">Perangkat ini tidak dapat menyimpan subtitle itu. Coba lagi, atau pilih yang lain.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles menerima proses masuk, tetapi TV ini tidak dapat menyimpannya. Mulai ulang TV ini, lalu masuk lagi.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles menerima proses masuk, tetapi perangkat ini tidak dapat menyimpannya. Mulai ulang perangkat ini, lalu masuk lagi.</string>
+    <string name="opensubtitles_attribution">Subtitel disediakan oleh OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Cari subtitel online</string>
+    <string name="opensubtitles_searching">Mencari subtitel…</string>
+    <string name="opensubtitles_downloading">Mengunduh</string>
+    <string name="opensubtitles_hearing_impaired">Untuk tunarungu</string>
+    <string name="opensubtitles_forced">Paksa</string>
+    <string name="opensubtitles_downloaded">Terunduh</string>
+    <string name="opensubtitles_timing">Waktu</string>
+    <string name="opensubtitles_timing_hint">Kiri untuk lebih awal, kanan untuk lebih lambat</string>
+    <string name="opensubtitles_fetched">Subtitel dari OpenSubtitles</string>
+    <string name="crash_reports_step_title">Kirim laporan error dan crash?</string>
+    <string name="crash_reports_step_later">Anda dapat mengubahnya kapan saja di Pengaturan, di bagian Privasi.</string>
+    <string name="opensubtitles_sign_out">Keluar</string>
+    <string name="opensubtitles_sign_in_here">Masuk di TV ini</string>
+    <string name="opensubtitles_sign_in_again">Masuk lagi</string>
+    <string name="opensubtitles_sign_in_phone">Atau pindai dengan ponsel untuk masuk di sana</string>
+    <string name="opensubtitles_username">Nama pengguna</string>
+    <string name="opensubtitles_password">Kata sandi</string>
+    <string name="opensubtitles_create_account">Belum punya akun? Buat akun gratis di opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Masuk sebagai %1$s</string>
+    <string name="opensubtitles_not_signed_in">Belum masuk. Tanpa akun Anda dapat 5 subtitel sehari.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="other">Sisa %1$d unduhan hari ini</item>
+    </plurals>
+    <string name="opensubtitles_auto">Ambil sendiri subtitel yang belum ada</string>
+    <string name="opensubtitles_auto_detail">Saat film atau episode tidak punya subtitel dalam bahasa Anda</string>
+    <string name="opensubtitles_signing_in">Sedang masuk…</string>
+    <string name="pairing_phone_opensubtitles_title">Masuk ke OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Nama pengguna dan kata sandi Anda dikirim ke TV, yang masuk ke OpenSubtitles. Tidak dikirim ke tempat lain.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Sudah masuk</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Anda bisa masuk nanti di Pengaturan › OpenSubtitles. Lanjutkan di TV Anda.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">TV Anda sudah masuk ke OpenSubtitles. Anda bisa meletakkan ponsel.</string>
     <string name="error_not_a_guide">Alamat itu bukan panduan acara. Periksa apakah tautannya benar, atau masuk ke Wi-Fi Anda jika diminta.</string>
     <string name="settings_guide_bad_address">Itu bukan alamat web. Periksa apakah sudah diketik seperti yang ditunjukkan tautan panduan, misalnya example.com/guide.xml.</string>
     <string name="settings_guide_own_name">Panduan Anda sendiri</string>
@@ -643,6 +822,15 @@
     <string name="error_torrent_unsupported">Torrent memerlukan Android 8.0 atau yang lebih baru. Pilih stream yang bukan torrent.</string>
     <string name="error_torrent_failed">Torrent berhenti karena masalahnya sendiri. Coba lagi, atau pilih stream lain.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Mencari orang yang membagikan torrent ini</string>
+    <plurals name="player_torrent_found">
+        <item quantity="other">Menemukan %1$d orang yang membagikannya</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="other">Mengambilnya dari %1$d orang</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Bagian ini dihapus untuk memberi ruang, jadi sedang diambil lagi.</string>
+    <string name="player_torrent_too_slow">Datanya tiba lebih lambat daripada diputar, jadi akan terus berhenti. Salinan yang lebih kecil mungkin bisa diputar lancar.</string>
     <string name="settings_addons_torrents">Torrent</string>
     <string name="settings_addons_torrents_off">Nonaktif. Torrent yang ditemukan add-on Anda tetap tercantum, tetapi tidak diputar.</string>
     <string name="settings_addons_torrents_on">Aktif. Semua orang yang berbagi torrent yang Anda putar dapat melihat alamat internet Anda.</string>

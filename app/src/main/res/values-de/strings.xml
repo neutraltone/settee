@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d %%</string>
     <string name="common_season_episode">S%1$d F%2$d</string>
     <string name="episode_untitled">Folge</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d Std. %2$d Min.</string>
     <string name="common_runtime_minutes">%1$d Min.</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <string name="player_track_numbered">Spur %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -65,6 +70,10 @@
     <string name="guide_loading_channels">Deine Sender werden geladen</string>
     <string name="guide_fetching_desc">Die Senderliste und der Guide werden von deinem Anbieter abgerufen. Bei einem großen Anbieter kann das beim ersten Mal ein paar Minuten dauern.</string>
     <string name="guide_no_favourites_title">Noch keine Favoriten</string>
+    <string name="guide_no_favourites_hint">Deine Lieblingssender erscheinen hier. Halte Auswählen auf einem Sender gedrückt, um ihn hinzuzufügen.</string>
+    <string name="guide_choose_category">Wähle eine Kategorie</string>
+    <string name="guide_empty_category_title">Hier gibt es nichts zu sehen</string>
+    <string name="guide_empty_category_hint">Alle Sender hier sind ausgeblendet. Du kannst sie in den Einstellungen in der Senderverwaltung wieder einblenden.</string>
     <string name="no_provider_title">Noch keine Sender</string>
     <string name="no_provider_desc">Die Sender deines Anbieters erscheinen hier. Füge deinen Anbieter hinzu, um loszulegen.</string>
     <string name="add_provider_button">Anbieter hinzufügen</string>
@@ -85,6 +94,7 @@
     <string name="rec_record_now">Jetzt aufnehmen</string>
     <string name="rec_schedule_recording">Aufnahme planen</string>
     <string name="rec_scheduled_title">Geplant: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Geplant: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● %1$s wird aufgenommen</string>
     <string name="rec_record_series">Ganze Serie aufnehmen</string>
     <string name="rec_record_series_named">Ganze Serie aufnehmen — %1$s</string>
@@ -93,6 +103,7 @@
     <string name="rec_empty_state">Noch keine Aufnahmen. Drücke beim Ansehen auf Aufnehmen, oder wähle eine Sendung im Guide aus.</string>
     <string name="rec_reminder_autoswitch">Automatischer Wechsel</string>
     <string name="rec_cancel_reminder">Erinnerung abbrechen</string>
+    <string name="rec_cancel_recording">Aufnahme abbrechen</string>
     <string name="rec_status_failed">Fehlgeschlagen · %1$s</string>
     <string name="rec_notification_one">1 Sendung wird aufgenommen</string>
     <plurals name="rec_notification_many">
@@ -119,10 +130,19 @@
     <string name="rec_background_prompt_allow">Erlauben</string>
     <string name="rec_background_prompt_not_now">Nicht jetzt</string>
     <string name="player_pause">Pause</string>
+    <string name="player_close">Schließen</string>
+    <string name="player_previous_episode">Vorherige Folge</string>
+    <string name="player_next_episode">Nächste Folge</string>
+    <string name="player_paused_left">Pausiert · noch %1$s</string>
     <string name="player_subtitles">Untertitel</string>
     <string name="player_audio">Audio</string>
     <string name="player_quality">Qualität</string>
     <string name="player_record">Aufnehmen</string>
+    <string name="player_options">Optionen</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">Noch %1$d Min.</item>
+        <item quantity="other">Noch %1$d Min.</item>
+    </plurals>
     <string name="player_pop_out">Bild-im-Bild</string>
     <string name="player_last">Zuletzt</string>
     <string name="player_quality_standard">Standard</string>
@@ -159,6 +179,21 @@
     <string name="settings_language_system">Systemstandard</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Als Nächstes</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Nächste Folge in %1$d Sekunde</item>
+        <item quantity="other">Nächste Folge in %1$d Sekunden</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Zum Abspielen OK drücken</string>
+    <string name="player_watch_credits">Abspann ansehen</string>
+    <string name="player_play_now">Jetzt abspielen</string>
+    <string name="player_skip_intro">Intro überspringen</string>
+    <string name="player_skip_recap">Rückblick überspringen</string>
+    <string name="player_skip_recap_and_intro">Rückblick und Intro überspringen</string>
+    <string name="player_skip_intro_and_recap">Intro und Rückblick überspringen</string>
+    <string name="player_still_watching">Schaust du noch?</string>
+    <string name="player_continue_watching">Weiterschauen</string>
+    <string name="player_stop">Beenden</string>
     <string name="settings_sleep_timer">Sleep-Timer</string>
     <string name="settings_sleep_off">Aus</string>
     <plurals name="settings_sleep_minutes">
@@ -226,9 +261,13 @@
     <string name="onboarding_default_playlist_name">Meine Playlist</string>
     <string name="onboarding_add_provider_title">Füge deinen Anbieter hinzu</string>
     <string name="onboarding_add_provider_desc">Settee ist ein Player. Er liefert keine Sender — du verbindest den Dienst, den du bereits bezahlst.</string>
+    <string name="onboarding_phone_desc">Scanne einen Code und gib deine Daten dann auf deinem Smartphone ein. Viel einfacher als mit der Fernbedienung.</string>
     <string name="onboarding_xtream_login">Xtream-Codes-Anmeldung</string>
+    <string name="onboarding_xtream_desc">Eine Serveradresse, ein Benutzername und ein Passwort von deinem Anbieter.</string>
     <string name="onboarding_m3u_url">M3U-Playlist-URL</string>
+    <string name="onboarding_m3u_desc">Ein Link zu einer Playlist, meist mit der Endung .m3u oder .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker-Portal</string>
+    <string name="onboarding_stalker_desc">Eine Portal-Adresse und die MAC-Adresse, die dein Anbieter deinem Anschluss zugeordnet hat.</string>
     <string name="onboarding_server_address">Serveradresse</string>
     <string name="onboarding_playlist_url">Playlist-URL</string>
     <string name="onboarding_portal_url">Portal-URL</string>
@@ -248,6 +287,58 @@
     <string name="pairing_stopped">Kopplung gestoppt</string>
     <string name="pairing_type_here">Stattdessen hier eingeben</string>
     <string name="progress_still_working">Läuft noch</string>
+    <string name="setup_wordplay">Die Kissen werden aufgeschüttelt.</string>
+    <string name="setup_loading">Deine Mediathek wird geladen</string>
+    <string name="setup_step_channels">Deine Sender werden hinzugefügt</string>
+    <string name="setup_step_guide">Das TV-Programm wird geladen</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Das TV-Programm wird geladen: bisher %s Sendung</item>
+        <item quantity="other">Das TV-Programm wird geladen: bisher %s Sendungen</item>
+    </plurals>
+    <string name="setup_step_movies">Filme werden abgerufen</string>
+    <string name="setup_step_shows">Serien werden abgerufen</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Filme werden abgerufen: bisher %s gefunden</item>
+        <item quantity="other">Filme werden abgerufen: bisher %s gefunden</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Serien werden abgerufen: bisher %s gefunden</item>
+        <item quantity="other">Serien werden abgerufen: bisher %s gefunden</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s Sender hinzugefügt</item>
+        <item quantity="other">%s Sender hinzugefügt</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">TV-Programm für %1$s von deinem %2$s Sender gefunden</item>
+        <item quantity="other">TV-Programm für %1$s von deinen %2$s Sendern gefunden</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s Film gefunden</item>
+        <item quantity="other">%s Filme gefunden</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s Serie gefunden</item>
+        <item quantity="other">%s Serien gefunden</item>
+    </plurals>
+    <string name="setup_watch_live">Jetzt live fernsehen</string>
+    <string name="setup_finished_title">Alles bereit.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s Sender</item>
+        <item quantity="other">%s Sender</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s Film</item>
+        <item quantity="other">%s Filme</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s Serie</item>
+        <item quantity="other">%s Serien</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s und %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s und %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Filmdetails werden weiter ergänzt, während du schaust.</string>
     <string name="pairing_got_it">Erledigt — Verbindung zu deinem Anbieter wird hergestellt…</string>
     <string name="pairing_qr_desc">QR-Code, der zur Einrichtungsseite auf diesem Gerät führt</string>
     <string name="pairing_setup_title">Von deinem Smartphone aus einrichten</string>
@@ -258,6 +349,7 @@
     <string name="webmanager_qr_desc">QR-Code, der zur Senderverwaltung auf diesem Gerät führt</string>
     <string name="webmanager_local_only">Diese Seite wird von diesem Fernseher über dein eigenes Netzwerk bereitgestellt — sie verlässt niemals dein Zuhause.</string>
     <string name="channels_manager_title">Senderverwaltung</string>
+    <string name="channels_manager_search">Sender suchen</string>
     <string name="channels_manager_hint">Suche, um Sender auszublenden oder zu favorisieren</string>
     <string name="channels_manager_search_hint">Suche nach einem Sender und blende ihn dann im Guide aus oder markiere ihn mit einem Stern.</string>
     <string name="channels_manager_no_match">Keine Sender passen zu „%1$s“. Versuch es mit weniger oder anderen Wörtern.</string>
@@ -310,6 +402,15 @@
     <string name="vod_play">Abspielen</string>
     <string name="options_mark_watched">Als gesehen markieren</string>
     <string name="options_mark_unwatched">Als ungesehen markieren</string>
+    <string name="options_mark_watched_up_to_here">Bis hier als gesehen markieren</string>
+    <string name="options_mark_season_watched">Staffel als gesehen markieren</string>
+    <string name="options_mark_season_unwatched">Staffel als ungesehen markieren</string>
+    <string name="options_remove_continue_watching">Aus Weiterschauen entfernen</string>
+    <string name="options_add_favourite">Zu Favoriten hinzufügen</string>
+    <string name="options_remove_favourite">Aus Favoriten entfernen</string>
+    <string name="options_hide_channel">Sender ausblenden</string>
+    <string name="options_channel_hidden">%1$s ausgeblendet. Unter Einstellungen → Senderverwaltung holst du ihn zurück.</string>
+    <string name="options_schedule_later">Eine spätere Sendung planen</string>
     <string name="watch_badge_in_progress">Angefangen</string>
     <string name="watch_badge_new_episode">Neue Folge</string>
     <plurals name="watch_badge_minutes_left">
@@ -317,6 +418,7 @@
         <item quantity="other">Noch %1$d Min.</item>
     </plurals>
     <string name="options_play_from_start">Von Anfang an abspielen</string>
+    <string name="options_show_info">Infos anzeigen</string>
     <string name="vod_play_from_start_title">Von Anfang an abspielen?</string>
     <string name="vod_quality">Qualität</string>
     <string name="vod_quality_other">Andere</string>
@@ -349,6 +451,7 @@
     <string name="reminder_channel_name">Sendungserinnerungen</string>
     <string name="reminder_channel_desc">Benachrichtigt dich, wenn eine Sendung beginnt, für die du eine Erinnerung eingerichtet hast</string>
     <string name="rec_record_from">Aufnehmen ab</string>
+    <string name="programme_quality">Qualität</string>
     <string name="rec_source_unknown">Anbieter</string>
     <string name="rec_clashes">Überschneidet sich mit einer anderen Aufnahme</string>
     <string name="rec_section_series_links">Serienverknüpfungen</string>
@@ -361,15 +464,24 @@
     <string name="rec_series_remove">Serienverknüpfung entfernen</string>
     <string name="rec_section_recorded">Aufgenommen</string>
     <string name="rec_for_profile">Für %1$s</string>
+    <string name="rec_watching_live_badge">Aufnahme · live</string>
     <string name="rec_switch_now_title">%1$s wird aufgenommen</string>
     <string name="rec_switch_now_text">Aufnahme läuft auf %1$s — tippen zum Ansehen</string>
     <string name="rec_switch_soon_title">Aufnahme startet bald: %1$s</string>
     <string name="rec_switch_soon_text">Startet in 30 s auf %1$s — dieser Bildschirm wechselt automatisch dorthin</string>
     <string name="rec_switch_keep_watching">Hier bleiben</string>
+    <string name="rec_live_warn_title">Aufnahme läuft</string>
+    <string name="rec_live_warn_body">Du hast nur eine Verbindung, daher stoppt Live-Schauen jetzt deine Aufnahme von „%1$s“.</string>
+    <string name="rec_live_warn_watch">Live schauen (Aufnahme stoppen)</string>
+    <string name="rec_live_warn_keep">Weiter aufnehmen</string>
     <string name="rec_switch_channel_name">Automatischer Aufnahmewechsel</string>
     <string name="rec_switch_channel_desc">Warnt, bevor der Bildschirm zu einer geplanten Aufnahme wechselt</string>
     <string name="settings_pane_opensubtitles_hint">Untertitel für Filme und Folgen, die keine haben</string>
+    <string name="opensubtitles_qr_desc">QR-Code, um dich mit dem Handy bei OpenSubtitles anzumelden</string>
     <string name="tmdb_attribution">Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</string>
+    <string name="timings_attribution">Zeiten für Intro und Abspann von TheIntroDB (theintrodb.org) und von IntroDB (introdb.app) unter der Open Database License.</string>
+    <string name="onboarding_carry_on">Weiter</string>
+    <string name="pairing_phone_skipped_title">Vorerst übersprungen</string>
     <string name="guide_next_prefix">Danach  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Keine Filme in dieser Kategorie.</string>
     <string name="vod_empty_category_shows">Keine Serien in dieser Kategorie.</string>
@@ -411,6 +523,7 @@
     <string name="refresh_save_failed">Der Anbieter konnte nicht gespeichert werden.</string>
     <string name="refresh_loading_channels">Sender werden geladen</string>
     <string name="refresh_refreshing">Wird aktualisiert</string>
+    <string name="status_syncing_devices">Abgleich mit deinen anderen Geräten</string>
     <string name="refresh_step_channels">Deine Sender werden aktualisiert</string>
     <string name="refresh_step_guide">Das TV-Programm wird aktualisiert</string>
     <string name="refresh_step_movies_and_shows">Filme und Serien werden aktualisiert</string>
@@ -437,6 +550,14 @@
         <item quantity="one">%d Problem</item>
         <item quantity="other">%d Probleme</item>
     </plurals>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Dieser Code stimmt nicht mit dem auf deinem Fernseher überein. Noch %d Versuch.</item>
+        <item quantity="other">Dieser Code stimmt nicht mit dem auf deinem Fernseher überein. Noch %d Versuche.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Schau auf %d Bildschirm gleichzeitig.</item>
+        <item quantity="other">Schau auf %d Bildschirmen gleichzeitig.</item>
+    </plurals>
     <plurals name="refresh_channels_loaded">
         <item quantity="one">%d Sender geladen. Das TV-Programm lädt im Hintergrund; Filme und Serien laden, wenn du sie öffnest.</item>
         <item quantity="other">%d Sender geladen. Das TV-Programm lädt im Hintergrund; Filme und Serien laden, wenn du sie öffnest.</item>
@@ -459,6 +580,28 @@
     <string name="setup_failed_guide">Der TV-Guide wurde nicht geladen. Settee versucht es bei der nächsten Aktualisierung noch einmal.</string>
     <string name="setup_failed_movies">Filme wurden nicht geladen. Settee versucht es bei der nächsten Aktualisierung noch einmal oder wenn du Filme öffnest.</string>
     <string name="setup_failed_shows">Serien wurden nicht geladen. Settee versucht es bei der nächsten Aktualisierung noch einmal oder wenn du Serien öffnest.</string>
+    <string name="setup_take_me_in">Zu Settee</string>
+    <string name="pairing_phone_all_done_title">Alles erledigt</string>
+    <string name="pairing_phone_all_done_body">Mach auf deinem Fernseher weiter.</string>
+    <string name="pairing_phone_stopped_title">Einrichtung auf deinem Fernseher beendet</string>
+    <string name="pairing_phone_stopped_body">Starte auf dem Fernseher erneut die Einrichtung per Smartphone, um deine Daten zu senden.</string>
+    <string name="pairing_phone_form_title">Settee einrichten</string>
+    <string name="pairing_phone_form_body">Das hier auszufüllen ist einfacher als mit der Fernbedienung.</string>
+    <string name="pairing_phone_name_optional">Name, optional</string>
+    <string name="pairing_phone_name_example">Anbieter fürs Wohnzimmer</string>
+    <string name="pairing_phone_server_help">Du kannst die ganze Zeile von deinem Anbieter einfügen, überflüssige Teile werden entfernt.</string>
+    <string name="pairing_phone_code">Code auf deinem Fernseher</string>
+    <string name="pairing_phone_code_help">Damit ist klar, dass du vor dem Fernseher sitzt.</string>
+    <string name="pairing_phone_send">An Fernseher senden</string>
+    <string name="pairing_phone_sending">Wird an deinen Fernseher gesendet…</string>
+    <string name="pairing_phone_local_only">Nur ein Smartphone im selben Netzwerk wie dein Fernseher kann diese Seite öffnen.</string>
+    <string name="pairing_phone_missing_address">Gib die Adresse deines Anbieters ein und sende es dann erneut.</string>
+    <string name="pairing_phone_too_many_title">Zu viele falsche Codes</string>
+    <string name="pairing_phone_too_many_body">Starte auf dem Fernseher erneut die Einrichtung per Smartphone, um einen neuen Code zu bekommen.</string>
+    <string name="pairing_phone_sent_title">An deinen Fernseher gesendet</string>
+    <string name="pairing_phone_sent_body">Du kannst dein Smartphone weglegen. Mach auf deinem Fernseher weiter.</string>
+    <string name="pairing_phone_privacy">Diese Seite kommt von deinem Fernseher, über dein eigenes Netzwerk. Was du eingibst, geht direkt dorthin und nirgendwo sonst hin. Settee hat keine Konten und keinen eigenen Server.</string>
+    <string name="pairing_starting">Kopplung wird vorbereitet</string>
     <string name="vod_movies_load_failed">Deine Filme konnten nicht geladen werden</string>
     <string name="vod_shows_load_failed">Deine Serien konnten nicht geladen werden</string>
     <string name="error_channel_list_memory_tv">Die Senderliste deines Anbieters braucht mehr Speicher, als dieser Fernseher hat.</string>
@@ -481,6 +624,11 @@
     <string name="error_addon_no_match_show">Deine Add-ons können diese Serie nicht nachschlagen, da sie auf IMDb keinen Treffer hat.</string>
     <string name="error_addon_lookup_show_tv">Die Serie konnte nicht nachgeschlagen werden, um deine Add-ons zu fragen. Überprüfe, ob dieser Fernseher online ist, und versuch es dann erneut.</string>
     <string name="error_addon_lookup_show_device">Die Serie konnte nicht nachgeschlagen werden, um deine Add-ons zu fragen. Überprüfe, ob dieses Gerät online ist, und versuch es dann erneut.</string>
+    <string name="test_ok_xtream">Deine Anmeldung funktioniert.</string>
+    <string name="test_ok_xtream_user">Angemeldet als %1$s.</string>
+    <string name="test_ok_xtream_expires">Dein Abo läuft bis %1$s.</string>
+    <string name="test_ok_stalker">Dein Portal hat die MAC-Adresse akzeptiert.</string>
+    <string name="test_ok_playlist">Deine Playlist wurde gefunden. Speichere, um ihre Sender zu laden.</string>
     <string name="error_device_refused">Dein Anbieter hat diese Angaben nicht akzeptiert. Überprüfe deine Anbieterdaten in den Einstellungen.</string>
     <string name="error_guide">Dieser Guide konnte nicht heruntergeladen werden. Versuch es gleich noch einmal.</string>
     <string name="error_guide_empty">Dieser Guide wurde heruntergeladen, enthielt aber keine Sendungen. Überprüfe, ob es der richtige Link ist.</string>
@@ -520,6 +668,7 @@
     <string name="update_failed_tv">Das Update konnte nicht heruntergeladen werden. Überprüfe, ob dieser Fernseher online ist, und versuch es dann erneut.</string>
     <string name="update_failed_device">Das Update konnte nicht heruntergeladen werden. Überprüfe, ob dieses Gerät online ist, und versuch es dann erneut.</string>
     <string name="update_close">Schließen</string>
+    <string name="player_loading">Wird geladen</string>
     <string name="playback_link_refused">Dein Anbieter hat keinen Link für diesen Sender geliefert. Aktualisiere deinen Anbieter in den Einstellungen.</string>
     <string name="playback_no_catchup">Dein Anbieter bietet kein Catch-up an, deshalb lassen sich vergangene Sendungen nicht abspielen.</string>
     <string name="error_video_format_tv">Dieser Fernseher kann dieses Videoformat nicht abspielen.</string>
@@ -530,6 +679,7 @@
     <string name="error_format_device">Dieses Gerät kann dieses Format nicht abspielen.</string>
     <string name="error_out_of_memory_tv">Dieser Stream braucht mehr Speicher, als dieser Fernseher hat.</string>
     <string name="error_out_of_memory_device">Dieser Stream braucht mehr Speicher, als dieses Gerät hat.</string>
+    <string name="playback_try_other_quality">Eine andere Qualität könnte gehen.</string>
     <string name="refresh_saving_source">Anbieter wird gespeichert</string>
     <string name="onboarding_xtream_or_playlist_help">Wenn dein Anbieter dir statt Zugangsdaten einen einzigen langen Link gegeben hat, füge ihn stattdessen als Playlist hinzu.</string>
     <string name="providers_empty">Noch keine Anbieter. Füge den Dienst hinzu, für den du schon bezahlst, um loszulegen.</string>
@@ -547,6 +697,19 @@
     <string name="player_stepped_down_for_sound_device">Dieses Gerät kann dieses Audioformat nicht abspielen (%1$s). Stattdessen läuft eine andere Version. Wenn dein Fernseher oder deine Soundbar es unterstützt, kann es helfen, in den Einstellungen dieses Geräts Surround-Sound einzuschalten.</string>
     <string name="player_stepped_down_unnamed_tv">Dieser Fernseher kann diese Qualität nicht abspielen. Stattdessen läuft eine andere.</string>
     <string name="player_stepped_down_unnamed_device">Dieses Gerät kann diese Qualität nicht abspielen. Stattdessen läuft eine andere.</string>
+    <string name="player_back_to_live">Zu lange pausiert. Zurück zu live.</string>
+    <string name="live_pause_prompt_title">Live-TV pausieren?</string>
+    <string name="live_pause_prompt_turn_on">Einschalten und pausieren</string>
+    <string name="live_pause_prompt_not_now">Nicht jetzt</string>
+    <string name="live_pause_prompt_dont_ask">Nicht mehr fragen</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">Live-Pause hält die letzte Minute dieses Senders im Speicher, sodass du bis zu einer Minute pausieren und bis zum Einschalten zurückspulen kannst. Das braucht mehr Speicher: Auf Geräten wie dem Fire TV Stick kann die Wiedergabe ruckeln oder die App geschlossen werden. Das Bild startet zum Einschalten kurz neu. Du kannst es unter Einstellungen › Aufnahme ausschalten.</item>
+        <item quantity="other">Live-Pause hält die letzten %1$d Minuten dieses Senders im Speicher, sodass du bis zu %1$d Minuten pausieren und bis zum Einschalten zurückspulen kannst. Das braucht mehr Speicher: Auf Geräten wie dem Fire TV Stick kann die Wiedergabe ruckeln oder die App geschlossen werden. Das Bild startet zum Einschalten kurz neu. Du kannst es unter Einstellungen › Aufnahme ausschalten.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">Live-Pause hält die letzte Sekunde dieses Senders im Speicher, sodass du bis zu einer Sekunde pausieren und bis zum Einschalten zurückspulen kannst. Dieses Gerät hat wenig Speicher übrig, daher kann die Wiedergabe ruckeln oder die App geschlossen werden. Das Bild startet zum Einschalten kurz neu. Du kannst es unter Einstellungen › Aufnahme ausschalten.</item>
+        <item quantity="other">Live-Pause hält die letzten %1$d Sekunden dieses Senders im Speicher, sodass du bis zu %1$d Sekunden pausieren und bis zum Einschalten zurückspulen kannst. Dieses Gerät hat wenig Speicher übrig, daher kann die Wiedergabe ruckeln oder die App geschlossen werden. Das Bild startet zum Einschalten kurz neu. Du kannst es unter Einstellungen › Aufnahme ausschalten.</item>
+    </plurals>
     <string name="vod_language_title">Hier nur auf %1$s</string>
     <string name="vod_language_title_unnamed">Hier nur in einer anderen Sprache</string>
     <string name="vod_language_body_tv">Dieser Fernseher kann keine Version in deiner Sprache abspielen.</string>
@@ -583,6 +746,39 @@
     <string name="error_opensubtitles_not_kept_device">Dieses Gerät konnte diese Untertitel nicht speichern. Versuche es erneut oder wähle andere.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles hat die Anmeldung angenommen, aber dieser Fernseher konnte sie nicht speichern. Starte diesen Fernseher neu und melde dich erneut an.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles hat die Anmeldung angenommen, aber dieses Gerät konnte sie nicht speichern. Starte dieses Gerät neu und melde dich erneut an.</string>
+    <string name="opensubtitles_attribution">Untertitel bereitgestellt von OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Untertitel online suchen</string>
+    <string name="opensubtitles_searching">Suche Untertitel…</string>
+    <string name="opensubtitles_downloading">Wird geladen</string>
+    <string name="opensubtitles_hearing_impaired">Für Hörgeschädigte</string>
+    <string name="opensubtitles_forced">Erzwungen</string>
+    <string name="opensubtitles_downloaded">Geladen</string>
+    <string name="opensubtitles_timing">Timing</string>
+    <string name="opensubtitles_timing_hint">Links für früher, rechts für später</string>
+    <string name="opensubtitles_fetched">Untertitel von OpenSubtitles</string>
+    <string name="crash_reports_step_title">Absturz- und Fehlerberichte senden?</string>
+    <string name="crash_reports_step_later">Du kannst das jederzeit in den Einstellungen unter Datenschutz ändern.</string>
+    <string name="opensubtitles_sign_out">Abmelden</string>
+    <string name="opensubtitles_sign_in_here">Auf diesem Fernseher anmelden</string>
+    <string name="opensubtitles_sign_in_again">Erneut anmelden</string>
+    <string name="opensubtitles_sign_in_phone">Oder scanne mit dem Handy, um dich dort anzumelden</string>
+    <string name="opensubtitles_username">Benutzername</string>
+    <string name="opensubtitles_password">Passwort</string>
+    <string name="opensubtitles_create_account">Kein Konto? Erstelle ein kostenloses auf opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Angemeldet als %1$s</string>
+    <string name="opensubtitles_not_signed_in">Nicht angemeldet. Ohne Konto gehen 5 Untertitel am Tag.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">Heute noch %1$d Download übrig</item>
+        <item quantity="other">Heute noch %1$d Downloads übrig</item>
+    </plurals>
+    <string name="opensubtitles_auto">Fehlende Untertitel selbst holen</string>
+    <string name="opensubtitles_auto_detail">Wenn ein Film oder eine Folge keine in deiner Sprache hat</string>
+    <string name="opensubtitles_signing_in">Anmeldung…</string>
+    <string name="pairing_phone_opensubtitles_title">Bei OpenSubtitles anmelden</string>
+    <string name="pairing_phone_opensubtitles_body">Dein Benutzername und dein Passwort gehen an deinen Fernseher, der sich bei OpenSubtitles anmeldet. Sonst gehen sie nirgendwohin.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Angemeldet</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Du kannst dich später unter Einstellungen › OpenSubtitles anmelden. Mach auf deinem Fernseher weiter.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Dein Fernseher ist bei OpenSubtitles angemeldet. Du kannst dein Smartphone weglegen.</string>
     <string name="error_not_a_guide">Diese Adresse ist kein Programmführer. Überprüfe, ob es der richtige Link ist, oder melde dich im WLAN an, falls es danach fragt.</string>
     <string name="settings_guide_bad_address">Das ist keine Webadresse. Überprüfe, ob sie so eingegeben ist, wie der Link des Programmführers sie zeigt, etwa example.com/guide.xml.</string>
     <string name="settings_guide_own_name">Dein eigener Programmführer</string>
@@ -663,6 +859,17 @@
     <string name="error_torrent_unsupported">Torrents brauchen Android 8.0 oder neuer. Wähle einen Stream, der kein Torrent ist.</string>
     <string name="error_torrent_failed">Der Torrent ist mit einem eigenen Fehler stehen geblieben. Versuche es erneut oder wähle einen anderen Stream.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Suche nach Leuten, die diesen Torrent teilen</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">%1$d Person gefunden, die ihn teilt</item>
+        <item quantity="other">%1$d Leute gefunden, die ihn teilen</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Wird von %1$d Person geholt</item>
+        <item quantity="other">Wird von %1$d Leuten geholt</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Dieser Teil wurde gelöscht, um Platz zu schaffen, und wird neu geholt.</string>
+    <string name="player_torrent_too_slow">Er kommt langsamer an, als er abspielt, und stockt deshalb immer wieder. Eine kleinere Kopie läuft vielleicht flüssig.</string>
     <string name="settings_addons_torrents">Torrents</string>
     <string name="settings_addons_torrents_off">Aus. Torrents, die deine Add-ons finden, werden angezeigt, aber nicht abgespielt.</string>
     <string name="settings_addons_torrents_on">An. Alle, die einen Torrent teilen, den du abspielst, können deine Internetadresse sehen.</string>

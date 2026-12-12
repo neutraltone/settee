@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">第%1$d季 第%2$d集</string>
     <string name="episode_untitled">剧集</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">"、"</string>
     <string name="common_runtime_hours_minutes">%1$d小时%2$d分钟</string>
     <string name="common_runtime_minutes">%1$d分钟</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s 秒</string>
+    <string name="player_track_numbered">音轨 %1$d</string>
     <string name="common_two_sentences">%1$s%2$s</string>
     <string name="common_label_value">%1$s：%2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -64,6 +69,10 @@
     <string name="guide_loading_channels">正在加载你的频道</string>
     <string name="guide_fetching_desc">正在从你的提供商获取频道列表与节目单。若提供商频道较多，首次加载可能需要几分钟。</string>
     <string name="guide_no_favourites_title">还没有收藏</string>
+    <string name="guide_no_favourites_hint">你收藏的频道会显示在这里。在频道上长按确认键即可添加。</string>
+    <string name="guide_choose_category">选择一个分类</string>
+    <string name="guide_empty_category_title">这里没有可显示的内容</string>
+    <string name="guide_empty_category_hint">这里的频道都已隐藏。你可以在“设置”的频道管理器中重新显示它们。</string>
     <string name="no_provider_title">还没有频道</string>
     <string name="no_provider_desc">你的提供商的频道会显示在这里。添加你的提供商以开始使用。</string>
     <string name="add_provider_button">添加提供商</string>
@@ -84,6 +93,7 @@
     <string name="rec_record_now">立即录制</string>
     <string name="rec_schedule_recording">预约录制</string>
     <string name="rec_scheduled_title">已预约：%1$s</string>
+    <string name="rec_scheduled_may_not_fit">已预约：%1$s。%2$s。</string>
     <string name="rec_recording_channel">● 正在录制 %1$s</string>
     <string name="rec_record_series">录制整个剧集</string>
     <string name="rec_record_series_named">录制整个剧集——%1$s</string>
@@ -92,6 +102,7 @@
     <string name="rec_empty_state">还没有录制内容。观看时按“录制”，或在节目单中选择一个节目。</string>
     <string name="rec_reminder_autoswitch">自动切换</string>
     <string name="rec_cancel_reminder">取消提醒</string>
+    <string name="rec_cancel_recording">取消录制</string>
     <string name="rec_status_failed">失败 · %1$s</string>
     <string name="rec_notification_one">正在录制 1 个节目</string>
     <plurals name="rec_notification_many">
@@ -117,10 +128,18 @@
     <string name="rec_background_prompt_allow">允许</string>
     <string name="rec_background_prompt_not_now">暂不</string>
     <string name="player_pause">暂停</string>
+    <string name="player_close">关闭</string>
+    <string name="player_previous_episode">上一集</string>
+    <string name="player_next_episode">下一集</string>
+    <string name="player_paused_left">已暂停 · 还剩 %1$s</string>
     <string name="player_subtitles">字幕</string>
     <string name="player_audio">音频</string>
     <string name="player_quality">画质</string>
     <string name="player_record">录制</string>
+    <string name="player_options">选项</string>
+    <plurals name="player_sleep_left">
+        <item quantity="other">剩余 %1$d 分钟</item>
+    </plurals>
     <string name="player_pop_out">弹出播放</string>
     <string name="player_last">上一台</string>
     <string name="player_quality_standard">标准</string>
@@ -157,6 +176,20 @@
     <string name="settings_language_system">系统默认</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">接下来</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="other">%1$d 秒后播放下一集</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">按确认键播放</string>
+    <string name="player_watch_credits">观看片尾字幕</string>
+    <string name="player_play_now">立即播放</string>
+    <string name="player_skip_intro">跳过片头</string>
+    <string name="player_skip_recap">跳过前情提要</string>
+    <string name="player_skip_recap_and_intro">跳过前情提要和片头</string>
+    <string name="player_skip_intro_and_recap">跳过片头和前情提要</string>
+    <string name="player_still_watching">还在看吗？</string>
+    <string name="player_continue_watching">继续看</string>
+    <string name="player_stop">停止</string>
     <string name="settings_sleep_timer">睡眠定时器</string>
     <string name="settings_sleep_off">关闭</string>
     <plurals name="settings_sleep_minutes">
@@ -220,9 +253,13 @@
     <string name="onboarding_default_playlist_name">我的播放列表</string>
     <string name="onboarding_add_provider_title">添加你的提供商</string>
     <string name="onboarding_add_provider_desc">Settee 是一款播放器，不提供频道内容——你需要连接自己已付费订阅的服务。</string>
+    <string name="onboarding_phone_desc">扫描一个二维码，然后在手机上输入你的信息。比用遥控器简单得多。</string>
     <string name="onboarding_xtream_login">Xtream Codes 登录</string>
+    <string name="onboarding_xtream_desc">来自提供商的服务器地址、用户名和密码。</string>
     <string name="onboarding_m3u_url">M3U 播放列表 URL</string>
+    <string name="onboarding_m3u_desc">播放列表的链接，通常以 .m3u 或 .m3u8 结尾。</string>
     <string name="onboarding_stalker_portal">Stalker 门户</string>
+    <string name="onboarding_stalker_desc">门户地址，以及提供商绑定到你线路的 MAC 地址。</string>
     <string name="onboarding_server_address">服务器地址</string>
     <string name="onboarding_playlist_url">播放列表 URL</string>
     <string name="onboarding_portal_url">门户 URL</string>
@@ -242,6 +279,48 @@
     <string name="pairing_stopped">配对已停止</string>
     <string name="pairing_type_here">改为在此输入</string>
     <string name="progress_still_working">仍在处理</string>
+    <string name="setup_wordplay">正在拍松靠垫。</string>
+    <string name="setup_loading">正在加载你的媒体库</string>
+    <string name="setup_step_channels">正在添加你的频道</string>
+    <string name="setup_step_guide">正在加载节目指南</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="other">正在加载节目指南：目前 %s 个节目</item>
+    </plurals>
+    <string name="setup_step_movies">正在获取电影</string>
+    <string name="setup_step_shows">正在获取剧集</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="other">正在获取电影：目前找到 %s 部</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="other">正在获取剧集：目前找到 %s 部</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="other">已添加 %s 个频道</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="other">你的 %2$s 个频道中有 %1$s 个找到了节目指南</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="other">找到 %s 部电影</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="other">找到 %s 部剧集</item>
+    </plurals>
+    <string name="setup_watch_live">立即观看直播</string>
+    <string name="setup_finished_title">一切就绪。</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="other">%s 个频道</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="other">%s 部电影</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="other">%s 部剧集</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s和%2$s。</string>
+    <string name="setup_summary_three">%1$s、%2$s和%3$s。</string>
+    <string name="setup_summary_one">%1$s。</string>
+    <string name="setup_summary_film_details">你观看时，电影详情会继续补全。</string>
     <string name="pairing_got_it">已收到——正在连接你的提供商…</string>
     <string name="pairing_qr_desc">二维码链接到本设备的设置页面</string>
     <string name="pairing_setup_title">通过手机进行设置</string>
@@ -252,6 +331,7 @@
     <string name="webmanager_qr_desc">二维码链接到本设备的频道管理器</string>
     <string name="webmanager_local_only">此页面由本电视通过你自己的网络提供——数据不会离开你的家。</string>
     <string name="channels_manager_title">频道管理器</string>
+    <string name="channels_manager_search">搜索频道</string>
     <string name="channels_manager_hint">搜索以隐藏或收藏频道</string>
     <string name="channels_manager_search_hint">搜索频道，然后将其从节目单中隐藏或加星标。</string>
     <string name="channels_manager_no_match">没有与“%1$s”匹配的频道。试试减少关键词或换个词。</string>
@@ -304,12 +384,22 @@
     <string name="vod_play">播放</string>
     <string name="options_mark_watched">标记为已观看</string>
     <string name="options_mark_unwatched">标记为未观看</string>
+    <string name="options_mark_watched_up_to_here">标记为已观看到此处</string>
+    <string name="options_mark_season_watched">将本季标记为已观看</string>
+    <string name="options_mark_season_unwatched">将本季标记为未观看</string>
+    <string name="options_remove_continue_watching">从“继续观看”中移除</string>
+    <string name="options_add_favourite">加入收藏</string>
+    <string name="options_remove_favourite">从收藏中移除</string>
+    <string name="options_hide_channel">隐藏频道</string>
+    <string name="options_channel_hidden">已隐藏 %1$s。可在“设置 → 频道管理器”中恢复。</string>
+    <string name="options_schedule_later">预约之后的播出</string>
     <string name="watch_badge_in_progress">观看中</string>
     <string name="watch_badge_new_episode">新一集</string>
     <plurals name="watch_badge_minutes_left">
         <item quantity="other">剩余 %1$d 分钟</item>
     </plurals>
     <string name="options_play_from_start">从头播放</string>
+    <string name="options_show_info">显示信息</string>
     <string name="vod_play_from_start_title">从头播放？</string>
     <string name="vod_quality">画质</string>
     <string name="vod_quality_other">其他</string>
@@ -341,6 +431,7 @@
     <string name="reminder_channel_name">节目提醒</string>
     <string name="reminder_channel_desc">当你设置提醒的节目开始时通知你</string>
     <string name="rec_record_from">录制来源</string>
+    <string name="programme_quality">画质</string>
     <string name="rec_source_unknown">提供商</string>
     <string name="rec_clashes">与另一项录制冲突</string>
     <string name="rec_section_series_links">系列录制</string>
@@ -352,15 +443,24 @@
     <string name="rec_series_remove">移除系列录制</string>
     <string name="rec_section_recorded">已录制</string>
     <string name="rec_for_profile">适用于 %1$s</string>
+    <string name="rec_watching_live_badge">录制中 · 直播</string>
     <string name="rec_switch_now_title">正在录制 %1$s</string>
     <string name="rec_switch_now_text">正在 %1$s 上录制——点按观看</string>
     <string name="rec_switch_soon_title">即将开始录制：%1$s</string>
     <string name="rec_switch_soon_text">将在 30 秒后于 %1$s 开始——画面将自动切换</string>
     <string name="rec_switch_keep_watching">继续观看</string>
+    <string name="rec_live_warn_title">正在录制</string>
+    <string name="rec_live_warn_body">你只有一个连接，现在观看直播会停止“%1$s”的录制。</string>
+    <string name="rec_live_warn_watch">观看直播（停止录制）</string>
+    <string name="rec_live_warn_keep">继续录制</string>
     <string name="rec_switch_channel_name">录制自动切换</string>
     <string name="rec_switch_channel_desc">在画面切换到预约录制前发出提醒</string>
     <string name="settings_pane_opensubtitles_hint">为没有字幕的电影和剧集提供字幕</string>
+    <string name="opensubtitles_qr_desc">用手机登录 OpenSubtitles 的二维码</string>
     <string name="tmdb_attribution">本产品使用 TMDB API，但未获得 TMDB 的认可或认证。</string>
+    <string name="timings_attribution">片头和片尾时间来自 TheIntroDB（theintrodb.org）和 IntroDB（introdb.app），依据 Open Database License 授权。</string>
+    <string name="onboarding_carry_on">继续</string>
+    <string name="pairing_phone_skipped_title">暂时跳过</string>
     <string name="guide_next_prefix">接下来  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">此分类中没有电影。</string>
     <string name="vod_empty_category_shows">此分类中没有剧集。</string>
@@ -402,6 +502,7 @@
     <string name="refresh_save_failed">无法保存提供商。</string>
     <string name="refresh_loading_channels">正在加载频道</string>
     <string name="refresh_refreshing">正在刷新</string>
+    <string name="status_syncing_devices">正在与你的其他设备同步</string>
     <string name="refresh_step_channels">正在刷新你的频道</string>
     <string name="refresh_step_guide">正在刷新节目指南</string>
     <string name="refresh_step_movies_and_shows">正在刷新电影和剧集</string>
@@ -423,6 +524,12 @@
     <plurals name="refresh_problems">
         <item quantity="other">%d 个问题</item>
     </plurals>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="other">此代码与电视上的代码不符。还剩 %d 次机会。</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="other">可同时在 %d 个屏幕上观看。</item>
+    </plurals>
     <plurals name="refresh_channels_loaded">
         <item quantity="other">已加载 %d 个频道。节目指南正在后台加载；电影和剧集会在你打开时加载。</item>
     </plurals>
@@ -441,6 +548,28 @@
     <string name="setup_failed_guide">节目单未能加载。Settee 会在下次刷新时重试。</string>
     <string name="setup_failed_movies">电影未能加载。Settee 会在下次刷新时或你打开“电影”时重试。</string>
     <string name="setup_failed_shows">剧集未能加载。Settee 会在下次刷新时或你打开“剧集”时重试。</string>
+    <string name="setup_take_me_in">进入 Settee</string>
+    <string name="pairing_phone_all_done_title">全部完成</string>
+    <string name="pairing_phone_all_done_body">请在电视上继续。</string>
+    <string name="pairing_phone_stopped_title">电视上的设置已停止</string>
+    <string name="pairing_phone_stopped_body">在电视上重新开始用手机设置，以发送你的信息。</string>
+    <string name="pairing_phone_form_title">设置 Settee</string>
+    <string name="pairing_phone_form_body">在这里填写比用遥控器方便。</string>
+    <string name="pairing_phone_name_optional">名称（可选）</string>
+    <string name="pairing_phone_name_example">客厅的提供商</string>
+    <string name="pairing_phone_server_help">可以粘贴提供商给的整行内容，多余部分会被去掉。</string>
+    <string name="pairing_phone_code">电视上显示的代码</string>
+    <string name="pairing_phone_code_help">这能证明坐在电视前的是你本人。</string>
+    <string name="pairing_phone_send">发送到电视</string>
+    <string name="pairing_phone_sending">正在发送到电视…</string>
+    <string name="pairing_phone_local_only">只有与电视在同一网络中的手机才能打开此页面。</string>
+    <string name="pairing_phone_missing_address">请填写提供商的地址，然后重新发送。</string>
+    <string name="pairing_phone_too_many_title">错误代码次数过多</string>
+    <string name="pairing_phone_too_many_body">在电视上重新开始用手机设置，以获取新代码。</string>
+    <string name="pairing_phone_sent_title">已发送到电视</string>
+    <string name="pairing_phone_sent_body">你可以放下手机了。请在电视上继续。</string>
+    <string name="pairing_phone_privacy">此页面由你的电视通过你自己的网络提供。你输入的内容直接发送到电视，不会去往别处。Settee 没有账户，也没有自己的服务器。</string>
+    <string name="pairing_starting">正在准备配对</string>
     <string name="vod_movies_load_failed">无法加载你的电影</string>
     <string name="vod_shows_load_failed">无法加载你的剧集</string>
     <string name="error_channel_list_memory_tv">你的提供商的频道列表所需的内存超出了这台电视的内存。</string>
@@ -463,6 +592,11 @@
     <string name="error_addon_no_match_show">此剧集在 IMDb 上没有匹配项，因此你的附加组件无法查找它。</string>
     <string name="error_addon_lookup_show_tv">无法查找这部剧集来询问你的插件。请检查这台电视是否已联网，然后重试。</string>
     <string name="error_addon_lookup_show_device">无法查找这部剧集来询问你的插件。请检查本设备是否已联网，然后重试。</string>
+    <string name="test_ok_xtream">你的登录信息有效。</string>
+    <string name="test_ok_xtream_user">已登录为 %1$s。</string>
+    <string name="test_ok_xtream_expires">你的订阅有效期至 %1$s。</string>
+    <string name="test_ok_stalker">你的门户已接受该 MAC 地址。</string>
+    <string name="test_ok_playlist">已找到你的播放列表。保存即可加载其频道。</string>
     <string name="error_device_refused">你的提供商未接受这些信息。请在“设置”中检查提供商信息。</string>
     <string name="error_guide">无法下载此节目单。请稍后重试。</string>
     <string name="error_guide_empty">此节目单已下载，但其中没有节目。请确认链接是否正确。</string>
@@ -502,6 +636,7 @@
     <string name="update_failed_tv">无法下载更新。请检查这台电视是否已联网，然后重试。</string>
     <string name="update_failed_device">无法下载更新。请检查本设备是否已联网，然后重试。</string>
     <string name="update_close">关闭</string>
+    <string name="player_loading">正在加载</string>
     <string name="playback_link_refused">你的提供商没有给出此频道的链接。请尝试在“设置”中刷新你的提供商。</string>
     <string name="playback_no_catchup">你的提供商不提供回看，因此无法播放过去的节目。</string>
     <string name="error_video_format_tv">这台电视无法播放此视频格式。</string>
@@ -512,6 +647,7 @@
     <string name="error_format_device">本设备无法播放此格式。</string>
     <string name="error_out_of_memory_tv">此直播流所需的内存超出了这台电视的内存。</string>
     <string name="error_out_of_memory_device">此直播流所需的内存超出了本设备的内存。</string>
+    <string name="playback_try_other_quality">换一种画质也许可以播放。</string>
     <string name="refresh_saving_source">正在保存提供商</string>
     <string name="onboarding_xtream_or_playlist_help">如果你的提供商给你的是一个长链接而不是登录信息，请改为将其添加为播放列表。</string>
     <string name="providers_empty">还没有提供商。添加你已经付费的服务以开始使用。</string>
@@ -529,6 +665,17 @@
     <string name="player_stepped_down_for_sound_device">本设备无法播放此音频格式（%1$s）。正在改为播放另一个版本。如果你的电视或回音壁支持，在本设备的设置中开启环绕声可能会有帮助。</string>
     <string name="player_stepped_down_unnamed_tv">这台电视无法播放该画质，正在改为播放其他画质。</string>
     <string name="player_stepped_down_unnamed_device">这台设备无法播放该画质，正在改为播放其他画质。</string>
+    <string name="player_back_to_live">暂停时间过长，已回到直播。</string>
+    <string name="live_pause_prompt_title">暂停直播？</string>
+    <string name="live_pause_prompt_turn_on">开启并暂停</string>
+    <string name="live_pause_prompt_not_now">以后再说</string>
+    <string name="live_pause_prompt_dont_ask">不再询问</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="other">直播暂停会在内存中保留此频道最近 %1$d 分钟的内容，你最多可以暂停 %1$d 分钟，并倒回到开启它的时刻。它会占用更多内存：在 Fire TV Stick 这类设备上，播放可能卡顿，应用也可能被关闭。开启时画面会短暂重新开始。你可以在“设置 › 录制”中关闭它。</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="other">直播暂停会在内存中保留此频道最近 %1$d 秒的内容，你最多可以暂停 %1$d 秒，并倒回到开启它的时刻。此设备的空闲内存不多，播放可能卡顿，应用也可能被关闭。开启时画面会短暂重新开始。你可以在“设置 › 录制”中关闭它。</item>
+    </plurals>
     <string name="vod_language_title">这里只有%1$s版本</string>
     <string name="vod_language_title_unnamed">这里只有其他语言版本</string>
     <string name="vod_language_body_tv">这台电视无法播放你所用语言的版本。</string>
@@ -565,6 +712,38 @@
     <string name="error_opensubtitles_not_kept_device">此设备无法保存该字幕。请重试，或选择其他字幕。</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles 已接受登录，但这台电视无法保存。请重启这台电视，然后重新登录。</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles 已接受登录，但此设备无法保存。请重启此设备，然后重新登录。</string>
+    <string name="opensubtitles_attribution">字幕由 OpenSubtitles.com 提供</string>
+    <string name="opensubtitles_find">在线查找字幕</string>
+    <string name="opensubtitles_searching">正在查找字幕…</string>
+    <string name="opensubtitles_downloading">正在下载</string>
+    <string name="opensubtitles_hearing_impaired">听障字幕</string>
+    <string name="opensubtitles_forced">强制字幕</string>
+    <string name="opensubtitles_downloaded">已下载</string>
+    <string name="opensubtitles_timing">时间调整</string>
+    <string name="opensubtitles_timing_hint">左键提前，右键延后</string>
+    <string name="opensubtitles_fetched">来自 OpenSubtitles 的字幕</string>
+    <string name="crash_reports_step_title">发送崩溃和错误报告？</string>
+    <string name="crash_reports_step_later">你可以随时在设置的“隐私”中更改此项。</string>
+    <string name="opensubtitles_sign_out">退出登录</string>
+    <string name="opensubtitles_sign_in_here">在这台电视上登录</string>
+    <string name="opensubtitles_sign_in_again">重新登录</string>
+    <string name="opensubtitles_sign_in_phone">或用手机扫描，在手机上登录</string>
+    <string name="opensubtitles_username">用户名</string>
+    <string name="opensubtitles_password">密码</string>
+    <string name="opensubtitles_create_account">没有账号？在 opensubtitles.com 免费创建一个</string>
+    <string name="opensubtitles_signed_in_as">已登录为 %1$s</string>
+    <string name="opensubtitles_not_signed_in">未登录。不登录每天可获取 5 个字幕。</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="other">今天还可下载 %1$d 次</item>
+    </plurals>
+    <string name="opensubtitles_auto">自动获取缺少的字幕</string>
+    <string name="opensubtitles_auto_detail">当电影或剧集没有你所用语言的字幕时</string>
+    <string name="opensubtitles_signing_in">正在登录…</string>
+    <string name="pairing_phone_opensubtitles_title">登录 OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">你的用户名和密码会发送到电视，由电视登录 OpenSubtitles。它们不会去往别处。</string>
+    <string name="pairing_phone_opensubtitles_saved_title">已登录</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">你可以稍后在 设置 › OpenSubtitles 中登录。请在电视上继续。</string>
+    <string name="pairing_phone_opensubtitles_saved_body">你的电视已登录 OpenSubtitles。你可以放下手机了。</string>
     <string name="error_not_a_guide">该地址不是节目指南。请检查链接是否正确，或在 Wi-Fi 要求时登录。</string>
     <string name="settings_guide_bad_address">这不是网址。请检查是否按指南链接所示输入，例如 example.com/guide.xml。</string>
     <string name="settings_guide_own_name">你自己的节目指南</string>
@@ -643,6 +822,15 @@
     <string name="error_torrent_unsupported">种子需要 Android 8.0 或更高版本才能播放。请选择不是种子的流。</string>
     <string name="error_torrent_failed">种子因自身故障而停止。请重试，或选择其他流。</string>
     <string name="vod_addon_torrent">种子</string>
+    <string name="player_torrent_connecting">正在寻找分享此种子的人</string>
+    <plurals name="player_torrent_found">
+        <item quantity="other">找到 %1$d 个分享者</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="other">正在从 %1$d 个人那里获取</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">这部分已被清除以腾出空间，正在重新获取。</string>
+    <string name="player_torrent_too_slow">下载速度比播放速度慢，所以会不断停顿。较小的版本也许能流畅播放。</string>
     <string name="settings_addons_torrents">种子</string>
     <string name="settings_addons_torrents_off">已关闭。插件找到的种子会列出，但无法播放。</string>
     <string name="settings_addons_torrents_on">已开启。分享你所播放种子的所有人都能看到你的网络地址。</string>

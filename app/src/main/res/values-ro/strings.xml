@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d %%</string>
     <string name="common_season_episode">S%1$d E%2$d</string>
     <string name="episode_untitled">Episod</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d h %2$d min</string>
     <string name="common_runtime_minutes">%1$d min</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <string name="player_track_numbered">Pista %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -66,6 +71,10 @@
     <string name="guide_loading_channels">Se încarcă canalele tale</string>
     <string name="guide_fetching_desc">Se preiau lista de canale și ghidul de la furnizorul tău. Un furnizor mare poate dura câteva minute prima dată.</string>
     <string name="guide_no_favourites_title">Încă nu ai favorite</string>
+    <string name="guide_no_favourites_hint">Canalele tale favorite vor apărea aici. Ține apăsat Selectare pe un canal pentru a-l adăuga.</string>
+    <string name="guide_choose_category">Alege o categorie</string>
+    <string name="guide_empty_category_title">Nimic de afișat aici</string>
+    <string name="guide_empty_category_hint">Toate canalele de aici sunt ascunse. Le poți afișa din nou din Manager de canale, în Setări.</string>
     <string name="no_provider_title">Încă nu există canale</string>
     <string name="no_provider_desc">Canalele furnizorului tău vor apărea aici. Adaugă-ți furnizorul ca să începi.</string>
     <string name="add_provider_button">Adaugă un furnizor</string>
@@ -86,6 +95,7 @@
     <string name="rec_record_now">Înregistrează acum</string>
     <string name="rec_schedule_recording">Programează înregistrarea</string>
     <string name="rec_scheduled_title">Programat: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Programat: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Se înregistrează %1$s</string>
     <string name="rec_record_series">Înregistrează întregul serial</string>
     <string name="rec_record_series_named">Înregistrează întregul serial — %1$s</string>
@@ -94,6 +104,7 @@
     <string name="rec_empty_state">Încă nu ai înregistrări. Apasă Înregistrare în timp ce te uiți sau alege o emisiune din ghid.</string>
     <string name="rec_reminder_autoswitch">Comutare automată</string>
     <string name="rec_cancel_reminder">Anulează memento-ul</string>
+    <string name="rec_cancel_recording">Anulează înregistrarea</string>
     <string name="rec_status_failed">Eșuată · %1$s</string>
     <string name="rec_notification_one">Se înregistrează 1 program</string>
     <plurals name="rec_notification_many">
@@ -121,10 +132,20 @@
     <string name="rec_background_prompt_allow">Permite</string>
     <string name="rec_background_prompt_not_now">Nu acum</string>
     <string name="player_pause">Pauză</string>
+    <string name="player_close">Închide</string>
+    <string name="player_previous_episode">Episodul anterior</string>
+    <string name="player_next_episode">Episodul următor</string>
+    <string name="player_paused_left">Pe pauză · mai rămân %1$s</string>
     <string name="player_subtitles">Subtitrări</string>
     <string name="player_audio">Audio</string>
     <string name="player_quality">Calitate</string>
     <string name="player_record">Înregistrare</string>
+    <string name="player_options">Opțiuni</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">A mai rămas %1$d minut</item>
+        <item quantity="few">Au mai rămas %1$d minute</item>
+        <item quantity="other">Au mai rămas %1$d de minute</item>
+    </plurals>
     <string name="player_pop_out">Fereastră flotantă</string>
     <string name="player_last">Ultimul</string>
     <string name="player_quality_standard">Standard</string>
@@ -161,6 +182,22 @@
     <string name="settings_language_system">Implicit sistem</string>
     <string name="settings_language_english">Engleză</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Urmează</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Episodul următor în %1$d secundă</item>
+        <item quantity="few">Episodul următor în %1$d secunde</item>
+        <item quantity="other">Episodul următor în %1$d de secunde</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Apasă OK pentru redare</string>
+    <string name="player_watch_credits">Vezi genericul</string>
+    <string name="player_play_now">Redă acum</string>
+    <string name="player_skip_intro">Sari peste intro</string>
+    <string name="player_skip_recap">Sari peste rezumat</string>
+    <string name="player_skip_recap_and_intro">Sari peste rezumat și intro</string>
+    <string name="player_skip_intro_and_recap">Sari peste intro și rezumat</string>
+    <string name="player_still_watching">Încă te uiți?</string>
+    <string name="player_continue_watching">Continuă vizionarea</string>
+    <string name="player_stop">Oprește</string>
     <string name="settings_sleep_timer">Cronometru de oprire</string>
     <string name="settings_sleep_off">Dezactivat</string>
     <plurals name="settings_sleep_minutes">
@@ -232,9 +269,13 @@
     <string name="onboarding_default_playlist_name">Playlistul meu</string>
     <string name="onboarding_add_provider_title">Adaugă furnizorul tău</string>
     <string name="onboarding_add_provider_desc">Settee este un player. Nu furnizează canale — conectezi serviciul pe care îl plătești deja.</string>
+    <string name="onboarding_phone_desc">Scanează un cod, apoi introdu datele pe telefon. Mult mai ușor decât cu telecomanda.</string>
     <string name="onboarding_xtream_login">Autentificare Xtream Codes</string>
+    <string name="onboarding_xtream_desc">O adresă de server, un nume de utilizator și o parolă de la furnizorul tău.</string>
     <string name="onboarding_m3u_url">URL playlist M3U</string>
+    <string name="onboarding_m3u_desc">Un link către un playlist, care se termină de obicei în .m3u sau .m3u8.</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
+    <string name="onboarding_stalker_desc">O adresă de portal și adresa MAC pe care furnizorul a asociat-o liniei tale.</string>
     <string name="onboarding_server_address">Adresă server</string>
     <string name="onboarding_playlist_url">URL playlist</string>
     <string name="onboarding_portal_url">URL portal</string>
@@ -254,6 +295,68 @@
     <string name="pairing_stopped">Asociere oprită</string>
     <string name="pairing_type_here">Introdu-l aici în schimb</string>
     <string name="progress_still_working">Încă lucrează</string>
+    <string name="setup_wordplay">Aranjăm pernele.</string>
+    <string name="setup_loading">Se încarcă biblioteca ta</string>
+    <string name="setup_step_channels">Se adaugă canalele tale</string>
+    <string name="setup_step_guide">Se încarcă ghidul TV</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Se încarcă ghidul TV: %s emisiune până acum</item>
+        <item quantity="few">Se încarcă ghidul TV: %s emisiuni până acum</item>
+        <item quantity="other">Se încarcă ghidul TV: %s de emisiuni până acum</item>
+    </plurals>
+    <string name="setup_step_movies">Se preiau filmele</string>
+    <string name="setup_step_shows">Se preiau serialele</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Se preiau filmele: %s găsit până acum</item>
+        <item quantity="few">Se preiau filmele: %s găsite până acum</item>
+        <item quantity="other">Se preiau filmele: %s găsite până acum</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Se preiau serialele: %s găsit până acum</item>
+        <item quantity="few">Se preiau serialele: %s găsite până acum</item>
+        <item quantity="other">Se preiau serialele: %s găsite până acum</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s canal adăugat</item>
+        <item quantity="few">%s canale adăugate</item>
+        <item quantity="other">%s de canale adăugate</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Ghid TV găsit pentru %1$s din %2$s canal al tău</item>
+        <item quantity="few">Ghid TV găsit pentru %1$s din cele %2$s canale ale tale</item>
+        <item quantity="other">Ghid TV găsit pentru %1$s din cele %2$s de canale ale tale</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s film găsit</item>
+        <item quantity="few">%s filme găsite</item>
+        <item quantity="other">%s de filme găsite</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s serial găsit</item>
+        <item quantity="few">%s seriale găsite</item>
+        <item quantity="other">%s de seriale găsite</item>
+    </plurals>
+    <string name="setup_watch_live">Urmărește TV live acum</string>
+    <string name="setup_finished_title">Totul e gata.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s canal</item>
+        <item quantity="few">%s canale</item>
+        <item quantity="other">%s de canale</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="few">%s filme</item>
+        <item quantity="other">%s de filme</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s serial</item>
+        <item quantity="few">%s seriale</item>
+        <item quantity="other">%s de seriale</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s și %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s și %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Detaliile filmelor se vor completa în continuare cât timp urmărești.</string>
     <string name="pairing_got_it">Recepționat — se conectează la furnizorul tău…</string>
     <string name="pairing_qr_desc">Cod QR care duce la pagina de configurare de pe acest dispozitiv</string>
     <string name="pairing_setup_title">Configurează de pe telefon</string>
@@ -264,6 +367,7 @@
     <string name="webmanager_qr_desc">Cod QR care duce la managerul de canale de pe acest dispozitiv</string>
     <string name="webmanager_local_only">Această pagină este găzduită de acest televizor, prin propria ta rețea — nu iese niciodată din casă.</string>
     <string name="channels_manager_title">Manager de canale</string>
+    <string name="channels_manager_search">Caută canale</string>
     <string name="channels_manager_hint">Caută pentru a ascunde sau adăuga la favorite canale</string>
     <string name="channels_manager_search_hint">Caută un canal, apoi ascunde-l din ghid sau marchează-l cu steluță.</string>
     <string name="channels_manager_no_match">Niciun canal nu se potrivește cu „%1$s”. Încearcă mai puține cuvinte sau altele.</string>
@@ -316,6 +420,15 @@
     <string name="vod_play">Redă</string>
     <string name="options_mark_watched">Marchează ca vizionat</string>
     <string name="options_mark_unwatched">Marchează ca nevizionat</string>
+    <string name="options_mark_watched_up_to_here">Marchează ca vizionat până aici</string>
+    <string name="options_mark_season_watched">Marchează sezonul ca vizionat</string>
+    <string name="options_mark_season_unwatched">Marchează sezonul ca nevizionat</string>
+    <string name="options_remove_continue_watching">Elimină din Continuă vizionarea</string>
+    <string name="options_add_favourite">Adaugă la Favorite</string>
+    <string name="options_remove_favourite">Elimină din Favorite</string>
+    <string name="options_hide_channel">Ascunde canalul</string>
+    <string name="options_channel_hidden">%1$s a fost ascuns. Îl poți readuce din Setări → Manager de canale.</string>
+    <string name="options_schedule_later">Programează o difuzare ulterioară</string>
     <string name="watch_badge_in_progress">În curs</string>
     <string name="watch_badge_new_episode">Episod nou</string>
     <plurals name="watch_badge_minutes_left">
@@ -324,6 +437,7 @@
         <item quantity="other">Au mai rămas %1$d de minute</item>
     </plurals>
     <string name="options_play_from_start">Redă de la început</string>
+    <string name="options_show_info">Afișează informații</string>
     <string name="vod_play_from_start_title">Redai de la început?</string>
     <string name="vod_quality">Calitate</string>
     <string name="vod_quality_other">Alta</string>
@@ -357,6 +471,7 @@
     <string name="reminder_channel_name">Mementouri de programe</string>
     <string name="reminder_channel_desc">Te alertează atunci când începe un program pentru care ai setat un memento</string>
     <string name="rec_record_from">Înregistrează de la</string>
+    <string name="programme_quality">Calitate</string>
     <string name="rec_source_unknown">Furnizor</string>
     <string name="rec_clashes">Se suprapune cu altă înregistrare</string>
     <string name="rec_section_series_links">Legături de serial</string>
@@ -370,15 +485,24 @@
     <string name="rec_series_remove">Elimină legătura de serial</string>
     <string name="rec_section_recorded">Înregistrate</string>
     <string name="rec_for_profile">Pentru %1$s</string>
+    <string name="rec_watching_live_badge">Se înregistrează · live</string>
     <string name="rec_switch_now_title">Se înregistrează %1$s</string>
     <string name="rec_switch_now_text">Se înregistrează acum pe %1$s — atinge pentru a urmări</string>
     <string name="rec_switch_soon_title">Înregistrare în curând: %1$s</string>
     <string name="rec_switch_soon_text">Începe pe %1$s în 30 de secunde — acest ecran va comuta la el</string>
     <string name="rec_switch_keep_watching">Continuă vizionarea</string>
+    <string name="rec_live_warn_title">Înregistrare în curs</string>
+    <string name="rec_live_warn_body">Ai o singură conexiune, așa că dacă te uiți live acum se va opri înregistrarea pentru „%1$s”.</string>
+    <string name="rec_live_warn_watch">Urmărește live (oprește înregistrarea)</string>
+    <string name="rec_live_warn_keep">Continuă înregistrarea</string>
     <string name="rec_switch_channel_name">Comutare automată la înregistrare</string>
     <string name="rec_switch_channel_desc">Avertizează înainte de a comuta ecranul la o înregistrare programată</string>
     <string name="settings_pane_opensubtitles_hint">Subtitrări pentru filme și episoade care nu au</string>
+    <string name="opensubtitles_qr_desc">Cod QR pentru conectarea la OpenSubtitles de pe telefon</string>
     <string name="tmdb_attribution">Acest produs folosește API-ul TMDB, dar nu este aprobat sau certificat de TMDB.</string>
+    <string name="timings_attribution">Momentele pentru intro și generic de la TheIntroDB (theintrodb.org) și de la IntroDB (introdb.app) sub Open Database License.</string>
+    <string name="onboarding_carry_on">Continuă</string>
+    <string name="pairing_phone_skipped_title">Omis deocamdată</string>
     <string name="guide_next_prefix">Următorul  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Nu există filme în această categorie.</string>
     <string name="vod_empty_category_shows">Nu există seriale în această categorie.</string>
@@ -420,6 +544,7 @@
     <string name="refresh_save_failed">Furnizorul nu a putut fi salvat.</string>
     <string name="refresh_loading_channels">Se încarcă canalele</string>
     <string name="refresh_refreshing">Se reîmprospătează</string>
+    <string name="status_syncing_devices">Se sincronizează cu celelalte dispozitive</string>
     <string name="refresh_step_channels">Se reîmprospătează canalele tale</string>
     <string name="refresh_step_guide">Se reîmprospătează ghidul TV</string>
     <string name="refresh_step_movies_and_shows">Se reîmprospătează filmele și serialele</string>
@@ -451,6 +576,16 @@
         <item quantity="few">%d probleme</item>
         <item quantity="other">%d de probleme</item>
     </plurals>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Codul nu se potrivește cu cel de pe televizor. Mai ai %d încercare.</item>
+        <item quantity="few">Codul nu se potrivește cu cel de pe televizor. Mai ai %d încercări.</item>
+        <item quantity="other">Codul nu se potrivește cu cel de pe televizor. Mai ai %d de încercări.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Urmărești pe %d ecran odată.</item>
+        <item quantity="few">Urmărești pe %d ecrane deodată.</item>
+        <item quantity="other">Urmărești pe %d de ecrane deodată.</item>
+    </plurals>
     <plurals name="refresh_channels_loaded">
         <item quantity="one">%d canal încărcat. Ghidul se încarcă în fundal; Filmele și Serialele se încarcă atunci când le deschizi.</item>
         <item quantity="few">%d canale încărcate. Ghidul se încarcă în fundal; Filmele și Serialele se încarcă atunci când le deschizi.</item>
@@ -477,6 +612,28 @@
     <string name="setup_failed_guide">Ghidul TV nu s-a încărcat. Settee va încerca din nou la următoarea reîmprospătare.</string>
     <string name="setup_failed_movies">Filmele nu s-au încărcat. Settee va încerca din nou la următoarea reîmprospătare sau când deschizi Filme.</string>
     <string name="setup_failed_shows">Serialele nu s-au încărcat. Settee va încerca din nou la următoarea reîmprospătare sau când deschizi Seriale.</string>
+    <string name="setup_take_me_in">Intră în Settee</string>
+    <string name="pairing_phone_all_done_title">Gata</string>
+    <string name="pairing_phone_all_done_body">Continuă pe televizor.</string>
+    <string name="pairing_phone_stopped_title">Configurarea s-a oprit pe televizor</string>
+    <string name="pairing_phone_stopped_body">Pe televizor, pornește din nou configurarea de pe telefon ca să trimiți datele.</string>
+    <string name="pairing_phone_form_title">Configurează Settee</string>
+    <string name="pairing_phone_form_body">E mai ușor să completezi aici decât cu telecomanda.</string>
+    <string name="pairing_phone_name_optional">Nume, opțional</string>
+    <string name="pairing_phone_name_example">Furnizorul din sufragerie</string>
+    <string name="pairing_phone_server_help">Poți lipi tot rândul de la furnizor, iar părțile în plus sunt eliminate.</string>
+    <string name="pairing_phone_code">Codul afișat pe televizor</string>
+    <string name="pairing_phone_code_help">Asta dovedește că tu ești în fața televizorului.</string>
+    <string name="pairing_phone_send">Trimite la televizor</string>
+    <string name="pairing_phone_sending">Se trimite la televizor…</string>
+    <string name="pairing_phone_local_only">Doar un telefon din aceeași rețea cu televizorul poate deschide această pagină.</string>
+    <string name="pairing_phone_missing_address">Adaugă adresa furnizorului, apoi trimite din nou.</string>
+    <string name="pairing_phone_too_many_title">Prea multe coduri greșite</string>
+    <string name="pairing_phone_too_many_body">Pe televizor, pornește din nou configurarea de pe telefon ca să primești un cod nou.</string>
+    <string name="pairing_phone_sent_title">Trimis la televizor</string>
+    <string name="pairing_phone_sent_body">Poți lăsa telefonul jos. Continuă pe televizor.</string>
+    <string name="pairing_phone_privacy">Această pagină vine de la televizorul tău, prin rețeaua ta. Ce scrii ajunge direct la el și nicăieri altundeva. Settee nu are conturi și nici server propriu.</string>
+    <string name="pairing_starting">Se pregătește asocierea</string>
     <string name="vod_movies_load_failed">Filmele nu au putut fi încărcate</string>
     <string name="vod_shows_load_failed">Serialele nu au putut fi încărcate</string>
     <string name="error_channel_list_memory_tv">Lista de canale a furnizorului tău are nevoie de mai multă memorie decât are acest televizor.</string>
@@ -499,6 +656,11 @@
     <string name="error_addon_no_match_show">Suplimentele tale nu pot căuta acest serial, deoarece nu are nicio potrivire pe IMDb.</string>
     <string name="error_addon_lookup_show_tv">Serialul nu a putut fi căutat pentru a-ți întreba suplimentele. Verifică dacă acest televizor este online, apoi încearcă din nou.</string>
     <string name="error_addon_lookup_show_device">Serialul nu a putut fi căutat pentru a-ți întreba suplimentele. Verifică dacă acest dispozitiv este online, apoi încearcă din nou.</string>
+    <string name="test_ok_xtream">Datele tale de conectare funcționează.</string>
+    <string name="test_ok_xtream_user">Conectat ca %1$s.</string>
+    <string name="test_ok_xtream_expires">Abonamentul tău e valabil până la %1$s.</string>
+    <string name="test_ok_stalker">Portalul tău a acceptat adresa MAC.</string>
+    <string name="test_ok_playlist">Am găsit playlistul. Salvează ca să-i încarci canalele.</string>
     <string name="error_device_refused">Furnizorul tău nu a acceptat aceste detalii. Verifică detaliile furnizorului în Setări.</string>
     <string name="error_guide">Acest ghid nu a putut fi descărcat. Încearcă din nou peste puțin timp.</string>
     <string name="error_guide_empty">Ghidul s-a descărcat, dar nu conținea nicio emisiune. Verifică dacă este linkul corect.</string>
@@ -538,6 +700,7 @@
     <string name="update_failed_tv">Actualizarea nu a putut fi descărcată. Verifică dacă acest televizor este online, apoi încearcă din nou.</string>
     <string name="update_failed_device">Actualizarea nu a putut fi descărcată. Verifică dacă acest dispozitiv este online, apoi încearcă din nou.</string>
     <string name="update_close">Închide</string>
+    <string name="player_loading">Se încarcă</string>
     <string name="playback_link_refused">Furnizorul tău nu a oferit un link pentru acest canal. Încearcă să reîmprospătezi furnizorul în Setări.</string>
     <string name="playback_no_catchup">Furnizorul tău nu oferă catch-up, așa că emisiunile trecute nu pot fi redate.</string>
     <string name="error_video_format_tv">Acest televizor nu poate reda acest format video.</string>
@@ -548,6 +711,7 @@
     <string name="error_format_device">Acest dispozitiv nu poate reda acest format.</string>
     <string name="error_out_of_memory_tv">Acest stream are nevoie de mai multă memorie decât are acest televizor.</string>
     <string name="error_out_of_memory_device">Acest stream are nevoie de mai multă memorie decât are acest dispozitiv.</string>
+    <string name="playback_try_other_quality">O altă calitate ar putea merge.</string>
     <string name="refresh_saving_source">Se salvează furnizorul</string>
     <string name="onboarding_xtream_or_playlist_help">Dacă furnizorul ți-a dat un singur link lung în loc de date de autentificare, adaugă-l ca playlist.</string>
     <string name="providers_empty">Încă nu există furnizori. Adaugă serviciul pe care îl plătești deja ca să începi.</string>
@@ -565,6 +729,21 @@
     <string name="player_stepped_down_for_sound_device">Acest dispozitiv nu poate reda acest format audio (%1$s). Se redă o altă versiune în schimb. Dacă televizorul sau soundbarul tău acceptă, activarea sunetului surround din setările acestui dispozitiv poate ajuta.</string>
     <string name="player_stepped_down_unnamed_tv">Acest televizor nu poate reda această calitate. Se redă alta în schimb.</string>
     <string name="player_stepped_down_unnamed_device">Acest dispozitiv nu poate reda această calitate. Se redă alta în schimb.</string>
+    <string name="player_back_to_live">Prea mult timp pe pauză. Înapoi la live.</string>
+    <string name="live_pause_prompt_title">Pui pauză la TV Live?</string>
+    <string name="live_pause_prompt_turn_on">Activează și pune pauză</string>
+    <string name="live_pause_prompt_not_now">Nu acum</string>
+    <string name="live_pause_prompt_dont_ask">Nu mai întreba</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">Pauza live păstrează în memorie ultimul minut al acestui canal, ca să poți pune pauză până la un minut și să derulezi înapoi până când ai activat-o. Folosește mai multă memorie: pe dispozitive ca Fire TV Stick, redarea poate sacada sau aplicația poate fi închisă. Imaginea va reporni scurt ca s-o activeze. O poți dezactiva din Setări › Înregistrare.</item>
+        <item quantity="few">Pauza live păstrează în memorie ultimele %1$d minute ale acestui canal, ca să poți pune pauză până la %1$d minute și să derulezi înapoi până când ai activat-o. Folosește mai multă memorie: pe dispozitive ca Fire TV Stick, redarea poate sacada sau aplicația poate fi închisă. Imaginea va reporni scurt ca s-o activeze. O poți dezactiva din Setări › Înregistrare.</item>
+        <item quantity="other">Pauza live păstrează în memorie ultimele %1$d de minute ale acestui canal, ca să poți pune pauză până la %1$d de minute și să derulezi înapoi până când ai activat-o. Folosește mai multă memorie: pe dispozitive ca Fire TV Stick, redarea poate sacada sau aplicația poate fi închisă. Imaginea va reporni scurt ca s-o activeze. O poți dezactiva din Setări › Înregistrare.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">Pauza live păstrează în memorie ultima secundă a acestui canal, ca să poți pune pauză până la o secundă și să derulezi înapoi până când ai activat-o. Acest dispozitiv are puțină memorie liberă, așa că redarea poate sacada sau aplicația poate fi închisă. Imaginea va reporni scurt ca s-o activeze. O poți dezactiva din Setări › Înregistrare.</item>
+        <item quantity="few">Pauza live păstrează în memorie ultimele %1$d secunde ale acestui canal, ca să poți pune pauză până la %1$d secunde și să derulezi înapoi până când ai activat-o. Acest dispozitiv are puțină memorie liberă, așa că redarea poate sacada sau aplicația poate fi închisă. Imaginea va reporni scurt ca s-o activeze. O poți dezactiva din Setări › Înregistrare.</item>
+        <item quantity="other">Pauza live păstrează în memorie ultimele %1$d de secunde ale acestui canal, ca să poți pune pauză până la %1$d de secunde și să derulezi înapoi până când ai activat-o. Acest dispozitiv are puțină memorie liberă, așa că redarea poate sacada sau aplicația poate fi închisă. Imaginea va reporni scurt ca s-o activeze. O poți dezactiva din Setări › Înregistrare.</item>
+    </plurals>
     <string name="vod_language_title">Aici doar în %1$s</string>
     <string name="vod_language_title_unnamed">Aici doar în altă limbă</string>
     <string name="vod_language_body_tv">Acest televizor nu poate reda o versiune în limba ta.</string>
@@ -601,6 +780,40 @@
     <string name="error_opensubtitles_not_kept_device">Acest dispozitiv nu a putut păstra aceste subtitrări. Încearcă din nou sau alege altele.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles a acceptat conectarea, dar acest televizor nu a putut-o salva. Repornește acest televizor, apoi conectează-te din nou.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles a acceptat conectarea, dar acest dispozitiv nu a putut-o salva. Repornește acest dispozitiv, apoi conectează-te din nou.</string>
+    <string name="opensubtitles_attribution">Subtitrări furnizate de OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Găsește subtitrări online</string>
+    <string name="opensubtitles_searching">Se caută subtitrări…</string>
+    <string name="opensubtitles_downloading">Se descarcă</string>
+    <string name="opensubtitles_hearing_impaired">Pentru persoane cu deficiențe de auz</string>
+    <string name="opensubtitles_forced">Forțate</string>
+    <string name="opensubtitles_downloaded">Descărcate</string>
+    <string name="opensubtitles_timing">Sincronizare</string>
+    <string name="opensubtitles_timing_hint">Stânga pentru mai devreme, dreapta pentru mai târziu</string>
+    <string name="opensubtitles_fetched">Subtitrări de la OpenSubtitles</string>
+    <string name="crash_reports_step_title">Trimiți rapoarte de blocări și erori?</string>
+    <string name="crash_reports_step_later">Poți schimba asta oricând în Setări, la Confidențialitate.</string>
+    <string name="opensubtitles_sign_out">Deconectează-te</string>
+    <string name="opensubtitles_sign_in_here">Conectează-te pe acest televizor</string>
+    <string name="opensubtitles_sign_in_again">Conectează-te din nou</string>
+    <string name="opensubtitles_sign_in_phone">Sau scanează cu telefonul ca să te conectezi acolo</string>
+    <string name="opensubtitles_username">Nume de utilizator</string>
+    <string name="opensubtitles_password">Parolă</string>
+    <string name="opensubtitles_create_account">Nu ai cont? Creează unul gratuit pe opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Conectat ca %1$s</string>
+    <string name="opensubtitles_not_signed_in">Neconectat. Fără cont ai 5 subtitrări pe zi.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">A mai rămas %1$d descărcare azi</item>
+        <item quantity="few">Au mai rămas %1$d descărcări azi</item>
+        <item quantity="other">Au mai rămas %1$d de descărcări azi</item>
+    </plurals>
+    <string name="opensubtitles_auto">Adu singur subtitrările care lipsesc</string>
+    <string name="opensubtitles_auto_detail">Când un film sau un episod nu are niciuna în limba ta</string>
+    <string name="opensubtitles_signing_in">Se conectează…</string>
+    <string name="pairing_phone_opensubtitles_title">Conectează-te la OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Numele de utilizator și parola ajung la televizor, care se conectează la OpenSubtitles. Nu ajung nicăieri altundeva.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Conectat</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Te poți conecta mai târziu din Setări › OpenSubtitles. Continuă pe televizor.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Televizorul e conectat la OpenSubtitles. Poți lăsa telefonul jos.</string>
     <string name="error_not_a_guide">Adresa nu este un ghid. Verifică dacă este linkul corect sau conectează-te la Wi-Fi dacă îți cere.</string>
     <string name="settings_guide_bad_address">Aceasta nu este o adresă web. Verifică dacă este scrisă așa cum o arată linkul ghidului, de exemplu example.com/guide.xml.</string>
     <string name="settings_guide_own_name">Ghidul tău</string>
@@ -683,6 +896,19 @@
     <string name="error_torrent_unsupported">Torrentele au nevoie de Android 8.0 sau mai nou. Alege un stream care nu este torrent.</string>
     <string name="error_torrent_failed">Torrentul s-a oprit din cauza unei probleme proprii. Încearcă din nou sau alege alt stream.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Se caută persoane care partajează acest torrent</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">S-a găsit %1$d persoană care îl partajează</item>
+        <item quantity="few">S-au găsit %1$d persoane care îl partajează</item>
+        <item quantity="other">S-au găsit %1$d de persoane care îl partajează</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Se preia de la %1$d persoană</item>
+        <item quantity="few">Se preia de la %1$d persoane</item>
+        <item quantity="other">Se preia de la %1$d de persoane</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Această parte a fost ștearsă ca să se facă loc, așa că se preia din nou.</string>
+    <string name="player_torrent_too_slow">Sosește mai încet decât se redă, așa că se va tot opri. O copie mai mică ar putea merge fără întreruperi.</string>
     <string name="settings_addons_torrents">Torrente</string>
     <string name="settings_addons_torrents_off">Oprite. Torrentele găsite de suplimentele tale apar în listă, dar nu pot fi redate.</string>
     <string name="settings_addons_torrents_on">Pornite. Oricine distribuie un torrent pe care îl redai îți poate vedea adresa de internet.</string>

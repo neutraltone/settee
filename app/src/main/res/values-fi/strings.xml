@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d %%</string>
     <string name="common_season_episode">K%1$d J%2$d</string>
     <string name="episode_untitled">Jakso</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d h %2$d min</string>
     <string name="common_runtime_minutes">%1$d min</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <string name="player_track_numbered">Raita %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -65,6 +70,10 @@
     <string name="guide_loading_channels">Ladataan kanaviasi</string>
     <string name="guide_fetching_desc">Haetaan kanavaluetteloa ja opasta palveluntarjoajaltasi. Suurella palveluntarjoajalla tämä voi kestää pari minuuttia ensimmäisellä kerralla.</string>
     <string name="guide_no_favourites_title">Ei vielä suosikkeja</string>
+    <string name="guide_no_favourites_hint">Suosikkikanavasi näkyvät tässä. Lisää kanava pitämällä Valitse-painiketta pohjassa kanavan kohdalla.</string>
+    <string name="guide_choose_category">Valitse kategoria</string>
+    <string name="guide_empty_category_title">Täällä ei ole mitään näytettävää</string>
+    <string name="guide_empty_category_hint">Kaikki tämän kategorian kanavat on piilotettu. Voit näyttää ne taas Kanavahallinnassa Asetuksissa.</string>
     <string name="no_provider_title">Ei vielä kanavia</string>
     <string name="no_provider_desc">Palveluntarjoajasi kanavat näkyvät täällä. Aloita lisäämällä palveluntarjoajasi.</string>
     <string name="add_provider_button">Lisää palveluntarjoaja</string>
@@ -85,6 +94,7 @@
     <string name="rec_record_now">Tallenna nyt</string>
     <string name="rec_schedule_recording">Ajasta tallennus</string>
     <string name="rec_scheduled_title">Ajastettu: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Ajastettu: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Tallennetaan %1$s</string>
     <string name="rec_record_series">Tallenna koko sarja</string>
     <string name="rec_record_series_named">Tallenna koko sarja — %1$s</string>
@@ -93,6 +103,7 @@
     <string name="rec_empty_state">Ei vielä tallenteita. Paina Tallenna katsoessasi tai valitse ohjelma oppaasta.</string>
     <string name="rec_reminder_autoswitch">Automaattinen vaihto</string>
     <string name="rec_cancel_reminder">Peruuta muistutus</string>
+    <string name="rec_cancel_recording">Peru tallennus</string>
     <string name="rec_status_failed">Epäonnistui · %1$s</string>
     <string name="rec_notification_one">Tallennetaan 1 ohjelma</string>
     <plurals name="rec_notification_many">
@@ -119,10 +130,19 @@
     <string name="rec_background_prompt_allow">Salli</string>
     <string name="rec_background_prompt_not_now">Ei nyt</string>
     <string name="player_pause">Tauko</string>
+    <string name="player_close">Sulje</string>
+    <string name="player_previous_episode">Edellinen jakso</string>
+    <string name="player_next_episode">Seuraava jakso</string>
+    <string name="player_paused_left">Tauolla · %1$s jäljellä</string>
     <string name="player_subtitles">Tekstitys</string>
     <string name="player_audio">Ääni</string>
     <string name="player_quality">Laatu</string>
     <string name="player_record">Tallenna</string>
+    <string name="player_options">Vaihtoehdot</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">%1$d min jäljellä</item>
+        <item quantity="other">%1$d min jäljellä</item>
+    </plurals>
     <string name="player_pop_out">Ponnauta ulos</string>
     <string name="player_last">Edellinen</string>
     <string name="player_quality_standard">Vakio</string>
@@ -159,6 +179,21 @@
     <string name="settings_language_system">Järjestelmän oletus</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Seuraavaksi</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Seuraava jakso %1$d sekunnin kuluttua</item>
+        <item quantity="other">Seuraava jakso %1$d sekunnin kuluttua</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Toista painamalla OK</string>
+    <string name="player_watch_credits">Katso lopputekstit</string>
+    <string name="player_play_now">Toista nyt</string>
+    <string name="player_skip_intro">Ohita alkutunnus</string>
+    <string name="player_skip_recap">Ohita kertaus</string>
+    <string name="player_skip_recap_and_intro">Ohita kertaus ja alkutunnus</string>
+    <string name="player_skip_intro_and_recap">Ohita alkutunnus ja kertaus</string>
+    <string name="player_still_watching">Katsotko vielä?</string>
+    <string name="player_continue_watching">Jatka katsomista</string>
+    <string name="player_stop">Lopeta</string>
     <string name="settings_sleep_timer">Uniajastin</string>
     <string name="settings_sleep_off">Pois</string>
     <plurals name="settings_sleep_minutes">
@@ -226,9 +261,13 @@
     <string name="onboarding_default_playlist_name">Soittolistani</string>
     <string name="onboarding_add_provider_title">Lisää palveluntarjoajasi</string>
     <string name="onboarding_add_provider_desc">Settee on soitin. Se ei tarjoa kanavia — yhdistät palvelun, josta jo maksat.</string>
+    <string name="onboarding_phone_desc">Skannaa koodi ja kirjoita tiedot sitten puhelimella. Paljon helpompaa kuin kaukosäätimellä.</string>
     <string name="onboarding_xtream_login">Xtream Codes -kirjautuminen</string>
+    <string name="onboarding_xtream_desc">Palvelimen osoite, käyttäjätunnus ja salasana palveluntarjoajaltasi.</string>
     <string name="onboarding_m3u_url">M3U-soittolistan URL-osoite</string>
+    <string name="onboarding_m3u_desc">Linkki soittolistaan, yleensä päätteellä .m3u tai .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker-portaali</string>
+    <string name="onboarding_stalker_desc">Portaalin osoite ja MAC-osoite, johon palveluntarjoaja on sitonut liittymäsi.</string>
     <string name="onboarding_server_address">Palvelimen osoite</string>
     <string name="onboarding_playlist_url">Soittolistan URL-osoite</string>
     <string name="onboarding_portal_url">Portaalin URL-osoite</string>
@@ -248,6 +287,58 @@
     <string name="pairing_stopped">Pariliitos pysäytetty</string>
     <string name="pairing_type_here">Kirjoita se sen sijaan tähän</string>
     <string name="progress_still_working">Vielä käynnissä</string>
+    <string name="setup_wordplay">Pöyhitään tyynyjä.</string>
+    <string name="setup_loading">Kirjastoasi ladataan</string>
+    <string name="setup_step_channels">Kanaviasi lisätään</string>
+    <string name="setup_step_guide">TV-opasta ladataan</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">TV-opasta ladataan: tähän mennessä %s ohjelma</item>
+        <item quantity="other">TV-opasta ladataan: tähän mennessä %s ohjelmaa</item>
+    </plurals>
+    <string name="setup_step_movies">Haetaan elokuvia</string>
+    <string name="setup_step_shows">Haetaan sarjoja</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Haetaan elokuvia: %s löytynyt tähän mennessä</item>
+        <item quantity="other">Haetaan elokuvia: %s löytynyt tähän mennessä</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Haetaan sarjoja: %s löytynyt tähän mennessä</item>
+        <item quantity="other">Haetaan sarjoja: %s löytynyt tähän mennessä</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s kanava lisätty</item>
+        <item quantity="other">%s kanavaa lisätty</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">TV-opas löytyi %1$s kanavalle %2$s kanavastasi</item>
+        <item quantity="other">TV-opas löytyi %1$s kanavalle %2$s kanavastasi</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s elokuva löytyi</item>
+        <item quantity="other">%s elokuvaa löytyi</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s sarja löytyi</item>
+        <item quantity="other">%s sarjaa löytyi</item>
+    </plurals>
+    <string name="setup_watch_live">Katso live-TV:tä nyt</string>
+    <string name="setup_finished_title">Kaikki on valmista.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s kanava</item>
+        <item quantity="other">%s kanavaa</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s elokuva</item>
+        <item quantity="other">%s elokuvaa</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s sarja</item>
+        <item quantity="other">%s sarjaa</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s ja %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s ja %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Elokuvien tiedot täydentyvät sitä mukaa kuin katsot.</string>
     <string name="pairing_got_it">Selvä — yhdistetään palveluntarjoajaasi…</string>
     <string name="pairing_qr_desc">QR-koodi, joka linkittää tämän laitteen asennussivulle</string>
     <string name="pairing_setup_title">Määritä puhelimellasi</string>
@@ -258,6 +349,7 @@
     <string name="webmanager_qr_desc">QR-koodi, joka linkittää tämän laitteen kanavahallintaan</string>
     <string name="webmanager_local_only">Tämän sivun tarjoaa tämä televisio omassa verkossasi — se ei koskaan poistu kotoasi.</string>
     <string name="channels_manager_title">Kanavahallinta</string>
+    <string name="channels_manager_search">Hae kanavia</string>
     <string name="channels_manager_hint">Hae piilottaaksesi tai suosikiksi merkitäksesi kanavia</string>
     <string name="channels_manager_search_hint">Hae kanavaa, ja piilota se sitten oppaasta tai merkitse tähdellä.</string>
     <string name="channels_manager_no_match">Mikään kanava ei vastaa hakua ”%1$s”. Kokeile vähempiä tai eri sanoja.</string>
@@ -310,6 +402,15 @@
     <string name="vod_play">Toista</string>
     <string name="options_mark_watched">Merkitse katsotuksi</string>
     <string name="options_mark_unwatched">Merkitse katsomattomaksi</string>
+    <string name="options_mark_watched_up_to_here">Merkitse katsotuksi tähän asti</string>
+    <string name="options_mark_season_watched">Merkitse kausi katsotuksi</string>
+    <string name="options_mark_season_unwatched">Merkitse kausi katsomattomaksi</string>
+    <string name="options_remove_continue_watching">Poista Jatka katselua -rivistä</string>
+    <string name="options_add_favourite">Lisää Suosikkeihin</string>
+    <string name="options_remove_favourite">Poista Suosikeista</string>
+    <string name="options_hide_channel">Piilota kanava</string>
+    <string name="options_channel_hidden">%1$s piilotettu. Palauta se kohdassa Asetukset → Kanavahallinta.</string>
+    <string name="options_schedule_later">Ajasta myöhempi lähetys</string>
     <string name="watch_badge_in_progress">Kesken</string>
     <string name="watch_badge_new_episode">Uusi jakso</string>
     <plurals name="watch_badge_minutes_left">
@@ -317,6 +418,7 @@
         <item quantity="other">%1$d min jäljellä</item>
     </plurals>
     <string name="options_play_from_start">Toista alusta</string>
+    <string name="options_show_info">Näytä tiedot</string>
     <string name="vod_play_from_start_title">Toistetaanko alusta?</string>
     <string name="vod_quality">Laatu</string>
     <string name="vod_quality_other">Muu</string>
@@ -349,6 +451,7 @@
     <string name="reminder_channel_name">Ohjelmamuistutukset</string>
     <string name="reminder_channel_desc">Hälyttää, kun ohjelma, jolle asetit muistutuksen, alkaa</string>
     <string name="rec_record_from">Tallenna lähteestä</string>
+    <string name="programme_quality">Laatu</string>
     <string name="rec_source_unknown">Palveluntarjoaja</string>
     <string name="rec_clashes">Menee päällekkäin toisen tallennuksen kanssa</string>
     <string name="rec_section_series_links">Sarjalinkit</string>
@@ -361,15 +464,24 @@
     <string name="rec_series_remove">Poista sarjalinkki</string>
     <string name="rec_section_recorded">Tallennettu</string>
     <string name="rec_for_profile">Profiilille %1$s</string>
+    <string name="rec_watching_live_badge">Tallennetaan · suora</string>
     <string name="rec_switch_now_title">Tallennetaan %1$s</string>
     <string name="rec_switch_now_text">Tallennetaan nyt kanavalla %1$s — napauta katsoaksesi</string>
     <string name="rec_switch_soon_title">Tallennus pian: %1$s</string>
     <string name="rec_switch_soon_text">Alkaa kanavalla %1$s 30 s kuluttua — tämä näyttö vaihtuu siihen</string>
     <string name="rec_switch_keep_watching">Jatka katselua</string>
+    <string name="rec_live_warn_title">Tallennus käynnissä</string>
+    <string name="rec_live_warn_body">Sinulla on vain yksi yhteys, joten suoran lähetyksen katsominen nyt pysäyttää ohjelman ”%1$s” tallennuksen.</string>
+    <string name="rec_live_warn_watch">Katso suoraa (pysäytä tallennus)</string>
+    <string name="rec_live_warn_keep">Jatka tallennusta</string>
     <string name="rec_switch_channel_name">Tallennuksen automaattinen vaihto</string>
     <string name="rec_switch_channel_desc">Varoittaa ennen näytön vaihtamista ajastettuun tallennukseen</string>
     <string name="settings_pane_opensubtitles_hint">Tekstitykset elokuviin ja jaksoihin, joissa niitä ei ole</string>
+    <string name="opensubtitles_qr_desc">QR-koodi OpenSubtitlesiin kirjautumiseen puhelimella</string>
     <string name="tmdb_attribution">Tämä tuote käyttää TMDB:n rajapintaa, mutta TMDB ei ole hyväksynyt tai sertifioinut sitä.</string>
+    <string name="timings_attribution">Alkutunnusten ja lopputekstien ajat TheIntroDB:stä (theintrodb.org) ja IntroDB:stä (introdb.app) Open Database License -lisenssillä.</string>
+    <string name="onboarding_carry_on">Jatka</string>
+    <string name="pairing_phone_skipped_title">Ohitettu toistaiseksi</string>
     <string name="guide_next_prefix">Seuraavaksi  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Tässä kategoriassa ei ole elokuvia.</string>
     <string name="vod_empty_category_shows">Tässä kategoriassa ei ole sarjoja.</string>
@@ -411,6 +523,7 @@
     <string name="refresh_save_failed">Palveluntarjoajaa ei voitu tallentaa.</string>
     <string name="refresh_loading_channels">Ladataan kanavia</string>
     <string name="refresh_refreshing">Päivitetään</string>
+    <string name="status_syncing_devices">Synkronoidaan muiden laitteidesi kanssa</string>
     <string name="refresh_step_channels">Päivitetään kanaviasi</string>
     <string name="refresh_step_guide">Päivitetään TV-opasta</string>
     <string name="refresh_step_movies_and_shows">Päivitetään elokuvia ja sarjoja</string>
@@ -437,6 +550,14 @@
         <item quantity="one">%d ongelma</item>
         <item quantity="other">%d ongelmaa</item>
     </plurals>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Koodi ei vastaa television koodia. %d yritys jäljellä.</item>
+        <item quantity="other">Koodi ei vastaa television koodia. %d yritystä jäljellä.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Katso %d näytöllä kerrallaan.</item>
+        <item quantity="other">Katso %d näytöllä samanaikaisesti.</item>
+    </plurals>
     <plurals name="refresh_channels_loaded">
         <item quantity="one">Ladattiin %d kanava. Opas latautuu taustalla; Elokuvat ja Sarjat latautuvat, kun avaat ne.</item>
         <item quantity="other">Ladattiin %d kanavaa. Opas latautuu taustalla; Elokuvat ja Sarjat latautuvat, kun avaat ne.</item>
@@ -459,6 +580,28 @@
     <string name="setup_failed_guide">TV-opas ei latautunut. Settee yrittää uudelleen seuraavan päivityksen yhteydessä.</string>
     <string name="setup_failed_movies">Elokuvat eivät latautuneet. Settee yrittää uudelleen seuraavan päivityksen yhteydessä tai kun avaat Elokuvat.</string>
     <string name="setup_failed_shows">Sarjat eivät latautuneet. Settee yrittää uudelleen seuraavan päivityksen yhteydessä tai kun avaat Sarjat.</string>
+    <string name="setup_take_me_in">Siirry Setteehen</string>
+    <string name="pairing_phone_all_done_title">Valmista</string>
+    <string name="pairing_phone_all_done_body">Jatka televisiossa.</string>
+    <string name="pairing_phone_stopped_title">Käyttöönotto pysähtyi televisiossa</string>
+    <string name="pairing_phone_stopped_body">Aloita televisiossa käyttöönotto puhelimesta uudelleen, niin voit lähettää tietosi.</string>
+    <string name="pairing_phone_form_title">Ota Settee käyttöön</string>
+    <string name="pairing_phone_form_body">Tämän täyttäminen täällä on helpompaa kuin kaukosäätimellä.</string>
+    <string name="pairing_phone_name_optional">Nimi, valinnainen</string>
+    <string name="pairing_phone_name_example">Olohuoneen palveluntarjoaja</string>
+    <string name="pairing_phone_server_help">Voit liittää palveluntarjoajalta saamasi koko rivin, ylimääräiset osat poistetaan.</string>
+    <string name="pairing_phone_code">Televisiossa näkyvä koodi</string>
+    <string name="pairing_phone_code_help">Näin varmistetaan, että juuri sinä olet television edessä.</string>
+    <string name="pairing_phone_send">Lähetä televisioon</string>
+    <string name="pairing_phone_sending">Lähetetään televisioon…</string>
+    <string name="pairing_phone_local_only">Vain samassa verkossa televisiosi kanssa oleva puhelin voi avata tämän sivun.</string>
+    <string name="pairing_phone_missing_address">Lisää palveluntarjoajasi osoite ja lähetä sitten uudelleen.</string>
+    <string name="pairing_phone_too_many_title">Liian monta väärää koodia</string>
+    <string name="pairing_phone_too_many_body">Aloita televisiossa käyttöönotto puhelimesta uudelleen, niin saat uuden koodin.</string>
+    <string name="pairing_phone_sent_title">Lähetetty televisioon</string>
+    <string name="pairing_phone_sent_body">Voit laskea puhelimen käsistäsi. Jatka televisiossa.</string>
+    <string name="pairing_phone_privacy">Tämän sivun tarjoaa televisiosi omassa verkossasi. Kirjoittamasi menee suoraan sinne eikä minnekään muualle. Settee ei käytä tilejä eikä sillä ole omaa palvelinta.</string>
+    <string name="pairing_starting">Valmistellaan yhdistämistä</string>
     <string name="vod_movies_load_failed">Elokuvia ei voitu ladata</string>
     <string name="vod_shows_load_failed">Sarjoja ei voitu ladata</string>
     <string name="error_channel_list_memory_tv">Palveluntarjoajasi kanavalista tarvitsee enemmän muistia kuin tässä televisiossa on.</string>
@@ -481,6 +624,11 @@
     <string name="error_addon_no_match_show">Lisäosasi eivät voi hakea tätä sarjaa, koska sille ei löydy vastinetta IMDb:stä.</string>
     <string name="error_addon_lookup_show_tv">Sarjaa ei voitu hakea lisäosiltasi kysymistä varten. Tarkista, että tämä televisio on verkossa, ja yritä sitten uudelleen.</string>
     <string name="error_addon_lookup_show_device">Sarjaa ei voitu hakea lisäosiltasi kysymistä varten. Tarkista, että tämä laite on verkossa, ja yritä sitten uudelleen.</string>
+    <string name="test_ok_xtream">Kirjautumistietosi toimivat.</string>
+    <string name="test_ok_xtream_user">Kirjautunut käyttäjänä %1$s.</string>
+    <string name="test_ok_xtream_expires">Tilauksesi on voimassa %1$s asti.</string>
+    <string name="test_ok_stalker">Portaalisi hyväksyi MAC-osoitteen.</string>
+    <string name="test_ok_playlist">Soittolistasi löytyi. Tallenna, niin sen kanavat ladataan.</string>
     <string name="error_device_refused">Palveluntarjoajasi ei hyväksynyt näitä tietoja. Tarkista palveluntarjoajasi tiedot Asetuksista.</string>
     <string name="error_guide">Opasta ei voitu ladata. Yritä hetken päästä uudelleen.</string>
     <string name="error_guide_empty">Opas ladattiin, mutta siinä ei ollut ohjelmia. Tarkista, että linkki on oikea.</string>
@@ -520,6 +668,7 @@
     <string name="update_failed_tv">Päivitystä ei voitu ladata. Tarkista, että tämä televisio on verkossa, ja yritä sitten uudelleen.</string>
     <string name="update_failed_device">Päivitystä ei voitu ladata. Tarkista, että tämä laite on verkossa, ja yritä sitten uudelleen.</string>
     <string name="update_close">Sulje</string>
+    <string name="player_loading">Ladataan</string>
     <string name="playback_link_refused">Palveluntarjoajasi ei antanut linkkiä tälle kanavalle. Kokeile päivittää palveluntarjoajasi Asetuksista.</string>
     <string name="playback_no_catchup">Palveluntarjoajasi ei tarjoa catch-upia, joten menneitä ohjelmia ei voi toistaa.</string>
     <string name="error_video_format_tv">Tämä televisio ei voi toistaa tätä videomuotoa.</string>
@@ -530,6 +679,7 @@
     <string name="error_format_device">Tämä laite ei voi toistaa tätä muotoa.</string>
     <string name="error_out_of_memory_tv">Tämä lähetys tarvitsee enemmän muistia kuin tässä televisiossa on.</string>
     <string name="error_out_of_memory_device">Tämä lähetys tarvitsee enemmän muistia kuin tässä laitteessa on.</string>
+    <string name="playback_try_other_quality">Toinen laatu saattaa toimia.</string>
     <string name="refresh_saving_source">Tallennetaan palveluntarjoajaa</string>
     <string name="onboarding_xtream_or_playlist_help">Jos palveluntarjoajasi antoi sinulle yhden pitkän linkin kirjautumistietojen sijaan, lisää se soittolistana.</string>
     <string name="providers_empty">Ei vielä palveluntarjoajia. Aloita lisäämällä palvelu, josta jo maksat.</string>
@@ -547,6 +697,19 @@
     <string name="player_stepped_down_for_sound_device">Tämä laite ei voi toistaa tätä äänimuotoa (%1$s). Toistetaan sen sijaan toista versiota. Jos televisiosi tai soundbarisi tukee sitä, tilaäänen ottaminen käyttöön tämän laitteen asetuksista voi auttaa.</string>
     <string name="player_stepped_down_unnamed_tv">Tämä televisio ei voi toistaa tätä laatua. Toistetaan sen sijaan toista.</string>
     <string name="player_stepped_down_unnamed_device">Tämä laite ei voi toistaa tätä laatua. Toistetaan sen sijaan toista.</string>
+    <string name="player_back_to_live">Liian pitkään tauolla. Takaisin suoraan lähetykseen.</string>
+    <string name="live_pause_prompt_title">Keskeytetäänkö Live-TV?</string>
+    <string name="live_pause_prompt_turn_on">Ota käyttöön ja keskeytä</string>
+    <string name="live_pause_prompt_not_now">Ei nyt</string>
+    <string name="live_pause_prompt_dont_ask">Älä kysy uudelleen</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">Live-tauko pitää tämän kanavan viimeisen minuutin muistissa, joten voit pitää taukoa enintään minuutin ja kelata taaksepäin siihen hetkeen, kun otit sen käyttöön. Se käyttää enemmän muistia: Fire TV Stickin kaltaisissa laitteissa toisto voi nykiä tai sovellus voi sulkeutua. Kuva käynnistyy hetkeksi uudelleen, kun se otetaan käyttöön. Voit poistaa sen käytöstä kohdassa Asetukset › Tallenne.</item>
+        <item quantity="other">Live-tauko pitää tämän kanavan viimeiset %1$d minuuttia muistissa, joten voit pitää taukoa enintään %1$d minuuttia ja kelata taaksepäin siihen hetkeen, kun otit sen käyttöön. Se käyttää enemmän muistia: Fire TV Stickin kaltaisissa laitteissa toisto voi nykiä tai sovellus voi sulkeutua. Kuva käynnistyy hetkeksi uudelleen, kun se otetaan käyttöön. Voit poistaa sen käytöstä kohdassa Asetukset › Tallenne.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">Live-tauko pitää tämän kanavan viimeisen sekunnin muistissa, joten voit pitää taukoa enintään sekunnin ja kelata taaksepäin siihen hetkeen, kun otit sen käyttöön. Tässä laitteessa on vähän vapaata muistia, joten toisto voi nykiä tai sovellus voi sulkeutua. Kuva käynnistyy hetkeksi uudelleen, kun se otetaan käyttöön. Voit poistaa sen käytöstä kohdassa Asetukset › Tallenne.</item>
+        <item quantity="other">Live-tauko pitää tämän kanavan viimeiset %1$d sekuntia muistissa, joten voit pitää taukoa enintään %1$d sekuntia ja kelata taaksepäin siihen hetkeen, kun otit sen käyttöön. Tässä laitteessa on vähän vapaata muistia, joten toisto voi nykiä tai sovellus voi sulkeutua. Kuva käynnistyy hetkeksi uudelleen, kun se otetaan käyttöön. Voit poistaa sen käytöstä kohdassa Asetukset › Tallenne.</item>
+    </plurals>
     <string name="vod_language_title">Täällä vain kielellä %1$s</string>
     <string name="vod_language_title_unnamed">Täällä vain toisella kielellä</string>
     <string name="vod_language_body_tv">Tämä televisio ei voi toistaa versiota omalla kielelläsi.</string>
@@ -583,6 +746,39 @@
     <string name="error_opensubtitles_not_kept_device">Tämä laite ei voinut tallentaa näitä tekstityksiä. Yritä uudelleen tai valitse toiset.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles hyväksyi kirjautumisen, mutta tämä televisio ei voinut tallentaa sitä. Käynnistä tämä televisio uudelleen ja kirjaudu uudelleen.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles hyväksyi kirjautumisen, mutta tämä laite ei voinut tallentaa sitä. Käynnistä tämä laite uudelleen ja kirjaudu uudelleen.</string>
+    <string name="opensubtitles_attribution">Tekstitykset tarjoaa OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Etsi tekstityksiä verkosta</string>
+    <string name="opensubtitles_searching">Etsitään tekstityksiä…</string>
+    <string name="opensubtitles_downloading">Ladataan</string>
+    <string name="opensubtitles_hearing_impaired">Kuulovammaisille</string>
+    <string name="opensubtitles_forced">Pakotettu</string>
+    <string name="opensubtitles_downloaded">Ladattu</string>
+    <string name="opensubtitles_timing">Ajoitus</string>
+    <string name="opensubtitles_timing_hint">Vasemmalle aiemmaksi, oikealle myöhemmäksi</string>
+    <string name="opensubtitles_fetched">Tekstitykset OpenSubtitlesista</string>
+    <string name="crash_reports_step_title">Lähetetäänkö kaatumis- ja virheraportit?</string>
+    <string name="crash_reports_step_later">Voit muuttaa tätä milloin tahansa kohdassa Asetukset › Yksityisyys.</string>
+    <string name="opensubtitles_sign_out">Kirjaudu ulos</string>
+    <string name="opensubtitles_sign_in_here">Kirjaudu tällä televisiolla</string>
+    <string name="opensubtitles_sign_in_again">Kirjaudu uudelleen</string>
+    <string name="opensubtitles_sign_in_phone">Tai skannaa puhelimella ja kirjaudu siellä</string>
+    <string name="opensubtitles_username">Käyttäjätunnus</string>
+    <string name="opensubtitles_password">Salasana</string>
+    <string name="opensubtitles_create_account">Eikö sinulla ole tiliä? Luo ilmainen tili osoitteessa opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Kirjautunut käyttäjänä %1$s</string>
+    <string name="opensubtitles_not_signed_in">Et ole kirjautunut. Ilman tiliä saat 5 tekstitystä päivässä.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">%1$d lataus jäljellä tänään</item>
+        <item quantity="other">%1$d latausta jäljellä tänään</item>
+    </plurals>
+    <string name="opensubtitles_auto">Hae puuttuvat tekstitykset itsestään</string>
+    <string name="opensubtitles_auto_detail">Kun elokuvalla tai jaksolla ei ole niitä kielelläsi</string>
+    <string name="opensubtitles_signing_in">Kirjaudutaan…</string>
+    <string name="pairing_phone_opensubtitles_title">Kirjaudu OpenSubtitlesiin</string>
+    <string name="pairing_phone_opensubtitles_body">Käyttäjätunnuksesi ja salasanasi menevät televisioon, joka kirjautuu OpenSubtitlesiin. Ne eivät mene minnekään muualle.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Kirjautunut</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Voit kirjautua myöhemmin kohdassa Asetukset › OpenSubtitles. Jatka televisiossa.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Televisiosi on kirjautunut OpenSubtitlesiin. Voit laskea puhelimen käsistäsi.</string>
     <string name="error_not_a_guide">Osoite ei ole ohjelmaopas. Tarkista, että linkki on oikea, tai kirjaudu Wi-Fi-verkkoon, jos se pyytää.</string>
     <string name="settings_guide_bad_address">Tämä ei ole verkko-osoite. Tarkista, että se on kirjoitettu kuten oppaan linkki sen näyttää, esimerkiksi example.com/guide.xml.</string>
     <string name="settings_guide_own_name">Oma opas</string>
@@ -663,6 +859,17 @@
     <string name="error_torrent_unsupported">Torrentit vaativat Android 8.0:n tai uudemman. Valitse striimi, joka ei ole torrent.</string>
     <string name="error_torrent_failed">Torrent pysähtyi omaan vikaansa. Yritä uudelleen tai valitse toinen striimi.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">Etsitään ihmisiä, jotka jakavat tätä torrentia</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">Löytyi %1$d jakaja</item>
+        <item quantity="other">Löytyi %1$d jakajaa</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Haetaan %1$d jakajalta</item>
+        <item quantity="other">Haetaan %1$d jakajalta</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Tämä osa tyhjennettiin tilan vapauttamiseksi, joten se haetaan uudelleen.</string>
+    <string name="player_torrent_too_slow">Se saapuu hitaammin kuin sitä toistetaan, joten se pysähtelee jatkuvasti. Pienempi kopio voi toistua sujuvasti.</string>
     <string name="settings_addons_torrents">Torrentit</string>
     <string name="settings_addons_torrents_off">Pois päältä. Lisäosiesi löytämät torrentit näytetään, mutta niitä ei toisteta.</string>
     <string name="settings_addons_torrents_on">Päällä. Kaikki, jotka jakavat toistamaasi torrentia, näkevät internet-osoitteesi.</string>

@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">T%1$d E%2$d</string>
     <string name="episode_untitled">Episódio</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d h %2$d min</string>
     <string name="common_runtime_minutes">%1$d min</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s s</string>
+    <string name="player_track_numbered">Faixa %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -66,6 +71,10 @@
     <string name="guide_loading_channels">A carregar os seus canais</string>
     <string name="guide_fetching_desc">A obter a lista de canais e o guia do seu fornecedor. Um fornecedor com muitos canais pode demorar alguns minutos na primeira vez.</string>
     <string name="guide_no_favourites_title">Ainda sem favoritos</string>
+    <string name="guide_no_favourites_hint">Os seus canais favoritos aparecem aqui. Mantenha Selecionar premido num canal para o adicionar.</string>
+    <string name="guide_choose_category">Escolha uma categoria</string>
+    <string name="guide_empty_category_title">Nada para mostrar aqui</string>
+    <string name="guide_empty_category_hint">Todos os canais aqui estão ocultos. Pode voltar a mostrá-los no Gestor de canais, nas Definições.</string>
     <string name="no_provider_title">Ainda sem canais</string>
     <string name="no_provider_desc">Os canais do seu fornecedor aparecem aqui. Adicione o seu fornecedor para começar.</string>
     <string name="add_provider_button">Adicionar fornecedor</string>
@@ -86,6 +95,7 @@
     <string name="rec_record_now">Gravar agora</string>
     <string name="rec_schedule_recording">Agendar gravação</string>
     <string name="rec_scheduled_title">Agendado: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Agendado: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● A gravar %1$s</string>
     <string name="rec_record_series">Gravar série completa</string>
     <string name="rec_record_series_named">Gravar série completa — %1$s</string>
@@ -94,6 +104,7 @@
     <string name="rec_empty_state">Ainda sem gravações. Prima Gravar enquanto está a ver, ou escolha um programa no guia.</string>
     <string name="rec_reminder_autoswitch">Mudança automática</string>
     <string name="rec_cancel_reminder">Cancelar lembrete</string>
+    <string name="rec_cancel_recording">Cancelar gravação</string>
     <string name="rec_status_failed">Falhou · %1$s</string>
     <string name="rec_notification_one">A gravar 1 programa</string>
     <plurals name="rec_notification_many">
@@ -121,10 +132,20 @@
     <string name="rec_background_prompt_allow">Permitir</string>
     <string name="rec_background_prompt_not_now">Agora não</string>
     <string name="player_pause">Pausa</string>
+    <string name="player_close">Fechar</string>
+    <string name="player_previous_episode">Episódio anterior</string>
+    <string name="player_next_episode">Episódio seguinte</string>
+    <string name="player_paused_left">Em pausa · faltam %1$s</string>
     <string name="player_subtitles">Legendas</string>
     <string name="player_audio">Áudio</string>
     <string name="player_quality">Qualidade</string>
     <string name="player_record">Gravar</string>
+    <string name="player_options">Opções</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">Falta %1$d min</item>
+        <item quantity="many">Faltam %1$d min</item>
+        <item quantity="other">Faltam %1$d min</item>
+    </plurals>
     <string name="player_pop_out">Destacar</string>
     <string name="player_last">Anterior</string>
     <string name="player_quality_standard">Padrão</string>
@@ -161,6 +182,22 @@
     <string name="settings_language_system">Predefinição do sistema</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">A seguir</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Episódio seguinte dentro de %1$d segundo</item>
+        <item quantity="many">Episódio seguinte dentro de %1$d segundos</item>
+        <item quantity="other">Episódio seguinte dentro de %1$d segundos</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Prima OK para reproduzir</string>
+    <string name="player_watch_credits">Ver os créditos</string>
+    <string name="player_play_now">Reproduzir agora</string>
+    <string name="player_skip_intro">Saltar intro</string>
+    <string name="player_skip_recap">Saltar resumo</string>
+    <string name="player_skip_recap_and_intro">Saltar resumo e intro</string>
+    <string name="player_skip_intro_and_recap">Saltar intro e resumo</string>
+    <string name="player_still_watching">Ainda está a ver?</string>
+    <string name="player_continue_watching">Continuar a ver</string>
+    <string name="player_stop">Parar</string>
     <string name="settings_sleep_timer">Temporizador de suspensão</string>
     <string name="settings_sleep_off">Desligado</string>
     <plurals name="settings_sleep_minutes">
@@ -232,9 +269,13 @@
     <string name="onboarding_default_playlist_name">A minha lista</string>
     <string name="onboarding_add_provider_title">Adicione o seu fornecedor</string>
     <string name="onboarding_add_provider_desc">O Settee é um leitor. Não fornece canais — você liga o serviço que já paga.</string>
+    <string name="onboarding_phone_desc">Leia um código e depois escreva os seus dados no telemóvel. Muito mais fácil do que com o comando.</string>
     <string name="onboarding_xtream_login">Início de sessão Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Um endereço de servidor, um nome de utilizador e uma palavra-passe do seu fornecedor.</string>
     <string name="onboarding_m3u_url">URL da lista M3U</string>
+    <string name="onboarding_m3u_desc">Uma ligação para uma lista, que normalmente termina em .m3u ou .m3u8.</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
+    <string name="onboarding_stalker_desc">Um endereço de portal e o endereço MAC que o seu fornecedor associou à sua linha.</string>
     <string name="onboarding_server_address">Endereço do servidor</string>
     <string name="onboarding_playlist_url">URL da lista</string>
     <string name="onboarding_portal_url">URL do portal</string>
@@ -254,6 +295,68 @@
     <string name="pairing_stopped">Emparelhamento parado</string>
     <string name="pairing_type_here">Escrever aqui em vez disso</string>
     <string name="progress_still_working">Ainda a trabalhar</string>
+    <string name="setup_wordplay">A afofar as almofadas.</string>
+    <string name="setup_loading">A carregar a sua biblioteca</string>
+    <string name="setup_step_channels">A adicionar os seus canais</string>
+    <string name="setup_step_guide">A carregar o guia TV</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">A carregar o guia TV: %s programa até agora</item>
+        <item quantity="many">A carregar o guia TV: %s programas até agora</item>
+        <item quantity="other">A carregar o guia TV: %s programas até agora</item>
+    </plurals>
+    <string name="setup_step_movies">A obter filmes</string>
+    <string name="setup_step_shows">A obter séries</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">A obter filmes: %s encontrado até agora</item>
+        <item quantity="many">A obter filmes: %s encontrados até agora</item>
+        <item quantity="other">A obter filmes: %s encontrados até agora</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">A obter séries: %s encontrada até agora</item>
+        <item quantity="many">A obter séries: %s encontradas até agora</item>
+        <item quantity="other">A obter séries: %s encontradas até agora</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s canal adicionado</item>
+        <item quantity="many">%s canais adicionados</item>
+        <item quantity="other">%s canais adicionados</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Guia TV encontrado para %1$s do seu %2$s canal</item>
+        <item quantity="many">Guia TV encontrado para %1$s dos seus %2$s canais</item>
+        <item quantity="other">Guia TV encontrado para %1$s dos seus %2$s canais</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s filme encontrado</item>
+        <item quantity="many">%s filmes encontrados</item>
+        <item quantity="other">%s filmes encontrados</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s série encontrada</item>
+        <item quantity="many">%s séries encontradas</item>
+        <item quantity="other">%s séries encontradas</item>
+    </plurals>
+    <string name="setup_watch_live">Ver TV em direto agora</string>
+    <string name="setup_finished_title">Está tudo pronto.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s canal</item>
+        <item quantity="many">%s canais</item>
+        <item quantity="other">%s canais</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s filme</item>
+        <item quantity="many">%s filmes</item>
+        <item quantity="other">%s filmes</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s série</item>
+        <item quantity="many">%s séries</item>
+        <item quantity="other">%s séries</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s e %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s e %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Os detalhes dos filmes vão sendo completados enquanto vê.</string>
     <string name="pairing_got_it">Entendido — a ligar ao seu fornecedor…</string>
     <string name="pairing_qr_desc">Código QR que remete para a página de configuração neste dispositivo</string>
     <string name="pairing_setup_title">Configurar a partir do telemóvel</string>
@@ -264,6 +367,7 @@
     <string name="webmanager_qr_desc">Código QR que remete para o gestor de canais neste dispositivo</string>
     <string name="webmanager_local_only">Esta página é servida por esta televisão, na sua própria rede — nunca sai de casa.</string>
     <string name="channels_manager_title">Gestor de canais</string>
+    <string name="channels_manager_search">Pesquisar canais</string>
     <string name="channels_manager_hint">Pesquise para ocultar ou marcar canais como favoritos</string>
     <string name="channels_manager_search_hint">Pesquise um canal e depois oculte-o do guia ou marque-o com estrela.</string>
     <string name="channels_manager_no_match">Nenhum canal corresponde a “%1$s”. Experimente menos palavras ou palavras diferentes.</string>
@@ -316,6 +420,15 @@
     <string name="vod_play">Reproduzir</string>
     <string name="options_mark_watched">Marcar como visto</string>
     <string name="options_mark_unwatched">Marcar como não visto</string>
+    <string name="options_mark_watched_up_to_here">Marcar como visto até aqui</string>
+    <string name="options_mark_season_watched">Marcar temporada como vista</string>
+    <string name="options_mark_season_unwatched">Marcar temporada como não vista</string>
+    <string name="options_remove_continue_watching">Remover de Continuar a ver</string>
+    <string name="options_add_favourite">Adicionar aos Favoritos</string>
+    <string name="options_remove_favourite">Remover dos Favoritos</string>
+    <string name="options_hide_channel">Ocultar canal</string>
+    <string name="options_channel_hidden">%1$s oculto. Volte a mostrá-lo em Definições → Gestor de canais.</string>
+    <string name="options_schedule_later">Agendar uma emissão posterior</string>
     <string name="watch_badge_in_progress">Em curso</string>
     <string name="watch_badge_new_episode">Novo episódio</string>
     <plurals name="watch_badge_minutes_left">
@@ -324,6 +437,7 @@
         <item quantity="other">Faltam %1$d min</item>
     </plurals>
     <string name="options_play_from_start">Reproduzir desde o início</string>
+    <string name="options_show_info">Mostrar informações</string>
     <string name="vod_play_from_start_title">Reproduzir desde o início?</string>
     <string name="vod_quality">Qualidade</string>
     <string name="vod_quality_other">Outra</string>
@@ -357,6 +471,7 @@
     <string name="reminder_channel_name">Lembretes de programas</string>
     <string name="reminder_channel_desc">Avisa-o quando começa um programa para o qual definiu um lembrete</string>
     <string name="rec_record_from">Gravar a partir de</string>
+    <string name="programme_quality">Qualidade</string>
     <string name="rec_source_unknown">Fornecedor</string>
     <string name="rec_clashes">Sobrepõe-se a outra gravação</string>
     <string name="rec_section_series_links">Ligações de séries</string>
@@ -370,15 +485,24 @@
     <string name="rec_series_remove">Remover ligação de série</string>
     <string name="rec_section_recorded">Gravadas</string>
     <string name="rec_for_profile">Para %1$s</string>
+    <string name="rec_watching_live_badge">A gravar · em direto</string>
     <string name="rec_switch_now_title">A gravar %1$s</string>
     <string name="rec_switch_now_text">A gravar agora em %1$s — toque para ver</string>
     <string name="rec_switch_soon_title">Gravação em breve: %1$s</string>
     <string name="rec_switch_soon_text">Começa em %1$s dentro de 30s — este ecrã vai mudar para lá</string>
     <string name="rec_switch_keep_watching">Continuar a ver</string>
+    <string name="rec_live_warn_title">Gravação em curso</string>
+    <string name="rec_live_warn_body">Só tem uma ligação, por isso ver em direto agora vai parar a gravação de «%1$s».</string>
+    <string name="rec_live_warn_watch">Ver em direto (parar a gravação)</string>
+    <string name="rec_live_warn_keep">Continuar a gravar</string>
     <string name="rec_switch_channel_name">Mudança automática de gravação</string>
     <string name="rec_switch_channel_desc">Avisa antes de mudar o ecrã para uma gravação agendada</string>
     <string name="settings_pane_opensubtitles_hint">Legendas para filmes e episódios que não têm</string>
+    <string name="opensubtitles_qr_desc">Código QR para iniciar sessão no OpenSubtitles a partir do telemóvel</string>
     <string name="tmdb_attribution">Este produto usa a API do TMDB, mas não é apoiado nem certificado pelo TMDB.</string>
+    <string name="timings_attribution">Tempos de intros e créditos do TheIntroDB (theintrodb.org) e do IntroDB (introdb.app) ao abrigo da Open Database License.</string>
+    <string name="onboarding_carry_on">Continuar</string>
+    <string name="pairing_phone_skipped_title">Ignorado por agora</string>
     <string name="guide_next_prefix">A seguir  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Sem filmes nesta categoria.</string>
     <string name="vod_empty_category_shows">Sem séries nesta categoria.</string>
@@ -420,6 +544,7 @@
     <string name="refresh_save_failed">Não foi possível guardar o fornecedor.</string>
     <string name="refresh_loading_channels">A carregar canais</string>
     <string name="refresh_refreshing">A atualizar</string>
+    <string name="status_syncing_devices">A sincronizar com os seus outros dispositivos</string>
     <string name="refresh_step_channels">A atualizar os seus canais</string>
     <string name="refresh_step_guide">A atualizar o guia TV</string>
     <string name="refresh_step_movies_and_shows">A atualizar filmes e séries</string>
@@ -451,6 +576,16 @@
         <item quantity="many">%d de problemas</item>
         <item quantity="other">%d problemas</item>
     </plurals>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Esse código não corresponde ao da sua TV. Resta %d tentativa.</item>
+        <item quantity="many">Esse código não corresponde ao da sua TV. Restam %d tentativas.</item>
+        <item quantity="other">Esse código não corresponde ao da sua TV. Restam %d tentativas.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Veja em %d ecrã de cada vez.</item>
+        <item quantity="many">Veja em %d ecrãs ao mesmo tempo.</item>
+        <item quantity="other">Veja em %d ecrãs ao mesmo tempo.</item>
+    </plurals>
     <plurals name="refresh_channels_loaded">
         <item quantity="one">%d canal carregado. O guia carrega em segundo plano; Filmes e Séries carregam quando os abrir.</item>
         <item quantity="many">%d de canais carregados. O guia carrega em segundo plano; Filmes e Séries carregam quando os abrir.</item>
@@ -477,6 +612,28 @@
     <string name="setup_failed_guide">O guia de TV não carregou. O Settee vai tentar novamente na próxima atualização.</string>
     <string name="setup_failed_movies">Os filmes não carregaram. O Settee vai tentar novamente na próxima atualização ou quando abrir Filmes.</string>
     <string name="setup_failed_shows">As séries não carregaram. O Settee vai tentar novamente na próxima atualização ou quando abrir Séries.</string>
+    <string name="setup_take_me_in">Entrar no Settee</string>
+    <string name="pairing_phone_all_done_title">Concluído</string>
+    <string name="pairing_phone_all_done_body">Continue na TV.</string>
+    <string name="pairing_phone_stopped_title">A configuração parou na sua TV</string>
+    <string name="pairing_phone_stopped_body">Na TV, comece de novo a configuração a partir do telemóvel para enviar os seus dados.</string>
+    <string name="pairing_phone_form_title">Configurar o Settee</string>
+    <string name="pairing_phone_form_body">Preencher isto aqui é melhor do que usar o comando.</string>
+    <string name="pairing_phone_name_optional">Nome, opcional</string>
+    <string name="pairing_phone_name_example">Fornecedor da sala</string>
+    <string name="pairing_phone_server_help">Pode colar a linha inteira do seu fornecedor; o que sobra é cortado.</string>
+    <string name="pairing_phone_code">Código mostrado na sua TV</string>
+    <string name="pairing_phone_code_help">Isto prova que é mesmo quem está em frente à TV.</string>
+    <string name="pairing_phone_send">Enviar para a TV</string>
+    <string name="pairing_phone_sending">A enviar para a sua TV…</string>
+    <string name="pairing_phone_local_only">Só um telemóvel na mesma rede que a sua TV pode abrir esta página.</string>
+    <string name="pairing_phone_missing_address">Adicione o endereço do seu fornecedor e envie de novo.</string>
+    <string name="pairing_phone_too_many_title">Demasiados códigos errados</string>
+    <string name="pairing_phone_too_many_body">Na TV, comece de novo a configuração a partir do telemóvel para obter um código novo.</string>
+    <string name="pairing_phone_sent_title">Enviado para a sua TV</string>
+    <string name="pairing_phone_sent_body">Já pode pousar o telemóvel. Continue na TV.</string>
+    <string name="pairing_phone_privacy">Esta página é servida pela sua TV, através da sua própria rede. O que escreve vai diretamente para ela e para mais lado nenhum. O Settee não tem contas nem servidor próprio.</string>
+    <string name="pairing_starting">A preparar o emparelhamento</string>
     <string name="vod_movies_load_failed">Não foi possível carregar os seus filmes</string>
     <string name="vod_shows_load_failed">Não foi possível carregar as suas séries</string>
     <string name="error_channel_list_memory_tv">A lista de canais do seu fornecedor precisa de mais memória do que esta televisão tem.</string>
@@ -499,6 +656,11 @@
     <string name="error_addon_no_match_show">Seus complementos não conseguem procurar esta série, pois ela não tem correspondência no IMDb.</string>
     <string name="error_addon_lookup_show_tv">Não foi possível procurar esta série para perguntar aos seus add-ons. Verifique se esta televisão está online e tente novamente.</string>
     <string name="error_addon_lookup_show_device">Não foi possível procurar esta série para perguntar aos seus add-ons. Verifique se este dispositivo está online e tente novamente.</string>
+    <string name="test_ok_xtream">Os seus dados de acesso funcionam.</string>
+    <string name="test_ok_xtream_user">Sessão iniciada como %1$s.</string>
+    <string name="test_ok_xtream_expires">A sua subscrição é válida até %1$s.</string>
+    <string name="test_ok_stalker">O seu portal aceitou o endereço MAC.</string>
+    <string name="test_ok_playlist">A sua lista foi encontrada. Guarde para carregar os canais dela.</string>
     <string name="error_device_refused">O seu fornecedor não aceitou estes dados. Verifique os dados do seu fornecedor nas Definições.</string>
     <string name="error_guide">Não foi possível transferir este guia. Tente novamente daqui a pouco.</string>
     <string name="error_guide_empty">Este guia foi transferido, mas não tinha programas. Verifique se é o link certo.</string>
@@ -538,6 +700,7 @@
     <string name="update_failed_tv">Não foi possível transferir a atualização. Verifique se esta televisão está online e tente novamente.</string>
     <string name="update_failed_device">Não foi possível transferir a atualização. Verifique se este dispositivo está online e tente novamente.</string>
     <string name="update_close">Fechar</string>
+    <string name="player_loading">A carregar</string>
     <string name="playback_link_refused">O seu fornecedor não deu um link para este canal. Experimente atualizar o seu fornecedor nas Definições.</string>
     <string name="playback_no_catchup">O seu fornecedor não oferece catch-up, por isso não é possível reproduzir programas anteriores.</string>
     <string name="error_video_format_tv">Esta televisão não consegue reproduzir este formato de vídeo.</string>
@@ -548,6 +711,7 @@
     <string name="error_format_device">Este dispositivo não consegue reproduzir este formato.</string>
     <string name="error_out_of_memory_tv">Esta transmissão precisa de mais memória do que esta televisão tem.</string>
     <string name="error_out_of_memory_device">Esta transmissão precisa de mais memória do que este dispositivo tem.</string>
+    <string name="playback_try_other_quality">Outra qualidade pode funcionar.</string>
     <string name="refresh_saving_source">A guardar o fornecedor</string>
     <string name="onboarding_xtream_or_playlist_help">Se o seu fornecedor lhe deu uma ligação longa em vez de dados de acesso, adicione-a como lista de reprodução.</string>
     <string name="providers_empty">Ainda sem fornecedores. Adicione o serviço que já paga para começar.</string>
@@ -565,6 +729,21 @@
     <string name="player_stepped_down_for_sound_device">Este dispositivo não consegue reproduzir este formato de áudio (%1$s). A reproduzir outra versão em vez disso. Se a sua televisão ou barra de som o suportar, ativar o som surround nas definições deste dispositivo pode ajudar.</string>
     <string name="player_stepped_down_unnamed_tv">Esta TV não consegue reproduzir essa qualidade. A reproduzir outra em vez disso.</string>
     <string name="player_stepped_down_unnamed_device">Este dispositivo não consegue reproduzir essa qualidade. A reproduzir outra em vez disso.</string>
+    <string name="player_back_to_live">Em pausa durante demasiado tempo. De volta ao direto.</string>
+    <string name="live_pause_prompt_title">Pausar a TV em direto?</string>
+    <string name="live_pause_prompt_turn_on">Ativar e pausar</string>
+    <string name="live_pause_prompt_not_now">Agora não</string>
+    <string name="live_pause_prompt_dont_ask">Não perguntar novamente</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">A pausa em direto guarda na memória o último minuto deste canal, para poder pausar até um minuto e recuar até quando a ativou. Usa mais memória: em boxes como o Fire TV Stick, a reprodução pode falhar ou a app pode ser fechada. A imagem reinicia por instantes para a ativar. Pode desativá-la em Definições › Gravação.</item>
+        <item quantity="many">A pausa em direto guarda na memória os últimos %1$d minutos deste canal, para poder pausar até %1$d minutos e recuar até quando a ativou. Usa mais memória: em boxes como o Fire TV Stick, a reprodução pode falhar ou a app pode ser fechada. A imagem reinicia por instantes para a ativar. Pode desativá-la em Definições › Gravação.</item>
+        <item quantity="other">A pausa em direto guarda na memória os últimos %1$d minutos deste canal, para poder pausar até %1$d minutos e recuar até quando a ativou. Usa mais memória: em boxes como o Fire TV Stick, a reprodução pode falhar ou a app pode ser fechada. A imagem reinicia por instantes para a ativar. Pode desativá-la em Definições › Gravação.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">A pausa em direto guarda na memória o último segundo deste canal, para poder pausar até um segundo e recuar até quando a ativou. Este dispositivo tem pouca memória livre, por isso a reprodução pode falhar ou a app pode ser fechada. A imagem reinicia por instantes para a ativar. Pode desativá-la em Definições › Gravação.</item>
+        <item quantity="many">A pausa em direto guarda na memória os últimos %1$d segundos deste canal, para poder pausar até %1$d segundos e recuar até quando a ativou. Este dispositivo tem pouca memória livre, por isso a reprodução pode falhar ou a app pode ser fechada. A imagem reinicia por instantes para a ativar. Pode desativá-la em Definições › Gravação.</item>
+        <item quantity="other">A pausa em direto guarda na memória os últimos %1$d segundos deste canal, para poder pausar até %1$d segundos e recuar até quando a ativou. Este dispositivo tem pouca memória livre, por isso a reprodução pode falhar ou a app pode ser fechada. A imagem reinicia por instantes para a ativar. Pode desativá-la em Definições › Gravação.</item>
+    </plurals>
     <string name="vod_language_title">Aqui só em %1$s</string>
     <string name="vod_language_title_unnamed">Aqui só noutra língua</string>
     <string name="vod_language_body_tv">Esta TV não consegue reproduzir uma versão no seu idioma.</string>
@@ -601,6 +780,40 @@
     <string name="error_opensubtitles_not_kept_device">Este dispositivo não conseguiu guardar essas legendas. Tente novamente ou escolha outras.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">O OpenSubtitles aceitou o login, mas esta TV não conseguiu salvá-lo. Reinicie esta TV e entre novamente.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">O OpenSubtitles aceitou o login, mas este dispositivo não conseguiu salvá-lo. Reinicie este dispositivo e entre novamente.</string>
+    <string name="opensubtitles_attribution">Legendas fornecidas por OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Procurar legendas online</string>
+    <string name="opensubtitles_searching">À procura de legendas…</string>
+    <string name="opensubtitles_downloading">A transferir</string>
+    <string name="opensubtitles_hearing_impaired">Para pessoas com deficiência auditiva</string>
+    <string name="opensubtitles_forced">Forçadas</string>
+    <string name="opensubtitles_downloaded">Transferidas</string>
+    <string name="opensubtitles_timing">Sincronização</string>
+    <string name="opensubtitles_timing_hint">Esquerda para mais cedo, direita para mais tarde</string>
+    <string name="opensubtitles_fetched">Legendas do OpenSubtitles</string>
+    <string name="crash_reports_step_title">Enviar relatórios de falhas e erros?</string>
+    <string name="crash_reports_step_later">Pode alterar isto a qualquer momento nas Definições, em Privacidade.</string>
+    <string name="opensubtitles_sign_out">Terminar sessão</string>
+    <string name="opensubtitles_sign_in_here">Iniciar sessão nesta TV</string>
+    <string name="opensubtitles_sign_in_again">Iniciar sessão novamente</string>
+    <string name="opensubtitles_sign_in_phone">Ou leia com o telemóvel para iniciar sessão lá</string>
+    <string name="opensubtitles_username">Nome de utilizador</string>
+    <string name="opensubtitles_password">Palavra-passe</string>
+    <string name="opensubtitles_create_account">Não tem conta? Crie uma gratuita em opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Sessão iniciada como %1$s</string>
+    <string name="opensubtitles_not_signed_in">Sem sessão iniciada. Sem conta, tem 5 legendas por dia.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">Resta %1$d transferência hoje</item>
+        <item quantity="many">Restam %1$d transferências hoje</item>
+        <item quantity="other">Restam %1$d transferências hoje</item>
+    </plurals>
+    <string name="opensubtitles_auto">Obter sozinho as legendas em falta</string>
+    <string name="opensubtitles_auto_detail">Quando um filme ou episódio não tem nenhuma no seu idioma</string>
+    <string name="opensubtitles_signing_in">A iniciar sessão…</string>
+    <string name="pairing_phone_opensubtitles_title">Iniciar sessão no OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">O seu nome de utilizador e a palavra-passe vão para a TV, que inicia sessão no OpenSubtitles. Não vão para mais lado nenhum.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Sessão iniciada</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Pode iniciar sessão mais tarde em Definições › OpenSubtitles. Continue na TV.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">A sua TV tem sessão iniciada no OpenSubtitles. Já pode pousar o telemóvel.</string>
     <string name="error_not_a_guide">Esse endereço não é um guia. Verifique se é a ligação certa, ou inicie sessão no Wi-Fi se este o pedir.</string>
     <string name="settings_guide_bad_address">Isso não é um endereço web. Verifique se está escrito como a ligação do guia o mostra, por exemplo example.com/guide.xml.</string>
     <string name="settings_guide_own_name">O seu próprio guia</string>
@@ -683,6 +896,19 @@
     <string name="error_torrent_unsupported">Torrents precisam do Android 8.0 ou mais recente. Escolha um stream que não seja torrent.</string>
     <string name="error_torrent_failed">O torrent parou por uma falha própria. Tente de novo ou escolha outro stream.</string>
     <string name="vod_addon_torrent">Torrent</string>
+    <string name="player_torrent_connecting">À procura de pessoas que partilham este torrent</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">Encontrada %1$d pessoa que o partilha</item>
+        <item quantity="many">Encontradas %1$d pessoas que o partilham</item>
+        <item quantity="other">Encontradas %1$d pessoas que o partilham</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">A obtê-lo de %1$d pessoa</item>
+        <item quantity="many">A obtê-lo de %1$d pessoas</item>
+        <item quantity="other">A obtê-lo de %1$d pessoas</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Esta parte foi apagada para libertar espaço, por isso está a ser obtida de novo.</string>
+    <string name="player_torrent_too_slow">Está a chegar mais devagar do que é reproduzido, por isso vai parar constantemente. Uma cópia mais pequena pode ser reproduzida sem falhas.</string>
     <string name="settings_addons_torrents">Torrents</string>
     <string name="settings_addons_torrents_off">Desligado. Os torrents que os seus add-ons encontram aparecem na lista, mas não são reproduzidos.</string>
     <string name="settings_addons_torrents_on">Ligado. Todos os que partilham um torrent que reproduz podem ver o seu endereço de internet.</string>

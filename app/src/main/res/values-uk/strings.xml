@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d %%</string>
     <string name="common_season_episode">S%1$d E%2$d</string>
     <string name="episode_untitled">Серія</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">", "</string>
     <string name="common_runtime_hours_minutes">%1$d год %2$d хв</string>
     <string name="common_runtime_minutes">%1$d хв</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s ГБ</string>
     <string name="common_size_mb">%1$s МБ</string>
+    <string name="subtitles_timing_seconds">%1$s с</string>
+    <string name="player_track_numbered">Доріжка %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -67,6 +72,10 @@
     <string name="guide_loading_channels">Завантаження ваших каналів</string>
     <string name="guide_fetching_desc">Отримання списку каналів і програми передач від вашого провайдера. У великого провайдера це може зайняти кілька хвилин першого разу.</string>
     <string name="guide_no_favourites_title">Поки що немає улюблених</string>
+    <string name="guide_no_favourites_hint">Тут з’являться ваші улюблені канали. Щоб додати канал, утримуйте на ньому кнопку вибору.</string>
+    <string name="guide_choose_category">Виберіть категорію</string>
+    <string name="guide_empty_category_title">Тут нічого показати</string>
+    <string name="guide_empty_category_hint">Усі канали тут приховано. Знову показати їх можна в менеджері каналів у налаштуваннях.</string>
     <string name="no_provider_title">Поки що немає каналів</string>
     <string name="no_provider_desc">Тут з\'являться канали вашого провайдера. Додайте провайдера, щоб почати.</string>
     <string name="add_provider_button">Додати провайдера</string>
@@ -87,6 +96,7 @@
     <string name="rec_record_now">Записати зараз</string>
     <string name="rec_schedule_recording">Запланувати запис</string>
     <string name="rec_scheduled_title">Заплановано: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">Заплановано: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● Записується %1$s</string>
     <string name="rec_record_series">Записати весь серіал</string>
     <string name="rec_record_series_named">Записати весь серіал — %1$s</string>
@@ -95,6 +105,7 @@
     <string name="rec_empty_state">Записів поки немає. Натисніть «Запис» під час перегляду або виберіть передачу в програмі передач.</string>
     <string name="rec_reminder_autoswitch">Автоперемикання</string>
     <string name="rec_cancel_reminder">Скасувати нагадування</string>
+    <string name="rec_cancel_recording">Скасувати запис</string>
     <string name="rec_status_failed">Помилка · %1$s</string>
     <string name="rec_notification_one">Записується 1 передача</string>
     <plurals name="rec_notification_many">
@@ -123,10 +134,21 @@
     <string name="rec_background_prompt_allow">Дозволити</string>
     <string name="rec_background_prompt_not_now">Не зараз</string>
     <string name="player_pause">Пауза</string>
+    <string name="player_close">Закрити</string>
+    <string name="player_previous_episode">Попередня серія</string>
+    <string name="player_next_episode">Наступна серія</string>
+    <string name="player_paused_left">Пауза · залишилося %1$s</string>
     <string name="player_subtitles">Субтитри</string>
     <string name="player_audio">Аудіо</string>
     <string name="player_quality">Якість</string>
     <string name="player_record">Запис</string>
+    <string name="player_options">Параметри</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">Залишилася %1$d хвилина</item>
+        <item quantity="few">Залишилося %1$d хвилини</item>
+        <item quantity="many">Залишилося %1$d хвилин</item>
+        <item quantity="other">Залишилося %1$d хвилини</item>
+    </plurals>
     <string name="player_pop_out">Спливаюче вікно</string>
     <string name="player_last">Останній</string>
     <string name="player_quality_standard">Стандартна</string>
@@ -163,6 +185,23 @@
     <string name="settings_language_system">Системна мова</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">Далі</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Наступна серія через %1$d секунду</item>
+        <item quantity="few">Наступна серія через %1$d секунди</item>
+        <item quantity="many">Наступна серія через %1$d секунд</item>
+        <item quantity="other">Наступна серія через %1$d секунди</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">Натисніть OK, щоб відтворити</string>
+    <string name="player_watch_credits">Дивитися титри</string>
+    <string name="player_play_now">Дивитися зараз</string>
+    <string name="player_skip_intro">Пропустити заставку</string>
+    <string name="player_skip_recap">Пропустити короткий зміст</string>
+    <string name="player_skip_recap_and_intro">Пропустити короткий зміст і заставку</string>
+    <string name="player_skip_intro_and_recap">Пропустити заставку й короткий зміст</string>
+    <string name="player_still_watching">Ви ще дивитеся?</string>
+    <string name="player_continue_watching">Дивитися далі</string>
+    <string name="player_stop">Зупинити</string>
     <string name="settings_sleep_timer">Таймер сну</string>
     <string name="settings_sleep_off">Вимкнено</string>
     <plurals name="settings_sleep_minutes">
@@ -238,9 +277,13 @@
     <string name="onboarding_default_playlist_name">Мій плейлист</string>
     <string name="onboarding_add_provider_title">Додайте свого провайдера</string>
     <string name="onboarding_add_provider_desc">Settee — це плеєр. Він не надає канали — ви підключаєте службу, за яку вже платите.</string>
+    <string name="onboarding_phone_desc">Відскануйте код, а тоді введіть дані на телефоні. Набагато простіше, ніж пультом.</string>
     <string name="onboarding_xtream_login">Вхід Xtream Codes</string>
+    <string name="onboarding_xtream_desc">Адреса сервера, ім\'я користувача та пароль від вашого провайдера.</string>
     <string name="onboarding_m3u_url">URL плейлиста M3U</string>
+    <string name="onboarding_m3u_desc">Посилання на плейлист, зазвичай закінчується на .m3u або .m3u8.</string>
     <string name="onboarding_stalker_portal">Портал Stalker</string>
+    <string name="onboarding_stalker_desc">Адреса порталу та MAC-адреса, до якої провайдер прив\'язав вашу лінію.</string>
     <string name="onboarding_server_address">Адреса сервера</string>
     <string name="onboarding_playlist_url">URL плейлиста</string>
     <string name="onboarding_portal_url">URL порталу</string>
@@ -260,6 +303,78 @@
     <string name="pairing_stopped">З\'єднання зупинено</string>
     <string name="pairing_type_here">Ввести тут замість цього</string>
     <string name="progress_still_working">Ще працює</string>
+    <string name="setup_wordplay">Збиваємо подушки.</string>
+    <string name="setup_loading">Завантажується ваша бібліотека</string>
+    <string name="setup_step_channels">Додаємо ваші канали</string>
+    <string name="setup_step_guide">Завантажуємо телегід</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Завантажуємо телегід: поки %s передача</item>
+        <item quantity="few">Завантажуємо телегід: поки %s передачі</item>
+        <item quantity="many">Завантажуємо телегід: поки %s передач</item>
+        <item quantity="other">Завантажуємо телегід: поки %s передачі</item>
+    </plurals>
+    <string name="setup_step_movies">Отримуємо фільми</string>
+    <string name="setup_step_shows">Отримуємо серіали</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Отримуємо фільми: поки знайдено %s</item>
+        <item quantity="few">Отримуємо фільми: поки знайдено %s</item>
+        <item quantity="many">Отримуємо фільми: поки знайдено %s</item>
+        <item quantity="other">Отримуємо фільми: поки знайдено %s</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Отримуємо серіали: поки знайдено %s</item>
+        <item quantity="few">Отримуємо серіали: поки знайдено %s</item>
+        <item quantity="many">Отримуємо серіали: поки знайдено %s</item>
+        <item quantity="other">Отримуємо серіали: поки знайдено %s</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">Додано %s канал</item>
+        <item quantity="few">Додано %s канали</item>
+        <item quantity="many">Додано %s каналів</item>
+        <item quantity="other">Додано %s каналу</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">Телегід знайдено для %1$s з %2$s вашого каналу</item>
+        <item quantity="few">Телегід знайдено для %1$s з %2$s ваших каналів</item>
+        <item quantity="many">Телегід знайдено для %1$s з %2$s ваших каналів</item>
+        <item quantity="other">Телегід знайдено для %1$s з %2$s ваших каналів</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">Знайдено %s фільм</item>
+        <item quantity="few">Знайдено %s фільми</item>
+        <item quantity="many">Знайдено %s фільмів</item>
+        <item quantity="other">Знайдено %s фільму</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">Знайдено %s серіал</item>
+        <item quantity="few">Знайдено %s серіали</item>
+        <item quantity="many">Знайдено %s серіалів</item>
+        <item quantity="other">Знайдено %s серіалу</item>
+    </plurals>
+    <string name="setup_watch_live">Дивитися ефір зараз</string>
+    <string name="setup_finished_title">Усе готово.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s канал</item>
+        <item quantity="few">%s канали</item>
+        <item quantity="many">%s каналів</item>
+        <item quantity="other">%s каналу</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s фільм</item>
+        <item quantity="few">%s фільми</item>
+        <item quantity="many">%s фільмів</item>
+        <item quantity="other">%s фільму</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s серіал</item>
+        <item quantity="few">%s серіали</item>
+        <item quantity="many">%s серіалів</item>
+        <item quantity="other">%s серіалу</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s і %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s і %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Відомості про фільми доповнюватимуться, поки ви дивитеся.</string>
     <string name="pairing_got_it">Готово — з\'єднання з вашим провайдером…</string>
     <string name="pairing_qr_desc">QR-код із посиланням на сторінку налаштування на цьому пристрої</string>
     <string name="pairing_setup_title">Налаштування з телефону</string>
@@ -270,6 +385,7 @@
     <string name="webmanager_qr_desc">QR-код із посиланням на менеджер каналів на цьому пристрої</string>
     <string name="webmanager_local_only">Цю сторінку обслуговує цей телевізор через вашу власну мережу — вона ніколи не виходить за межі дому.</string>
     <string name="channels_manager_title">Менеджер каналів</string>
+    <string name="channels_manager_search">Пошук каналів</string>
     <string name="channels_manager_hint">Шукайте, щоб приховати канали або додати їх в улюблені</string>
     <string name="channels_manager_search_hint">Знайдіть канал, потім приховайте його з програми передач або позначте зіркою.</string>
     <string name="channels_manager_no_match">Немає каналів за запитом «%1$s». Спробуйте менше слів або інші слова.</string>
@@ -322,6 +438,15 @@
     <string name="vod_play">Дивитися</string>
     <string name="options_mark_watched">Позначити як переглянуте</string>
     <string name="options_mark_unwatched">Позначити як непереглянуте</string>
+    <string name="options_mark_watched_up_to_here">Позначити переглянутим до цього місця</string>
+    <string name="options_mark_season_watched">Позначити сезон як переглянутий</string>
+    <string name="options_mark_season_unwatched">Позначити сезон як непереглянутий</string>
+    <string name="options_remove_continue_watching">Прибрати з «Продовжити перегляд»</string>
+    <string name="options_add_favourite">Додати до улюблених</string>
+    <string name="options_remove_favourite">Прибрати з улюблених</string>
+    <string name="options_hide_channel">Приховати канал</string>
+    <string name="options_channel_hidden">Канал %1$s приховано. Повернути його можна в розділі Налаштування → Менеджер каналів.</string>
+    <string name="options_schedule_later">Запланувати пізніший показ</string>
     <string name="watch_badge_in_progress">Розпочато</string>
     <string name="watch_badge_new_episode">Нова серія</string>
     <plurals name="watch_badge_minutes_left">
@@ -331,6 +456,7 @@
         <item quantity="other">Залишилося %1$d хвилини</item>
     </plurals>
     <string name="options_play_from_start">Відтворити з початку</string>
+    <string name="options_show_info">Показати відомості</string>
     <string name="vod_play_from_start_title">Відтворити з початку?</string>
     <string name="vod_quality">Якість</string>
     <string name="vod_quality_other">Інше</string>
@@ -365,6 +491,7 @@
     <string name="reminder_channel_name">Нагадування про передачі</string>
     <string name="reminder_channel_desc">Сповіщає, коли починається передача, для якої ви встановили нагадування</string>
     <string name="rec_record_from">Записувати з</string>
+    <string name="programme_quality">Якість</string>
     <string name="rec_source_unknown">Провайдер</string>
     <string name="rec_clashes">Перетинається з іншим записом</string>
     <string name="rec_section_series_links">Зв\'язки серіалів</string>
@@ -379,15 +506,24 @@
     <string name="rec_series_remove">Видалити зв\'язок серіалу</string>
     <string name="rec_section_recorded">Записано</string>
     <string name="rec_for_profile">Для %1$s</string>
+    <string name="rec_watching_live_badge">Іде запис · ефір</string>
     <string name="rec_switch_now_title">Записується %1$s</string>
     <string name="rec_switch_now_text">Зараз записується на %1$s — торкніться, щоб дивитися</string>
     <string name="rec_switch_soon_title">Скоро запис: %1$s</string>
     <string name="rec_switch_soon_text">Починається на %1$s через 30 с — цей екран перемкнеться на нього</string>
     <string name="rec_switch_keep_watching">Продовжити перегляд</string>
+    <string name="rec_live_warn_title">Іде запис</string>
+    <string name="rec_live_warn_body">У вас лише одне підключення, тому перегляд ефіру зараз зупинить запис «%1$s».</string>
+    <string name="rec_live_warn_watch">Дивитися ефір (зупинити запис)</string>
+    <string name="rec_live_warn_keep">Продовжити запис</string>
     <string name="rec_switch_channel_name">Автоперемикання запису</string>
     <string name="rec_switch_channel_desc">Попереджає перед перемиканням екрана на запланований запис</string>
     <string name="settings_pane_opensubtitles_hint">Субтитри для фільмів і серій, у яких їх немає</string>
+    <string name="opensubtitles_qr_desc">QR-код для входу в OpenSubtitles з телефона</string>
     <string name="tmdb_attribution">Цей продукт використовує API TMDB, але не схвалений і не сертифікований TMDB.</string>
+    <string name="timings_attribution">Час заставок і титрів із TheIntroDB (theintrodb.org) та з IntroDB (introdb.app) за ліцензією Open Database License.</string>
+    <string name="onboarding_carry_on">Продовжити</string>
+    <string name="pairing_phone_skipped_title">Поки пропущено</string>
     <string name="guide_next_prefix">Далі  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">У цій категорії немає фільмів.</string>
     <string name="vod_empty_category_shows">У цій категорії немає серіалів.</string>
@@ -429,6 +565,7 @@
     <string name="refresh_save_failed">Не вдалося зберегти провайдера.</string>
     <string name="refresh_loading_channels">Завантаження каналів</string>
     <string name="refresh_refreshing">Оновлення</string>
+    <string name="status_syncing_devices">Синхронізація з іншими вашими пристроями</string>
     <string name="refresh_step_channels">Оновлення ваших каналів</string>
     <string name="refresh_step_guide">Оновлення телегіда</string>
     <string name="refresh_step_movies_and_shows">Оновлення фільмів і серіалів</string>
@@ -465,6 +602,18 @@
         <item quantity="many">%d проблем</item>
         <item quantity="other">%d проблеми</item>
     </plurals>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Код не збігається з кодом на телевізорі. Залишилася %d спроба.</item>
+        <item quantity="few">Код не збігається з кодом на телевізорі. Залишилося %d спроби.</item>
+        <item quantity="many">Код не збігається з кодом на телевізорі. Залишилося %d спроб.</item>
+        <item quantity="other">Код не збігається з кодом на телевізорі. Залишилося %d спроби.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Можна дивитися на %d екрані одночасно.</item>
+        <item quantity="few">Можна дивитися на %d екранах одночасно.</item>
+        <item quantity="many">Можна дивитися на %d екранах одночасно.</item>
+        <item quantity="other">Можна дивитися на %d екрана одночасно.</item>
+    </plurals>
     <plurals name="refresh_channels_loaded">
         <item quantity="one">Завантажено %d канал. Телегід завантажується у фоні; Фільми та Серіали завантажаться, коли ви їх відкриєте.</item>
         <item quantity="few">Завантажено %d канали. Телегід завантажується у фоні; Фільми та Серіали завантажаться, коли ви їх відкриєте.</item>
@@ -495,6 +644,28 @@
     <string name="setup_failed_guide">Програма передач не завантажилася. Settee спробує ще раз під час наступного оновлення.</string>
     <string name="setup_failed_movies">Фільми не завантажилися. Settee спробує ще раз під час наступного оновлення або коли ви відкриєте Фільми.</string>
     <string name="setup_failed_shows">Серіали не завантажилися. Settee спробує ще раз під час наступного оновлення або коли ви відкриєте Серіали.</string>
+    <string name="setup_take_me_in">Перейти до Settee</string>
+    <string name="pairing_phone_all_done_title">Готово</string>
+    <string name="pairing_phone_all_done_body">Продовжуйте на телевізорі.</string>
+    <string name="pairing_phone_stopped_title">Налаштування на телевізорі зупинено</string>
+    <string name="pairing_phone_stopped_body">Знову почніть на телевізорі налаштування з телефона, щоб надіслати дані.</string>
+    <string name="pairing_phone_form_title">Налаштування Settee</string>
+    <string name="pairing_phone_form_body">Заповнити це тут простіше, ніж пультом.</string>
+    <string name="pairing_phone_name_optional">Назва, необов\'язково</string>
+    <string name="pairing_phone_name_example">Провайдер у вітальні</string>
+    <string name="pairing_phone_server_help">Можна вставити весь рядок від провайдера, зайве буде прибрано.</string>
+    <string name="pairing_phone_code">Код на екрані телевізора</string>
+    <string name="pairing_phone_code_help">Так видно, що перед телевізором саме ви.</string>
+    <string name="pairing_phone_send">Надіслати на телевізор</string>
+    <string name="pairing_phone_sending">Надсилаємо на телевізор…</string>
+    <string name="pairing_phone_local_only">Відкрити цю сторінку може лише телефон у тій самій мережі, що й телевізор.</string>
+    <string name="pairing_phone_missing_address">Додайте адресу провайдера й надішліть ще раз.</string>
+    <string name="pairing_phone_too_many_title">Забагато неправильних кодів</string>
+    <string name="pairing_phone_too_many_body">Знову почніть на телевізорі налаштування з телефона, щоб отримати новий код.</string>
+    <string name="pairing_phone_sent_title">Надіслано на телевізор</string>
+    <string name="pairing_phone_sent_body">Телефон можна відкласти. Продовжуйте на телевізорі.</string>
+    <string name="pairing_phone_privacy">Цю сторінку віддає ваш телевізор через вашу власну мережу. Усе, що ви вводите, іде прямо на нього й більше нікуди. У Settee немає облікових записів і власного сервера.</string>
+    <string name="pairing_starting">Готуємо з\'єднання</string>
     <string name="vod_movies_load_failed">Не вдалося завантажити ваші фільми</string>
     <string name="vod_shows_load_failed">Не вдалося завантажити ваші серіали</string>
     <string name="error_channel_list_memory_tv">Списку каналів провайдера потрібно більше пам\'яті, ніж є в цього телевізора.</string>
@@ -517,6 +688,11 @@
     <string name="error_addon_no_match_show">Ваші доповнення не можуть знайти цей серіал, бо для нього немає збігу в IMDb.</string>
     <string name="error_addon_lookup_show_tv">Не вдалося знайти серіал, щоб запитати ваші додатки. Перевірте, що цей телевізор підключений до інтернету, і спробуйте ще раз.</string>
     <string name="error_addon_lookup_show_device">Не вдалося знайти серіал, щоб запитати ваші додатки. Перевірте, що цей пристрій підключений до інтернету, і спробуйте ще раз.</string>
+    <string name="test_ok_xtream">Дані для входу працюють.</string>
+    <string name="test_ok_xtream_user">Вхід виконано як %1$s.</string>
+    <string name="test_ok_xtream_expires">Підписка діє до %1$s.</string>
+    <string name="test_ok_stalker">Портал прийняв MAC-адресу.</string>
+    <string name="test_ok_playlist">Плейлист знайдено. Збережіть, щоб завантажити його канали.</string>
     <string name="error_device_refused">Провайдер не прийняв ці дані. Перевірте дані провайдера в налаштуваннях.</string>
     <string name="error_guide">Не вдалося завантажити цю програму передач. Спробуйте ще раз трохи згодом.</string>
     <string name="error_guide_empty">Програма передач завантажилася, але в ній немає передач. Перевірте, що посилання правильне.</string>
@@ -556,6 +732,7 @@
     <string name="update_failed_tv">Не вдалося завантажити оновлення. Перевірте, що цей телевізор підключений до інтернету, потім спробуйте ще раз.</string>
     <string name="update_failed_device">Не вдалося завантажити оновлення. Перевірте, що цей пристрій підключений до інтернету, потім спробуйте ще раз.</string>
     <string name="update_close">Закрити</string>
+    <string name="player_loading">Завантаження</string>
     <string name="playback_link_refused">Провайдер не надав посилання для цього каналу. Спробуйте оновити провайдера в налаштуваннях.</string>
     <string name="playback_no_catchup">Провайдер не підтримує архів, тож минулі передачі відтворити не можна.</string>
     <string name="error_video_format_tv">Цей телевізор не може відтворити цей відеоформат.</string>
@@ -566,6 +743,7 @@
     <string name="error_format_device">Цей пристрій не може відтворити цей формат.</string>
     <string name="error_out_of_memory_tv">Цьому потоку потрібно більше пам\'яті, ніж є в цього телевізора.</string>
     <string name="error_out_of_memory_device">Цьому потоку потрібно більше пам\'яті, ніж є в цього пристрою.</string>
+    <string name="playback_try_other_quality">Може підійти інша якість.</string>
     <string name="refresh_saving_source">Збереження провайдера</string>
     <string name="onboarding_xtream_or_playlist_help">Якщо провайдер дав вам одне довге посилання замість логіна, додайте його як плейлист.</string>
     <string name="providers_empty">Провайдерів поки немає. Додайте сервіс, за який ви вже платите, щоб почати.</string>
@@ -583,6 +761,23 @@
     <string name="player_stepped_down_for_sound_device">Цей пристрій не може відтворити цей аудіоформат (%1$s). Натомість відтворюється інша версія. Якщо ваш телевізор або саундбар це підтримує, може допомогти ввімкнення об’ємного звуку в налаштуваннях цього пристрою.</string>
     <string name="player_stepped_down_unnamed_tv">Цей телевізор не може відтворити цю якість. Натомість відтворюється інша.</string>
     <string name="player_stepped_down_unnamed_device">Цей пристрій не може відтворити цю якість. Натомість відтворюється інша.</string>
+    <string name="player_back_to_live">Пауза була задовгою. Повернення до ефіру.</string>
+    <string name="live_pause_prompt_title">Поставити ефір на паузу?</string>
+    <string name="live_pause_prompt_turn_on">Увімкнути й поставити на паузу</string>
+    <string name="live_pause_prompt_not_now">Не зараз</string>
+    <string name="live_pause_prompt_dont_ask">Більше не питати</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">Пауза ефіру зберігає в пам’яті останню %1$d хвилину цього каналу, тож можна поставити паузу до %1$d хвилини й перемотати назад до моменту ввімкнення. Вона використовує більше пам’яті: на приставках на кшталт Fire TV Stick відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+        <item quantity="few">Пауза ефіру зберігає в пам’яті останні %1$d хвилини цього каналу, тож можна поставити паузу до %1$d хвилин і перемотати назад до моменту ввімкнення. Вона використовує більше пам’яті: на приставках на кшталт Fire TV Stick відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+        <item quantity="many">Пауза ефіру зберігає в пам’яті останні %1$d хвилин цього каналу, тож можна поставити паузу до %1$d хвилин і перемотати назад до моменту ввімкнення. Вона використовує більше пам’яті: на приставках на кшталт Fire TV Stick відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+        <item quantity="other">Пауза ефіру зберігає в пам’яті останні %1$d хвилини цього каналу, тож можна поставити паузу до %1$d хвилини й перемотати назад до моменту ввімкнення. Вона використовує більше пам’яті: на приставках на кшталт Fire TV Stick відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">Пауза ефіру зберігає в пам’яті останню %1$d секунду цього каналу, тож можна поставити паузу до %1$d секунди й перемотати назад до моменту ввімкнення. На цьому пристрої мало вільної пам’яті, тому відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+        <item quantity="few">Пауза ефіру зберігає в пам’яті останні %1$d секунди цього каналу, тож можна поставити паузу до %1$d секунд і перемотати назад до моменту ввімкнення. На цьому пристрої мало вільної пам’яті, тому відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+        <item quantity="many">Пауза ефіру зберігає в пам’яті останні %1$d секунд цього каналу, тож можна поставити паузу до %1$d секунд і перемотати назад до моменту ввімкнення. На цьому пристрої мало вільної пам’яті, тому відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+        <item quantity="other">Пауза ефіру зберігає в пам’яті останні %1$d секунди цього каналу, тож можна поставити паузу до %1$d секунди й перемотати назад до моменту ввімкнення. На цьому пристрої мало вільної пам’яті, тому відтворення може перериватися, а застосунок може закритися. Щоб увімкнути її, зображення ненадовго перезапуститься. Вимкнути її можна в розділі Налаштування › Запис.</item>
+    </plurals>
     <string name="vod_language_title">Тут лише мовою: %1$s</string>
     <string name="vod_language_title_unnamed">Тут лише іншою мовою</string>
     <string name="vod_language_body_tv">Цей телевізор не може відтворити версію вашою мовою.</string>
@@ -619,6 +814,41 @@
     <string name="error_opensubtitles_not_kept_device">Цей пристрій не зміг зберегти ці субтитри. Спробуйте ще раз або виберіть інші.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles прийняв вхід, але цей телевізор не зміг його зберегти. Перезапустіть цей телевізор і увійдіть знову.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles прийняв вхід, але цей пристрій не зміг його зберегти. Перезапустіть цей пристрій і увійдіть знову.</string>
+    <string name="opensubtitles_attribution">Субтитри надано OpenSubtitles.com</string>
+    <string name="opensubtitles_find">Знайти субтитри в інтернеті</string>
+    <string name="opensubtitles_searching">Шукаємо субтитри…</string>
+    <string name="opensubtitles_downloading">Завантаження</string>
+    <string name="opensubtitles_hearing_impaired">Для людей з вадами слуху</string>
+    <string name="opensubtitles_forced">Примусові</string>
+    <string name="opensubtitles_downloaded">Завантажено</string>
+    <string name="opensubtitles_timing">Синхронізація</string>
+    <string name="opensubtitles_timing_hint">Ліворуч раніше, праворуч пізніше</string>
+    <string name="opensubtitles_fetched">Субтитри з OpenSubtitles</string>
+    <string name="crash_reports_step_title">Надсилати звіти про збої та помилки?</string>
+    <string name="crash_reports_step_later">Це можна змінити будь-коли в Налаштуваннях, у розділі «Конфіденційність».</string>
+    <string name="opensubtitles_sign_out">Вийти</string>
+    <string name="opensubtitles_sign_in_here">Увійти на цьому телевізорі</string>
+    <string name="opensubtitles_sign_in_again">Увійти знову</string>
+    <string name="opensubtitles_sign_in_phone">Або відскануйте телефоном, щоб увійти на ньому</string>
+    <string name="opensubtitles_username">Ім’я користувача</string>
+    <string name="opensubtitles_password">Пароль</string>
+    <string name="opensubtitles_create_account">Немає облікового запису? Створіть безкоштовний на opensubtitles.com</string>
+    <string name="opensubtitles_signed_in_as">Ви ввійшли як %1$s</string>
+    <string name="opensubtitles_not_signed_in">Вхід не виконано. Без облікового запису доступно 5 субтитрів на день.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">Сьогодні залишилося %1$d завантаження</item>
+        <item quantity="few">Сьогодні залишилося %1$d завантаження</item>
+        <item quantity="many">Сьогодні залишилося %1$d завантажень</item>
+        <item quantity="other">Сьогодні залишилося %1$d завантаження</item>
+    </plurals>
+    <string name="opensubtitles_auto">Завантажувати відсутні субтитри самостійно</string>
+    <string name="opensubtitles_auto_detail">Коли фільм або серія не має субтитрів вашою мовою</string>
+    <string name="opensubtitles_signing_in">Виконується вхід…</string>
+    <string name="pairing_phone_opensubtitles_title">Вхід в OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Ім\'я користувача та пароль надходять на телевізор, який входить в OpenSubtitles. Більше вони нікуди не потрапляють.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Вхід виконано</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Увійти можна пізніше в розділі Налаштування › OpenSubtitles. Продовжуйте на телевізорі.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Телевізор увійшов в OpenSubtitles. Телефон можна відкласти.</string>
     <string name="error_not_a_guide">Ця адреса не програма передач. Перевірте, чи посилання правильне, або увійдіть у мережу Wi-Fi, якщо вона просить.</string>
     <string name="settings_guide_bad_address">Це не вебадреса. Перевірте, чи її введено так, як у посиланні на програму, наприклад example.com/guide.xml.</string>
     <string name="settings_guide_own_name">Ваш телегід</string>
@@ -703,6 +933,21 @@
     <string name="error_torrent_unsupported">Для торентів потрібен Android 8.0 або новіший. Виберіть потік, який не є торентом.</string>
     <string name="error_torrent_failed">Торент зупинився через власний збій. Спробуйте ще раз або виберіть інший потік.</string>
     <string name="vod_addon_torrent">Торент</string>
+    <string name="player_torrent_connecting">Шукаємо тих, хто роздає цей торент</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">Знайдено %1$d людину, яка його роздає</item>
+        <item quantity="few">Знайдено %1$d людини, які його роздають</item>
+        <item quantity="many">Знайдено %1$d людей, які його роздають</item>
+        <item quantity="other">Знайдено %1$d людини, які його роздають</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">Завантаження від %1$d людини</item>
+        <item quantity="few">Завантаження від %1$d людей</item>
+        <item quantity="many">Завантаження від %1$d людей</item>
+        <item quantity="other">Завантаження від %1$d людини</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">Цю частину було видалено, щоб звільнити місце, тому вона завантажується знову.</string>
+    <string name="player_torrent_too_slow">Він надходить повільніше, ніж відтворюється, тому постійно зупинятиметься. Менша копія може відтворюватися плавно.</string>
     <string name="settings_addons_torrents">Торенти</string>
     <string name="settings_addons_torrents_off">Вимкнено. Торенти, які знаходять ваші додатки, показуються в списку, але не відтворюються.</string>
     <string name="settings_addons_torrents_on">Увімкнено. Усі, хто роздає торент, який ви дивитеся, бачать вашу інтернет-адресу.</string>

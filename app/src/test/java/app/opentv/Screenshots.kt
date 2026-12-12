@@ -18,6 +18,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opentv.pairing.ServerSecrets
@@ -54,6 +55,9 @@ import org.junit.rules.ExternalResource
 
 /** The Fire TV Stick's display: 1920x1080 landscape at xhdpi (960x540dp), television UI mode, D-pad. */
 const val TV_1080P = RobolectricDeviceQualifiers.Television1080p
+
+/** [TV_1080P]'s width. */
+val TV_WIDTH = 960.dp
 
 /**
  * Arabic, right to left, on top of the class's [TV_1080P]: a test method adds
