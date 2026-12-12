@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Batalkan pengingat</string>
     <string name="rec_status_failed">Gagal · %1$s</string>
     <string name="rec_notification_one">Merekam 1 acara</string>
-    <string name="rec_notification_many">Merekam %1$d acara</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Merekam %1$d acara</item>
+    </plurals>
     <string name="rec_channel_name">Rekaman</string>
     <string name="rec_channel_desc">Ditampilkan saat Settee sedang merekam</string>
     <string name="rec_error_missed">Ini terlewat karena Settee tidak berjalan saat acaranya tayang.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Nama (opsional)</string>
     <string name="sync_stop_sharing">Hentikan berbagi</string>
     <string name="sync_connecting">Menghubungkan…</string>
-    <string name="sync_synced_items">%1$d item disinkronkan.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d item disinkronkan.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Siapkan NAS Anda di Pengaturan → Rekaman terlebih dahulu, lalu kembali ke sini.</string>
     <string name="sync_nas_syncing">Menyinkronkan…</string>
-    <string name="sync_nas_done">%1$d item disinkronkan dari %2$d perangkat.</string>
     <string name="sync_nas_uploaded">Perangkat ini disimpan ke NAS. Belum ada perangkat lain yang tersinkron ke sini.</string>
     <string name="sync_nas_failed">Tidak dapat menjangkau NAS Anda. Periksa apakah NAS menyala dan detail di pengaturan Rekaman sudah benar.</string>
     <plurals name="sync_nas_unreadable">

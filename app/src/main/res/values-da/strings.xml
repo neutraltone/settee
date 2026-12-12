@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Annuller påmindelse</string>
     <string name="rec_status_failed">Mislykkedes · %1$s</string>
     <string name="rec_notification_one">Optager 1 program</string>
-    <string name="rec_notification_many">Optager %1$d programmer</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Optager %1$d programmer</item>
+    </plurals>
     <string name="rec_channel_name">Optagelse</string>
     <string name="rec_channel_desc">Vises, mens Settee optager</string>
     <string name="rec_error_missed">Det her blev ikke optaget, fordi Settee ikke kørte, mens det blev sendt.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Navn (valgfrit)</string>
     <string name="sync_stop_sharing">Stop deling</string>
     <string name="sync_connecting">Opretter forbindelse…</string>
-    <string name="sync_synced_items">%1$d element(er) synkroniseret.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d element(er) synkroniseret.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Opsæt din NAS under Indstillinger → Optagelse først, og kom så tilbage hertil.</string>
     <string name="sync_nas_syncing">Synkroniserer…</string>
-    <string name="sync_nas_done">Synkroniserede %1$d element(er) fra %2$d enhed(er).</string>
     <string name="sync_nas_uploaded">Gemte denne enhed til NAS\'et. Ingen andre enheder har synkroniseret hertil endnu.</string>
     <string name="sync_nas_failed">Kunne ikke få forbindelse til dit NAS. Tjek, at det er tændt, og at oplysningerne i optageindstillinger er korrekte.</string>
     <plurals name="sync_nas_unreadable">

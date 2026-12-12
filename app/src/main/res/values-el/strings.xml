@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Ακύρωση υπενθύμισης</string>
     <string name="rec_status_failed">Απέτυχε · %1$s</string>
     <string name="rec_notification_one">Εγγραφή 1 προγράμματος</string>
-    <string name="rec_notification_many">Εγγραφή %1$d προγραμμάτων</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Εγγραφή %1$d προγραμμάτων</item>
+    </plurals>
     <string name="rec_channel_name">Εγγραφή</string>
     <string name="rec_channel_desc">Εμφανίζεται όσο το Settee πραγματοποιεί εγγραφή</string>
     <string name="rec_error_missed">Αυτό χάθηκε επειδή το Settee δεν λειτουργούσε όσο προβαλλόταν.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Όνομα (προαιρετικό)</string>
     <string name="sync_stop_sharing">Διακοπή κοινής χρήσης</string>
     <string name="sync_connecting">Σύνδεση…</string>
-    <string name="sync_synced_items">Συγχρονίστηκαν %1$d στοιχείο/α.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Συγχρονίστηκαν %1$d στοιχείο/α.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Ρυθμίστε πρώτα το NAS σας στις Ρυθμίσεις → Εγγραφή και μετά επιστρέψτε εδώ.</string>
     <string name="sync_nas_syncing">Συγχρονισμός…</string>
-    <string name="sync_nas_done">Συγχρονίστηκαν %1$d στοιχείο/α από %2$d συσκευή/ές.</string>
     <string name="sync_nas_uploaded">Αυτή η συσκευή αποθηκεύτηκε στο NAS. Καμία άλλη συσκευή δεν έχει συγχρονιστεί εδώ ακόμη.</string>
     <string name="sync_nas_failed">Δεν ήταν δυνατή η πρόσβαση στο NAS σας. Ελέγξτε ότι είναι ενεργό και ότι τα στοιχεία στις Ρυθμίσεις εγγραφής είναι σωστά.</string>
     <plurals name="sync_nas_unreadable">

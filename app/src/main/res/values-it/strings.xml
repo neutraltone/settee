@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Annulla promemoria</string>
     <string name="rec_status_failed">Non riuscita · %1$s</string>
     <string name="rec_notification_one">Registrazione di 1 programma</string>
-    <string name="rec_notification_many">Registrazione di %1$d programmi</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Registrazione di %1$d programmi</item>
+    </plurals>
     <string name="rec_channel_name">Registrazione</string>
     <string name="rec_channel_desc">Mostrato mentre Settee sta registrando</string>
     <string name="rec_error_missed">Questa registrazione è stata persa perché Settee non era in esecuzione durante la messa in onda.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Nome (facoltativo)</string>
     <string name="sync_stop_sharing">Interrompi condivisione</string>
     <string name="sync_connecting">Connessione in corso…</string>
-    <string name="sync_synced_items">%1$d elemento(i) sincronizzato(i).</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d elemento(i) sincronizzato(i).</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Configura prima il tuo NAS in Impostazioni → Registrazione, poi torna qui.</string>
     <string name="sync_nas_syncing">Sincronizzazione in corso…</string>
-    <string name="sync_nas_done">%1$d elemento(i) sincronizzato(i) da %2$d dispositivo(i).</string>
     <string name="sync_nas_uploaded">Questo dispositivo è stato salvato sul NAS. Nessun altro dispositivo si è ancora sincronizzato qui.</string>
     <string name="sync_nas_failed">Impossibile raggiungere il tuo NAS. Verifica che sia acceso e che i dati nelle impostazioni di registrazione siano corretti.</string>
     <plurals name="sync_nas_unreadable">

@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Отказ от напомняне</string>
     <string name="rec_status_failed">Неуспешно · %1$s</string>
     <string name="rec_notification_one">Записва се 1 предаване</string>
-    <string name="rec_notification_many">Записват се %1$d предавания</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Записват се %1$d предавания</item>
+    </plurals>
     <string name="rec_channel_name">Запис</string>
     <string name="rec_channel_desc">Показва се, докато Settee записва</string>
     <string name="rec_error_missed">Това е пропуснато, защото Settee не работеше, докато вървеше.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Име (по избор)</string>
     <string name="sync_stop_sharing">Спиране на споделянето</string>
     <string name="sync_connecting">Свързване…</string>
-    <string name="sync_synced_items">Синхронизирани %1$d елемента.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Синхронизирани %1$d елемента.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Първо настройте своя NAS в Настройки → Запис, след което се върнете тук.</string>
     <string name="sync_nas_syncing">Синхронизиране…</string>
-    <string name="sync_nas_done">Синхронизирани %1$d елемента от %2$d устройства.</string>
     <string name="sync_nas_uploaded">Това устройство е запазено на NAS. Все още никое друго устройство не се е синхронизирало тук.</string>
     <string name="sync_nas_failed">Вашият NAS не можа да бъде достигнат. Проверете дали е включен и дали данните в Настройки за запис са правилни.</string>
     <plurals name="sync_nas_unreadable">

@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Cancelar recordatorio</string>
     <string name="rec_status_failed">Fallida · %1$s</string>
     <string name="rec_notification_one">Grabando 1 programa</string>
-    <string name="rec_notification_many">Grabando %1$d programas</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Grabando %1$d programas</item>
+    </plurals>
     <string name="rec_channel_name">Grabación</string>
     <string name="rec_channel_desc">Se muestra mientras Settee está grabando</string>
     <string name="rec_error_missed">Esto se perdió porque Settee no estaba abierto mientras se emitía.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Nombre (opcional)</string>
     <string name="sync_stop_sharing">Dejar de compartir</string>
     <string name="sync_connecting">Conectando…</string>
-    <string name="sync_synced_items">Se sincronizaron %1$d elementos.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Se sincronizaron %1$d elementos.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Configura primero tu NAS en Ajustes → Grabación y luego vuelve aquí.</string>
     <string name="sync_nas_syncing">Sincronizando…</string>
-    <string name="sync_nas_done">Se sincronizaron %1$d elementos de %2$d dispositivos.</string>
     <string name="sync_nas_uploaded">Este dispositivo se guardó en el NAS. Todavía ningún otro dispositivo se ha sincronizado aquí.</string>
     <string name="sync_nas_failed">No se pudo conectar con tu NAS. Comprueba que esté encendido y que los datos en Ajustes de grabación sean correctos.</string>
     <plurals name="sync_nas_unreadable">

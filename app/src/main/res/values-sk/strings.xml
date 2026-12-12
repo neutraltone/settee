@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Zrušiť pripomienku</string>
     <string name="rec_status_failed">Zlyhalo · %1$s</string>
     <string name="rec_notification_one">Nahráva sa 1 program</string>
-    <string name="rec_notification_many">Nahráva sa %1$d programov</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Nahráva sa %1$d programov</item>
+    </plurals>
     <string name="rec_channel_name">Nahrávanie</string>
     <string name="rec_channel_desc">Zobrazuje sa, keď Settee nahráva</string>
     <string name="rec_error_missed">Toto sa nenahralo, pretože Settee nebežalo počas vysielania.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Názov (voliteľné)</string>
     <string name="sync_stop_sharing">Zastaviť zdieľanie</string>
     <string name="sync_connecting">Pripája sa…</string>
-    <string name="sync_synced_items">Synchronizovaných %1$d položiek.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Synchronizovaných %1$d položiek.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Najprv nastavte svoj NAS v Nastavenia → Nahrávanie a potom sa vráťte sem.</string>
     <string name="sync_nas_syncing">Synchronizuje sa…</string>
-    <string name="sync_nas_done">Synchronizovaných %1$d položiek z %2$d zariadení.</string>
     <string name="sync_nas_uploaded">Toto zariadenie bolo uložené na NAS. Zatiaľ sa tu nesynchronizovalo žiadne iné zariadenie.</string>
     <string name="sync_nas_failed">Nepodarilo sa pripojiť k vášmu NAS. Skontrolujte, či je zapnutý a či sú údaje v Nastaveniach nahrávania správne.</string>
     <plurals name="sync_nas_unreadable">

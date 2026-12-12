@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Отменить напоминание</string>
     <string name="rec_status_failed">Ошибка · %1$s</string>
     <string name="rec_notification_one">Запись: 1 передача</string>
-    <string name="rec_notification_many">Запись: %1$d передач</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Запись: %1$d передач</item>
+    </plurals>
     <string name="rec_channel_name">Запись</string>
     <string name="rec_channel_desc">Отображается во время записи в Settee</string>
     <string name="rec_error_missed">Эта запись пропущена, потому что Settee не был запущен во время эфира.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Название (необязательно)</string>
     <string name="sync_stop_sharing">Остановить передачу</string>
     <string name="sync_connecting">Подключение…</string>
-    <string name="sync_synced_items">Синхронизировано элементов: %1$d.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Синхронизировано элементов: %1$d.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Сначала настройте NAS в разделе «Настройки → Запись», затем вернитесь сюда.</string>
     <string name="sync_nas_syncing">Синхронизация…</string>
-    <string name="sync_nas_done">Синхронизировано элементов: %1$d, с устройств: %2$d.</string>
     <string name="sync_nas_uploaded">Это устройство сохранено на NAS. Другие устройства пока не синхронизировались.</string>
     <string name="sync_nas_failed">Не удалось подключиться к NAS. Убедитесь, что он включён, а данные в настройках записи указаны верно.</string>
     <plurals name="sync_nas_unreadable">

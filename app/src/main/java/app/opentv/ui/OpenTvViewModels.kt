@@ -2609,7 +2609,13 @@ class SyncViewModel(app: Application) : AndroidViewModel(app) {
             _nasState.value = when {
                 failure != null -> NasState.Failed(failure)
                 result is NasSync.Result.Success && result.peers > 0 ->
-                    NasState.Done(ctx.getString(R.string.sync_nas_done, result.merged, result.peers))
+                    NasState.Done(
+                        ctx.getString(
+                            R.string.sync_nas_done_from,
+                            ctx.resources.getQuantityString(R.plurals.sync_items, result.merged, result.merged),
+                            ctx.resources.getQuantityString(R.plurals.sync_devices, result.peers, result.peers),
+                        ),
+                    )
                 else -> NasState.Done(ctx.getString(R.string.sync_nas_uploaded))
             }
         }

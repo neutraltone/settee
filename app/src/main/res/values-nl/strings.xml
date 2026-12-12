@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Herinnering annuleren</string>
     <string name="rec_status_failed">Mislukt · %1$s</string>
     <string name="rec_notification_one">1 programma wordt opgenomen</string>
-    <string name="rec_notification_many">%1$d programma\'s worden opgenomen</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">%1$d programma\'s worden opgenomen</item>
+    </plurals>
     <string name="rec_channel_name">Opname</string>
     <string name="rec_channel_desc">Wordt getoond terwijl Settee opneemt</string>
     <string name="rec_error_missed">Dit is gemist omdat Settee niet draaide terwijl het werd uitgezonden.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Naam (optioneel)</string>
     <string name="sync_stop_sharing">Delen stoppen</string>
     <string name="sync_connecting">Verbinden…</string>
-    <string name="sync_synced_items">%1$d item(en) gesynchroniseerd.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d item(en) gesynchroniseerd.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Stel eerst je NAS in bij Instellingen → Opname en kom daarna hier terug.</string>
     <string name="sync_nas_syncing">Synchroniseren…</string>
-    <string name="sync_nas_done">%1$d item(en) gesynchroniseerd van %2$d apparaat/apparaten.</string>
     <string name="sync_nas_uploaded">Dit apparaat is opgeslagen op de NAS. Er zijn nog geen andere apparaten hiermee gesynchroniseerd.</string>
     <string name="sync_nas_failed">Kan je NAS niet bereiken. Controleer of deze aanstaat en of de gegevens in Opname-instellingen kloppen.</string>
     <plurals name="sync_nas_unreadable">

@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Annuler le rappel</string>
     <string name="rec_status_failed">Échec · %1$s</string>
     <string name="rec_notification_one">Enregistrement d\'1 programme</string>
-    <string name="rec_notification_many">Enregistrement de %1$d programmes</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Enregistrement de %1$d programmes</item>
+    </plurals>
     <string name="rec_channel_name">Enregistrement</string>
     <string name="rec_channel_desc">Affiché pendant qu\'Settee enregistre</string>
     <string name="rec_error_missed">Cet enregistrement a été manqué, car Settee n\'était pas lancé pendant la diffusion.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Nom (facultatif)</string>
     <string name="sync_stop_sharing">Arrêter le partage</string>
     <string name="sync_connecting">Connexion…</string>
-    <string name="sync_synced_items">%1$d élément(s) synchronisé(s).</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d élément(s) synchronisé(s).</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Configurez d\'abord votre NAS dans Paramètres → Enregistrement, puis revenez ici.</string>
     <string name="sync_nas_syncing">Synchronisation…</string>
-    <string name="sync_nas_done">%1$d élément(s) synchronisé(s) depuis %2$d appareil(s).</string>
     <string name="sync_nas_uploaded">Cet appareil a été enregistré sur le NAS. Aucun autre appareil ne s\'est encore synchronisé ici.</string>
     <string name="sync_nas_failed">Impossible de joindre votre NAS. Vérifiez qu\'il est allumé et que les informations dans les paramètres d\'enregistrement sont correctes.</string>
     <plurals name="sync_nas_unreadable">

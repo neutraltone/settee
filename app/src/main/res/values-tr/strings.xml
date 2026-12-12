@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Hatırlatmayı iptal et</string>
     <string name="rec_status_failed">Başarısız · %1$s</string>
     <string name="rec_notification_one">1 program kaydediliyor</string>
-    <string name="rec_notification_many">%1$d program kaydediliyor</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">%1$d program kaydediliyor</item>
+    </plurals>
     <string name="rec_channel_name">Kayıt</string>
     <string name="rec_channel_desc">Settee kayıt yaparken gösterilir</string>
     <string name="rec_error_missed">Bu kaçırıldı, çünkü yayın sırasında Settee çalışmıyordu.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Ad (isteğe bağlı)</string>
     <string name="sync_stop_sharing">Paylaşımı durdur</string>
     <string name="sync_connecting">Bağlanıyor…</string>
-    <string name="sync_synced_items">%1$d öge senkronize edildi.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d öge senkronize edildi.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Önce Ayarlar → Kayıt bölümünden NAS\'ınızı kurun, sonra buraya geri dönün.</string>
     <string name="sync_nas_syncing">Senkronize ediliyor…</string>
-    <string name="sync_nas_done">%2$d cihazdan %1$d öge senkronize edildi.</string>
     <string name="sync_nas_uploaded">Bu cihaz NAS\'a kaydedildi. Henüz başka bir cihaz burada senkronize olmadı.</string>
     <string name="sync_nas_failed">NAS\'ınıza ulaşılamadı. Açık olduğundan ve Kayıt ayarlarındaki bilgilerin doğru olduğundan emin olun.</string>
     <plurals name="sync_nas_unreadable">

@@ -125,7 +125,10 @@
     <string name="rec_series_remove_confirm">Remove the series link for “%1$s”? Its bookings are cancelled too.</string>
     <string name="rec_status_failed">Failed · %1$s</string>
     <string name="rec_notification_one">Recording 1 programme</string>
-    <string name="rec_notification_many">Recording %1$d programmes</string>
+    <plurals name="rec_notification_many">
+        <item quantity="one">Recording %1$d programme</item>
+        <item quantity="other">Recording %1$d programmes</item>
+    </plurals>
     <string name="rec_channel_name">Recording</string>
     <string name="rec_channel_desc">Shown while Settee is recording</string>
     <string name="rec_error_missed">This was missed because Settee wasn\'t running while it was on.</string>
@@ -282,7 +285,10 @@
     <string name="settings_rec_server">Server</string>
     <string name="settings_rec_share">Shared folder</string>
     <string name="settings_rec_folder">Folder inside it</string>
-    <string name="settings_rec_storage">%1$s used by %2$d recordings · %3$s free</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%1$s used by %2$d recording · %3$s free</item>
+        <item quantity="other">%1$s used by %2$d recordings · %3$s free</item>
+    </plurals>
     <string name="settings_rec_autoswitch">Switch to a recording as it starts</string>
     <string name="settings_rec_autoswitch_note">With only one connection to your provider, the screen moves onto a recording as it starts, after a 30-second warning, so it isn\'t cut off</string>
     <string name="settings_rec_livepause_note">Keeps a couple of minutes of live TV, so you can pause and rewind it. It uses more memory.</string>
@@ -345,7 +351,10 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
     <string name="player_next_episode_label">Up Next</string>
-    <string name="player_next_episode_in">Next episode in %1$d</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">Next episode in %1$d</item>
+        <item quantity="other">Next episode in %1$d</item>
+    </plurals>
     <string name="player_next_episode_press_ok">Press OK to play</string>
     <string name="player_watch_credits">Watch credits</string>
     <string name="player_play_now">Play now</string>
@@ -414,10 +423,22 @@
     <!-- ============================ Sync watch history ============================ -->
     <string name="sync_stop_sharing">Stop sharing</string>
     <string name="sync_connecting">Connecting…</string>
-    <string name="sync_synced_items">Synced %1$d item(s).</string>
+    <plurals name="sync_synced_items">
+        <item quantity="one">Synced %1$d item.</item>
+        <item quantity="other">Synced %1$d items.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Set up your NAS under Settings → Recording first, then come back here.</string>
     <string name="sync_nas_syncing">Syncing…</string>
-    <string name="sync_nas_done">Synced %1$d item(s) from %2$d device(s).</string>
+    <!-- %1$s is sync_items, %2$s sync_devices: "Synced 4 items from 2 devices." -->
+    <string name="sync_nas_done_from">Synced %1$s from %2$s.</string>
+    <plurals name="sync_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="sync_devices">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
     <string name="sync_nas_uploaded">Saved this device to the NAS. No other devices have synced here yet.</string>
     <string name="sync_nas_failed">Couldn\'t reach your NAS. Check it\'s on and the details in Recording settings are right.</string>
     <plurals name="sync_nas_unreadable">
@@ -848,7 +869,10 @@
     <string name="opensubtitles_create_account">No account? Create a free one at opensubtitles.com</string>
     <string name="opensubtitles_signed_in_as">Signed in as %1$s</string>
     <string name="opensubtitles_not_signed_in">Not signed in. 5 subtitles a day work without an account.</string>
-    <string name="opensubtitles_downloads_left">%1$d downloads left today</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">%1$d download left today</item>
+        <item quantity="other">%1$d downloads left today</item>
+    </plurals>
     <string name="opensubtitles_auto">Fetch missing subtitles by themselves</string>
     <string name="opensubtitles_auto_detail">When a film or episode has none in your language</string>
     <string name="opensubtitles_signing_in">Signing in…</string>
@@ -1080,11 +1104,20 @@
     <string name="diagnostics_opens">Opens</string>
     <string name="diagnostics_errors">Errors</string>
     <string name="diagnostics_device">This device</string>
-    <string name="diagnostics_database_value">%1$s, %2$d rows</string>
+    <plurals name="diagnostics_database_value">
+        <item quantity="one">%1$s, %2$d row</item>
+        <item quantity="other">%1$s, %2$d rows</item>
+    </plurals>
     <string name="diagnostics_storage_value">%1$s free of %2$s</string>
     <string name="diagnostics_memory_value">%1$s of %2$s used</string>
-    <string name="diagnostics_opens_value">The last took %1$s. %2$d of the last %3$d failed.</string>
-    <string name="diagnostics_opens_failed_value">The last failed after %1$s. %2$d of the last %3$d failed.</string>
+    <plurals name="diagnostics_opens_value">
+        <item quantity="one">The last took %1$s. %2$d of the last %3$d failed.</item>
+        <item quantity="other">The last took %1$s. %2$d of the last %3$d failed.</item>
+    </plurals>
+    <plurals name="diagnostics_opens_failed_value">
+        <item quantity="one">The last failed after %1$s. %2$d of the last %3$d failed.</item>
+        <item quantity="other">The last failed after %1$s. %2$d of the last %3$d failed.</item>
+    </plurals>
     <string name="diagnostics_memory_failed">Settee couldn\'t measure its memory.</string>
     <string name="diagnostics_device_value">Settee %1$s on %2$s</string>
     <string name="diagnostics_none_yet">None yet</string>
@@ -1110,7 +1143,10 @@
     <string name="diagnostics_no">No</string>
     <string name="diagnostics_open_played">played after %1$s</string>
     <string name="diagnostics_open_failed">failed after %1$s</string>
-    <string name="diagnostics_times">%1$d times</string>
+    <plurals name="diagnostics_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
     <string name="diagnostics_kind_film">Film</string>
     <string name="diagnostics_kind_episode">Episode</string>
     <string name="diagnostics_kind_addon">Add-on stream</string>

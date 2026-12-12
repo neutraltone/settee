@@ -29,7 +29,8 @@ internal fun Context.size(bytes: Long): String = Formatter.formatShortFileSize(t
 
 internal fun databaseSummary(context: Context, report: DiagnosticsReport) = report.database.summary { db ->
     val rows = db.tables.sumOf { it.rows ?: 0L }
-    context.getString(R.string.diagnostics_database_value, context.size(db.fileBytes), rows)
+    val count = rows.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    context.resources.getQuantityString(R.plurals.diagnostics_database_value, count, context.size(db.fileBytes), rows)
 }
 
 internal fun storageSummary(context: Context, report: DiagnosticsReport) = report.storage.summary { s ->
@@ -44,8 +45,8 @@ internal fun opensSummary(context: Context, report: DiagnosticsReport) = report.
     val last = opens.lastOrNull() ?: return@summary context.getString(R.string.diagnostics_none_yet)
     val failed = opens.count { it.failure != null }
     // How long a failure took says nothing about how fast things open, so it's called a failure.
-    val value = if (last.failure == null) R.string.diagnostics_opens_value else R.string.diagnostics_opens_failed_value
-    context.getString(value, context.seconds(last.millis), failed, opens.size)
+    val value = if (last.failure == null) R.plurals.diagnostics_opens_value else R.plurals.diagnostics_opens_failed_value
+    context.resources.getQuantityString(value, opens.size, context.seconds(last.millis), failed, opens.size)
 }
 
 internal fun errorsSummary(context: Context, report: DiagnosticsReport) = report.errors.summary { errors ->

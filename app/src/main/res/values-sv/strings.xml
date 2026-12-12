@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Avbryt påminnelse</string>
     <string name="rec_status_failed">Misslyckades · %1$s</string>
     <string name="rec_notification_one">Spelar in 1 program</string>
-    <string name="rec_notification_many">Spelar in %1$d program</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Spelar in %1$d program</item>
+    </plurals>
     <string name="rec_channel_name">Inspelning</string>
     <string name="rec_channel_desc">Visas medan Settee spelar in</string>
     <string name="rec_error_missed">Det här missades eftersom Settee inte var igång medan det sändes.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Namn (valfritt)</string>
     <string name="sync_stop_sharing">Sluta dela</string>
     <string name="sync_connecting">Ansluter…</string>
-    <string name="sync_synced_items">%1$d objekt synkade.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d objekt synkade.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Konfigurera din NAS under Inställningar → Inspelning först, kom sedan tillbaka hit.</string>
     <string name="sync_nas_syncing">Synkar…</string>
-    <string name="sync_nas_done">Synkade %1$d objekt från %2$d enheter.</string>
     <string name="sync_nas_uploaded">Sparade den här enheten till NAS:en. Inga andra enheter har synkat hit än.</string>
     <string name="sync_nas_failed">Det gick inte att nå din NAS. Kontrollera att den är på och att uppgifterna i inspelningsinställningarna stämmer.</string>
     <plurals name="sync_nas_unreadable">

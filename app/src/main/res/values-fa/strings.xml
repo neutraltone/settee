@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">لغو یادآور</string>
     <string name="rec_status_failed">ناموفق · %1$s</string>
     <string name="rec_notification_one">در حال ضبط ۱ برنامه</string>
-    <string name="rec_notification_many">در حال ضبط %1$d برنامه</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">در حال ضبط %1$d برنامه</item>
+    </plurals>
     <string name="rec_channel_name">ضبط</string>
     <string name="rec_channel_desc">هنگام ضبط Settee نمایش داده می‌شود</string>
     <string name="rec_error_missed">این برنامه از دست رفت چون Settee هنگام پخش آن اجرا نمی‌شد.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">نام (اختیاری)</string>
     <string name="sync_stop_sharing">توقف اشتراک‌گذاری</string>
     <string name="sync_connecting">در حال اتصال…</string>
-    <string name="sync_synced_items">%1$d مورد همگام‌سازی شد.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d مورد همگام‌سازی شد.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">ابتدا NAS خود را در تنظیمات ← ضبط راه‌اندازی کنید، سپس به اینجا برگردید.</string>
     <string name="sync_nas_syncing">در حال همگام‌سازی…</string>
-    <string name="sync_nas_done">%1$d مورد از %2$d دستگاه همگام‌سازی شد.</string>
     <string name="sync_nas_uploaded">این دستگاه در NAS ذخیره شد. هنوز هیچ دستگاه دیگری اینجا همگام‌سازی نکرده است.</string>
     <string name="sync_nas_failed">اتصال به NAS شما ممکن نشد. بررسی کنید روشن باشد و اطلاعات آن در تنظیمات ضبط درست باشد.</string>
     <plurals name="sync_nas_unreadable">

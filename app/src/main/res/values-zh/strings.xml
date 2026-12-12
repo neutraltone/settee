@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">取消提醒</string>
     <string name="rec_status_failed">失败 · %1$s</string>
     <string name="rec_notification_one">正在录制 1 个节目</string>
-    <string name="rec_notification_many">正在录制 %1$d 个节目</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">正在录制 %1$d 个节目</item>
+    </plurals>
     <string name="rec_channel_name">录制</string>
     <string name="rec_channel_desc">Settee 录制时显示</string>
     <string name="rec_error_missed">已错过：播出期间 Settee 没有运行。</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">名称（可选）</string>
     <string name="sync_stop_sharing">停止共享</string>
     <string name="sync_connecting">连接中…</string>
-    <string name="sync_synced_items">已同步 %1$d 项。</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">已同步 %1$d 项。</item>
+    </plurals>
     <string name="sync_nas_needs_setup">请先在“设置 → 录制”中设置好你的 NAS，然后再回到这里。</string>
     <string name="sync_nas_syncing">同步中…</string>
-    <string name="sync_nas_done">已从 %2$d 台设备同步 %1$d 项。</string>
     <string name="sync_nas_uploaded">已将本设备的数据保存到 NAS。目前还没有其他设备同步到这里。</string>
     <string name="sync_nas_failed">无法连接到你的 NAS。请确认它已开机，并检查“录制”设置中的信息是否正确。</string>
     <plurals name="sync_nas_unreadable">

@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">ยกเลิกการแจ้งเตือน</string>
     <string name="rec_status_failed">ล้มเหลว · %1$s</string>
     <string name="rec_notification_one">กำลังบันทึก 1 รายการ</string>
-    <string name="rec_notification_many">กำลังบันทึก %1$d รายการ</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">กำลังบันทึก %1$d รายการ</item>
+    </plurals>
     <string name="rec_channel_name">การบันทึก</string>
     <string name="rec_channel_desc">แสดงขณะ Settee กำลังบันทึก</string>
     <string name="rec_error_missed">พลาดรายการนี้เพราะ Settee ไม่ได้ทำงานระหว่างที่ออกอากาศ</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">ชื่อ (ไม่บังคับ)</string>
     <string name="sync_stop_sharing">หยุดแชร์</string>
     <string name="sync_connecting">กำลังเชื่อมต่อ…</string>
-    <string name="sync_synced_items">ซิงค์แล้ว %1$d รายการ</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">ซิงค์แล้ว %1$d รายการ</item>
+    </plurals>
     <string name="sync_nas_needs_setup">ตั้งค่า NAS ของคุณในการตั้งค่า → การบันทึก ก่อน แล้วกลับมาที่นี่</string>
     <string name="sync_nas_syncing">กำลังซิงค์…</string>
-    <string name="sync_nas_done">ซิงค์แล้ว %1$d รายการจาก %2$d อุปกรณ์</string>
     <string name="sync_nas_uploaded">บันทึกอุปกรณ์นี้ไปยัง NAS แล้ว ยังไม่มีอุปกรณ์อื่นซิงค์มาที่นี่</string>
     <string name="sync_nas_failed">ไม่สามารถเข้าถึง NAS ของคุณได้ ตรวจสอบว่าเปิดเครื่องอยู่และรายละเอียดในการตั้งค่าการบันทึกถูกต้อง</string>
     <plurals name="sync_nas_unreadable">

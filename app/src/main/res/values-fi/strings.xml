@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Peruuta muistutus</string>
     <string name="rec_status_failed">Epäonnistui · %1$s</string>
     <string name="rec_notification_one">Tallennetaan 1 ohjelma</string>
-    <string name="rec_notification_many">Tallennetaan %1$d ohjelmaa</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Tallennetaan %1$d ohjelmaa</item>
+    </plurals>
     <string name="rec_channel_name">Tallennus</string>
     <string name="rec_channel_desc">Näytetään, kun Settee tallentaa</string>
     <string name="rec_error_missed">Tämä jäi tallentamatta, koska Settee ei ollut käynnissä sen aikana.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Nimi (valinnainen)</string>
     <string name="sync_stop_sharing">Lopeta jakaminen</string>
     <string name="sync_connecting">Yhdistetään…</string>
-    <string name="sync_synced_items">Synkronoitu %1$d kohdetta.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Synkronoitu %1$d kohdetta.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Määritä NAS-laitteesi kohdassa Asetukset → Tallennus ensin, ja palaa sitten tänne.</string>
     <string name="sync_nas_syncing">Synkronoidaan…</string>
-    <string name="sync_nas_done">Synkronoitu %1$d kohdetta %2$d laitteelta.</string>
     <string name="sync_nas_uploaded">Tämä laite tallennettu NAS-laitteeseen. Yksikään muu laite ei ole vielä synkronoinut tänne.</string>
     <string name="sync_nas_failed">NAS-laitetta ei tavoitettu. Tarkista, että se on päällä ja että tallennusasetusten tiedot ovat oikein.</string>
     <plurals name="sync_nas_unreadable">

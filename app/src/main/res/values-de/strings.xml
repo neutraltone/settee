@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Erinnerung abbrechen</string>
     <string name="rec_status_failed">Fehlgeschlagen · %1$s</string>
     <string name="rec_notification_one">1 Sendung wird aufgenommen</string>
-    <string name="rec_notification_many">%1$d Sendungen werden aufgenommen</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">%1$d Sendungen werden aufgenommen</item>
+    </plurals>
     <string name="rec_channel_name">Aufnahme</string>
     <string name="rec_channel_desc">Wird angezeigt, während Settee aufnimmt</string>
     <string name="rec_error_missed">Das wurde verpasst, weil Settee während der Sendung nicht lief.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Name (optional)</string>
     <string name="sync_stop_sharing">Freigabe beenden</string>
     <string name="sync_connecting">Wird verbunden…</string>
-    <string name="sync_synced_items">%1$d Element(e) synchronisiert.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d Element(e) synchronisiert.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Richte dein NAS zuerst unter Einstellungen → Aufnahme ein und komm dann hierher zurück.</string>
     <string name="sync_nas_syncing">Wird synchronisiert…</string>
-    <string name="sync_nas_done">%1$d Element(e) von %2$d Gerät(en) synchronisiert.</string>
     <string name="sync_nas_uploaded">Dieses Gerät wurde auf dem NAS gespeichert. Bisher hat sich noch kein anderes Gerät hier synchronisiert.</string>
     <string name="sync_nas_failed">Dein NAS konnte nicht erreicht werden. Überprüfe, ob es eingeschaltet ist und die Angaben in den Aufnahme-Einstellungen stimmen.</string>
     <plurals name="sync_nas_unreadable">

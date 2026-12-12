@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Otkaži podsjetnik</string>
     <string name="rec_status_failed">Neuspjelo · %1$s</string>
     <string name="rec_notification_one">Snimanje 1 programa</string>
-    <string name="rec_notification_many">Snimanje %1$d programa</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Snimanje %1$d programa</item>
+    </plurals>
     <string name="rec_channel_name">Snimanje</string>
     <string name="rec_channel_desc">Prikazuje se dok Settee snima</string>
     <string name="rec_error_missed">Ovo je propušteno jer Settee nije radio dok se emitiralo.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Naziv (neobavezno)</string>
     <string name="sync_stop_sharing">Zaustavi dijeljenje</string>
     <string name="sync_connecting">Povezivanje…</string>
-    <string name="sync_synced_items">Sinkronizirano %1$d stavki.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Sinkronizirano %1$d stavki.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Prvo postavite svoj NAS pod Postavke → Snimanje, zatim se vratite ovamo.</string>
     <string name="sync_nas_syncing">Sinkronizacija…</string>
-    <string name="sync_nas_done">Sinkronizirano %1$d stavki s %2$d uređaja.</string>
     <string name="sync_nas_uploaded">Ovaj uređaj spremljen je na NAS. Nijedan drugi uređaj još se nije sinkronizirao ovdje.</string>
     <string name="sync_nas_failed">Nije moguće doći do NAS-a. Provjerite je li uključen i jesu li podaci u postavkama snimanja točni.</string>
     <plurals name="sync_nas_unreadable">

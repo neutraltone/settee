@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Скасувати нагадування</string>
     <string name="rec_status_failed">Помилка · %1$s</string>
     <string name="rec_notification_one">Записується 1 передача</string>
-    <string name="rec_notification_many">Записується передач: %1$d</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Записується передач: %1$d</item>
+    </plurals>
     <string name="rec_channel_name">Запис</string>
     <string name="rec_channel_desc">Показується під час запису в Settee</string>
     <string name="rec_error_missed">Цей запис пропущено, бо Settee не працював під час ефіру.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Назва (необов\'язково)</string>
     <string name="sync_stop_sharing">Зупинити передавання</string>
     <string name="sync_connecting">З\'єднання…</string>
-    <string name="sync_synced_items">Синхронізовано об\'єктів: %1$d.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Синхронізовано об\'єктів: %1$d.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Спершу налаштуйте NAS у розділі «Налаштування → Запис», потім поверніться сюди.</string>
     <string name="sync_nas_syncing">Синхронізація…</string>
-    <string name="sync_nas_done">Синхронізовано об\'єктів: %1$d із пристроїв: %2$d.</string>
     <string name="sync_nas_uploaded">Цей пристрій збережено на NAS. Жоден інший пристрій ще не синхронізувався сюди.</string>
     <string name="sync_nas_failed">Не вдалося з\'єднатися з вашим NAS. Перевірте, що він увімкнений, а дані в налаштуваннях запису правильні.</string>
     <plurals name="sync_nas_unreadable">

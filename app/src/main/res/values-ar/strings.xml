@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">إلغاء التذكير</string>
     <string name="rec_status_failed">فشل · %1$s</string>
     <string name="rec_notification_one">جارٍ تسجيل برنامج واحد</string>
-    <string name="rec_notification_many">جارٍ تسجيل %1$d برنامج</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">جارٍ تسجيل %1$d برنامج</item>
+    </plurals>
     <string name="rec_channel_name">التسجيل</string>
     <string name="rec_channel_desc">يظهر أثناء تسجيل Settee</string>
     <string name="rec_error_missed">فاتك هذا التسجيل لأن Settee لم يكن يعمل أثناء عرضه.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">الاسم (اختياري)</string>
     <string name="sync_stop_sharing">إيقاف المشاركة</string>
     <string name="sync_connecting">جارٍ الاتصال…</string>
-    <string name="sync_synced_items">تمت مزامنة %1$d عنصر.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">تمت مزامنة %1$d عنصر.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">أعدّ وحدة NAS من الإعدادات ← التسجيل أولًا، ثم عد إلى هنا.</string>
     <string name="sync_nas_syncing">جارٍ المزامنة…</string>
-    <string name="sync_nas_done">تمت مزامنة %1$d عنصر من %2$d جهاز.</string>
     <string name="sync_nas_uploaded">تم حفظ هذا الجهاز على وحدة NAS. لم تتم مزامنة أي جهاز آخر هنا بعد.</string>
     <string name="sync_nas_failed">تعذر الوصول إلى وحدة NAS. تأكد من أنها قيد التشغيل وأن التفاصيل في إعدادات التسجيل صحيحة.</string>
     <plurals name="sync_nas_unreadable">

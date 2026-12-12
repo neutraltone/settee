@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">リマインダーを取消</string>
     <string name="rec_status_failed">失敗・%1$s</string>
     <string name="rec_notification_one">1件の番組を録画中</string>
-    <string name="rec_notification_many">%1$d件の番組を録画中</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">%1$d件の番組を録画中</item>
+    </plurals>
     <string name="rec_channel_name">録画</string>
     <string name="rec_channel_desc">Setteeが録画している間に表示されます</string>
     <string name="rec_error_missed">放送中に Settee が起動していなかったため、録画できませんでした。</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">名前（任意）</string>
     <string name="sync_stop_sharing">共有を停止</string>
     <string name="sync_connecting">接続中…</string>
-    <string name="sync_synced_items">%1$d件を同期しました。</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d件を同期しました。</item>
+    </plurals>
     <string name="sync_nas_needs_setup">まず「設定 → 録画」でNASを設定してから、こちらに戻ってきてください。</string>
     <string name="sync_nas_syncing">同期中…</string>
-    <string name="sync_nas_done">%2$d台の端末から%1$d件を同期しました。</string>
     <string name="sync_nas_uploaded">この端末のデータをNASに保存しました。まだ他の端末からの同期はありません。</string>
     <string name="sync_nas_failed">NASに接続できませんでした。電源が入っているか、また「録画」設定の情報が正しいかご確認ください。</string>
     <plurals name="sync_nas_unreadable">

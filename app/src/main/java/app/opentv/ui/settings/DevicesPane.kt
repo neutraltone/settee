@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -94,7 +95,7 @@ internal fun DevicesPane(viewModel: SyncViewModel = viewModel()) {
 private fun receiveNote(state: SyncViewModel.ReceiveState): String? = when (state) {
     SyncViewModel.ReceiveState.Idle -> null
     SyncViewModel.ReceiveState.Connecting -> stringResource(R.string.sync_connecting)
-    is SyncViewModel.ReceiveState.Done -> stringResource(R.string.sync_synced_items, state.merged)
+    is SyncViewModel.ReceiveState.Done -> pluralStringResource(R.plurals.sync_synced_items, state.merged, state.merged)
     is SyncViewModel.ReceiveState.Failed -> state.reason.sentence
 }
 

@@ -359,8 +359,9 @@ private fun storageNote(): String? {
         note = withContext(io) {
             val dir = RecordingStorage.internalDir(context)
             val files = dir.listFiles()?.filter { it.isFile }.orEmpty()
-            resources.getString(
-                R.string.settings_rec_storage,
+            resources.getQuantityString(
+                R.plurals.settings_rec_storage,
+                files.size,
                 formatBytes(resources, files.sumOf { it.length() }),
                 files.size,
                 formatBytes(resources, StatFs(dir.path).availableBytes),

@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Anulează memento-ul</string>
     <string name="rec_status_failed">Eșuată · %1$s</string>
     <string name="rec_notification_one">Se înregistrează 1 program</string>
-    <string name="rec_notification_many">Se înregistrează %1$d programe</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Se înregistrează %1$d programe</item>
+    </plurals>
     <string name="rec_channel_name">Înregistrare</string>
     <string name="rec_channel_desc">Afișat cât timp Settee înregistrează</string>
     <string name="rec_error_missed">Asta a fost ratată pentru că Settee nu rula cât timp s-a difuzat.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Nume (opțional)</string>
     <string name="sync_stop_sharing">Oprește partajarea</string>
     <string name="sync_connecting">Se conectează…</string>
-    <string name="sync_synced_items">%1$d elemente sincronizate.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d elemente sincronizate.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Configurează mai întâi NAS-ul din Setări → Înregistrare, apoi revino aici.</string>
     <string name="sync_nas_syncing">Se sincronizează…</string>
-    <string name="sync_nas_done">%1$d elemente sincronizate de la %2$d dispozitive.</string>
     <string name="sync_nas_uploaded">Acest dispozitiv a fost salvat pe NAS. Niciun alt dispozitiv nu s-a sincronizat încă aici.</string>
     <string name="sync_nas_failed">Nu s-a putut ajunge la NAS. Verifică dacă este pornit și dacă detaliile din Setări înregistrare sunt corecte.</string>
     <plurals name="sync_nas_unreadable">

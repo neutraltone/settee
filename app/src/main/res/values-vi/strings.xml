@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Hủy nhắc hẹn</string>
     <string name="rec_status_failed">Thất bại · %1$s</string>
     <string name="rec_notification_one">Đang ghi 1 chương trình</string>
-    <string name="rec_notification_many">Đang ghi %1$d chương trình</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Đang ghi %1$d chương trình</item>
+    </plurals>
     <string name="rec_channel_name">Ghi hình</string>
     <string name="rec_channel_desc">Hiển thị khi Settee đang ghi hình</string>
     <string name="rec_error_missed">Đã lỡ chương trình này vì Settee không chạy trong lúc phát sóng.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Tên (không bắt buộc)</string>
     <string name="sync_stop_sharing">Dừng chia sẻ</string>
     <string name="sync_connecting">Đang kết nối…</string>
-    <string name="sync_synced_items">Đã đồng bộ %1$d mục.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Đã đồng bộ %1$d mục.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Hãy thiết lập NAS của bạn trong Cài đặt → Ghi hình trước, rồi quay lại đây.</string>
     <string name="sync_nas_syncing">Đang đồng bộ…</string>
-    <string name="sync_nas_done">Đã đồng bộ %1$d mục từ %2$d thiết bị.</string>
     <string name="sync_nas_uploaded">Đã lưu thiết bị này vào NAS. Chưa có thiết bị nào khác đồng bộ ở đây.</string>
     <string name="sync_nas_failed">Không thể kết nối tới NAS của bạn. Kiểm tra xem nó đã bật chưa và thông tin trong Cài đặt ghi hình có đúng không.</string>
     <plurals name="sync_nas_unreadable">

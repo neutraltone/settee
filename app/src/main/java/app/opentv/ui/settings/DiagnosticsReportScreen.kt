@@ -12,6 +12,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -133,7 +134,11 @@ private fun OpensPart(context: Context, report: DiagnosticsReport) {
                     R.string.diagnostics_open_failed
                 }
                 Plain(
-                    "${context.time(open.atUtcMillis)}  ${stringResource(kindName(open.kind))}",
+                    stringResource(
+                        R.string.common_time_and_title,
+                        context.time(open.atUtcMillis),
+                        stringResource(kindName(open.kind)),
+                    ),
                     stringResource(outcome, context.seconds(open.millis)),
                 )
                 open.failure?.let { Quiet(it) }
@@ -148,8 +153,15 @@ private fun ErrorsPart(context: Context, report: DiagnosticsReport) {
         Gathered(report.errors) { errors ->
             if (errors.isEmpty()) Quiet(stringResource(R.string.diagnostics_none_yet))
             errors.asReversed().forEach { error ->
-                val times = if (error.count > 1) "  " + stringResource(R.string.diagnostics_times, error.count) else ""
-                Quiet(context.time(error.atUtcMillis) + times)
+                val at = context.time(error.atUtcMillis)
+                Quiet(
+                    if (error.count > 1) {
+                        val times = pluralStringResource(R.plurals.diagnostics_times, error.count, error.count)
+                        stringResource(R.string.common_time_and_title, at, times)
+                    } else {
+                        at
+                    },
+                )
                 ErrorMessage(error.sentence, error.shown.detailLine, textAlign = TextAlign.Start)
             }
         }

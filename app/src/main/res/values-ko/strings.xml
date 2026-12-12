@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">알림 취소</string>
     <string name="rec_status_failed">실패 · %1$s</string>
     <string name="rec_notification_one">프로그램 1개 녹화 중</string>
-    <string name="rec_notification_many">프로그램 %1$d개 녹화 중</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">프로그램 %1$d개 녹화 중</item>
+    </plurals>
     <string name="rec_channel_name">녹화</string>
     <string name="rec_channel_desc">Settee가 녹화하는 동안 표시됩니다</string>
     <string name="rec_error_missed">방송되는 동안 Settee가 실행 중이 아니어서 녹화하지 못했어요.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">이름(선택 사항)</string>
     <string name="sync_stop_sharing">공유 중지</string>
     <string name="sync_connecting">연결 중…</string>
-    <string name="sync_synced_items">%1$d개 항목을 동기화했습니다.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d개 항목을 동기화했습니다.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">먼저 설정 → 녹화에서 NAS를 설정한 후 다시 이곳으로 돌아오세요.</string>
     <string name="sync_nas_syncing">동기화 중…</string>
-    <string name="sync_nas_done">%2$d개 기기에서 %1$d개 항목을 동기화했습니다.</string>
     <string name="sync_nas_uploaded">이 기기의 데이터를 NAS에 저장했습니다. 아직 다른 기기가 동기화하지 않았습니다.</string>
     <string name="sync_nas_failed">NAS에 연결하지 못했습니다. 전원이 켜져 있는지, 녹화 설정의 정보가 올바른지 확인하세요.</string>
     <plurals name="sync_nas_unreadable">

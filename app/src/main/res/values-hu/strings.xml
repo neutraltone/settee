@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Emlékeztető törlése</string>
     <string name="rec_status_failed">Sikertelen · %1$s</string>
     <string name="rec_notification_one">1 műsor rögzítése</string>
-    <string name="rec_notification_many">%1$d műsor rögzítése</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">%1$d műsor rögzítése</item>
+    </plurals>
     <string name="rec_channel_name">Felvétel</string>
     <string name="rec_channel_desc">Akkor jelenik meg, amikor az Settee felvételt készít</string>
     <string name="rec_error_missed">Ez kimaradt, mert a Settee nem futott, amíg ment.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Név (nem kötelező)</string>
     <string name="sync_stop_sharing">Megosztás leállítása</string>
     <string name="sync_connecting">Csatlakozás…</string>
-    <string name="sync_synced_items">%1$d elem szinkronizálva.</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">%1$d elem szinkronizálva.</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Először állítsa be a NAS-t a Beállítások → Felvétel menüben, majd térjen vissza ide.</string>
     <string name="sync_nas_syncing">Szinkronizálás…</string>
-    <string name="sync_nas_done">%1$d elem szinkronizálva %2$d eszközről.</string>
     <string name="sync_nas_uploaded">Ez az eszköz mentve a NAS-ra. Még egyetlen másik eszköz sem szinkronizált ide.</string>
     <string name="sync_nas_failed">Nem sikerült elérni a NAS-t. Ellenőrizze, hogy be van-e kapcsolva, és hogy a Felvétel beállításaiban megadott adatok helyesek-e.</string>
     <plurals name="sync_nas_unreadable">

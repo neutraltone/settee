@@ -70,7 +70,9 @@
     <string name="rec_cancel_reminder">Avbryt påminnelse</string>
     <string name="rec_status_failed">Mislyktes · %1$s</string>
     <string name="rec_notification_one">Tar opp 1 program</string>
-    <string name="rec_notification_many">Tar opp %1$d programmer</string>
+    <plurals name="rec_notification_many">
+        <item quantity="other">Tar opp %1$d programmer</item>
+    </plurals>
     <string name="rec_channel_name">Opptak</string>
     <string name="rec_channel_desc">Vises mens Settee tar opp</string>
     <string name="rec_error_missed">Dette ble ikke tatt opp fordi Settee ikke kjørte mens det gikk.</string>
@@ -142,10 +144,11 @@
     <string name="epg_name_optional">Navn (valgfritt)</string>
     <string name="sync_stop_sharing">Stopp deling</string>
     <string name="sync_connecting">Kobler til…</string>
-    <string name="sync_synced_items">Synkroniserte %1$d element(er).</string>
+    <plurals name="sync_synced_items">
+        <item quantity="other">Synkroniserte %1$d element(er).</item>
+    </plurals>
     <string name="sync_nas_needs_setup">Sett opp NAS-en din under Innstillinger → Opptak først, og kom så tilbake hit.</string>
     <string name="sync_nas_syncing">Synkroniserer…</string>
-    <string name="sync_nas_done">Synkroniserte %1$d element(er) fra %2$d enhet(er).</string>
     <string name="sync_nas_uploaded">Lagret denne enheten til NAS-en. Ingen andre enheter har synkronisert hit ennå.</string>
     <string name="sync_nas_failed">Fikk ikke kontakt med NAS-en din. Sjekk at den er på, og at detaljene i opptaksinnstillingene stemmer.</string>
     <plurals name="sync_nas_unreadable">
