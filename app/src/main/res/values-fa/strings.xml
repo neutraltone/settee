@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">پیوندهای مجموعه</string>
     <string name="rec_series_waiting">%1$s · در انتظار پخش بعدی</string>
     <string name="rec_series_next_at">%1$s · ضبط %2$s</string>
-    <string name="rec_series_next_more">ضبط بعدی %1$s · +%2$d مورد دیگر</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">ضبط بعدی %1$s · +%2$d مورد دیگر</item>
+    </plurals>
     <string name="rec_series_remove">حذف پیوند مجموعه</string>
     <string name="rec_section_recorded">ضبط‌شده</string>
     <string name="rec_for_profile">برای %1$s</string>

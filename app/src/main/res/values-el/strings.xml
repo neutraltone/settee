@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">Συνδέσεις σειρών</string>
     <string name="rec_series_waiting">%1$s · αναμονή για την επόμενη προβολή</string>
     <string name="rec_series_next_at">%1$s · εγγραφή %2$s</string>
-    <string name="rec_series_next_more">Επόμενη εγγραφή %1$s · +%2$d ακόμη</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Επόμενη εγγραφή %1$s · +%2$d ακόμη</item>
+    </plurals>
     <string name="rec_series_remove">Αφαίρεση σύνδεσης σειράς</string>
     <string name="rec_section_recorded">Εγγεγραμμένες</string>
     <string name="rec_for_profile">Για %1$s</string>

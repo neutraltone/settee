@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">सीरीज़ लिंक</string>
     <string name="rec_series_waiting">%1$s · अगले प्रसारण का इंतज़ार</string>
     <string name="rec_series_next_at">%1$s · %2$s रिकॉर्ड करता है</string>
-    <string name="rec_series_next_more">अगला %1$s रिकॉर्ड करेगा · +%2$d और</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">अगला %1$s रिकॉर्ड करेगा · +%2$d और</item>
+    </plurals>
     <string name="rec_series_remove">सीरीज़ लिंक हटाएं</string>
     <string name="rec_section_recorded">रिकॉर्ड किया गया</string>
     <string name="rec_for_profile">%1$s के लिए</string>

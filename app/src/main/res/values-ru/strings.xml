@@ -243,7 +243,9 @@
     <string name="rec_section_series_links">Подписки на сериалы</string>
     <string name="rec_series_waiting">%1$s · ожидание следующего эфира</string>
     <string name="rec_series_next_at">%1$s · запись: %2$s</string>
-    <string name="rec_series_next_more">Следующая запись: %1$s · ещё %2$d</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Следующая запись: %1$s · ещё %2$d</item>
+    </plurals>
     <string name="rec_series_remove">Удалить подписку на сериал</string>
     <string name="rec_section_recorded">Записано</string>
     <string name="rec_for_profile">Для %1$s</string>

@@ -242,7 +242,9 @@
     <string name="rec_section_series_links">Poveznice serija</string>
     <string name="rec_series_waiting">%1$s · čeka sljedeće emitiranje</string>
     <string name="rec_series_next_at">%1$s · snima %2$s</string>
-    <string name="rec_series_next_more">Sljedeće snima %1$s · +%2$d više</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Sljedeće snima %1$s · +%2$d više</item>
+    </plurals>
     <string name="rec_series_remove">Ukloni poveznicu serije</string>
     <string name="rec_section_recorded">Snimljeno</string>
     <string name="rec_for_profile">Za %1$s</string>

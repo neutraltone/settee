@@ -30,6 +30,13 @@
     <string name="player_title_episode">%1$s · %2$s</string>
     <!-- The player's title line for catch-up: the channel, then the programme. -->
     <string name="player_title_catchup">%1$s · %2$s</string>
+    <!-- Between the items of a list of details, as in "Channel · 1h 20m · 1.5 GB". -->
+    <string name="common_list_separator">" · "</string>
+    <!-- Between the names in a list of names or genres, as in "Drama, Crime". -->
+    <string name="common_list_comma">", "</string>
+    <!-- A running time over an hour, as in "1h 52m"; and under one, "45m". -->
+    <string name="common_runtime_hours_minutes">%1$dh %2$dm</string>
+    <string name="common_runtime_minutes">%1$dm</string>
 
     <!-- ============================ Navigation rail ============================ -->
     <string name="nav_home">Home</string>
@@ -685,8 +692,6 @@
     <string name="vod_studio">Studio</string>
     <string name="vod_specials">Specials</string>
     <!-- A film's running time on its page: hours and minutes, or minutes alone. -->
-    <string name="vod_runtime_hours_minutes">%1$dh %2$dm</string>
-    <string name="vod_runtime_minutes">%1$dm</string>
     <plurals name="vod_season_count">
         <item quantity="one">%1$d season</item>
         <item quantity="other">%1$d seasons</item>
@@ -745,7 +750,10 @@
     <string name="rec_section_series_links">Series links</string>
     <string name="rec_series_waiting">%1$s · waiting for next airing</string>
     <string name="rec_series_next_at">%1$s · records %2$s</string>
-    <string name="rec_series_next_more">Next records %1$s · +%2$d more</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="one">Next records %1$s · +%2$d more</item>
+        <item quantity="other">Next records %1$s · +%2$d more</item>
+    </plurals>
     <string name="rec_series_remove">Remove series link</string>
     <string name="rec_section_recorded">Recorded</string>
     <string name="rec_for_profile">For %1$s</string>

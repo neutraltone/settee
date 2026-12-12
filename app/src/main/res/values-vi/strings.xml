@@ -240,7 +240,9 @@
     <string name="rec_section_series_links">Liên kết trọn bộ</string>
     <string name="rec_series_waiting">%1$s · đang chờ lần chiếu tiếp theo</string>
     <string name="rec_series_next_at">%1$s · ghi %2$s</string>
-    <string name="rec_series_next_more">Tiếp theo ghi %1$s · +%2$d nữa</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Tiếp theo ghi %1$s · +%2$d nữa</item>
+    </plurals>
     <string name="rec_series_remove">Xóa liên kết trọn bộ</string>
     <string name="rec_section_recorded">Đã ghi</string>
     <string name="rec_for_profile">Cho %1$s</string>

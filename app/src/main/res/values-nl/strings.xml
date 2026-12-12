@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">Serielinks</string>
     <string name="rec_series_waiting">%1$s · wacht op volgende uitzending</string>
     <string name="rec_series_next_at">%1$s · neemt %2$s op</string>
-    <string name="rec_series_next_more">Volgende neemt %1$s op · +%2$d meer</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Volgende neemt %1$s op · +%2$d meer</item>
+    </plurals>
     <string name="rec_series_remove">Serielink verwijderen</string>
     <string name="rec_section_recorded">Opgenomen</string>
     <string name="rec_for_profile">Voor %1$s</string>

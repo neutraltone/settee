@@ -242,7 +242,9 @@
     <string name="rec_section_series_links">Ligações de séries</string>
     <string name="rec_series_waiting">%1$s · a aguardar a próxima emissão</string>
     <string name="rec_series_next_at">%1$s · grava %2$s</string>
-    <string name="rec_series_next_more">Próxima grava %1$s · +%2$d mais</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Próxima grava %1$s · +%2$d mais</item>
+    </plurals>
     <string name="rec_series_remove">Remover ligação de série</string>
     <string name="rec_section_recorded">Gravadas</string>
     <string name="rec_for_profile">Para %1$s</string>

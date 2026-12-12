@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">Sarjalinkit</string>
     <string name="rec_series_waiting">%1$s · odottaa seuraavaa lähetystä</string>
     <string name="rec_series_next_at">%1$s · tallentaa %2$s</string>
-    <string name="rec_series_next_more">Seuraavaksi tallentaa %1$s · +%2$d lisää</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Seuraavaksi tallentaa %1$s · +%2$d lisää</item>
+    </plurals>
     <string name="rec_series_remove">Poista sarjalinkki</string>
     <string name="rec_section_recorded">Tallennettu</string>
     <string name="rec_for_profile">Profiilille %1$s</string>

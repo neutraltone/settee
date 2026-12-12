@@ -240,7 +240,9 @@
     <string name="rec_section_series_links">การเชื่อมโยงซีรีส์</string>
     <string name="rec_series_waiting">%1$s · รอตอนถัดไปออกอากาศ</string>
     <string name="rec_series_next_at">%1$s · บันทึก %2$s</string>
-    <string name="rec_series_next_more">บันทึกถัดไป %1$s · อีก %2$d รายการ</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">บันทึกถัดไป %1$s · อีก %2$d รายการ</item>
+    </plurals>
     <string name="rec_series_remove">ลบการเชื่อมโยงซีรีส์</string>
     <string name="rec_section_recorded">บันทึกแล้ว</string>
     <string name="rec_for_profile">สำหรับ %1$s</string>

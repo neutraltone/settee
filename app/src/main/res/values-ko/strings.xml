@@ -240,7 +240,9 @@
     <string name="rec_section_series_links">시리즈 녹화</string>
     <string name="rec_series_waiting">%1$s · 다음 방영 대기 중</string>
     <string name="rec_series_next_at">%1$s · %2$s 녹화</string>
-    <string name="rec_series_next_more">다음 녹화 %1$s · +%2$d개 더</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">다음 녹화 %1$s · +%2$d개 더</item>
+    </plurals>
     <string name="rec_series_remove">시리즈 녹화 해제</string>
     <string name="rec_section_recorded">녹화됨</string>
     <string name="rec_for_profile">%1$s용</string>

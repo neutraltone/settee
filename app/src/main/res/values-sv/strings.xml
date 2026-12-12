@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">Serielänkar</string>
     <string name="rec_series_waiting">%1$s · väntar på nästa sändning</string>
     <string name="rec_series_next_at">%1$s · spelar in %2$s</string>
-    <string name="rec_series_next_more">Nästa spelar in %1$s · +%2$d till</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Nästa spelar in %1$s · +%2$d till</item>
+    </plurals>
     <string name="rec_series_remove">Ta bort serielänk</string>
     <string name="rec_section_recorded">Inspelat</string>
     <string name="rec_for_profile">För %1$s</string>

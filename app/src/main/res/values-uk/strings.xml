@@ -243,7 +243,9 @@
     <string name="rec_section_series_links">Зв\'язки серіалів</string>
     <string name="rec_series_waiting">%1$s · очікування наступного виходу</string>
     <string name="rec_series_next_at">%1$s · записує %2$s</string>
-    <string name="rec_series_next_more">Наступний запис %1$s · ще %2$d</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Наступний запис %1$s · ще %2$d</item>
+    </plurals>
     <string name="rec_series_remove">Видалити зв\'язок серіалу</string>
     <string name="rec_section_recorded">Записано</string>
     <string name="rec_for_profile">Для %1$s</string>

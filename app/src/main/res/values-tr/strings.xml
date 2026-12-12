@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">Dizi abonelikleri</string>
     <string name="rec_series_waiting">%1$s · sıradaki yayın bekleniyor</string>
     <string name="rec_series_next_at">%1$s · kayıt: %2$s</string>
-    <string name="rec_series_next_more">Sıradaki kayıt %1$s · +%2$d daha</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Sıradaki kayıt %1$s · +%2$d daha</item>
+    </plurals>
     <string name="rec_series_remove">Dizi aboneliğini kaldır</string>
     <string name="rec_section_recorded">Kaydedilen</string>
     <string name="rec_for_profile">%1$s için</string>

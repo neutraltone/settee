@@ -245,7 +245,9 @@
     <string name="rec_section_series_links">اشتراكات المسلسلات</string>
     <string name="rec_series_waiting">%1$s · في انتظار الحلقة القادمة</string>
     <string name="rec_series_next_at">%1$s · تسجيل: %2$s</string>
-    <string name="rec_series_next_more">التسجيل التالي %1$s · و%2$d أخرى</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">التسجيل التالي %1$s · و%2$d أخرى</item>
+    </plurals>
     <string name="rec_series_remove">إزالة اشتراك المسلسل</string>
     <string name="rec_section_recorded">مسجل</string>
     <string name="rec_for_profile">لـ %1$s</string>

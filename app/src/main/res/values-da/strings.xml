@@ -241,7 +241,9 @@
     <string name="rec_section_series_links">Serielinks</string>
     <string name="rec_series_waiting">%1$s · venter på næste udsendelse</string>
     <string name="rec_series_next_at">%1$s · optager %2$s</string>
-    <string name="rec_series_next_more">Næste optager %1$s · +%2$d mere</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Næste optager %1$s · +%2$d mere</item>
+    </plurals>
     <string name="rec_series_remove">Fjern serielink</string>
     <string name="rec_section_recorded">Optaget</string>
     <string name="rec_for_profile">For %1$s</string>

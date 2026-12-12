@@ -243,7 +243,9 @@
     <string name="rec_section_series_links">Powiązania seriali</string>
     <string name="rec_series_waiting">%1$s · oczekiwanie na kolejną emisję</string>
     <string name="rec_series_next_at">%1$s · nagrywa %2$s</string>
-    <string name="rec_series_next_more">Następne nagranie %1$s · +%2$d więcej</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Następne nagranie %1$s · +%2$d więcej</item>
+    </plurals>
     <string name="rec_series_remove">Usuń powiązanie serialu</string>
     <string name="rec_section_recorded">Nagrane</string>
     <string name="rec_for_profile">Dla %1$s</string>

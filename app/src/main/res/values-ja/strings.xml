@@ -240,7 +240,9 @@
     <string name="rec_section_series_links">シリーズ録画</string>
     <string name="rec_series_waiting">%1$s・次回放送を待機中</string>
     <string name="rec_series_next_at">%1$s・%2$sを録画</string>
-    <string name="rec_series_next_more">次は%1$sを録画・他%2$d件</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">次は%1$sを録画・他%2$d件</item>
+    </plurals>
     <string name="rec_series_remove">シリーズ録画を解除</string>
     <string name="rec_section_recorded">録画済み</string>
     <string name="rec_for_profile">%1$s用</string>

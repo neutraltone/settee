@@ -242,7 +242,9 @@
     <string name="rec_section_series_links">Collegamenti serie</string>
     <string name="rec_series_waiting">%1$s · in attesa della prossima messa in onda</string>
     <string name="rec_series_next_at">%1$s · registra %2$s</string>
-    <string name="rec_series_next_more">Prossima registrazione %1$s · +%2$d altri</string>
+    <plurals name="rec_series_next_more">
+        <item quantity="other">Prossima registrazione %1$s · +%2$d altri</item>
+    </plurals>
     <string name="rec_series_remove">Rimuovi collegamento serie</string>
     <string name="rec_section_recorded">Registrate</string>
     <string name="rec_for_profile">Per %1$s</string>
