@@ -132,7 +132,28 @@
     <string name="player_aspect_ratio_title">نسبت تصویر</string>
     <string name="player_none_available">چیزی موجود نیست</string>
     <string name="player_subtitles_off">خاموش</string>
+    <string name="settings_pane_providers">ارائه‌دهنده‌ها</string>
+    <string name="settings_pane_providers_hint">سرویس‌هایی که از قبل هزینه‌شان را می‌پردازید و کانال‌ها، فیلم‌ها و سریال‌هایتان از آن‌ها می‌آید</string>
+    <string name="settings_pane_guide">راهنمای برنامه‌ها</string>
+    <string name="settings_pane_guide_hint">راهنمای برنامه‌های شما از کجا می‌آید</string>
+    <string name="settings_pane_channels">کانال‌ها</string>
+    <string name="settings_pane_channels_hint">کدام کانال‌ها نمایش داده می‌شوند و کدام‌ها در علاقه‌مندی‌ها هستند</string>
+    <string name="settings_pane_display">نمایش و پخش</string>
+    <string name="settings_pane_display_hint">چه چیزی نمایش داده می‌شود و چیزها چطور پخش می‌شوند</string>
+    <string name="settings_pane_recording">ضبط</string>
+    <string name="settings_pane_recording_hint">محل ذخیرهٔ ضبط‌ها: روی همین تلویزیون یا روی درایو شبکهٔ خودتان</string>
+    <string name="settings_pane_parental">قفل والدین</string>
+    <string name="settings_pane_parental_hint">پنهان کردن دسته‌ها پشت یک PIN، روی همین تلویزیون برای همه</string>
+    <string name="settings_pane_devices">دستگاه‌های شما</string>
+    <string name="settings_pane_devices_hint">آنچه دیده‌اید و به علاقه‌مندی‌ها افزوده‌اید، روی تلویزیون‌ها و تلفن‌های دیگرتان هم یکسان بماند</string>
     <string name="settings_pane_addons">افزونه‌ها</string>
+    <string name="settings_pane_addons_hint">افزونه‌های Stremio که خودتان راه‌اندازی کرده‌اید</string>
+    <string name="settings_pane_manager">مدیریت از تلفن یا لپ‌تاپ</string>
+    <string name="settings_pane_manager_hint">کانال‌ها و ضبط‌ها را در مرورگر و با صفحه‌کلید مرتب کنید</string>
+    <string name="settings_pane_privacy">حریم خصوصی</string>
+    <string name="settings_pane_privacy_hint">وقتی Settee دچار مشکل می‌شود این دستگاه چه چیزی می‌تواند بفرستد، و فقط اگر شما اجازه دهید</string>
+    <string name="settings_privacy_crash_reports">ارسال گزارش‌های خرابی و خطا</string>
+    <string name="settings_privacy_crash_reports_note">وقتی Settee از کار می‌افتد، هنگ می‌کند، خیلی کند اجرا می‌شود یا خطایی نشان می‌دهد که ممکن است تقصیر خودش باشد، گزارش نسخه، دستگاه، صفحه و نوع خطا را می‌گوید. هرگز ارائه‌دهندهٔ شما، اطلاعات ورود آن، پروفایل‌هایتان یا آنچه تماشا می‌کنید را نمی‌گوید.</string>
     <string name="addons_checking">در حال بررسی…</string>
     <string name="addons_added">%1$s اضافه شد</string>
     <string name="settings_language_system">پیش‌فرض سیستم</string>
@@ -144,8 +165,15 @@
         <item quantity="one">%1$d دقیقه</item>
         <item quantity="other">%1$d دقیقه</item>
     </plurals>
+    <string name="parental_lock_sync_note">دسته‌هایی که اینجا قفل می‌کنید، هنگام همگام‌سازی روی دستگاه‌های دیگرتان هم قفل می‌شوند. باز کردن قفل فقط روی همین دستگاه اعمال می‌شود.</string>
     <string name="parental_no_categories">هنوز دسته‌ای وجود ندارد. یک ارائه‌دهنده اضافه کنید تا دسته‌های آن اینجا نمایش داده شوند.</string>
     <string name="parental_remove_pin">حذف PIN</string>
+    <string name="parental_locked_categories">دسته‌های قفل‌شده</string>
+    <string name="parental_locked_none">هیچ</string>
+    <plurals name="parental_locked_count">
+        <item quantity="one">%d قفل‌شده</item>
+        <item quantity="other">%d قفل‌شده</item>
+    </plurals>
     <string name="profiles_new_heading">نام پروفایل جدید</string>
     <string name="profiles_rename_heading">تغییر نام پروفایل</string>
     <string name="profiles_title">چه کسی تماشا می‌کند؟</string>
@@ -340,6 +368,7 @@
     <string name="rec_switch_keep_watching">ادامه تماشا</string>
     <string name="rec_switch_channel_name">تعویض خودکار ضبط</string>
     <string name="rec_switch_channel_desc">پیش از تغییر صفحه به یک ضبط زمان‌بندی‌شده هشدار می‌دهد</string>
+    <string name="settings_pane_opensubtitles_hint">زیرنویس برای فیلم‌ها و قسمت‌هایی که ندارند</string>
     <string name="tmdb_attribution">این محصول از API ‏TMDB استفاده می‌کند اما مورد تأیید یا گواهی TMDB نیست.</string>
     <string name="guide_next_prefix">بعدی  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">در این دسته فیلمی وجود ندارد.</string>
@@ -380,6 +409,50 @@
     <string name="error_no_first_frame_device">این دستگاه نتوانست این ویدیو را نمایش دهد. دوباره تلاش کنید، یا چیز دیگری انتخاب کنید.</string>
     <string name="error_login">ارائه‌دهنده شما ورودتان را نپذیرفت. اطلاعات ارائه‌دهنده خود را در تنظیمات بررسی کنید.</string>
     <string name="refresh_save_failed">ارائه‌دهنده ذخیره نشد.</string>
+    <string name="refresh_loading_channels">در حال بارگیری کانال‌ها</string>
+    <string name="refresh_refreshing">در حال به‌روزرسانی</string>
+    <string name="refresh_step_channels">در حال به‌روزرسانی کانال‌هایتان</string>
+    <string name="refresh_step_guide">در حال به‌روزرسانی راهنمای برنامه‌ها</string>
+    <string name="refresh_step_movies_and_shows">در حال به‌روزرسانی فیلم‌ها و سریال‌ها</string>
+    <string name="refresh_downloading_guides">در حال دانلود راهنماها</string>
+    <string name="refresh_guide_unmatched">کانال‌ها آماده‌اند. هنوز هیچ دادهٔ راهنمایی مطابقت نداشته است. یک راهنمای رایگان در تنظیمات › راهنمای برنامه‌ها اضافه کنید.</string>
+    <string name="refresh_guide_and_failures">%1$s · %2$s</string>
+    <plurals name="refresh_done">
+        <item quantity="one">%1$d کانال به‌روز شد، راهنما با %2$d از %3$d مطابقت داشت.</item>
+        <item quantity="other">%1$d کانال به‌روز شد، راهنما با %2$d از %3$d مطابقت داشت.</item>
+    </plurals>
+    <plurals name="refresh_done_with_problems">
+        <item quantity="one">%1$d کانال به‌روز شد، %2$s. تنظیمات › راهنمای برنامه‌ها را ببینید.</item>
+        <item quantity="other">%1$d کانال به‌روز شد، %2$s. تنظیمات › راهنمای برنامه‌ها را ببینید.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_problems">
+        <item quantity="one">%1$d کانال به‌روز شد، %2$s. ارائه‌دهنده‌ها را ببینید.</item>
+        <item quantity="other">%1$d کانال به‌روز شد، %2$s. ارائه‌دهنده‌ها را ببینید.</item>
+    </plurals>
+    <plurals name="refresh_done_with_provider_and_guide_problems">
+        <item quantity="one">%1$d کانال به‌روز شد، %2$s. ارائه‌دهنده‌ها و تنظیمات › راهنمای برنامه‌ها را ببینید.</item>
+        <item quantity="other">%1$d کانال به‌روز شد، %2$s. ارائه‌دهنده‌ها و تنظیمات › راهنمای برنامه‌ها را ببینید.</item>
+    </plurals>
+    <plurals name="refresh_problems">
+        <item quantity="one">%d مشکل</item>
+        <item quantity="other">%d مشکل</item>
+    </plurals>
+    <plurals name="refresh_channels_loaded">
+        <item quantity="one">%d کانال بارگیری شد. راهنما در پس‌زمینه بارگیری می‌شود؛ فیلم‌ها و سریال‌ها وقتی بازشان کنید بارگیری می‌شوند.</item>
+        <item quantity="other">%d کانال بارگیری شد. راهنما در پس‌زمینه بارگیری می‌شود؛ فیلم‌ها و سریال‌ها وقتی بازشان کنید بارگیری می‌شوند.</item>
+    </plurals>
+    <plurals name="refresh_guide_ready">
+        <item quantity="one">راهنما آماده است. %1$d از %2$d کانال مطابقت داشت.</item>
+        <item quantity="other">راهنما آماده است. %1$d از %2$d کانال مطابقت داشت.</item>
+    </plurals>
+    <plurals name="refresh_guide_matched">
+        <item quantity="one">راهنما با %1$d از %2$d کانال مطابقت داشت</item>
+        <item quantity="other">راهنما با %1$d از %2$d کانال مطابقت داشت</item>
+    </plurals>
+    <plurals name="refresh_feeds_failed">
+        <item quantity="one">%d منبع ناموفق بود</item>
+        <item quantity="other">%d منبع ناموفق بود</item>
+    </plurals>
     <string name="error_catalogue">بارگذاری کانال‌های ارائه‌دهنده شما ممکن نشد. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_movies_list">فهرست فیلم‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_shows_list">فهرست سریال‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
@@ -457,6 +530,7 @@
     <string name="error_format_device">این دستگاه نمی‌تواند این قالب را پخش کند.</string>
     <string name="error_out_of_memory_tv">این پخش به حافظه‌ای بیش از آنچه این تلویزیون دارد نیاز دارد.</string>
     <string name="error_out_of_memory_device">این پخش به حافظه‌ای بیش از آنچه این دستگاه دارد نیاز دارد.</string>
+    <string name="refresh_saving_source">در حال ذخیرهٔ ارائه‌دهنده</string>
     <string name="onboarding_xtream_or_playlist_help">اگر ارائه‌دهنده به جای اطلاعات ورود یک پیوند طولانی به شما داده است، آن را به‌عنوان فهرست پخش اضافه کنید.</string>
     <string name="providers_empty">هنوز ارائه‌دهنده‌ای وجود ندارد. برای شروع، سرویسی را که هزینه‌اش را می‌پردازید اضافه کنید.</string>
     <string name="addons_empty">هنوز افزونه‌ای وجود ندارد. برای افزودن، پیوند یک افزونه را در بالا بچسبانید.</string>
@@ -511,11 +585,35 @@
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles ورود را پذیرفت، اما این دستگاه نتوانست آن را ذخیره کند. این دستگاه را دوباره راه‌اندازی کنید و دوباره وارد شوید.</string>
     <string name="error_not_a_guide">این نشانی راهنمای برنامه نیست. بررسی کنید که پیوند درست باشد، یا اگر Wi-Fi درخواست ورود کرد، وارد شوید.</string>
     <string name="settings_guide_bad_address">این یک نشانی وب نیست. بررسی کنید که همان‌طور که پیوند راهنما نشان می‌دهد نوشته شده باشد، مثلاً example.com/guide.xml.</string>
+    <string name="settings_guide_own_name">راهنمای خودتان</string>
+    <string name="settings_guide_use">استفاده از این راهنما</string>
+    <string name="settings_row_channels">نمایش، پنهان کردن و افزودن کانال‌ها به علاقه‌مندی‌ها</string>
+    <string name="settings_row_not_set">تنظیم نشده</string>
+    <string name="settings_row_saved">ذخیره شد</string>
+    <string name="settings_minutes">%1$d دقیقه</string>
+    <string name="settings_rec_internal">همین تلویزیون</string>
+    <string name="settings_rec_nas">درایو شبکهٔ شما</string>
+    <string name="settings_rec_usb">یک درایو USB</string>
+    <string name="settings_rec_usb_folder">پوشه روی درایو USB</string>
+    <string name="settings_rec_server">سرور</string>
+    <string name="settings_rec_share">پوشهٔ اشتراکی</string>
+    <string name="settings_rec_folder">پوشهٔ داخل آن</string>
+    <plurals name="settings_rec_storage">
+        <item quantity="one">%2$d ضبط %1$s فضا گرفته · %3$s آزاد</item>
+        <item quantity="other">%2$d ضبط %1$s فضا گرفته‌اند · %3$s آزاد</item>
+    </plurals>
+    <string name="settings_rec_autoswitch">رفتن به ضبط وقتی شروع می‌شود</string>
+    <string name="settings_rec_autoswitch_note">اگر فقط یک اتصال به ارائه‌دهنده دارید، صفحه پس از هشدار ۳۰ ثانیه‌ای، هنگام شروع ضبط به آن می‌رود تا قطع نشود</string>
+    <string name="settings_rec_livepause_note">چند دقیقه از پخش زنده را نگه می‌دارد تا بتوانید مکث کنید و به عقب برگردید. حافظهٔ بیشتری مصرف می‌کند.</string>
+    <string name="settings_rec_background_note">وقتی تلویزیون به خواب می‌رود یا از Settee خارج می‌شوید، Android ممکن است ضبط را متوقف کند. برای ادامه، OK را فشار دهید.</string>
+    <string name="settings_parental_enter_pin">PIN خود را وارد کنید</string>
     <string name="diagnostics_database_failed">Settee نتوانست پایگاه داده‌اش را بخواند، پس این اعداد در دسترس نیستند.</string>
     <string name="diagnostics_table_failed">شمارش این جدول ممکن نشد، پس ممکن است بخشی از پایگاه داده آسیب دیده باشد.</string>
     <string name="diagnostics_storage_failed">Settee نتوانست فضای ذخیره‌سازی‌اش را اندازه بگیرد.</string>
     <string name="diagnostics_memory_failed">Settee نتوانست حافظه‌اش را اندازه بگیرد.</string>
     <string name="diagnostics_log_failed">Settee نتوانست یادداشت‌هایش را بخواند، پس این فهرست در دسترس نیست.</string>
+    <string name="settings_pane_diagnostics">عیب‌یابی</string>
+    <string name="settings_pane_diagnostics_hint">Settee روی این دستگاه چطور کار می‌کند، برای فرستادن وقتی دچار مشکل می‌شود.</string>
     <string name="report_button">گزارش</string>
     <string name="report_sent_to_settee">به Settee ارسال شد</string>
     <string name="report_question_title">گزارش ارسال شود؟</string>
@@ -533,6 +631,29 @@
     <string name="help_settings">کار هر تنظیم.</string>
     <string name="help_scan">کد را با گوشی خود اسکن کنید یا این نشانی را در مرورگر آن بنویسید.</string>
     <string name="help_qr_desc">کد QR این صفحهٔ راهنما</string>
+    <string name="settings_pane_about">درباره</string>
+    <string name="settings_pane_about_hint">نسخهٔ Settee، به‌روزرسانی‌ها و مجوزها</string>
+    <string name="settings_row_on">روشن</string>
+    <string name="settings_row_off">خاموش</string>
+    <string name="settings_row_for_profile">برای %1$s</string>
+    <string name="settings_row_subtitles">زیرنویس</string>
+    <string name="settings_row_sleep_timer">زمان‌سنج خواب</string>
+    <plurals name="settings_row_sleep_left">
+        <item quantity="one">%1$d دقیقه مانده</item>
+        <item quantity="other">%1$d دقیقه مانده</item>
+    </plurals>
+    <string name="settings_row_play_next">پخش خودکار قسمت بعدی</string>
+    <string name="settings_row_skip_intros">رد کردن تیتراژ ابتدا و انتها</string>
+    <string name="settings_row_skip_intros_note">از TheIntroDB و IntroDB استفاده می‌کند، فهرست‌های رایگان جامعه دربارهٔ زمان شروع تیتراژهای ابتدا و انتها. فقط می‌فهمند کدام قسمت را تماشا می‌کنید، نه چیز دیگری.</string>
+    <string name="settings_row_guide_preview">پخش کانال انتخاب‌شده در راهنمای برنامه‌ها</string>
+    <string name="settings_row_guide_preview_sound">صدای پیش‌نمایش در راهنمای برنامه‌ها</string>
+    <string name="settings_row_language">زبان</string>
+    <string name="settings_row_refresh_content">دریافت دوبارهٔ فهرست‌های ارائه‌دهنده‌هایتان</string>
+    <string name="settings_row_add_provider">افزودن ارائه‌دهنده</string>
+    <string name="settings_guide_update">به‌روزرسانی راهنما همین حالا</string>
+    <string name="settings_guide_updating">در حال به‌روزرسانی راهنما…</string>
+    <string name="settings_guide_add_own">افزودن راهنمای خودتان</string>
+    <string name="settings_guide_own_address">نشانی راهنمای شما</string>
     <string name="error_torrents_off">تورنت‌ها خاموش هستند. برای پخش این‌ها، آن‌ها را در تنظیمات، افزونه‌ها روشن کنید.</string>
     <string name="error_torrent_nobody_sharing">در حال حاضر کسی این تورنت را به اشتراک نمی‌گذارد، پس پخش نمی‌شود. جریان دیگری انتخاب کنید.</string>
     <string name="error_torrent_no_space_tv">این تلویزیون برای پخش این تورنت بیش از حد پر است. کمی فضا آزاد کنید و دوباره امتحان کنید.</string>
@@ -566,8 +687,40 @@
         <item quantity="one">PIN اشتباه بیش از حد. %d دقیقه دیگر دوباره امتحان کنید.</item>
         <item quantity="other">PIN اشتباه بیش از حد. %d دقیقه دیگر دوباره امتحان کنید.</item>
     </plurals>
+    <string name="settings_parental_set_pin">تنظیم PIN</string>
+    <string name="settings_parental_change_pin">تغییر PIN</string>
+    <string name="settings_parental_choose_pin">یک PIN چهاررقمی انتخاب کنید</string>
+    <string name="settings_parental_confirm_pin">PIN را دوباره بنویسید</string>
+    <string name="settings_parental_pin_mismatch">با اولی یکی نیست.</string>
+    <string name="settings_parental_show_hidden">نمایش دسته‌های پنهان همین حالا</string>
+    <string name="settings_parental_show_hidden_note">تا وقتی Settee بسته شود. برای پنهان کردن یک دسته، آن را در دسته‌های قفل‌شده قفل کنید.</string>
+    <string name="settings_devices_share">اشتراک‌گذاری از این دستگاه</string>
+    <string name="settings_devices_share_note">برای چند دقیقه، پشت یک کد، از طریق Wi-Fi خودتان. هیچ چیز از خانه بیرون نمی‌رود.</string>
+    <string name="settings_devices_type_this">روی دستگاه دیگر به دستگاه‌های شما بروید، دریافت از دستگاه دیگر را انتخاب کنید و بنویسید:</string>
+    <string name="settings_devices_get">دریافت از دستگاه دیگر</string>
+    <string name="settings_devices_get_title">آنچه دستگاه دیگر نشان می‌دهد</string>
+    <string name="settings_devices_get_hint">نشانی و کد آن، مثلاً 192.168.1.20:41234#123456</string>
+    <string name="settings_devices_get_needs_code"># و کدی را که دستگاه دیگر نشان می‌دهد اضافه کنید.</string>
+    <string name="settings_rec_test_needs_details">اول سرور و پوشهٔ اشتراکی را بنویسید.</string>
+    <string name="settings_size_gb">%1$.1f GB</string>
+    <string name="settings_size_mb">%1$.0f MB</string>
+    <string name="settings_devices_nas_now">همگام‌سازی از طریق درایو شبکه همین حالا</string>
+    <string name="settings_devices_nas_note">هر دستگاهی که با همان درایو راه‌اندازی کنید، همان علاقه‌مندی‌ها و سابقهٔ تماشا را دارد.</string>
+    <string name="settings_devices_nas_needs_setup">اول درایو شبکه را در ضبط راه‌اندازی کنید.</string>
+    <string name="settings_devices_nas_auto">همگام‌سازی از طریق درایو شبکه هنگام باز شدن Settee</string>
+    <string name="settings_addons_add">افزودن افزونه</string>
+    <string name="settings_addons_add_note">با نشانی مانیفست آن. اگر از سرویس debrid استفاده می‌کند، اول کلیدتان را در سایت خود افزونه تنظیم کنید.</string>
+    <string name="settings_addons_address">نشانی افزونهٔ شما</string>
+    <string name="settings_addons_address_hint">پیوند مانیفست آن، که به manifest.json ختم می‌شود</string>
+    <string name="settings_manager_scan">این را با دوربین تلفنتان اسکن کنید یا نشانی را در مرورگری روی همان Wi-Fi بنویسید:</string>
+    <string name="settings_manager_new_address">گرفتن نشانی تازه</string>
+    <string name="settings_manager_new_address_note">اگر نشانی نوشته‌شده پس از چند تلاش نادرست دیگر کار نمی‌کند</string>
     <string name="profiles_hint">هر کسی که روی این تلویزیون تماشا می‌کند، جای خودش را در آنچه تماشا می‌کند و علاقه‌مندی‌های خودش را نگه می‌دارد.</string>
     <string name="profiles_watching_now">در حال تماشا</string>
     <string name="profiles_add_row">افزودن پروفایل</string>
     <string name="profiles_watch_as">تماشا به‌عنوان %1$s</string>
+    <string name="settings_remove_yes">بله، %1$s حذف شود</string>
+    <string name="settings_remove_keep">نگهش دار</string>
+    <string name="settings_row_from_phone">این را از تلفنتان هم می‌توانید تنظیم کنید، در مدیریت از تلفن یا لپ‌تاپ</string>
+    <string name="settings_edit_provider_title">ویرایش ارائه‌دهنده</string>
 </resources>
