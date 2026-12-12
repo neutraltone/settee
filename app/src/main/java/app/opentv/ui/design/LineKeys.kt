@@ -6,6 +6,7 @@
 package app.opentv.ui.design
 
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.unit.LayoutDirection
 
@@ -37,3 +38,13 @@ fun LineKey.focusDirection(layoutDirection: LayoutDirection): FocusDirection {
         LineKey.End -> if (rtl) FocusDirection.Left else FocusDirection.Right
     }
 }
+
+/**
+ * Puts the Highlight in the row [this] is on, at the card nearest the row's start, as a press from
+ * the side menu or a sidebar would. A plain requestFocus enters a group at its leftmost child
+ * whatever the layout direction, which in right-to-left is the far end of the row: entering it
+ * moving towards the end does it from the start's side. For a single row: a group of rows would be
+ * entered at the bottom one in right-to-left.
+ */
+fun FocusRequester.enterRow(layoutDirection: LayoutDirection): Boolean =
+    requestFocus(LineKey.End.focusDirection(layoutDirection))
