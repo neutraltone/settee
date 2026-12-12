@@ -28,7 +28,8 @@
     <string name="common_list_comma">"، "</string>
     <string name="common_runtime_hours_minutes">%1$d س %2$d د</string>
     <string name="common_runtime_minutes">%1$d د</string>
-    <string name="common_time_and_title">"%1$s   %2$s"</string>
+    <!-- Starts with a right-to-left mark, so the time stays first, at the right, before a Latin title. -->
+    <string name="common_time_and_title">"\u200F%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
     <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
