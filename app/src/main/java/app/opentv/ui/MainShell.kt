@@ -57,6 +57,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -64,6 +65,8 @@ import app.opentv.R
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.Icon
+import app.opentv.ui.design.LineKey
+import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
@@ -442,6 +445,7 @@ private fun Rail(
     entry: RailEntry,
     modifier: Modifier = Modifier,
 ) {
+    val layoutDirection = LocalLayoutDirection.current
     Column(
         modifier
             .fillMaxHeight()
@@ -464,7 +468,8 @@ private fun Rail(
             // A key, not focusProperties' onExit: onExit never saw the Right press in the prototype's tests.
             .onKeyEvent { event ->
                 val target = railReturn.target
-                if (event.key != Key.DirectionRight || event.type != KeyEventType.KeyDown || target == null) {
+                val towardsContent = event.key.alongLine(layoutDirection) == LineKey.End
+                if (!towardsContent || event.type != KeyEventType.KeyDown || target == null) {
                     return@onKeyEvent false
                 }
                 runCatching { target.requestFocus() }.getOrDefault(false)
