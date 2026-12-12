@@ -46,7 +46,8 @@ class TestOutcomeWordingTest {
         val said = wording("de").of(account)
 
         assertThat(said).isEqualTo(
-            "Deine Anmeldung funktioniert. Angemeldet als u. Schau auf 2 Bildschirmen gleichzeitig. Dein Abo läuft bis 31.12.2026.",
+            "Deine Anmeldung funktioniert. Angemeldet als u. Schau auf 2 Bildschirmen gleichzeitig. " +
+                "Dein Abo läuft bis 31.12.2026.",
         )
     }
 
