@@ -340,8 +340,7 @@ private fun EnterContentAfterPick(
             if (entry.tabTakesItself && attempt < ENTRY_TRIES - 1) return@repeat
             // The row left is entered as a press out of the rail would, so it takes the Highlight at
             // its first card in right-to-left too ([enterRow]).
-            val moved = railReturn.enter(layoutDirection) ||
-                runCatching { contentFocus.requestFocus() }.getOrDefault(false)
+            val moved = railReturn.enter(layoutDirection) || railReturn.enterContent(contentFocus, layoutDirection)
             if (moved) {
                 entry.entering = false
                 return@LaunchedEffect
@@ -375,6 +374,34 @@ internal class RailReturn {
         return runCatching { if (targetIsGrid) into.requestFocus() else into.enterRow(layoutDirection) }
             .getOrDefault(false)
     }
+
+    /** The first cover of the grid on show, if it's composed ([gridStart]). */
+    var gridStart: FocusRequester? = null
+
+    /**
+     * Puts the Highlight in a tab's [content] with no row to go back to, at its first row's first
+     * card. Compose enters content at its top-left card, which in right-to-left is the far end of
+     * the first row: there the row it landed in is entered again from its start, and a grid's first
+     * cover is asked for by name, since no direction enters a grid at its top-right.
+     */
+    fun enterContent(content: FocusRequester, layoutDirection: LayoutDirection): Boolean {
+        if (runCatching { gridStart?.requestFocus() }.getOrNull() == true) return true
+        if (!runCatching { content.requestFocus() }.getOrDefault(false)) return false
+        if (layoutDirection == LayoutDirection.Rtl && !targetIsGrid) enter(layoutDirection)
+        return true
+    }
+}
+
+/** Marks a grid's first cover, where entering the tab lands when there's no row to go back to. */
+@Composable
+internal fun Modifier.gridStart(): Modifier {
+    val railReturn = LocalRailReturn.current
+    val requester = remember { FocusRequester() }
+    DisposableEffect(railReturn, requester) {
+        railReturn.gridStart = requester
+        onDispose { if (railReturn.gridStart === requester) railReturn.gridStart = null }
+    }
+    return focusRequester(requester)
 }
 
 internal val LocalRailReturn = staticCompositionLocalOf { RailReturn() }

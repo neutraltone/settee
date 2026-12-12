@@ -197,6 +197,18 @@ class VodBrowseTest {
     }
 
     @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, OK on Movies in the rail lands on the first cover of the first row, on the right`() {
+        setMovies()
+        pressOkOnMoviesInTheRail()
+
+        firstCover(firstTitle).assertIsFocused()
+        assertThat(highlight().right).isGreaterThan(TV_WIDTH / 2)
+        assertBackdrop(hasText(synopsisOf(firstTitle)))
+        captureScreen("movies_rtl")
+    }
+
+    @Test
     fun `Left from the leftmost cover opens the sidebar on For you`() {
         setMovies()
         pressOkOnMoviesInTheRail()
@@ -290,6 +302,23 @@ class VodBrowseTest {
         compose.onNode(cover("Ronin")).assertExists()
         compose.onNode(cover("Alien")).assertExists()
         captureScreen("movies_category_grid")
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Left from a picked category lands on its grid's first cover, on the right`() {
+        setMovies()
+        pressOkOnMoviesInTheRail()
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+
+        press(Key.DirectionCenter)
+        compose.onAllNodes(cover("Heat")).onFirst().assertExists()
+        press(Key.DirectionLeft)
+
+        // Action's films, newest first: Heat is first, at the grid's start.
+        compose.onNode(cover("Heat")).assertIsFocused()
+        assertThat(highlight().left).isGreaterThan(compose.onNode(cover("Ronin")).getUnclippedBoundsInRoot().left)
     }
 
     @Test
@@ -503,8 +532,6 @@ class VodBrowseTest {
     fun `in Arabic, Right from the sidebar goes to the rail`() {
         setMovies()
         pressOkOnMoviesInTheRail()
-        firstCover(firstTitle).requestFocus()
-        compose.waitForIdle()
         press(Key.DirectionRight)
         val forYou = compose.onNodeWithText(compose.activity.getString(R.string.vod_for_you))
         forYou.assertIsFocused()
@@ -575,8 +602,7 @@ class VodBrowseTest {
         press(Key.DirectionCenter)
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
-        firstCover(viewModel.recommendedSeries.value.first().displayTitle).requestFocus()
-        compose.waitForIdle()
+        firstCover(viewModel.recommendedSeries.value.first().displayTitle).assertIsFocused()
 
         press(Key.DirectionRight)
 
@@ -617,6 +643,34 @@ class VodBrowseTest {
 
         val closed = widths.first()
         assertThat(widths.dedupeRuns()).containsExactly(closed, closed - 214f, closed).inOrder()
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, the sidebar slides in from the right edge and pushes the screen to the left`() {
+        setMovies()
+        pressOkOnMoviesInTheRail()
+        compose.mainClock.autoAdvance = false
+        val forYou = compose.activity.getString(R.string.vod_for_you)
+        val contentRights = mutableListOf<Float>()
+        val sidebarRights = mutableListOf<Float>()
+
+        press(Key.DirectionRight)
+        repeat(40) {
+            compose.mainClock.advanceTimeByFrame()
+            contentRights += compose.onNodeWithTag("browse-content").getUnclippedBoundsInRoot().right.value
+            if (compose.onAllNodesWithText(forYou).fetchSemanticsNodes().isNotEmpty()) {
+                sidebarRights += compose.onNodeWithText(forYou).getUnclippedBoundsInRoot().right.value
+            }
+        }
+
+        compose.onNodeWithText(forYou).assertIsFocused()
+        // In from off the right edge, through the frames in between.
+        assertThat(sidebarRights.distinct().size).isAtLeast(3)
+        assertThat(sidebarRights.first()).isGreaterThan(sidebarRights.last())
+        // The screen beside it moves left, out of its way, never off the right edge.
+        assertThat(contentRights.max()).isAtMost(TV_WIDTH.value)
+        assertThat(contentRights.last()).isLessThan(contentRights.first())
     }
 }
 

@@ -668,8 +668,7 @@ private fun BrowseSidebar(
                 val moved = when (event.key.alongLine(layoutDirection)) {
                     // With no row to go back to (a category was just picked), the content takes it.
                     LineKey.End ->
-                        railReturn.enter(layoutDirection) ||
-                            runCatching { content.requestFocus() }.getOrDefault(false)
+                        railReturn.enter(layoutDirection) || railReturn.enterContent(content, layoutDirection)
                     // Every row is at the sidebar's start edge, so the key that way leaves it, for the rail.
                     LineKey.Start -> focusManager.moveFocus(LineKey.Start.focusDirection(layoutDirection))
                     null -> return@onKeyEvent false
