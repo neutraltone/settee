@@ -46,7 +46,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -54,6 +53,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,10 +64,12 @@ import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.clockTime
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.alongLine
 import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.RowHighlight
 import app.opentv.ui.options.openOptionsOn
@@ -448,6 +450,7 @@ private fun ChannelCell(
     index: Int,
 ) {
     val railReturn = LocalRailReturn.current
+    val layoutDirection = LocalLayoutDirection.current
     HighlightSurface(
         onClick = onWatch,
         style = HighlightStyle.Cell,
@@ -464,10 +467,10 @@ private fun ChannelCell(
             }
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (event.key) {
-                    Key.DirectionRight -> onRight?.takeIf { pagesRight() }?.unlessHeld(event) != null
-                    Key.DirectionLeft -> onLeft()
-                    else -> false
+                when (event.key.alongLine(layoutDirection)) {
+                    LineKey.End -> onRight?.takeIf { pagesRight() }?.unlessHeld(event) != null
+                    LineKey.Start -> onLeft()
+                    null -> false
                 }
             }
             .width(CHANNEL_COLUMN)
@@ -611,6 +614,7 @@ private fun ProgrammeCell(
     railFallback: () -> FocusRequester,
 ) {
     val railReturn = LocalRailReturn.current
+    val layoutDirection = LocalLayoutDirection.current
     val self = remember { FocusRequester() }
     // Gone while the Rail would come back to it (the window moved on past it): back to the row's
     // first programme instead, without taking the Highlight from the Rail now.
@@ -631,10 +635,11 @@ private fun ProgrammeCell(
             }
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                val turn = when (event.key) {
-                    Key.DirectionRight -> onPastEnd
-                    Key.DirectionLeft -> onBeforeStart
-                    else -> null
+                // Later times are towards the row's end, which is the left in right-to-left.
+                val turn = when (event.key.alongLine(layoutDirection)) {
+                    LineKey.End -> onPastEnd
+                    LineKey.Start -> onBeforeStart
+                    null -> null
                 } ?: return@onPreviewKeyEvent false
                 turn.unlessHeld(event)
                 true

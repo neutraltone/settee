@@ -194,7 +194,7 @@ class LiveBrowseTest {
                 }
             }
         }
-        railItem("Home").requestFocus()
+        railItem(app.getString(Tab.HOME.labelRes)).requestFocus()
         compose.waitForIdle()
         press(Key.DirectionDown)
     }
@@ -286,6 +286,43 @@ class LiveBrowseTest {
 
         channelCell("Channel Three").assertIsFocused()
         compose.onNode(hasText("All channels")).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Right from the first column opens the sidebar on its side, and Left goes back to the channel`() {
+        library()
+        setLive()
+        pressOkOnLiveInTheRail()
+        awaitRows()
+        press(Key.DirectionDown)
+        channelCell("Channel Three").assertIsFocused()
+
+        press(Key.DirectionRight)
+        val allChannels = compose.onNode(hasText(app.getString(R.string.guide_all_channels)) and hasClickAction())
+        allChannels.assertIsFocused()
+        awaitText("What's on 3 now.")
+        captureScreen("live_sidebar_rtl")
+
+        press(Key.DirectionLeft)
+        channelCell("Channel Three").assertIsFocused()
+        allChannels.assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Left from a channel moves into its programmes, and Right comes back to it`() {
+        library()
+        setLive()
+        pressOkOnLiveInTheRail()
+        awaitRows()
+
+        press(Key.DirectionLeft)
+        programmeCell("Now on 1").assertIsFocused()
+        captureScreen("live_guide_rtl")
+
+        press(Key.DirectionRight)
+        channelCell("Channel One").assertIsFocused()
     }
 
     private fun railItem(label: String) = compose.onNode(
@@ -466,6 +503,21 @@ class LiveBrowseTest {
         compose.onAllNodes(programme("Evening on 1")).onFirst().assertExists()
         compose.waitForIdle()
 
+        programmeCell("Evening on 1").assertIsFocused()
+        assertThat(viewModel.guideDayOffset.value).isEqualTo(1)
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Left past a row's last programme pages a day, and Right before its first goes back onto the last`() {
+        onTomorrowsLastProgramme()
+
+        press(Key.DirectionLeft)
+        assertOnTheDayAftersFirstProgramme()
+
+        press(Key.DirectionRight)
+        compose.onAllNodes(programme("Evening on 1")).onFirst().assertExists()
+        compose.waitForIdle()
         programmeCell("Evening on 1").assertIsFocused()
         assertThat(viewModel.guideDayOffset.value).isEqualTo(1)
     }

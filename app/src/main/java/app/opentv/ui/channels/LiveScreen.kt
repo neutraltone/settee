@@ -28,19 +28,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -72,12 +71,15 @@ import app.opentv.ui.design.ActionButton
 import app.opentv.ui.design.ButtonFlow
 import app.opentv.ui.design.CategoriesSidebar
 import app.opentv.ui.design.CategoriesSidebarWidth
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.Message
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.ScreenFrameScope
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SidebarEntry
 import app.opentv.ui.design.TextField
+import app.opentv.ui.design.alongLine
+import app.opentv.ui.design.focusDirection
 import app.opentv.ui.options.LocalConfirmLive
 import app.opentv.ui.rememberErrorReport
 import app.opentv.ui.rememberOpeningPlace
@@ -356,7 +358,7 @@ fun LiveScreen(
  *
  * Left out of the guide (only its first column has nothing further left) opens the sidebar on the
  * current category. Right from the sidebar goes back to the cell the viewer left ([LocalRailReturn]),
- * and Left from it to the rail; either closes it.
+ * and Left from it to the rail; either closes it. Mirrored in right-to-left ([alongLine]).
  */
 @Composable
 private fun LiveBrowse(
@@ -368,6 +370,7 @@ private fun LiveBrowse(
     val slide = rememberSidebarSlide()
     val sidebar = remember { FocusRequester() }
     val guide = remember { FocusRequester() }
+    val layoutDirection = LocalLayoutDirection.current
     LaunchedEffect(slide.open) {
         if (!slide.open) return@LaunchedEffect
         // Once it's been composed and laid out, which is when it can take the Highlight.
@@ -388,7 +391,7 @@ private fun LiveBrowse(
                 .onFocusChanged { if (it.hasFocus) slide.open = false }
                 .focusProperties {
                     onExit = {
-                        if (requestedFocusDirection == FocusDirection.Left) {
+                        if (requestedFocusDirection == LineKey.Start.focusDirection(layoutDirection)) {
                             slide.open = true
                             cancelFocusChange()
                         }
@@ -426,6 +429,7 @@ private fun LiveSidebar(
 ) {
     val railReturn = LocalRailReturn.current
     val focusManager = LocalFocusManager.current
+    val layoutDirection = LocalLayoutDirection.current
     val findHint = stringResource(R.string.categories_find)
     CategoriesSidebar(
         pinned = listOf(
@@ -444,14 +448,14 @@ private fun LiveSidebar(
             .background(SetteeColors.Surface)
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                val moved = when (event.key) {
+                val moved = when (event.key.alongLine(layoutDirection)) {
                     // With no cell to go back to (a category was just picked), the guide takes it.
-                    Key.DirectionRight ->
+                    LineKey.End ->
                         runCatching { railReturn.target?.requestFocus() }.getOrDefault(false) == true ||
                             runCatching { guide.requestFocus() }.getOrDefault(false)
-                    // Every row is at the sidebar's left edge, so Left leaves it, for the rail.
-                    Key.DirectionLeft -> focusManager.moveFocus(FocusDirection.Left)
-                    else -> return@onKeyEvent false
+                    // Every row is at the sidebar's start edge, so the key that way leaves it, for the rail.
+                    LineKey.Start -> focusManager.moveFocus(LineKey.Start.focusDirection(layoutDirection))
+                    null -> return@onKeyEvent false
                 }
                 if (moved) onLeave()
                 moved
