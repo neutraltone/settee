@@ -38,12 +38,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import app.opentv.data.repo.TitleCover
 import app.opentv.ui.OnShellReturn
+import app.opentv.ui.contentStart
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.ScreenFrameScope
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SkeletonGrid
-import app.opentv.ui.contentStart
 import app.opentv.ui.railReturnTarget
 import coil.imageLoader
 import coil.request.ImageRequest

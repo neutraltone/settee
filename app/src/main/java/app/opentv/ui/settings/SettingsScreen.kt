@@ -61,11 +61,11 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.opentv.R
@@ -427,12 +427,11 @@ private fun SectionRow(
  */
 private data class SettingsLayout(val sectionsWidth: Dp, val side: Dp, val titleLines: Int, val icons: Boolean = true)
 
-private fun settingsLayout(screenWidthDp: Int): SettingsLayout =
-    if (screenWidthDp >= COMPACT_BELOW_DP) {
-        SettingsLayout(SECTIONS_WIDTH, SetteeSpace.ScreenSide, titleLines = 2)
-    } else {
-        SettingsLayout((screenWidthDp * COMPACT_SECTIONS_SHARE).dp, COMPACT_SIDE, titleLines = 3, icons = false)
-    }
+private fun settingsLayout(screenWidthDp: Int): SettingsLayout = if (screenWidthDp >= COMPACT_BELOW_DP) {
+    SettingsLayout(SECTIONS_WIDTH, SetteeSpace.ScreenSide, titleLines = 2)
+} else {
+    SettingsLayout((screenWidthDp * COMPACT_SECTIONS_SHARE).dp, COMPACT_SIDE, titleLines = 3, icons = false)
+}
 
 private val SECTIONS_WIDTH = 360.dp
 private const val COMPACT_BELOW_DP = 600

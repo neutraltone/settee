@@ -81,6 +81,12 @@ class ManagerServer(
     /** One of the app's strings, in its language, for the page to say. */
     private fun sentence(id: Int): String = wording.of(id).sentence
 
+    private fun badRequest() =
+        PairingHttp.httpResponse("400 Bad Request", "text/plain", sentence(R.string.pairing_phone_bad_request))
+
+    private fun notFound() =
+        PairingHttp.httpResponse("404 Not Found", "text/plain", sentence(R.string.pairing_phone_not_found))
+
     data class Session(
         /** What the QR code encodes, e.g. `http://192.168.0.14:41234/?t=…` */
         val url: String,
@@ -243,7 +249,7 @@ class ManagerServer(
         val sent = if (method == "POST") head.readBody(MAX_BODY_BYTES) else null
         // Half of what the phone sent is refused rather than acted on, before it can take a reorder turn.
         if (sent?.complete == false) {
-            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", sentence(R.string.pairing_phone_bad_request)))
+            output.write(badRequest())
             return
         }
         val body = sent?.text.orEmpty()
@@ -277,7 +283,7 @@ class ManagerServer(
 
             method == "POST" && path == "/source/test" -> handleTestSource(output, body)
 
-            else -> output.write(PairingHttp.httpResponse("404 Not Found", "text/plain", sentence(R.string.pairing_phone_not_found)))
+            else -> output.write(notFound())
         }
     }
 
@@ -324,7 +330,7 @@ class ManagerServer(
     private fun handleChannelPatch(output: OutputStream, body: String) {
         val patch = runCatching { json.decodeFromString(ChannelPatch.serializer(), body) }.getOrNull()
         if (patch == null || patch.id <= 0L) {
-            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", sentence(R.string.pairing_phone_bad_request)))
+            output.write(badRequest())
             return
         }
         // Unknown ids simply update zero rows — harmless, so no existence check.
@@ -351,7 +357,7 @@ class ManagerServer(
         if (saved) {
             writeOk(output)
         } else {
-            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", sentence(R.string.pairing_phone_bad_request)))
+            output.write(badRequest())
         }
     }
 
@@ -381,7 +387,7 @@ class ManagerServer(
     private fun handleRecording(output: OutputStream, body: String) {
         val req = runCatching { json.decodeFromString(RecordingReq.serializer(), body) }.getOrNull()
         if (req == null) {
-            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", sentence(R.string.pairing_phone_bad_request)))
+            output.write(badRequest())
             return
         }
         val password = req.password?.takeIf { it.isNotEmpty() } ?: settings.smbPassword.value

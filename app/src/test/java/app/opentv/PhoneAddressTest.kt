@@ -5,9 +5,9 @@
  */
 package app.opentv
 
+import androidx.test.core.app.ApplicationProvider
 import app.opentv.pairing.PhoneAddress
 import com.google.common.truth.Truth.assertThat
-import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Test

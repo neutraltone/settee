@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -27,7 +28,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.SubtitleView
-import androidx.compose.ui.platform.LocalConfiguration
 import app.opentv.R
 import app.opentv.core.ServiceLocator
 import app.opentv.core.ofOpenSubtitles
@@ -199,8 +199,10 @@ internal fun openSubtitlesChoices(subtitles: VodSubtitles, onFind: () -> Unit, o
 
 /** "+0.3 s", "−1.2 s", "0.0 s", with the decimal mark of the language Settee is in ("+0,3 s"). */
 @Composable
-internal fun timingLabel(offsetMillis: Long): String =
-    stringResource(R.string.subtitles_timing_seconds, timingSeconds(offsetMillis, LocalConfiguration.current.locales[0]))
+internal fun timingLabel(offsetMillis: Long): String = stringResource(
+    R.string.subtitles_timing_seconds,
+    timingSeconds(offsetMillis, LocalConfiguration.current.locales[0]),
+)
 
 /** [timingLabel]'s number: signed, to a tenth of a second, and a true minus rather than a hyphen. */
 internal fun timingSeconds(offsetMillis: Long, locale: Locale): String {

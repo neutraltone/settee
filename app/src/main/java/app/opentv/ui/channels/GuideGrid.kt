@@ -62,8 +62,8 @@ import app.opentv.data.model.GuideProgramme
 import app.opentv.data.model.shownName
 import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.LocalRailReturn
-import app.opentv.ui.contentStart
 import app.opentv.ui.clockTime
+import app.opentv.ui.contentStart
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.LineKey

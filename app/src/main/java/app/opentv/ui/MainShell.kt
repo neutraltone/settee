@@ -376,7 +376,7 @@ internal class RailReturn {
             .getOrDefault(false)
     }
 
-    /** Where the tab on show starts, if it's composed ([contentStart]): a grid's first cover, the guide's first channel. */
+    /** Where the tab on show starts, if composed ([contentStart]): a grid's first cover, the guide's first channel. */
     var contentStart: FocusRequester? = null
 
     /**
