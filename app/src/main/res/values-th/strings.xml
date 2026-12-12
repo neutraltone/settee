@@ -103,6 +103,13 @@
     <string name="rec_reminder_autoswitch">สลับอัตโนมัติ</string>
     <string name="rec_cancel_reminder">ยกเลิกการแจ้งเตือน</string>
     <string name="rec_cancel_recording">ยกเลิกการบันทึก</string>
+    <string name="rec_heading_coming_up">รายการที่จะมาถึง</string>
+    <string name="rec_in_progress">กำลังบันทึก</string>
+    <string name="rec_delete_confirm">ลบ “%1$s” ใช่ไหม ย้อนกลับไม่ได้</string>
+    <string name="rec_delete_keep">เก็บไว้</string>
+    <string name="rec_cancel_recording_confirm">ยกเลิกการบันทึก “%1$s” ใช่ไหม</string>
+    <string name="rec_cancel_reminder_confirm">ยกเลิกการเตือนสำหรับ “%1$s” ใช่ไหม</string>
+    <string name="rec_series_remove_confirm">ลบการเชื่อมโยงซีรีส์ของ “%1$s” ใช่ไหม การจองของซีรีส์นี้จะถูกยกเลิกด้วย</string>
     <string name="rec_status_failed">ล้มเหลว · %1$s</string>
     <string name="rec_notification_one">กำลังบันทึก 1 รายการ</string>
     <plurals name="rec_notification_many">
@@ -112,6 +119,7 @@
     <string name="rec_channel_desc">แสดงขณะ Settee กำลังบันทึก</string>
     <string name="rec_error_missed">พลาดรายการนี้เพราะ Settee ไม่ได้ทำงานระหว่างที่ออกอากาศ</string>
     <string name="rec_error_missed_late">พลาดรายการนี้เพราะ Android เริ่มบันทึกหลังจากรายการจบแล้ว</string>
+    <string name="rec_error_interrupted">การบันทึกนี้หยุดลงเพราะ Settee ถูกปิดขณะที่รายการกำลังออกอากาศ</string>
     <string name="rec_error_usb_no_folder">ไม่มีโฟลเดอร์สำหรับบันทึก เลือกโฟลเดอร์บนไดรฟ์ USB ของคุณในการตั้งค่าการบันทึก</string>
     <string name="rec_error_usb_unavailable">ไม่พบไดรฟ์ USB ของคุณ เสียบกลับเข้าไป แล้วเลือกโฟลเดอร์อีกครั้งในการตั้งค่าการบันทึก</string>
     <string name="rec_error_full_tv">พื้นที่สำหรับการบันทึกบนทีวีเครื่องนี้เต็มแล้ว ลบรายการที่ดูแล้วบางส่วนเพื่อให้มีพื้นที่ว่าง</string>
@@ -171,6 +179,11 @@
     <string name="settings_pane_privacy_hint">สิ่งที่อุปกรณ์นี้ส่งได้เมื่อ Settee มีปัญหา และเฉพาะเมื่อคุณอนุญาต</string>
     <string name="settings_privacy_crash_reports">ส่งรายงานข้อขัดข้องและข้อผิดพลาด</string>
     <string name="settings_privacy_crash_reports_note">เมื่อ Settee ขัดข้อง ค้าง ทำงานช้าเกินไป หรือแสดงข้อผิดพลาดที่อาจเป็นความผิดของมันเอง รายงานจะระบุเวอร์ชัน อุปกรณ์ หน้าจอ และประเภทของข้อผิดพลาด ไม่มีผู้ให้บริการของคุณ ข้อมูลเข้าสู่ระบบ โปรไฟล์ หรือสิ่งที่คุณดูเลย</string>
+    <string name="crash_question_title">ส่งรายงานการขัดข้องไหม</string>
+    <string name="crash_question_body">Settee ขัดข้องหรือค้างในครั้งที่แล้ว</string>
+    <string name="crash_question_send">ส่ง</string>
+    <string name="crash_question_dont_send">ไม่ส่ง</string>
+    <string name="crash_question_always_send">ส่งทุกครั้ง</string>
     <string name="addons_checking">กำลังตรวจสอบ…</string>
     <string name="addons_added">เพิ่ม %1$s แล้ว</string>
     <string name="settings_language_system">ค่าเริ่มต้นของระบบ</string>
@@ -208,6 +221,7 @@
     <string name="profiles_title">ใครกำลังดูอยู่?</string>
     <string name="whos_watching_heading">ใครกำลังดูอยู่?</string>
     <string name="profiles_name_taken">มีโปรไฟล์อื่นชื่อ %1$s อยู่แล้ว</string>
+    <string name="providers_refresh_again">รีเฟรชอีกครั้ง</string>
     <string name="recset_save_to">บันทึกการบันทึกไปที่</string>
     <string name="recset_usb_no_picker_tv">ทีวีเครื่องนี้เลือกโฟลเดอร์ในไดรฟ์ USB ไม่ได้ ให้บันทึกลงทีวีเครื่องนี้หรือ NAS ของคุณแทน</string>
     <string name="recset_usb_no_picker_device">อุปกรณ์นี้เลือกโฟลเดอร์ในไดรฟ์ USB ไม่ได้ ให้บันทึกลงอุปกรณ์นี้หรือ NAS ของคุณแทน</string>
@@ -226,6 +240,7 @@
     <string name="recset_background_title">การบันทึกในพื้นหลัง</string>
     <string name="recset_background_allowed">อนุญาตแล้ว</string>
     <string name="recset_background_not_allowed">ไม่ได้รับอนุญาต</string>
+    <string name="recset_background_no_setting">Android อาจหยุดการบันทึกเมื่ออุปกรณ์เข้าสู่โหมดพักหรือเมื่อคุณออกจาก Settee อุปกรณ์นี้ไม่มีการตั้งค่าที่ป้องกันเรื่องนี้ได้</string>
     <string name="recset_background_on_desc">การบันทึกจะทำงานต่อไปเมื่อคุณออกจาก Settee หรือทีวีเข้าสู่โหมดพัก</string>
     <string name="recset_background_toast">เปิดใช้การบันทึกพื้นหลังแล้ว — การบันทึกจะทำงานต่อในพื้นหลัง</string>
     <string name="epg_name_optional">ชื่อ (ไม่บังคับ)</string>
@@ -236,19 +251,46 @@
     </plurals>
     <string name="sync_nas_needs_setup">ตั้งค่า NAS ของคุณในการตั้งค่า → การบันทึก ก่อน แล้วกลับมาที่นี่</string>
     <string name="sync_nas_syncing">กำลังซิงค์…</string>
+    <string name="sync_nas_done_from">ซิงค์ %1$s จาก %2$s แล้ว</string>
+    <plurals name="sync_items">
+        <item quantity="other">%1$d รายการ</item>
+    </plurals>
+    <plurals name="sync_devices">
+        <item quantity="other">%1$d อุปกรณ์</item>
+    </plurals>
     <string name="sync_nas_uploaded">บันทึกอุปกรณ์นี้ไปยัง NAS แล้ว ยังไม่มีอุปกรณ์อื่นซิงค์มาที่นี่</string>
     <string name="sync_nas_failed">ไม่สามารถเข้าถึง NAS ของคุณได้ ตรวจสอบว่าเปิดเครื่องอยู่และรายละเอียดในการตั้งค่าการบันทึกถูกต้อง</string>
     <plurals name="sync_nas_unreadable">
         <item quantity="other">ไม่สามารถอ่านข้อมูลที่อุปกรณ์อื่น %1$d เครื่องบันทึกไว้ใน NAS ของคุณ ซิงค์อีกครั้งในอีกสักครู่ หรืออัปเดต Settee บนอุปกรณ์นั้น</item>
     </plurals>
+    <string name="about_based_on">พัฒนาต่อจาก OpenTV</string>
     <string name="about_update_available">มีอัปเดต: %1$s — ดูข้อความแจ้งเพื่อติดตั้ง</string>
     <string name="about_up_to_date">คุณใช้เวอร์ชันล่าสุดอยู่แล้ว</string>
+    <string name="about_check_failed">ตรวจหาอัปเดตไม่ได้ ลองอีกครั้งในภายหลัง</string>
     <string name="about_checking">กำลังตรวจสอบ…</string>
     <string name="about_check_updates">ตรวจสอบการอัปเดต</string>
+    <string name="about_whats_new">มีอะไรใหม่</string>
+    <string name="whats_new_title">มีอะไรใหม่ใน %1$s</string>
+    <string name="whats_new_dismiss">เข้าใจแล้ว</string>
+    <string name="whats_new_heads_up">โปรดทราบ</string>
+    <string name="whats_new_new_features">ฟีเจอร์ใหม่</string>
+    <string name="whats_new_bug_fixes">การแก้ไขข้อบกพร่อง</string>
+    <string name="whats_new_performance">การปรับปรุงประสิทธิภาพ</string>
+    <string name="whats_new_nothing">เวอร์ชันนี้ไม่มีอะไรเปลี่ยนแปลงในสิ่งที่คุณเห็น</string>
     <string name="about_what_is_body">เครื่องเล่น IPTV ฟรีและโอเพนซอร์สสำหรับ Android TV, Fire TV และโทรศัพท์ เป็นเพียงเครื่องเล่นเท่านั้น — ไม่มีช่องให้ในตัว คุณต้องเชื่อมต่อบริการที่คุณจ่ายเงินอยู่แล้ว ไม่มีสิ่งใดที่คุณป้อนออกจากอุปกรณ์ของคุณ ยกเว้นเพื่อติดต่อกับผู้ให้บริการของคุณเอง</string>
     <string name="about_built_open_body">Settee ได้รับการพัฒนาอย่างเปิดเผย โดย AI เป็นผู้เขียนโค้ดส่วนใหญ่ภายใต้การกำกับดูแลของมนุษย์ — ระบุไว้อย่างตรงไปตรงมา ไม่ปิดบัง เนื่องจากเป็นโอเพนซอร์ส การที่คนคนเดียวหายไปจึงไม่สามารถทำให้โปรเจกต์นี้ล่มได้ ใครก็ตามสามารถอ่านโค้ดทุกบรรทัด สร้างแอปเอง และสานต่อได้</string>
     <string name="about_licence_label">ใบอนุญาต</string>
     <string name="about_source_code">ซอร์สโค้ด</string>
+    <string name="about_licences_label">ใบอนุญาต</string>
+    <string name="about_licences_value">ฟอนต์, FFmpeg, anacrolix/torrent และ TMDB</string>
+    <string name="licences_title">ใบอนุญาต</string>
+    <string name="licences_fonts">ฟอนต์</string>
+    <string name="licences_fonts_note">Young Serif และ Alegreya Sans ภายใต้ SIL Open Font License</string>
+    <string name="licences_ffmpeg_note">เล่นเสียงที่อุปกรณ์นี้ถอดรหัสเองไม่ได้ รวมมาโดยไม่มีการแก้ไข ภายใต้ GNU Lesser General Public License เวอร์ชัน 2.1 ขึ้นไป</string>
+    <string name="licences_ffmpeg_source">ซอร์ส: %1$s แท็ก v%2$s</string>
+    <string name="licences_torrent_note">ดึงข้อมูลทอร์เรนต์ รวมมาโดยไม่มีการแก้ไข ภายใต้ Mozilla Public License 2.0 ไลบรารีที่ใช้แสดงอยู่ด้านล่าง แต่ละรายการภายใต้ใบอนุญาตของตัวเอง</string>
+    <string name="licences_torrent_source">ซอร์ส: %1$s และไลบรารีแต่ละรายการด้านล่างที่ที่อยู่และเวอร์ชันข้างชื่อ</string>
+    <string name="licences_tmdb_note">โลโก้ TMDB ในหน้าเกี่ยวกับเป็นของ TMDB และใส่ไว้เพื่อให้เครดิตเท่านั้น</string>
     <string name="onboarding_default_provider_name">ผู้ให้บริการของฉัน</string>
     <string name="onboarding_default_playlist_name">เพลย์ลิสต์ของฉัน</string>
     <string name="onboarding_add_provider_title">เพิ่มผู้ให้บริการของคุณ</string>
@@ -434,6 +476,15 @@
     <string name="programme_quality">คุณภาพ</string>
     <string name="rec_source_unknown">ผู้ให้บริการ</string>
     <string name="rec_clashes">ทับซ้อนกับการบันทึกอื่น</string>
+    <string name="rec_may_not_fit">มีพื้นที่สำหรับประมาณ %1$s จึงอาจไม่พอ</string>
+    <string name="rec_no_room">ไม่มีพื้นที่เหลือสำหรับรายการนี้ จึงอาจไม่พอ</string>
+    <plurals name="rec_room_minutes">
+        <item quantity="other">%d นาที</item>
+    </plurals>
+    <plurals name="rec_room_hours">
+        <item quantity="other">%d ชั่วโมง</item>
+    </plurals>
+    <string name="rec_room_hours_minutes">%1$s %2$s</string>
     <string name="rec_section_series_links">การเชื่อมโยงซีรีส์</string>
     <string name="rec_series_waiting">%1$s · รอตอนถัดไปออกอากาศ</string>
     <string name="rec_series_next_at">%1$s · บันทึก %2$s</string>
@@ -494,6 +545,8 @@
     <string name="error_damaged">วิดีโอนี้เสียหายและเล่นไม่ได้ ปัญหานี้อยู่ฝั่งผู้ให้บริการของคุณ ลองเลือกรายการอื่น</string>
     <string name="error_behind_live">ช่องนี้ช้ากว่าการถ่ายทอดสดมากเกินไป ลองอีกครั้งเพื่อตามให้ทัน</string>
     <string name="error_gone">รายการนี้ไม่มีอยู่ในผู้ให้บริการของคุณแล้ว ลองรีเฟรชผู้ให้บริการของคุณในการตั้งค่า</string>
+    <string name="error_recording_missing">ไม่มีไฟล์ของการบันทึกนี้แล้ว</string>
+    <string name="error_recording_usb_missing">ไม่พบการบันทึกนี้ในไดรฟ์ USB ของคุณ ตรวจสอบว่าเสียบไดรฟ์อยู่ แล้วลองอีกครั้ง</string>
     <string name="error_too_big_tv">วิดีโอนี้ใหญ่เกินกว่าที่ทีวีเครื่องนี้จะเล่นได้</string>
     <string name="error_too_big_device">วิดีโอนี้ใหญ่เกินกว่าที่อุปกรณ์นี้จะเล่นได้</string>
     <string name="error_no_first_frame_tv">ทีวีเครื่องนี้แสดงวิดีโอนี้ไม่ได้ ลองอีกครั้ง หรือเลือกรายการอื่น</string>
@@ -636,7 +689,16 @@
     <string name="update_failed_tv">ดาวน์โหลดอัปเดตไม่สำเร็จ ตรวจสอบว่าทีวีเครื่องนี้ออนไลน์อยู่ แล้วลองอีกครั้ง</string>
     <string name="update_failed_device">ดาวน์โหลดอัปเดตไม่สำเร็จ ตรวจสอบว่าอุปกรณ์นี้ออนไลน์อยู่ แล้วลองอีกครั้ง</string>
     <string name="update_close">ปิด</string>
+    <string name="update_available_title">มีอัปเดต</string>
+    <string name="update_available_body">Settee %1$s พร้อมให้ใช้งาน คุณใช้ %2$s อยู่</string>
+    <string name="update_install">อัปเดต</string>
+    <string name="update_later">ภายหลัง</string>
+    <string name="update_recording_title">มีการบันทึกที่กำลังทำงาน</string>
+    <string name="update_recording_one">การอัปเดตตอนนี้จะหยุดการบันทึก %1$s</string>
+    <string name="update_recording_many">การอัปเดตตอนนี้จะหยุดการบันทึกที่กำลังทำงานอยู่</string>
+    <string name="update_install_anyway">ติดตั้งต่อไป</string>
     <string name="player_loading">กำลังโหลด</string>
+    <string name="update_downloading">กำลังดาวน์โหลดอัปเดต</string>
     <string name="playback_link_refused">ผู้ให้บริการของคุณไม่ได้ให้ลิงก์สำหรับช่องนี้ ลองรีเฟรชผู้ให้บริการของคุณในการตั้งค่า</string>
     <string name="playback_no_catchup">ผู้ให้บริการของคุณไม่มีบริการดูย้อนหลัง จึงเล่นรายการที่ผ่านมาแล้วไม่ได้</string>
     <string name="error_video_format_tv">ทีวีเครื่องนี้เล่นวิดีโอรูปแบบนี้ไม่ได้</string>
@@ -722,8 +784,12 @@
     <string name="opensubtitles_timing">จังหวะเวลา</string>
     <string name="opensubtitles_timing_hint">ซ้ายเพื่อเร็วขึ้น ขวาเพื่อช้าลง</string>
     <string name="opensubtitles_fetched">คำบรรยายจาก OpenSubtitles</string>
+    <string name="opensubtitles_step_title">ค้นหาคำบรรยายด้วย OpenSubtitles</string>
+    <string name="opensubtitles_step_body">Settee ค้นหาคำบรรยายจาก OpenSubtitles ได้เมื่อภาพยนตร์หรือตอนนั้นไม่มีคำบรรยายในภาษาของคุณ ใช้ได้ 5 รายการต่อวันโดยไม่ต้องมีบัญชี ลงชื่อเข้าใช้บัญชี OpenSubtitles ฟรีของคุณเพื่อรับโควตารายวันของบัญชีเอง และให้ระบบดึงคำบรรยายมาให้คุณ</string>
+    <string name="opensubtitles_step_signed_in">ตอนนี้คำบรรยายจะนับจากโควตารายวันของบัญชีคุณเอง และคำบรรยายที่ยังไม่มีในภาษาของคุณจะถูกดึงมาให้</string>
     <string name="crash_reports_step_title">ส่งรายงานการขัดข้องและข้อผิดพลาดไหม</string>
     <string name="crash_reports_step_later">คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า ใต้ความเป็นส่วนตัว</string>
+    <string name="opensubtitles_sign_in">ลงชื่อเข้าใช้</string>
     <string name="opensubtitles_sign_out">ออกจากระบบ</string>
     <string name="opensubtitles_sign_in_here">ลงชื่อเข้าใช้บนทีวีเครื่องนี้</string>
     <string name="opensubtitles_sign_in_again">ลงชื่อเข้าใช้อีกครั้ง</string>
@@ -771,9 +837,59 @@
     <string name="diagnostics_table_failed">นับตารางนี้ไม่ได้ ฐานข้อมูลบางส่วนอาจเสียหาย</string>
     <string name="diagnostics_storage_failed">Settee วัดพื้นที่จัดเก็บของตัวเองไม่ได้</string>
     <string name="diagnostics_memory_failed">Settee วัดหน่วยความจำของตัวเองไม่ได้</string>
+    <string name="diagnostics_device_value">Settee %1$s บน %2$s</string>
+    <string name="diagnostics_none_yet">ยังไม่มี</string>
+    <string name="diagnostics_seconds">%1$.1f วินาที</string>
+    <string name="diagnostics_report_title">รายงานการวินิจฉัย</string>
+    <string name="diagnostics_build">บิลด์</string>
+    <string name="diagnostics_model">รุ่น</string>
+    <string name="diagnostics_files">ขนาดบนอุปกรณ์นี้</string>
+    <string name="diagnostics_hand_marks">รายการที่ทำเครื่องหมายว่าดูแล้วหรือยังไม่ได้ดูด้วยตนเอง</string>
+    <string name="diagnostics_removed_favourites">รายการโปรดที่ทำเครื่องหมายว่านำออกแล้ว</string>
+    <string name="diagnostics_free">ว่าง</string>
+    <string name="diagnostics_image_cache">แคชรูปภาพ</string>
+    <string name="diagnostics_subtitles">คำบรรยายที่ดาวน์โหลด</string>
+    <string name="diagnostics_updates">อัปเดตที่ดาวน์โหลด</string>
+    <string name="diagnostics_temp_files">ไฟล์ชั่วคราวที่เหลืออยู่ในแคช</string>
+    <string name="diagnostics_temp_files_value">%1$d, %2$s</string>
+    <string name="diagnostics_heap">หน่วยความจำของ Settee</string>
+    <string name="diagnostics_pss">หน่วยความจำของ Settee ตามที่ Android นับ</string>
+    <string name="diagnostics_low_memory">ระบบหน่วยความจำไม่พอ</string>
+    <string name="diagnostics_yes">ใช่</string>
+    <string name="diagnostics_no">ไม่</string>
+    <string name="diagnostics_open_played">เล่นหลังจาก %1$s</string>
+    <string name="diagnostics_open_failed">ล้มเหลวหลังจาก %1$s</string>
+    <plurals name="diagnostics_times">
+        <item quantity="other">%1$d ครั้ง</item>
+    </plurals>
+    <string name="diagnostics_kind_film">ภาพยนตร์</string>
+    <string name="diagnostics_kind_episode">ตอน</string>
+    <string name="diagnostics_kind_addon">สตรีมจากแอดออน</string>
     <string name="diagnostics_log_failed">Settee อ่านสิ่งที่จดไว้ไม่ได้ จึงไม่มีรายการนี้</string>
     <string name="settings_pane_diagnostics">การวินิจฉัย</string>
     <string name="settings_pane_diagnostics_hint">Settee ทำงานบนอุปกรณ์นี้เป็นอย่างไร ไว้ส่งต่อเมื่อมีปัญหา</string>
+    <string name="diagnostics_save">บันทึกรายงานลงใน NAS ของคุณ</string>
+    <string name="diagnostics_save_note">ไฟล์ข้อความหนึ่งไฟล์ในโฟลเดอร์ของ Settee ไม่มีข้อมูลเข้าสู่ระบบหรือที่อยู่อยู่ในนั้น</string>
+    <string name="diagnostics_saving">กำลังบันทึก…</string>
+    <string name="diagnostics_saved">บันทึกเป็น %1$s แล้ว</string>
+    <string name="diagnostics_gathering">กำลังรวบรวม…</string>
+    <string name="diagnostics_database">ฐานข้อมูล</string>
+    <string name="diagnostics_storage">พื้นที่เก็บข้อมูล</string>
+    <string name="diagnostics_memory">หน่วยความจำ</string>
+    <string name="diagnostics_opens">การเปิดเล่น</string>
+    <string name="diagnostics_errors">ข้อผิดพลาด</string>
+    <string name="diagnostics_device">อุปกรณ์นี้</string>
+    <plurals name="diagnostics_database_value">
+        <item quantity="other">%1$s, %2$d แถว</item>
+    </plurals>
+    <string name="diagnostics_storage_value">ว่าง %1$s จาก %2$s</string>
+    <string name="diagnostics_memory_value">ใช้ %1$s จาก %2$s</string>
+    <plurals name="diagnostics_opens_value">
+        <item quantity="other">ครั้งล่าสุดใช้เวลา %1$s ล้มเหลว %2$d จาก %3$d ครั้งล่าสุด</item>
+    </plurals>
+    <plurals name="diagnostics_opens_failed_value">
+        <item quantity="other">ครั้งล่าสุดล้มเหลวหลังจาก %1$s ล้มเหลว %2$d จาก %3$d ครั้งล่าสุด</item>
+    </plurals>
     <string name="report_button">รายงาน</string>
     <string name="report_sent_to_settee">ส่งถึง Settee แล้ว</string>
     <string name="report_question_title">ส่งรายงานไหม</string>

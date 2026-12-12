@@ -103,6 +103,13 @@
     <string name="rec_reminder_autoswitch">Alih otomatis</string>
     <string name="rec_cancel_reminder">Batalkan pengingat</string>
     <string name="rec_cancel_recording">Batalkan rekaman</string>
+    <string name="rec_heading_coming_up">Akan datang</string>
+    <string name="rec_in_progress">Merekam</string>
+    <string name="rec_delete_confirm">Hapus “%1$s”? Ini tidak bisa dibatalkan.</string>
+    <string name="rec_delete_keep">Simpan</string>
+    <string name="rec_cancel_recording_confirm">Batalkan rekaman “%1$s”?</string>
+    <string name="rec_cancel_reminder_confirm">Batalkan pengingat untuk “%1$s”?</string>
+    <string name="rec_series_remove_confirm">Hapus tautan series untuk “%1$s”? Jadwal rekamannya juga dibatalkan.</string>
     <string name="rec_status_failed">Gagal · %1$s</string>
     <string name="rec_notification_one">Merekam 1 acara</string>
     <plurals name="rec_notification_many">
@@ -112,6 +119,7 @@
     <string name="rec_channel_desc">Ditampilkan saat Settee sedang merekam</string>
     <string name="rec_error_missed">Ini terlewat karena Settee tidak berjalan saat acaranya tayang.</string>
     <string name="rec_error_missed_late">Ini terlewat karena Android memulainya setelah acaranya selesai.</string>
+    <string name="rec_error_interrupted">Rekaman ini berhenti karena Settee ditutup saat acaranya berlangsung.</string>
     <string name="rec_error_usb_no_folder">Tidak ada folder untuk merekam. Pilih folder di drive USB Anda di pengaturan Rekaman.</string>
     <string name="rec_error_usb_unavailable">Drive USB Anda tidak ditemukan. Colokkan lagi, lalu pilih foldernya lagi di pengaturan Rekaman.</string>
     <string name="rec_error_full_tv">Ruang untuk rekaman di TV ini habis. Hapus beberapa yang sudah Anda tonton untuk mengosongkan ruang.</string>
@@ -171,6 +179,11 @@
     <string name="settings_pane_privacy_hint">Apa yang boleh dikirim perangkat ini saat Settee bermasalah, dan hanya jika Anda mengizinkan</string>
     <string name="settings_privacy_crash_reports">Kirim laporan crash dan error</string>
     <string name="settings_privacy_crash_reports_note">Saat Settee crash, macet, berjalan terlalu lambat, atau menampilkan error yang mungkin kesalahannya sendiri, laporan menyebutkan versi, perangkat, layar, dan jenis errornya. Tidak pernah penyedia Anda, info loginnya, profil Anda, atau apa yang Anda tonton.</string>
+    <string name="crash_question_title">Kirim laporan crash?</string>
+    <string name="crash_question_body">Settee mengalami crash atau macet terakhir kali.</string>
+    <string name="crash_question_send">Kirim</string>
+    <string name="crash_question_dont_send">Jangan kirim</string>
+    <string name="crash_question_always_send">Selalu kirim</string>
     <string name="addons_checking">Memeriksa…</string>
     <string name="addons_added">%1$s ditambahkan</string>
     <string name="settings_language_system">Default sistem</string>
@@ -208,6 +221,7 @@
     <string name="profiles_title">Siapa yang menonton?</string>
     <string name="whos_watching_heading">Siapa yang menonton?</string>
     <string name="profiles_name_taken">Sudah ada profil lain bernama %1$s.</string>
+    <string name="providers_refresh_again">Segarkan lagi</string>
     <string name="recset_save_to">Simpan rekaman ke</string>
     <string name="recset_usb_no_picker_tv">TV ini tidak dapat memilih folder di drive USB. Rekam ke TV ini atau NAS Anda saja.</string>
     <string name="recset_usb_no_picker_device">Perangkat ini tidak dapat memilih folder di drive USB. Rekam ke perangkat ini atau NAS Anda saja.</string>
@@ -226,6 +240,7 @@
     <string name="recset_background_title">Rekaman di latar belakang</string>
     <string name="recset_background_allowed">Diizinkan</string>
     <string name="recset_background_not_allowed">Tidak diizinkan</string>
+    <string name="recset_background_no_setting">Android mungkin menghentikan rekaman saat perangkat tidur atau Anda keluar dari Settee. Perangkat ini tidak punya pengaturan untuk mencegahnya.</string>
     <string name="recset_background_on_desc">Rekaman akan terus berjalan saat Anda keluar dari Settee atau TV tidur.</string>
     <string name="recset_background_toast">Rekaman latar belakang diaktifkan — rekaman akan terus berjalan di latar belakang.</string>
     <string name="epg_name_optional">Nama (opsional)</string>
@@ -236,19 +251,46 @@
     </plurals>
     <string name="sync_nas_needs_setup">Siapkan NAS Anda di Pengaturan → Rekaman terlebih dahulu, lalu kembali ke sini.</string>
     <string name="sync_nas_syncing">Menyinkronkan…</string>
+    <string name="sync_nas_done_from">%1$s disinkronkan dari %2$s.</string>
+    <plurals name="sync_items">
+        <item quantity="other">%1$d item</item>
+    </plurals>
+    <plurals name="sync_devices">
+        <item quantity="other">%1$d perangkat</item>
+    </plurals>
     <string name="sync_nas_uploaded">Perangkat ini disimpan ke NAS. Belum ada perangkat lain yang tersinkron ke sini.</string>
     <string name="sync_nas_failed">Tidak dapat menjangkau NAS Anda. Periksa apakah NAS menyala dan detail di pengaturan Rekaman sudah benar.</string>
     <plurals name="sync_nas_unreadable">
         <item quantity="other">Tidak dapat membaca data yang disimpan %1$d perangkat lain di NAS Anda. Sinkronkan lagi sebentar lagi, atau perbarui Settee di perangkat tersebut.</item>
     </plurals>
+    <string name="about_based_on">Berdasarkan OpenTV</string>
     <string name="about_update_available">Pembaruan tersedia: %1$s — lihat perintah untuk memasang.</string>
     <string name="about_up_to_date">Anda menggunakan versi terbaru.</string>
+    <string name="about_check_failed">Tidak dapat memeriksa pembaruan. Coba lagi nanti.</string>
     <string name="about_checking">Memeriksa…</string>
     <string name="about_check_updates">Periksa pembaruan</string>
+    <string name="about_whats_new">Yang baru</string>
+    <string name="whats_new_title">Yang baru di %1$s</string>
+    <string name="whats_new_dismiss">Mengerti</string>
+    <string name="whats_new_heads_up">Perhatian</string>
+    <string name="whats_new_new_features">Fitur Baru</string>
+    <string name="whats_new_bug_fixes">Perbaikan Bug</string>
+    <string name="whats_new_performance">Peningkatan Performa</string>
+    <string name="whats_new_nothing">Tidak ada yang berubah pada tampilan di versi ini.</string>
     <string name="about_what_is_body">Pemutar IPTV gratis dan sumber terbuka untuk Android TV, Fire TV, dan ponsel. Ini hanya pemutar — tidak menyediakan saluran; Anda menghubungkan layanan yang sudah Anda bayar. Tidak ada yang Anda masukkan yang keluar dari perangkat Anda kecuali untuk berkomunikasi dengan penyedia Anda sendiri.</string>
     <string name="about_built_open_body">Settee dikembangkan secara terbuka, dengan AI mengerjakan sebagian besar coding di bawah arahan manusia — ini dinyatakan secara terus terang, bukan disembunyikan. Karena open source, satu orang yang pergi tidak dapat menjatuhkannya: siapa pun dapat membaca setiap baris, membangunnya, dan melanjutkannya.</string>
     <string name="about_licence_label">Lisensi</string>
     <string name="about_source_code">Kode sumber</string>
+    <string name="about_licences_label">Lisensi</string>
+    <string name="about_licences_value">Font, FFmpeg, anacrolix/torrent, dan TMDB</string>
+    <string name="licences_title">Lisensi</string>
+    <string name="licences_fonts">Font</string>
+    <string name="licences_fonts_note">Young Serif dan Alegreya Sans, di bawah SIL Open Font License</string>
+    <string name="licences_ffmpeg_note">Memutar suara yang tidak bisa didekode sendiri oleh perangkat ini. Disertakan tanpa diubah, di bawah GNU Lesser General Public License, versi 2.1 atau yang lebih baru.</string>
+    <string name="licences_ffmpeg_source">Sumber: %1$s, tag v%2$s</string>
+    <string name="licences_torrent_note">Mengambil torrent. Disertakan tanpa diubah, di bawah Mozilla Public License 2.0. Pustaka yang dipakainya tercantum di bawah, masing-masing dengan lisensinya sendiri.</string>
+    <string name="licences_torrent_source">Sumber: %1$s, dan setiap pustaka di bawah pada alamat dan versi di samping namanya</string>
+    <string name="licences_tmdb_note">Logo TMDB di Tentang adalah milik TMDB, dan ada di sana hanya sebagai kredit.</string>
     <string name="onboarding_default_provider_name">Penyedia saya</string>
     <string name="onboarding_default_playlist_name">Playlist saya</string>
     <string name="onboarding_add_provider_title">Tambahkan penyedia Anda</string>
@@ -434,11 +476,20 @@
     <string name="programme_quality">Kualitas</string>
     <string name="rec_source_unknown">Penyedia</string>
     <string name="rec_clashes">Tumpang tindih dengan rekaman lain</string>
+    <string name="rec_may_not_fit">Ruang untuk sekitar %1$s, jadi mungkin tidak muat</string>
+    <string name="rec_no_room">Tidak ada ruang tersisa untuk ini, jadi mungkin tidak muat</string>
+    <plurals name="rec_room_minutes">
+        <item quantity="other">%d menit</item>
+    </plurals>
+    <plurals name="rec_room_hours">
+        <item quantity="other">%d jam</item>
+    </plurals>
+    <string name="rec_room_hours_minutes">%1$s %2$s</string>
     <string name="rec_section_series_links">Tautan series</string>
     <string name="rec_series_waiting">%1$s · menunggu tayang berikutnya</string>
     <string name="rec_series_next_at">%1$s · merekam %2$s</string>
     <plurals name="rec_series_next_more">
-        <item quantity="other">Rekaman berikutnya %1$s · +%2$d lagi</item>
+        <item quantity="other">Berikutnya merekam %1$s · +%2$d lagi</item>
     </plurals>
     <string name="rec_series_remove">Hapus tautan series</string>
     <string name="rec_section_recorded">Terekam</string>
@@ -494,6 +545,8 @@
     <string name="error_damaged">Video ini rusak dan tidak dapat diputar. Masalahnya ada di pihak penyedia Anda, jadi coba yang lain.</string>
     <string name="error_behind_live">Saluran ini tertinggal terlalu jauh dari siaran langsung. Coba lagi untuk menyusul.</string>
     <string name="error_gone">Ini sudah tidak ada lagi di penyedia Anda. Coba segarkan penyedia Anda di Pengaturan.</string>
+    <string name="error_recording_missing">File rekaman ini sudah tidak ada.</string>
+    <string name="error_recording_usb_missing">Rekaman ini tidak ditemukan di drive USB Anda. Pastikan drive tersambung, lalu coba lagi.</string>
     <string name="error_too_big_tv">Video ini terlalu besar untuk diputar di TV ini.</string>
     <string name="error_too_big_device">Video ini terlalu besar untuk diputar di perangkat ini.</string>
     <string name="error_no_first_frame_tv">TV ini tidak dapat menampilkan video ini. Coba lagi, atau pilih yang lain.</string>
@@ -636,7 +689,16 @@
     <string name="update_failed_tv">Gagal mengunduh pembaruan. Periksa apakah TV ini online, lalu coba lagi.</string>
     <string name="update_failed_device">Gagal mengunduh pembaruan. Periksa apakah perangkat ini online, lalu coba lagi.</string>
     <string name="update_close">Tutup</string>
+    <string name="update_available_title">Pembaruan tersedia</string>
+    <string name="update_available_body">Settee %1$s tersedia. Anda memakai %2$s.</string>
+    <string name="update_install">Perbarui</string>
+    <string name="update_later">Nanti</string>
+    <string name="update_recording_title">Ada rekaman yang sedang berjalan</string>
+    <string name="update_recording_one">Memperbarui sekarang akan menghentikan rekaman %1$s.</string>
+    <string name="update_recording_many">Memperbarui sekarang akan menghentikan rekaman yang sedang berjalan.</string>
+    <string name="update_install_anyway">Tetap pasang</string>
     <string name="player_loading">Memuat</string>
+    <string name="update_downloading">Mengunduh pembaruan</string>
     <string name="playback_link_refused">Penyedia Anda tidak memberikan tautan untuk saluran ini. Coba segarkan penyedia Anda di Pengaturan.</string>
     <string name="playback_no_catchup">Penyedia Anda tidak menyediakan catch-up, jadi acara yang sudah lewat tidak dapat diputar.</string>
     <string name="error_video_format_tv">TV ini tidak dapat memutar format video ini.</string>
@@ -722,8 +784,12 @@
     <string name="opensubtitles_timing">Waktu</string>
     <string name="opensubtitles_timing_hint">Kiri untuk lebih awal, kanan untuk lebih lambat</string>
     <string name="opensubtitles_fetched">Subtitel dari OpenSubtitles</string>
+    <string name="opensubtitles_step_title">Cari subtitel dengan OpenSubtitles</string>
+    <string name="opensubtitles_step_body">Settee dapat mencari subtitel di OpenSubtitles jika film atau episode tidak punya subtitel dalam bahasa Anda. 5 per hari bisa dipakai tanpa akun. Masuk ke akun OpenSubtitles gratis Anda untuk mendapat jatah harian sendiri, dan subtitel akan diambilkan untuk Anda.</string>
+    <string name="opensubtitles_step_signed_in">Subtitel kini dihitung dari jatah harian akun Anda sendiri, dan subtitel yang belum ada dalam bahasa Anda diambilkan untuk Anda.</string>
     <string name="crash_reports_step_title">Kirim laporan error dan crash?</string>
     <string name="crash_reports_step_later">Anda dapat mengubahnya kapan saja di Pengaturan, di bagian Privasi.</string>
+    <string name="opensubtitles_sign_in">Masuk</string>
     <string name="opensubtitles_sign_out">Keluar</string>
     <string name="opensubtitles_sign_in_here">Masuk di TV ini</string>
     <string name="opensubtitles_sign_in_again">Masuk lagi</string>
@@ -771,9 +837,59 @@
     <string name="diagnostics_table_failed">Tabel ini tidak dapat dihitung, jadi sebagian database mungkin rusak.</string>
     <string name="diagnostics_storage_failed">Settee tidak dapat mengukur penyimpanannya.</string>
     <string name="diagnostics_memory_failed">Settee tidak dapat mengukur memorinya.</string>
+    <string name="diagnostics_device_value">Settee %1$s di %2$s</string>
+    <string name="diagnostics_none_yet">Belum ada</string>
+    <string name="diagnostics_seconds">%1$.1f dtk</string>
+    <string name="diagnostics_report_title">Laporan diagnostik</string>
+    <string name="diagnostics_build">Build</string>
+    <string name="diagnostics_model">Model</string>
+    <string name="diagnostics_files">Ukuran di perangkat ini</string>
+    <string name="diagnostics_hand_marks">Judul yang ditandai ditonton atau belum ditonton secara manual</string>
+    <string name="diagnostics_removed_favourites">Favorit yang ditandai dihapus</string>
+    <string name="diagnostics_free">Kosong</string>
+    <string name="diagnostics_image_cache">Cache gambar</string>
+    <string name="diagnostics_subtitles">Subtitel yang diunduh</string>
+    <string name="diagnostics_updates">Pembaruan yang diunduh</string>
+    <string name="diagnostics_temp_files">File sementara yang tersisa di cache</string>
+    <string name="diagnostics_temp_files_value">%1$d, %2$s</string>
+    <string name="diagnostics_heap">Memori Settee</string>
+    <string name="diagnostics_pss">Memori Settee, menurut hitungan Android</string>
+    <string name="diagnostics_low_memory">Sistem kekurangan memori</string>
+    <string name="diagnostics_yes">Ya</string>
+    <string name="diagnostics_no">Tidak</string>
+    <string name="diagnostics_open_played">diputar setelah %1$s</string>
+    <string name="diagnostics_open_failed">gagal setelah %1$s</string>
+    <plurals name="diagnostics_times">
+        <item quantity="other">%1$d kali</item>
+    </plurals>
+    <string name="diagnostics_kind_film">Film</string>
+    <string name="diagnostics_kind_episode">Episode</string>
+    <string name="diagnostics_kind_addon">Stream add-on</string>
     <string name="diagnostics_log_failed">Settee tidak dapat membaca catatannya, jadi daftar ini tidak tersedia.</string>
     <string name="settings_pane_diagnostics">Diagnostik</string>
     <string name="settings_pane_diagnostics_hint">Kondisi Settee di perangkat ini, untuk dikirim saat bermasalah.</string>
+    <string name="diagnostics_save">Simpan laporan ke NAS Anda</string>
+    <string name="diagnostics_save_note">Satu file teks di folder Settee, tanpa info login atau alamat di dalamnya.</string>
+    <string name="diagnostics_saving">Menyimpan…</string>
+    <string name="diagnostics_saved">Disimpan sebagai %1$s</string>
+    <string name="diagnostics_gathering">Mengumpulkan…</string>
+    <string name="diagnostics_database">Database</string>
+    <string name="diagnostics_storage">Penyimpanan</string>
+    <string name="diagnostics_memory">Memori</string>
+    <string name="diagnostics_opens">Pembukaan</string>
+    <string name="diagnostics_errors">Error</string>
+    <string name="diagnostics_device">Perangkat ini</string>
+    <plurals name="diagnostics_database_value">
+        <item quantity="other">%1$s, %2$d baris</item>
+    </plurals>
+    <string name="diagnostics_storage_value">%1$s kosong dari %2$s</string>
+    <string name="diagnostics_memory_value">%1$s dari %2$s terpakai</string>
+    <plurals name="diagnostics_opens_value">
+        <item quantity="other">Yang terakhir butuh %1$s. %2$d dari %3$d terakhir gagal.</item>
+    </plurals>
+    <plurals name="diagnostics_opens_failed_value">
+        <item quantity="other">Yang terakhir gagal setelah %1$s. %2$d dari %3$d terakhir gagal.</item>
+    </plurals>
     <string name="report_button">Laporkan</string>
     <string name="report_sent_to_settee">Terkirim ke Settee</string>
     <string name="report_question_title">Kirim laporan?</string>
