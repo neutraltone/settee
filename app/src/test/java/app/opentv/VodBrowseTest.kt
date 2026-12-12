@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -172,8 +173,13 @@ class VodBrowseTest {
         compose.waitForIdle()
     }
 
+    private fun moviesInTheRail(): SemanticsNodeInteraction {
+        val movies = compose.activity.getString(Tab.MOVIES.labelRes)
+        return compose.onNode(hasContentDescription(movies) or hasText(movies))
+    }
+
     private fun pressOkOnMoviesInTheRail() {
-        compose.onNode(hasContentDescription("Movies") or hasText("Movies")).requestFocus()
+        moviesInTheRail().requestFocus()
         press(Key.DirectionCenter)
         // The rail hands the Highlight over after a moment, once the tab has had a chance to load.
         compose.mainClock.advanceTimeBy(500)
@@ -475,7 +481,42 @@ class VodBrowseTest {
     }
 
     @Test
-    fun `OK on Shows in the rail lands on its first cover, and Left opens its sidebar`() {
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Right from the first cover opens the sidebar on its side, and Left goes back to the cover`() {
+        setMovies()
+        pressOkOnMoviesInTheRail()
+        press(Key.DirectionDown)
+        val left = highlight()
+
+        press(Key.DirectionRight)
+        val forYou = compose.onNodeWithText(compose.activity.getString(R.string.vod_for_you))
+        forYou.assertIsFocused()
+        captureScreen("movies_sidebar_rtl")
+
+        press(Key.DirectionLeft)
+        assertThat(highlight()).isEqualTo(left)
+        forYou.assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Right from the sidebar goes to the rail`() {
+        setMovies()
+        pressOkOnMoviesInTheRail()
+        firstCover(firstTitle).requestFocus()
+        compose.waitForIdle()
+        press(Key.DirectionRight)
+        val forYou = compose.onNodeWithText(compose.activity.getString(R.string.vod_for_you))
+        forYou.assertIsFocused()
+
+        press(Key.DirectionRight)
+
+        moviesInTheRail().assertIsFocused()
+        forYou.assertDoesNotExist()
+    }
+
+    /** The rail with Shows open, once its Recommended row has come. */
+    private fun setShows() {
         runBlocking {
             graph.database.categories().upsertAll(listOf(Category("drama", 1, "Drama", StreamKind.SERIES)))
             graph.database.series().upsertAll(
@@ -506,7 +547,11 @@ class VodBrowseTest {
         awaitRecommended { !viewModel.recommendingSeries.value && viewModel.recommendedSeries.value.isNotEmpty() }
         compose.onAllNodes(cover(viewModel.recommendedSeries.value.first().displayTitle)).onFirst().assertExists()
         compose.waitForIdle()
+    }
 
+    @Test
+    fun `OK on Shows in the rail lands on its first cover, and Left opens its sidebar`() {
+        setShows()
         compose.onNode(hasContentDescription("Shows") or hasText("Shows")).requestFocus()
         press(Key.DirectionCenter)
         compose.mainClock.advanceTimeBy(500)
@@ -519,6 +564,25 @@ class VodBrowseTest {
         press(Key.DirectionLeft)
         compose.onNodeWithText("For you").assertIsFocused()
         compose.onNodeWithText("Drama").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Right from a show's first cover opens its sidebar`() {
+        setShows()
+        val shows = compose.activity.getString(Tab.SHOWS.labelRes)
+        compose.onNode(hasContentDescription(shows) or hasText(shows)).requestFocus()
+        press(Key.DirectionCenter)
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+        firstCover(viewModel.recommendedSeries.value.first().displayTitle).requestFocus()
+        compose.waitForIdle()
+
+        press(Key.DirectionRight)
+
+        compose.onNodeWithText(compose.activity.getString(R.string.vod_for_you)).assertIsFocused()
+        compose.onNodeWithText("Drama").assertExists()
+        captureScreen("shows_sidebar_rtl")
     }
 
     private fun <T> List<T>.dedupeRuns() = filterIndexed { i, value -> i == 0 || value != this[i - 1] }

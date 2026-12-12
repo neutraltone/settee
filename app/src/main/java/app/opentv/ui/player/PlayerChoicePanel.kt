@@ -42,11 +42,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.opentv.R
@@ -57,11 +57,13 @@ import app.opentv.ui.design.HighlightRing
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.Icon
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.alongLine
 import app.opentv.ui.design.rememberPanelSlide
 import app.opentv.ui.design.slidesInFromEnd
 
@@ -222,14 +224,15 @@ private val FooterHighlight = HighlightStyle(
 @Composable
 private fun ChoiceRow(choice: PlayerChoice, modifier: Modifier) {
     val adjust = choice.onAdjust
+    val layoutDirection = LocalLayoutDirection.current
     val adjusting = if (adjust == null) {
         Modifier
     } else {
         Modifier.onPreviewKeyEvent { event ->
-            val step = when (event.key) {
-                Key.DirectionLeft -> -1
-                Key.DirectionRight -> 1
-                else -> 0
+            val step = when (event.key.alongLine(layoutDirection)) {
+                LineKey.Start -> -1
+                LineKey.End -> 1
+                null -> 0
             }
             if (step != 0 && event.type == KeyEventType.KeyDown) adjust(step)
             step != 0

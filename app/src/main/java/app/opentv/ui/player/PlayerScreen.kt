@@ -59,6 +59,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -488,6 +489,8 @@ fun LivePlayerContent(
         onBack()
     }
 
+    val layoutDirection = LocalLayoutDirection.current
+
     // Read when asked rather than when last drawn: a key can arrive between the state changing and
     // the screen being drawn again.
     fun liveScreen() = LiveScreen(
@@ -662,7 +665,7 @@ fun LivePlayerContent(
                     if (releasing || repeating) return@onPreviewKeyEvent true
                 }
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (val key = liveKey(event.key, liveScreen())) {
+                when (val key = liveKey(event.key, liveScreen(), layoutDirection)) {
                     LiveKey.PassThrough -> false
                     is LiveKey.Digit -> {
                         numberEntry = (numberEntry + key.digit).take(4)
@@ -793,7 +796,7 @@ fun LivePlayerContent(
                                         Modifier
                                             .focusRequester(helpFocus)
                                             .focusProperties {
-                                                left = if (report?.offered == true) reportFocus else retryFocus
+                                                start = if (report?.offered == true) reportFocus else retryFocus
                                             }
                                             .onFocusChanged { helpHighlighted = it.isFocused },
                                     )
@@ -810,13 +813,13 @@ fun LivePlayerContent(
                                             onClick = { controller.retry() },
                                             modifier = Modifier
                                                 .focusRequester(retryFocus)
-                                                .focusProperties { if (report?.offered != true) right = helpFocus }
+                                                .focusProperties { if (report?.offered != true) end = helpFocus }
                                                 .onFocusChanged { retryHighlighted = it.isFocused },
                                         )
                                         ReportButton(
                                             report,
                                             returnTo = retryFocus,
-                                            Modifier.focusRequester(reportFocus).focusProperties { right = helpFocus },
+                                            Modifier.focusRequester(reportFocus).focusProperties { end = helpFocus },
                                         )
                                     }
                                 }

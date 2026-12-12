@@ -137,7 +137,7 @@ private fun ScreenFrameScope.CoverRows(
         contentPadding = PaddingValues(vertical = SetteeSpace.LiftRoom),
         horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap),
         verticalArrangement = Arrangement.spacedBy(SetteeSpace.RowGap),
-        modifier = Modifier.fillMaxSize().railReturnTarget(),
+        modifier = Modifier.fillMaxSize().railReturnTarget(grid = true),
     ) {
         gridItems(covers, key = { it.id }, contentType = { "cover" }) { cover ->
             TitleArt(

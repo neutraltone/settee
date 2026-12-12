@@ -55,6 +55,12 @@ import org.junit.rules.ExternalResource
 /** The Fire TV Stick's display: 1920x1080 landscape at xhdpi (960x540dp), television UI mode, D-pad. */
 const val TV_1080P = RobolectricDeviceQualifiers.Television1080p
 
+/**
+ * Arabic, right to left, on top of the class's [TV_1080P]: a test method adds
+ * `@Config(qualifiers = ARABIC)` for the screen's right-to-left run, and captures `<screen>_rtl`.
+ */
+const val ARABIC = "+ar-ldrtl"
+
 private val screenNamePattern = Regex("[a-z0-9_]+")
 
 /**

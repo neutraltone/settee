@@ -6,6 +6,9 @@
 package app.opentv.ui.player
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.unit.LayoutDirection
+import app.opentv.ui.design.LineKey
+import app.opentv.ui.design.alongLine
 
 /** What the live player has up when a key comes in, as far as where the key goes. */
 internal data class LiveScreen(
@@ -18,7 +21,7 @@ internal data class LiveScreen(
     val errorButton: ErrorButton = ErrorButton.TRY_AGAIN,
 )
 
-/** A live channel's error buttons, left to right. Report isn't always offered; Help always is. */
+/** A live channel's error buttons, start to end. Report isn't always offered; Help always is. */
 internal enum class ErrorButton { TRY_AGAIN, REPORT, HELP }
 
 /** What a key press does in the live player. */
@@ -40,9 +43,10 @@ internal sealed interface LiveKey {
 
 /**
  * Where a key pressed down in the live player goes. Media keys and a held OK are dealt with before
- * this.
+ * this. Left and Right follow [layoutDirection]: the channel list opens at the screen's start.
  */
-internal fun liveKey(key: Key, screen: LiveScreen): LiveKey {
+internal fun liveKey(key: Key, screen: LiveScreen, layoutDirection: LayoutDirection = LayoutDirection.Ltr): LiveKey {
+    val along = key.alongLine(layoutDirection)
     val digit = keyToDigit(key)
     return when {
         // Whatever has focus gets the first say, a picker above all (BackOnRelease).
@@ -54,30 +58,30 @@ internal fun liveKey(key: Key, screen: LiveScreen): LiveKey {
         // With the controls up, the d-pad moves around them: Down reaches Subtitles and the pills, and
         // Up reaches close (docs/LOOK.md, Player). The channel keys still zap.
         screen.controlsVisible && key != Key.ChannelUp && key != Key.ChannelDown -> LiveKey.ToFocused
-        screen.retryableError && movesBetweenButtons(key, screen.errorButton) -> LiveKey.ToFocused
-        else -> overPicture(key, screen.retryableError)
+        screen.retryableError && movesBetweenButtons(key, along, screen.errorButton) -> LiveKey.ToFocused
+        else -> overPicture(key, along, screen.retryableError)
     }
 }
 
 /**
  * Whether [key] is for the error's row of buttons, with the Highlight on [from]: Left and Right move
- * along it, and OK presses the ones after Try again. Up and Down still change channel, Left from Try
- * again opens the channel list, and Right from Help opens the qualities.
+ * along it, and OK presses the ones after Try again. Up and Down still change channel, the key
+ * towards the start from Try again opens the channel list, and the other from Help the qualities.
  */
-private fun movesBetweenButtons(key: Key, from: ErrorButton): Boolean = when {
-    key == Key.DirectionRight -> from != ErrorButton.HELP
-    key == Key.DirectionLeft || key in OK_KEYS -> from != ErrorButton.TRY_AGAIN
+private fun movesBetweenButtons(key: Key, along: LineKey?, from: ErrorButton): Boolean = when {
+    along == LineKey.End -> from != ErrorButton.HELP
+    along == LineKey.Start || key in OK_KEYS -> from != ErrorButton.TRY_AGAIN
     else -> false
 }
 
 /** With nothing over the picture, or Try again alone. */
-private fun overPicture(key: Key, retryableError: Boolean): LiveKey = when {
+private fun overPicture(key: Key, along: LineKey?, retryableError: Boolean): LiveKey = when {
     // This remote has no CH+/CH- keys, so up and down are the channel changer, a dead channel's too:
     // zapping away is how the viewer leaves it.
     key == Key.DirectionUp || key == Key.ChannelUp -> LiveKey.Zap(-1)
     key == Key.DirectionDown || key == Key.ChannelDown -> LiveKey.Zap(1)
-    key == Key.DirectionLeft -> LiveKey.OpenChannelList
-    key == Key.DirectionRight -> LiveKey.OpenQualities
+    along == LineKey.Start -> LiveKey.OpenChannelList
+    along == LineKey.End -> LiveKey.OpenQualities
     // The highlight's on Try again, but this handler sees OK before the button does.
     key in OK_KEYS -> if (retryableError) LiveKey.Retry else LiveKey.Reveal
     else -> LiveKey.PassThrough

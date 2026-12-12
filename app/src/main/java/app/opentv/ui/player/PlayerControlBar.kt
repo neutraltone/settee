@@ -141,8 +141,9 @@ internal fun PlayerControlBar(
     val toPills = if (pillsUp && pills.isNotEmpty()) firstPill else FocusRequester.Cancel
     fun FocusProperties.along(spot: FocusRequester) {
         up = aboveRowFocus ?: close
-        left = focus.leftOf(spot)
-        right = focus.rightOf(spot)
+        // Start and end, not left and right: the row mirrors in right-to-left.
+        start = focus.leftOf(spot)
+        end = focus.rightOf(spot)
     }
     val dimmed = Modifier.alpha(if (seekPickedUp) DIMMED_ALPHA else 1f)
     val lastHighlight = remember { LastHighlight() }
@@ -459,8 +460,8 @@ private fun PillRow(
                         .focusProperties {
                             this.up = up
                             down = FocusRequester.Cancel
-                            if (index == 0) left = FocusRequester.Cancel
-                            if (index == pills.lastIndex) right = FocusRequester.Cancel
+                            if (index == 0) start = FocusRequester.Cancel
+                            if (index == pills.lastIndex) end = FocusRequester.Cancel
                         },
                 )
             }
