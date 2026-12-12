@@ -122,7 +122,7 @@ class LiveKeysTest {
     }
 
     @Test
-    fun `in Arabic, with nothing showing, the key towards the start opens the channel list and the other the qualities`() {
+    fun `in Arabic, with nothing showing, Right opens the channel list and Left the qualities`() {
         assertThat(liveKey(Key.DirectionRight, nothingShowing, LayoutDirection.Rtl)).isEqualTo(LiveKey.OpenChannelList)
         assertThat(liveKey(Key.DirectionLeft, nothingShowing, LayoutDirection.Rtl)).isEqualTo(LiveKey.OpenQualities)
     }
