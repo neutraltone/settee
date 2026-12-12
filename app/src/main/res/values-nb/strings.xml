@@ -198,9 +198,13 @@
     <string name="onboarding_default_playlist_name">Spillelisten min</string>
     <string name="onboarding_add_provider_title">Legg til leverandøren din</string>
     <string name="onboarding_add_provider_desc">Settee er en spiller. Den leverer ikke kanaler — du kobler til tjenesten du allerede betaler for.</string>
+    <string name="onboarding_phone_desc">Skann en kode, og skriv inn opplysningene dine på telefonen. Mye enklere enn med fjernkontrollen.</string>
     <string name="onboarding_xtream_login">Xtream Codes-innlogging</string>
+    <string name="onboarding_xtream_desc">En serveradresse, et brukernavn og et passord fra leverandøren din.</string>
     <string name="onboarding_m3u_url">URL til M3U-spilleliste</string>
+    <string name="onboarding_m3u_desc">En lenke til en spilleliste, som oftest med endelsen .m3u eller .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker-portal</string>
+    <string name="onboarding_stalker_desc">En portaladresse og MAC-adressen leverandøren har knyttet til abonnementet ditt.</string>
     <string name="onboarding_server_address">Serveradresse</string>
     <string name="onboarding_playlist_url">URL til spilleliste</string>
     <string name="onboarding_portal_url">Portal-URL</string>
@@ -220,6 +224,58 @@
     <string name="pairing_stopped">Parkobling stoppet</string>
     <string name="pairing_type_here">Skriv det inn her i stedet</string>
     <string name="progress_still_working">Jobber fortsatt</string>
+    <string name="setup_wordplay">Putene ristes til rette.</string>
+    <string name="setup_loading">Biblioteket ditt lastes inn</string>
+    <string name="setup_step_channels">Kanalene dine legges til</string>
+    <string name="setup_step_guide">TV-guiden lastes inn</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">TV-guiden lastes inn: %s program så langt</item>
+        <item quantity="other">TV-guiden lastes inn: %s programmer så langt</item>
+    </plurals>
+    <string name="setup_step_movies">Henter filmer</string>
+    <string name="setup_step_shows">Henter serier</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Henter filmer: %s funnet så langt</item>
+        <item quantity="other">Henter filmer: %s funnet så langt</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Henter serier: %s funnet så langt</item>
+        <item quantity="other">Henter serier: %s funnet så langt</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s kanal lagt til</item>
+        <item quantity="other">%s kanaler lagt til</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">TV-guide funnet for %1$s av den %2$s kanalen din</item>
+        <item quantity="other">TV-guide funnet for %1$s av de %2$s kanalene dine</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s film funnet</item>
+        <item quantity="other">%s filmer funnet</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s serie funnet</item>
+        <item quantity="other">%s serier funnet</item>
+    </plurals>
+    <string name="setup_watch_live">Se live-TV nå</string>
+    <string name="setup_finished_title">Alt er klart.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s kanal</item>
+        <item quantity="other">%s kanaler</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s film</item>
+        <item quantity="other">%s filmer</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s serie</item>
+        <item quantity="other">%s serier</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s og %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s og %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Filmdetaljer fylles inn etter hvert mens du ser.</string>
     <string name="pairing_got_it">Skjønner — kobler til leverandøren din…</string>
     <string name="pairing_qr_desc">QR-kode som lenker til oppsettsiden på denne enheten</string>
     <string name="pairing_setup_title">Sett opp fra mobilen din</string>
@@ -341,6 +397,8 @@
     <string name="rec_switch_channel_name">Automatisk bytte ved opptak</string>
     <string name="rec_switch_channel_desc">Varsler før skjermen bytter til et planlagt opptak</string>
     <string name="tmdb_attribution">Dette produktet bruker TMDB-API-et, men er ikke godkjent eller sertifisert av TMDB.</string>
+    <string name="onboarding_carry_on">Fortsett</string>
+    <string name="pairing_phone_skipped_title">Hoppet over inntil videre</string>
     <string name="guide_next_prefix">Neste  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Ingen filmer i denne kategorien.</string>
     <string name="vod_empty_category_shows">Ingen serier i denne kategorien.</string>
@@ -380,12 +438,42 @@
     <string name="error_no_first_frame_device">Denne enheten kunne ikke vise videoen. Prøv igjen, eller velg noe annet.</string>
     <string name="error_login">Leverandøren din godtok ikke innloggingen din. Sjekk leverandørdetaljene dine i Innstillinger.</string>
     <string name="refresh_save_failed">Leverandøren kunne ikke lagres.</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Koden stemmer ikke med den på TV-en. %d forsøk igjen.</item>
+        <item quantity="other">Koden stemmer ikke med den på TV-en. %d forsøk igjen.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Se på %d skjerm om gangen.</item>
+        <item quantity="other">Se på %d skjermer samtidig.</item>
+    </plurals>
     <string name="error_catalogue">Kunne ikke laste kanalene fra leverandøren din. Prøv igjen om litt.</string>
     <string name="error_movies_list">Filmlisten fra leverandøren din kom ikke frem. Prøv igjen om litt.</string>
     <string name="error_shows_list">Serielisten fra leverandøren din kom ikke frem. Prøv igjen om litt.</string>
     <string name="setup_failed_guide">TV-guiden ble ikke lastet inn. Settee prøver igjen ved neste oppdatering.</string>
     <string name="setup_failed_movies">Filmer ble ikke lastet inn. Settee prøver igjen ved neste oppdatering, eller når du åpner Filmer.</string>
     <string name="setup_failed_shows">Serier ble ikke lastet inn. Settee prøver igjen ved neste oppdatering, eller når du åpner Serier.</string>
+    <string name="setup_take_me_in">Gå til Settee</string>
+    <string name="pairing_phone_all_done_title">Ferdig</string>
+    <string name="pairing_phone_all_done_body">Fortsett på TV-en.</string>
+    <string name="pairing_phone_stopped_title">Oppsettet stoppet på TV-en</string>
+    <string name="pairing_phone_stopped_body">Start oppsett fra telefonen på nytt på TV-en for å sende opplysningene dine.</string>
+    <string name="pairing_phone_form_title">Sett opp Settee</string>
+    <string name="pairing_phone_form_body">Det er enklere å fylle ut dette her enn med fjernkontrollen.</string>
+    <string name="pairing_phone_name_optional">Navn, valgfritt</string>
+    <string name="pairing_phone_name_example">Leverandør i stua</string>
+    <string name="pairing_phone_server_help">Du kan lime inn hele linjen fra leverandøren, så fjernes det overflødige.</string>
+    <string name="pairing_phone_code">Koden som vises på TV-en</string>
+    <string name="pairing_phone_code_help">Dette viser at det er du som sitter foran TV-en.</string>
+    <string name="pairing_phone_send">Send til TV-en</string>
+    <string name="pairing_phone_sending">Sender til TV-en…</string>
+    <string name="pairing_phone_local_only">Bare en telefon på samme nettverk som TV-en kan åpne denne siden.</string>
+    <string name="pairing_phone_missing_address">Legg til leverandørens adresse, og send på nytt.</string>
+    <string name="pairing_phone_too_many_title">For mange feil koder</string>
+    <string name="pairing_phone_too_many_body">Start oppsett fra telefonen på nytt på TV-en for å få en ny kode.</string>
+    <string name="pairing_phone_sent_title">Sendt til TV-en</string>
+    <string name="pairing_phone_sent_body">Du kan legge fra deg telefonen. Fortsett på TV-en.</string>
+    <string name="pairing_phone_privacy">Denne siden kommer fra TV-en din, over ditt eget nettverk. Det du skriver, går rett dit og ingen andre steder. Settee har ingen kontoer og ingen egen server.</string>
+    <string name="pairing_starting">Gjør klar til sammenkobling</string>
     <string name="vod_movies_load_failed">Kunne ikke laste filmene dine</string>
     <string name="vod_shows_load_failed">Kunne ikke laste seriene dine</string>
     <string name="error_channel_list_memory_tv">Leverandørens kanalliste trenger mer minne enn denne TV-en har.</string>
@@ -408,6 +496,11 @@
     <string name="error_addon_no_match_show">Tilleggene dine kan ikke slå opp denne serien, fordi den ikke har noe treff på IMDb.</string>
     <string name="error_addon_lookup_show_tv">Kunne ikke slå opp serien for å spørre tilleggene dine. Sjekk at denne TV-en er på nett, og prøv igjen.</string>
     <string name="error_addon_lookup_show_device">Kunne ikke slå opp serien for å spørre tilleggene dine. Sjekk at denne enheten er på nett, og prøv igjen.</string>
+    <string name="test_ok_xtream">Påloggingen din fungerer.</string>
+    <string name="test_ok_xtream_user">Pålogget som %1$s.</string>
+    <string name="test_ok_xtream_expires">Abonnementet ditt varer til %1$s.</string>
+    <string name="test_ok_stalker">Portalen din godtok MAC-adressen.</string>
+    <string name="test_ok_playlist">Spillelisten din ble funnet. Lagre for å laste inn kanalene.</string>
     <string name="error_device_refused">Leverandøren din godtok ikke disse detaljene. Sjekk leverandørdetaljene dine i Innstillinger.</string>
     <string name="error_guide">Kunne ikke laste ned denne guiden. Prøv igjen om litt.</string>
     <string name="error_guide_empty">Guiden ble lastet ned, men inneholdt ingen programmer. Sjekk at det er riktig lenke.</string>
@@ -509,6 +602,13 @@
     <string name="error_opensubtitles_not_kept_device">Denne enheten klarte ikke å lagre de undertekstene. Prøv igjen, eller velg noen andre.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles godtok påloggingen, men denne TV-en klarte ikke å lagre den. Start denne TV-en på nytt, og logg på igjen.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles godtok påloggingen, men denne enheten klarte ikke å lagre den. Start denne enheten på nytt, og logg på igjen.</string>
+    <string name="crash_reports_step_title">Sende krasj- og feilrapporter?</string>
+    <string name="crash_reports_step_later">Du kan endre dette når som helst i Innstillinger, under Personvern.</string>
+    <string name="pairing_phone_opensubtitles_title">Logg på OpenSubtitles</string>
+    <string name="pairing_phone_opensubtitles_body">Brukernavnet og passordet ditt går til TV-en, som logger på OpenSubtitles. De går ingen andre steder.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Pålogget</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Du kan logge på senere under Innstillinger › OpenSubtitles. Fortsett på TV-en.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">TV-en er pålogget OpenSubtitles. Du kan legge fra deg telefonen.</string>
     <string name="error_not_a_guide">Den adressen er ikke en programguide. Sjekk at det er riktig lenke, eller logg på Wi-Fi hvis det ber om det.</string>
     <string name="settings_guide_bad_address">Det er ikke en nettadresse. Sjekk at den er skrevet slik guidens lenke viser den, for eksempel example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee kunne ikke lese databasen sin, så disse tallene mangler.</string>

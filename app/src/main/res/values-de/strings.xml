@@ -198,9 +198,13 @@
     <string name="onboarding_default_playlist_name">Meine Playlist</string>
     <string name="onboarding_add_provider_title">Füge deinen Anbieter hinzu</string>
     <string name="onboarding_add_provider_desc">Settee ist ein Player. Er liefert keine Sender — du verbindest den Dienst, den du bereits bezahlst.</string>
+    <string name="onboarding_phone_desc">Scanne einen Code und gib deine Daten dann auf deinem Smartphone ein. Viel einfacher als mit der Fernbedienung.</string>
     <string name="onboarding_xtream_login">Xtream-Codes-Anmeldung</string>
+    <string name="onboarding_xtream_desc">Eine Serveradresse, ein Benutzername und ein Passwort von deinem Anbieter.</string>
     <string name="onboarding_m3u_url">M3U-Playlist-URL</string>
+    <string name="onboarding_m3u_desc">Ein Link zu einer Playlist, meist mit der Endung .m3u oder .m3u8.</string>
     <string name="onboarding_stalker_portal">Stalker-Portal</string>
+    <string name="onboarding_stalker_desc">Eine Portal-Adresse und die MAC-Adresse, die dein Anbieter deinem Anschluss zugeordnet hat.</string>
     <string name="onboarding_server_address">Serveradresse</string>
     <string name="onboarding_playlist_url">Playlist-URL</string>
     <string name="onboarding_portal_url">Portal-URL</string>
@@ -220,6 +224,58 @@
     <string name="pairing_stopped">Kopplung gestoppt</string>
     <string name="pairing_type_here">Stattdessen hier eingeben</string>
     <string name="progress_still_working">Läuft noch</string>
+    <string name="setup_wordplay">Die Kissen werden aufgeschüttelt.</string>
+    <string name="setup_loading">Deine Mediathek wird geladen</string>
+    <string name="setup_step_channels">Deine Sender werden hinzugefügt</string>
+    <string name="setup_step_guide">Das TV-Programm wird geladen</string>
+    <plurals name="setup_step_guide_count">
+        <item quantity="one">Das TV-Programm wird geladen: bisher %s Sendung</item>
+        <item quantity="other">Das TV-Programm wird geladen: bisher %s Sendungen</item>
+    </plurals>
+    <string name="setup_step_movies">Filme werden abgerufen</string>
+    <string name="setup_step_shows">Serien werden abgerufen</string>
+    <plurals name="setup_step_movies_count">
+        <item quantity="one">Filme werden abgerufen: bisher %s gefunden</item>
+        <item quantity="other">Filme werden abgerufen: bisher %s gefunden</item>
+    </plurals>
+    <plurals name="setup_step_shows_count">
+        <item quantity="one">Serien werden abgerufen: bisher %s gefunden</item>
+        <item quantity="other">Serien werden abgerufen: bisher %s gefunden</item>
+    </plurals>
+    <plurals name="setup_done_channels">
+        <item quantity="one">%s Sender hinzugefügt</item>
+        <item quantity="other">%s Sender hinzugefügt</item>
+    </plurals>
+    <plurals name="setup_done_guide">
+        <item quantity="one">TV-Programm für %1$s von deinem %2$s Sender gefunden</item>
+        <item quantity="other">TV-Programm für %1$s von deinen %2$s Sendern gefunden</item>
+    </plurals>
+    <plurals name="setup_done_movies">
+        <item quantity="one">%s Film gefunden</item>
+        <item quantity="other">%s Filme gefunden</item>
+    </plurals>
+    <plurals name="setup_done_shows">
+        <item quantity="one">%s Serie gefunden</item>
+        <item quantity="other">%s Serien gefunden</item>
+    </plurals>
+    <string name="setup_watch_live">Jetzt live fernsehen</string>
+    <string name="setup_finished_title">Alles bereit.</string>
+    <plurals name="setup_summary_channels">
+        <item quantity="one">%s Sender</item>
+        <item quantity="other">%s Sender</item>
+    </plurals>
+    <plurals name="setup_summary_movies">
+        <item quantity="one">%s Film</item>
+        <item quantity="other">%s Filme</item>
+    </plurals>
+    <plurals name="setup_summary_shows">
+        <item quantity="one">%s Serie</item>
+        <item quantity="other">%s Serien</item>
+    </plurals>
+    <string name="setup_summary_two">%1$s und %2$s.</string>
+    <string name="setup_summary_three">%1$s, %2$s und %3$s.</string>
+    <string name="setup_summary_one">%1$s.</string>
+    <string name="setup_summary_film_details">Filmdetails werden weiter ergänzt, während du schaust.</string>
     <string name="pairing_got_it">Erledigt — Verbindung zu deinem Anbieter wird hergestellt…</string>
     <string name="pairing_qr_desc">QR-Code, der zur Einrichtungsseite auf diesem Gerät führt</string>
     <string name="pairing_setup_title">Von deinem Smartphone aus einrichten</string>
@@ -341,6 +397,8 @@
     <string name="rec_switch_channel_name">Automatischer Aufnahmewechsel</string>
     <string name="rec_switch_channel_desc">Warnt, bevor der Bildschirm zu einer geplanten Aufnahme wechselt</string>
     <string name="tmdb_attribution">Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB empfohlen oder zertifiziert.</string>
+    <string name="onboarding_carry_on">Weiter</string>
+    <string name="pairing_phone_skipped_title">Vorerst übersprungen</string>
     <string name="guide_next_prefix">Danach  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">Keine Filme in dieser Kategorie.</string>
     <string name="vod_empty_category_shows">Keine Serien in dieser Kategorie.</string>
@@ -380,12 +438,42 @@
     <string name="error_no_first_frame_device">Dieses Gerät konnte das Video nicht anzeigen. Versuch es erneut, oder wähle etwas anderes.</string>
     <string name="error_login">Dein Anbieter hat deine Anmeldung nicht akzeptiert. Überprüfe deine Anbieterdaten in den Einstellungen.</string>
     <string name="refresh_save_failed">Der Anbieter konnte nicht gespeichert werden.</string>
+    <plurals name="pairing_phone_wrong_code">
+        <item quantity="one">Dieser Code stimmt nicht mit dem auf deinem Fernseher überein. Noch %d Versuch.</item>
+        <item quantity="other">Dieser Code stimmt nicht mit dem auf deinem Fernseher überein. Noch %d Versuche.</item>
+    </plurals>
+    <plurals name="test_ok_xtream_connections">
+        <item quantity="one">Schau auf %d Bildschirm gleichzeitig.</item>
+        <item quantity="other">Schau auf %d Bildschirmen gleichzeitig.</item>
+    </plurals>
     <string name="error_catalogue">Die Sender deines Anbieters konnten nicht geladen werden. Versuch es gleich noch einmal.</string>
     <string name="error_movies_list">Die Filmliste deines Anbieters ist nicht angekommen. Versuch es gleich noch einmal.</string>
     <string name="error_shows_list">Die Serienliste deines Anbieters ist nicht angekommen. Versuch es gleich noch einmal.</string>
     <string name="setup_failed_guide">Der TV-Guide wurde nicht geladen. Settee versucht es bei der nächsten Aktualisierung noch einmal.</string>
     <string name="setup_failed_movies">Filme wurden nicht geladen. Settee versucht es bei der nächsten Aktualisierung noch einmal oder wenn du Filme öffnest.</string>
     <string name="setup_failed_shows">Serien wurden nicht geladen. Settee versucht es bei der nächsten Aktualisierung noch einmal oder wenn du Serien öffnest.</string>
+    <string name="setup_take_me_in">Zu Settee</string>
+    <string name="pairing_phone_all_done_title">Alles erledigt</string>
+    <string name="pairing_phone_all_done_body">Mach auf deinem Fernseher weiter.</string>
+    <string name="pairing_phone_stopped_title">Einrichtung auf deinem Fernseher beendet</string>
+    <string name="pairing_phone_stopped_body">Starte auf dem Fernseher erneut die Einrichtung per Smartphone, um deine Daten zu senden.</string>
+    <string name="pairing_phone_form_title">Settee einrichten</string>
+    <string name="pairing_phone_form_body">Das hier auszufüllen ist einfacher als mit der Fernbedienung.</string>
+    <string name="pairing_phone_name_optional">Name, optional</string>
+    <string name="pairing_phone_name_example">Anbieter fürs Wohnzimmer</string>
+    <string name="pairing_phone_server_help">Du kannst die ganze Zeile von deinem Anbieter einfügen, überflüssige Teile werden entfernt.</string>
+    <string name="pairing_phone_code">Code auf deinem Fernseher</string>
+    <string name="pairing_phone_code_help">Damit ist klar, dass du vor dem Fernseher sitzt.</string>
+    <string name="pairing_phone_send">An Fernseher senden</string>
+    <string name="pairing_phone_sending">Wird an deinen Fernseher gesendet…</string>
+    <string name="pairing_phone_local_only">Nur ein Smartphone im selben Netzwerk wie dein Fernseher kann diese Seite öffnen.</string>
+    <string name="pairing_phone_missing_address">Gib die Adresse deines Anbieters ein und sende es dann erneut.</string>
+    <string name="pairing_phone_too_many_title">Zu viele falsche Codes</string>
+    <string name="pairing_phone_too_many_body">Starte auf dem Fernseher erneut die Einrichtung per Smartphone, um einen neuen Code zu bekommen.</string>
+    <string name="pairing_phone_sent_title">An deinen Fernseher gesendet</string>
+    <string name="pairing_phone_sent_body">Du kannst dein Smartphone weglegen. Mach auf deinem Fernseher weiter.</string>
+    <string name="pairing_phone_privacy">Diese Seite kommt von deinem Fernseher, über dein eigenes Netzwerk. Was du eingibst, geht direkt dorthin und nirgendwo sonst hin. Settee hat keine Konten und keinen eigenen Server.</string>
+    <string name="pairing_starting">Kopplung wird vorbereitet</string>
     <string name="vod_movies_load_failed">Deine Filme konnten nicht geladen werden</string>
     <string name="vod_shows_load_failed">Deine Serien konnten nicht geladen werden</string>
     <string name="error_channel_list_memory_tv">Die Senderliste deines Anbieters braucht mehr Speicher, als dieser Fernseher hat.</string>
@@ -408,6 +496,11 @@
     <string name="error_addon_no_match_show">Deine Add-ons können diese Serie nicht nachschlagen, da sie auf IMDb keinen Treffer hat.</string>
     <string name="error_addon_lookup_show_tv">Die Serie konnte nicht nachgeschlagen werden, um deine Add-ons zu fragen. Überprüfe, ob dieser Fernseher online ist, und versuch es dann erneut.</string>
     <string name="error_addon_lookup_show_device">Die Serie konnte nicht nachgeschlagen werden, um deine Add-ons zu fragen. Überprüfe, ob dieses Gerät online ist, und versuch es dann erneut.</string>
+    <string name="test_ok_xtream">Deine Anmeldung funktioniert.</string>
+    <string name="test_ok_xtream_user">Angemeldet als %1$s.</string>
+    <string name="test_ok_xtream_expires">Dein Abo läuft bis %1$s.</string>
+    <string name="test_ok_stalker">Dein Portal hat die MAC-Adresse akzeptiert.</string>
+    <string name="test_ok_playlist">Deine Playlist wurde gefunden. Speichere, um ihre Sender zu laden.</string>
     <string name="error_device_refused">Dein Anbieter hat diese Angaben nicht akzeptiert. Überprüfe deine Anbieterdaten in den Einstellungen.</string>
     <string name="error_guide">Dieser Guide konnte nicht heruntergeladen werden. Versuch es gleich noch einmal.</string>
     <string name="error_guide_empty">Dieser Guide wurde heruntergeladen, enthielt aber keine Sendungen. Überprüfe, ob es der richtige Link ist.</string>
@@ -509,6 +602,13 @@
     <string name="error_opensubtitles_not_kept_device">Dieses Gerät konnte diese Untertitel nicht speichern. Versuche es erneut oder wähle andere.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles hat die Anmeldung angenommen, aber dieser Fernseher konnte sie nicht speichern. Starte diesen Fernseher neu und melde dich erneut an.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles hat die Anmeldung angenommen, aber dieses Gerät konnte sie nicht speichern. Starte dieses Gerät neu und melde dich erneut an.</string>
+    <string name="crash_reports_step_title">Absturz- und Fehlerberichte senden?</string>
+    <string name="crash_reports_step_later">Du kannst das jederzeit in den Einstellungen unter Datenschutz ändern.</string>
+    <string name="pairing_phone_opensubtitles_title">Bei OpenSubtitles anmelden</string>
+    <string name="pairing_phone_opensubtitles_body">Dein Benutzername und dein Passwort gehen an deinen Fernseher, der sich bei OpenSubtitles anmeldet. Sonst gehen sie nirgendwohin.</string>
+    <string name="pairing_phone_opensubtitles_saved_title">Angemeldet</string>
+    <string name="pairing_phone_opensubtitles_skipped_body">Du kannst dich später unter Einstellungen › OpenSubtitles anmelden. Mach auf deinem Fernseher weiter.</string>
+    <string name="pairing_phone_opensubtitles_saved_body">Dein Fernseher ist bei OpenSubtitles angemeldet. Du kannst dein Smartphone weglegen.</string>
     <string name="error_not_a_guide">Diese Adresse ist kein Programmführer. Überprüfe, ob es der richtige Link ist, oder melde dich im WLAN an, falls es danach fragt.</string>
     <string name="settings_guide_bad_address">Das ist keine Webadresse. Überprüfe, ob sie so eingegeben ist, wie der Link des Programmführers sie zeigt, etwa example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee konnte seine Datenbank nicht lesen, deshalb fehlen diese Zahlen.</string>
