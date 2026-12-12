@@ -38,6 +38,7 @@ import app.opentv.data.model.Series
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.data.repo.TitleCover
+import app.opentv.data.repo.TitleKind
 import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.SKELETON_CARD
 import app.opentv.ui.design.ScreenFrame
@@ -193,6 +194,7 @@ class VodSkeletonTest {
                     onHighlight = {},
                     options = { null },
                     resumeLoading = resumeLoading,
+                    logoKind = TitleKind.MOVIE,
                 )
             }
         }

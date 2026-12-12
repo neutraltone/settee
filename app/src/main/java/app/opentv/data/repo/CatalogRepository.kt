@@ -19,6 +19,7 @@ import app.opentv.data.db.ChannelCleaned
 import app.opentv.data.db.ChannelDao
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.db.StagedBatches
+import app.opentv.data.db.TitleLogoRow
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
 import app.opentv.data.model.CoverRow
@@ -376,6 +377,50 @@ class CatalogRepository(
             TitleKind.SERIES -> seriesDao.saveTitleLogoChoice(subject.id, logos, remembered)
         }
     }
+
+    /** [kind] [id]'s stored Title Logos; null if it's gone. */
+    suspend fun titleLogoSubject(kind: TitleKind, id: Long): TitleLogoSubject? = withContext(dispatchers.io) {
+        when (kind) {
+            TitleKind.MOVIE -> movieDao.titleLogosOf(id)
+            TitleKind.SERIES -> seriesDao.titleLogosOf(id)
+        }?.subject(kind)
+    }
+
+    /**
+     * [titles]' stored Title Logos, and again whenever they may have changed; those gone left out. For the
+     * few hundred titles chosen ahead ([TitleLogosAhead]): one read of each table, inside SQLite's limit.
+     */
+    fun observeTitleLogos(titles: List<TitleRef>): Flow<List<TitleLogoSubject>> {
+        fun ids(kind: TitleKind) = titles.filter { it.kind == kind }.map { it.id }
+        fun read(kind: TitleKind, rows: (List<Long>) -> Flow<List<TitleLogoRow>>): Flow<List<TitleLogoSubject>> {
+            val ids = ids(kind)
+            if (ids.isEmpty()) return flowOf(emptyList())
+            return rows(ids).map { found -> found.map { it.subject(kind) } }
+        }
+        val movies = read(TitleKind.MOVIE, movieDao::observeTitleLogos)
+        val series = read(TitleKind.SERIES, seriesDao::observeTitleLogos)
+        return combine(movies, series) { films, shows -> films + shows }.flowOn(dispatchers.io)
+    }
+
+    /**
+     * Asks TMDB about [subject] now, as its Details would ([movieDetail], [seriesDetail]), for a title chosen
+     * ahead that the background pass hasn't reached. Nothing in a build without a TMDB key: there the logos
+     * never come, and the provider's details alone would cost a request per title on every launch.
+     */
+    suspend fun lookUpTitleLogos(subject: TitleLogoSubject) {
+        if (!tmdb.isConfigured()) return
+        when (subject.kind) {
+            TitleKind.MOVIE -> movieDetail(subject.id)
+            TitleKind.SERIES -> seriesDetail(subject.id)
+        }
+    }
+
+    /** The local id of the show [sourceId] lists as [seriesId]; null if it isn't stored. */
+    suspend fun seriesIdOf(sourceId: Long, seriesId: String): Long? = withContext(dispatchers.io) {
+        seriesDao.idOf(sourceId, seriesId)
+    }
+
+    private fun TitleLogoRow.subject(kind: TitleKind) = TitleLogoSubject(kind, id, titleLogos, titleLogo)
 
     private fun TitleLogoChoice.remembered(): String? = when (this) {
         is TitleLogoChoice.Chosen -> path
