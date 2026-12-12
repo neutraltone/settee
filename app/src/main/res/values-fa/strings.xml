@@ -658,6 +658,12 @@
     <string name="pairing_phone_too_many_body">برای گرفتن کد جدید، راه‌اندازی از تلفن را دوباره روی تلویزیون شروع کنید.</string>
     <string name="pairing_phone_sent_title">به تلویزیون فرستاده شد</string>
     <string name="pairing_phone_sent_body">می‌توانید تلفن را کنار بگذارید. روی تلویزیون ادامه دهید.</string>
+    <string name="pairing_phone_address_wrong_title">این نشانی کار نکرد</string>
+    <string name="pairing_phone_address_wrong_body">نشانی را با نشانی روی تلویزیون مقایسه کنید و دوباره امتحان کنید.</string>
+    <string name="pairing_phone_address_off_title">این نشانی دیگر کار نمی‌کند</string>
+    <string name="pairing_phone_address_off_body">نشانی‌های اشتباه زیادی امتحان شد، برای همین خاموش شد. به‌جای آن کد QR روی تلویزیون را با دوربین اسکن کنید.</string>
+    <string name="pairing_phone_not_found">در این نشانی چیزی نیست.</string>
+    <string name="pairing_phone_bad_request">همه‌اش نرسید. دوباره بفرستید.</string>
     <string name="pairing_phone_privacy">این صفحه را تلویزیون شما از طریق شبکهٔ خودتان ارائه می‌کند. هرچه بنویسید مستقیم به آن می‌رود و به هیچ جای دیگری نمی‌رود. Settee هیچ حساب کاربری و هیچ سرور مخصوص به خود ندارد.</string>
     <string name="pairing_starting">در حال آماده‌سازی جفت‌سازی</string>
     <string name="vod_movies_load_failed">بارگذاری فیلم‌ها ممکن نشد</string>

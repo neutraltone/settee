@@ -621,6 +621,12 @@
     <string name="pairing_phone_too_many_body">เริ่มตั้งค่าจากโทรศัพท์บนทีวีอีกครั้งเพื่อรับโค้ดใหม่</string>
     <string name="pairing_phone_sent_title">ส่งไปที่ทีวีแล้ว</string>
     <string name="pairing_phone_sent_body">วางโทรศัพท์ได้เลย ทำต่อบนทีวีของคุณ</string>
+    <string name="pairing_phone_address_wrong_title">ที่อยู่นี้ใช้ไม่ได้</string>
+    <string name="pairing_phone_address_wrong_body">ตรวจที่อยู่ให้ตรงกับที่แสดงบนทีวี แล้วลองอีกครั้ง</string>
+    <string name="pairing_phone_address_off_title">ที่อยู่นี้ใช้ไม่ได้แล้ว</string>
+    <string name="pairing_phone_address_off_body">มีการลองที่อยู่ผิดหลายครั้งเกินไป จึงปิดที่อยู่นี้แล้ว ให้ใช้กล้องสแกนคิวอาร์โค้ดบนทีวีแทน</string>
+    <string name="pairing_phone_not_found">ไม่มีอะไรที่ที่อยู่นี้</string>
+    <string name="pairing_phone_bad_request">ข้อมูลมาไม่ครบ ส่งอีกครั้ง</string>
     <string name="pairing_phone_privacy">หน้านี้มาจากทีวีของคุณผ่านเครือข่ายของคุณเอง สิ่งที่คุณพิมพ์จะส่งตรงไปที่ทีวีและไม่ไปที่อื่น Settee ไม่มีบัญชีและไม่มีเซิร์ฟเวอร์ของตัวเอง</string>
     <string name="pairing_starting">กำลังเตรียมการจับคู่</string>
     <string name="vod_movies_load_failed">โหลดภาพยนตร์ของคุณไม่สำเร็จ</string>

@@ -7,6 +7,7 @@ package app.opentv
 
 import app.opentv.pairing.PhoneAddress
 import com.google.common.truth.Truth.assertThat
+import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -24,8 +25,10 @@ class PhoneAddressTest {
     @After
     fun close() = opened.forEach { it.close() }
 
+    private val app: android.app.Application = ApplicationProvider.getApplicationContext()
+
     private fun open(): PhoneAddress {
-        val result = PhoneAddress.open()
+        val result = PhoneAddress.open { app.getString(it) }
         assumeTrue("needs a private LAN address to serve on", result is PhoneAddress.Opening.Opened)
         return (result as PhoneAddress.Opening.Opened).address.also { opened += it }
     }
@@ -39,7 +42,7 @@ class PhoneAddressTest {
         val refused = address.check("GET", "/", null)
         assertThat(refused).isInstanceOf(PhoneAddress.Check.Refused::class.java)
         assertThat((refused as PhoneAddress.Check.Refused).status).isEqualTo("404 Not Found")
-        assertThat(refused.body).isEqualTo("Not found.")
+        assertThat(refused.body).isEqualTo("There's nothing at this address.")
     }
 
     @Test
@@ -72,7 +75,44 @@ class PhoneAddressTest {
 
         val refused = address.check("GET", "/favicon.ico", null) as PhoneAddress.Check.Refused
 
-        assertThat(refused.body).isEqualTo("Not found.")
+        assertThat(refused.contentType).isEqualTo("text/plain")
+        assertThat(refused.body).isEqualTo("There's nothing at this address.")
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `in German, a mistyped code's page is in German, under a German title, with the privacy note`() {
+        val address = open()
+
+        val page = (address.check("GET", "/${wrong(address)}", null) as PhoneAddress.Check.Refused).body
+
+        assertThat(page).contains("<title>Diese Adresse hat nicht funktioniert</title>")
+        assertThat(page).contains("Vergleiche die Adresse mit der auf dem Fernseher")
+        assertThat(page).contains("Diese Seite kommt von deinem Fernseher")
+        assertThat(page).doesNotContain("Check the address")
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `in German, the page after too many wrong codes is in German, with the privacy note`() {
+        val address = open()
+        val code = address.shortToken
+        repeat(PhoneAddress.MAX_SHORT_TOKEN_GUESSES) { address.check("GET", "/${wrong(address)}", null) }
+
+        val page = (address.check("GET", "/$code", null) as PhoneAddress.Check.Refused).body
+
+        assertThat(page).contains("Diese Adresse funktioniert nicht mehr")
+        assertThat(page).contains("Diese Seite kommt von deinem Fernseher")
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `in German, a path that isn't shaped like a code says so in German`() {
+        val address = open()
+
+        val refused = address.check("GET", "/favicon.ico", null) as PhoneAddress.Check.Refused
+
+        assertThat(refused.body).isEqualTo("Unter dieser Adresse gibt es nichts.")
     }
 
     @Test

@@ -657,6 +657,12 @@
     <string name="pairing_phone_too_many_body">Új kódért indítsa újra a tévén a telefonos beállítást.</string>
     <string name="pairing_phone_sent_title">Elküldve a tévére</string>
     <string name="pairing_phone_sent_body">Leteheti a telefont. Folytassa a tévén.</string>
+    <string name="pairing_phone_address_wrong_title">Ez a cím nem működött</string>
+    <string name="pairing_phone_address_wrong_body">Vesse össze a címet a tévén láthatóval, és próbálja újra.</string>
+    <string name="pairing_phone_address_off_title">Ez a cím már nem működik</string>
+    <string name="pairing_phone_address_off_body">Túl sok hibás címet próbáltak, ezért ki lett kapcsolva. Inkább olvassa be a kamerával a tévén látható QR-kódot.</string>
+    <string name="pairing_phone_not_found">Ezen a címen nincs semmi.</string>
+    <string name="pairing_phone_bad_request">Nem érkezett meg minden. Küldje el újra.</string>
     <string name="pairing_phone_privacy">Ezt az oldalt a tévéje szolgálja ki, a saját hálózatán keresztül. Amit beír, egyenesen oda kerül, és sehova máshova. A Settee-nek nincsenek fiókjai és saját szervere.</string>
     <string name="pairing_starting">Párosítás előkészítése</string>
     <string name="vod_movies_load_failed">Nem sikerült betölteni a filmeket</string>

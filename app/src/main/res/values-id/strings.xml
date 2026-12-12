@@ -621,6 +621,12 @@
     <string name="pairing_phone_too_many_body">Mulai lagi penyiapan dari ponsel di TV untuk mendapatkan kode baru.</string>
     <string name="pairing_phone_sent_title">Terkirim ke TV Anda</string>
     <string name="pairing_phone_sent_body">Anda bisa meletakkan ponsel. Lanjutkan di TV Anda.</string>
+    <string name="pairing_phone_address_wrong_title">Alamat itu tidak berhasil</string>
+    <string name="pairing_phone_address_wrong_body">Cocokkan alamat dengan yang ada di TV, lalu coba lagi.</string>
+    <string name="pairing_phone_address_off_title">Alamat itu sudah tidak berfungsi</string>
+    <string name="pairing_phone_address_off_body">Terlalu banyak alamat salah yang dicoba, jadi alamat ini dimatikan. Sebagai gantinya, pindai kode QR di TV dengan kamera.</string>
+    <string name="pairing_phone_not_found">Tidak ada apa-apa di alamat ini.</string>
+    <string name="pairing_phone_bad_request">Tidak semuanya sampai. Kirim lagi.</string>
     <string name="pairing_phone_privacy">Halaman ini disajikan oleh TV Anda, melalui jaringan Anda sendiri. Apa yang Anda ketik langsung dikirim ke sana dan tidak ke mana pun. Settee tidak punya akun dan tidak punya server sendiri.</string>
     <string name="pairing_starting">Menyiapkan penyambungan</string>
     <string name="vod_movies_load_failed">Gagal memuat film Anda</string>

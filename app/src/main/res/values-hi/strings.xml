@@ -657,6 +657,12 @@
     <string name="pairing_phone_too_many_body">नया कोड पाने के लिए टीवी पर फ़ोन से सेटअप फिर से शुरू करें।</string>
     <string name="pairing_phone_sent_title">आपके टीवी पर भेजा गया</string>
     <string name="pairing_phone_sent_body">आप फ़ोन रख सकते हैं। अपने टीवी पर जारी रखें।</string>
+    <string name="pairing_phone_address_wrong_title">यह पता काम नहीं किया</string>
+    <string name="pairing_phone_address_wrong_body">पते को टीवी पर दिख रहे पते से मिलाएँ और फिर से कोशिश करें।</string>
+    <string name="pairing_phone_address_off_title">यह पता अब काम नहीं करता</string>
+    <string name="pairing_phone_address_off_body">बहुत सारे गलत पते आज़माए गए, इसलिए इसे बंद कर दिया गया है। इसके बजाय कैमरे से टीवी पर दिख रहा QR कोड स्कैन करें।</string>
+    <string name="pairing_phone_not_found">इस पते पर कुछ नहीं है।</string>
+    <string name="pairing_phone_bad_request">सब कुछ नहीं पहुँचा। फिर से भेजें।</string>
     <string name="pairing_phone_privacy">यह पेज आपका टीवी आपके अपने नेटवर्क पर दे रहा है। आप जो टाइप करते हैं, सीधे उसी तक जाता है और कहीं और नहीं। Settee के पास न कोई खाता है, न अपना कोई सर्वर।</string>
     <string name="pairing_starting">पेयरिंग तैयार हो रही है</string>
     <string name="vod_movies_load_failed">आपकी फ़िल्में लोड नहीं हो सकीं</string>

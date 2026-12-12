@@ -657,6 +657,12 @@
     <string name="pairing_phone_too_many_body">Begin op de tv opnieuw met instellen via je telefoon om een nieuwe code te krijgen.</string>
     <string name="pairing_phone_sent_title">Naar je tv gestuurd</string>
     <string name="pairing_phone_sent_body">Je kunt je telefoon wegleggen. Ga verder op je tv.</string>
+    <string name="pairing_phone_address_wrong_title">Dat adres werkte niet</string>
+    <string name="pairing_phone_address_wrong_body">Vergelijk het adres met dat op de tv en probeer het opnieuw.</string>
+    <string name="pairing_phone_address_off_title">Dat adres werkt niet meer</string>
+    <string name="pairing_phone_address_off_body">Er zijn te veel verkeerde adressen geprobeerd, dus het staat uit. Scan in plaats daarvan de QR-code op de tv met je camera.</string>
+    <string name="pairing_phone_not_found">Er is niets op dit adres.</string>
+    <string name="pairing_phone_bad_request">Niet alles is aangekomen. Stuur het opnieuw.</string>
     <string name="pairing_phone_privacy">Deze pagina komt van je tv, via je eigen netwerk. Wat je typt, gaat rechtstreeks daarheen en nergens anders. Settee heeft geen accounts en geen eigen server.</string>
     <string name="pairing_starting">Koppelen wordt voorbereid</string>
     <string name="vod_movies_load_failed">Kan je films niet laden</string>

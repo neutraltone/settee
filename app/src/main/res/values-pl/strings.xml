@@ -729,6 +729,12 @@
     <string name="pairing_phone_too_many_body">Na telewizorze ponownie zacznij konfigurację z telefonu, aby dostać nowy kod.</string>
     <string name="pairing_phone_sent_title">Wysłano do telewizora</string>
     <string name="pairing_phone_sent_body">Możesz odłożyć telefon. Kontynuuj na telewizorze.</string>
+    <string name="pairing_phone_address_wrong_title">Ten adres nie zadziałał</string>
+    <string name="pairing_phone_address_wrong_body">Porównaj adres z tym na telewizorze i spróbuj ponownie.</string>
+    <string name="pairing_phone_address_off_title">Ten adres już nie działa</string>
+    <string name="pairing_phone_address_off_body">Wypróbowano zbyt wiele błędnych adresów, więc został wyłączony. Zamiast tego zeskanuj aparatem kod QR na telewizorze.</string>
+    <string name="pairing_phone_not_found">Pod tym adresem nic nie ma.</string>
+    <string name="pairing_phone_bad_request">Nie wszystko dotarło. Wyślij to ponownie.</string>
     <string name="pairing_phone_privacy">Tę stronę udostępnia Twój telewizor, przez Twoją własną sieć. To, co wpiszesz, trafia prosto do niego i nigdzie indziej. Settee nie ma kont ani własnego serwera.</string>
     <string name="pairing_starting">Przygotowywanie parowania</string>
     <string name="vod_movies_load_failed">Nie udało się wczytać filmów</string>

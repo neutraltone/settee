@@ -657,6 +657,12 @@
     <string name="pairing_phone_too_many_body">Aloita televisiossa käyttöönotto puhelimesta uudelleen, niin saat uuden koodin.</string>
     <string name="pairing_phone_sent_title">Lähetetty televisioon</string>
     <string name="pairing_phone_sent_body">Voit laskea puhelimen käsistäsi. Jatka televisiossa.</string>
+    <string name="pairing_phone_address_wrong_title">Osoite ei toiminut</string>
+    <string name="pairing_phone_address_wrong_body">Vertaa osoitetta television osoitteeseen ja yritä uudelleen.</string>
+    <string name="pairing_phone_address_off_title">Osoite ei enää toimi</string>
+    <string name="pairing_phone_address_off_body">Vääriä osoitteita kokeiltiin liian monta, joten se on poistettu käytöstä. Skannaa sen sijaan television QR-koodi kameralla.</string>
+    <string name="pairing_phone_not_found">Tässä osoitteessa ei ole mitään.</string>
+    <string name="pairing_phone_bad_request">Kaikki ei tullut perille. Lähetä uudelleen.</string>
     <string name="pairing_phone_privacy">Tämän sivun tarjoaa televisiosi omassa verkossasi. Kirjoittamasi menee suoraan sinne eikä minnekään muualle. Settee ei käytä tilejä eikä sillä ole omaa palvelinta.</string>
     <string name="pairing_starting">Valmistellaan yhdistämistä</string>
     <string name="vod_movies_load_failed">Elokuvia ei voitu ladata</string>

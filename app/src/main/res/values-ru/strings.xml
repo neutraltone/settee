@@ -729,6 +729,12 @@
     <string name="pairing_phone_too_many_body">Снова начните на телевизоре настройку с телефона, чтобы получить новый код.</string>
     <string name="pairing_phone_sent_title">Отправлено на телевизор</string>
     <string name="pairing_phone_sent_body">Телефон можно отложить. Продолжайте на телевизоре.</string>
+    <string name="pairing_phone_address_wrong_title">Этот адрес не подошёл</string>
+    <string name="pairing_phone_address_wrong_body">Сверьте адрес с тем, что на телевизоре, и попробуйте ещё раз.</string>
+    <string name="pairing_phone_address_off_title">Этот адрес больше не работает</string>
+    <string name="pairing_phone_address_off_body">Было введено слишком много неверных адресов, поэтому он отключён. Вместо этого отсканируйте камерой QR-код на телевизоре.</string>
+    <string name="pairing_phone_not_found">По этому адресу ничего нет.</string>
+    <string name="pairing_phone_bad_request">Дошло не всё. Отправьте ещё раз.</string>
     <string name="pairing_phone_privacy">Эту страницу отдаёт ваш телевизор через вашу собственную сеть. Всё, что вы вводите, идёт прямо на него и больше никуда. У Settee нет учётных записей и своего сервера.</string>
     <string name="pairing_starting">Готовим сопряжение</string>
     <string name="vod_movies_load_failed">Не удалось загрузить фильмы</string>

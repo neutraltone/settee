@@ -729,6 +729,12 @@
     <string name="pairing_phone_too_many_body">Na televízore znova spustite nastavenie z telefónu, aby ste dostali nový kód.</string>
     <string name="pairing_phone_sent_title">Odoslané do televízora</string>
     <string name="pairing_phone_sent_body">Telefón môžete odložiť. Pokračujte na televízore.</string>
+    <string name="pairing_phone_address_wrong_title">Táto adresa nefungovala</string>
+    <string name="pairing_phone_address_wrong_body">Porovnajte adresu s tou na televízore a skúste to znova.</string>
+    <string name="pairing_phone_address_off_title">Táto adresa už nefunguje</string>
+    <string name="pairing_phone_address_off_body">Skúšalo sa príliš veľa nesprávnych adries, takže je vypnutá. Namiesto toho naskenujte fotoaparátom QR kód na televízore.</string>
+    <string name="pairing_phone_not_found">Na tejto adrese nič nie je.</string>
+    <string name="pairing_phone_bad_request">Nedorazilo všetko. Odošlite to znova.</string>
     <string name="pairing_phone_privacy">Túto stránku poskytuje váš televízor cez vašu vlastnú sieť. Čo napíšete, ide priamo doň a nikam inam. Settee nemá žiadne účty ani vlastný server.</string>
     <string name="pairing_starting">Pripravuje sa párovanie</string>
     <string name="vod_movies_load_failed">Filmy sa nepodarilo načítať</string>

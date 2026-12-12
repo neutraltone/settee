@@ -6,6 +6,7 @@
 package app.opentv.pairing
 
 import android.util.Log
+import app.opentv.R
 import app.opentv.core.ErrorWording
 import java.io.IOException
 import java.net.NetworkInterface
@@ -24,6 +25,8 @@ class PhoneAddress private constructor(
     private val socket: ServerSocket,
     /** The QR code's long token. Pages a server sends embed it, so the typed address leads somewhere. */
     val token: String,
+    /** One of the app's strings, in its language: the pages a refusal sends are in the TV's words. */
+    private val text: (Int) -> String,
 ) {
     val port: Int get() = socket.localPort
 
@@ -67,14 +70,16 @@ class PhoneAddress private constructor(
     fun check(method: String, path: String, suppliedToken: String?): Check {
         val typed = if (method == "GET") path.trim('/').lowercase() else ""
         return when {
-            closed -> NOT_FOUND
+            closed -> notFound()
             suppliedToken != null && PairingHttp.secretsMatch(suppliedToken, token) -> Check.Scanned
             shortToken.isNotEmpty() && PairingHttp.secretsMatch(typed, shortToken) -> Check.Typed
             // Same length and letters-and-digits, so a look-alike mistype still counts.
             typed.length == SHORT_TOKEN_LENGTH && typed.all { it.isLetterOrDigit() } -> wrongGuess()
-            else -> NOT_FOUND
+            else -> notFound()
         }
     }
+
+    private fun notFound() = Check.Refused("404 Not Found", "text/plain", text(R.string.pairing_phone_not_found))
 
     private fun wrongGuess(): Check.Refused {
         if (shortToken.isNotEmpty() && ++wrongShortTokenGuesses >= MAX_SHORT_TOKEN_GUESSES) {
@@ -82,16 +87,15 @@ class PhoneAddress private constructor(
         }
         val page = if (shortToken.isEmpty()) {
             PairingPage.message(
-                null,
-                "That address has stopped working",
-                "Too many wrong addresses were tried, so it's switched off. " +
-                    "Use the camera to scan the QR code on the TV instead.",
+                text,
+                text(R.string.pairing_phone_address_off_title),
+                text(R.string.pairing_phone_address_off_body),
             )
         } else {
             PairingPage.message(
-                null,
-                "That address didn't work",
-                "Check the address against the one on the TV and try again.",
+                text,
+                text(R.string.pairing_phone_address_wrong_title),
+                text(R.string.pairing_phone_address_wrong_body),
             )
         }
         return Check.Refused("404 Not Found", "text/html", page)
@@ -110,17 +114,17 @@ class PhoneAddress private constructor(
         const val MAX_SHORT_TOKEN_GUESSES = 10
 
         private const val TAG = "PhoneAddress"
-        private val NOT_FOUND = Check.Refused("404 Not Found", "text/plain", "Not found.")
         private const val SHORT_TOKEN_LENGTH = 7
         private const val TOKEN_BYTES = 24 // 192 bits
         private const val SHORT_TOKEN_ALPHABET = "346789acdefhjkmnprtwx"
 
-        fun open(): Opening {
+        /** [text] words the pages a refusal sends, from the app's strings. */
+        fun open(text: (Int) -> String): Opening {
             val host = lanAddress() ?: return Opening.NoNetwork
             return try {
                 val socket = ServerSecrets.openSocket()
                 val random = ServerSecrets.random()
-                val address = PhoneAddress(host, socket, newToken(random))
+                val address = PhoneAddress(host, socket, newToken(random), text)
                 address.shortToken = newShortToken(random)
                 Opening.Opened(address)
             } catch (e: IOException) {

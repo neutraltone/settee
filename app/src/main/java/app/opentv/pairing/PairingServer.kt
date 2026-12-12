@@ -224,7 +224,7 @@ class PairingServer(
     }
 
     private fun open() {
-        val opened = when (val opening = PhoneAddress.open()) {
+        val opened = when (val opening = PhoneAddress.open(text)) {
             is PhoneAddress.Opening.Opened -> opening.address
             PhoneAddress.Opening.NoNetwork -> {
                 _state.value = State.Failed(ServerProblem.NO_NETWORK)
@@ -320,7 +320,7 @@ class PairingServer(
         // A form cut off partway is refused, not saved: its last field, a password or an address,
         // would be stored as if it were whole.
         if (!sent.complete) {
-            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", "Bad request."))
+            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", text(R.string.pairing_phone_bad_request)))
             return
         }
         val body = sent.text
