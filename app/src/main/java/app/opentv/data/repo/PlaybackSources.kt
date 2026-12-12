@@ -174,6 +174,7 @@ enum class RecordedOn { DEVICE, NAS, USB }
  * The one place a title becomes something playable: its URL (minted now for a Stalker channel),
  * its source's user agent and its title.
  */
+@Suppress("LongParameterList") // Its sources, the words for titles, and what tests set.
 class PlaybackSources(
     private val db: OpenTvDatabase,
     private val xtreamApi: XtreamApi,

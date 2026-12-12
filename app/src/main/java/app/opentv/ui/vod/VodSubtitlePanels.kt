@@ -205,7 +205,10 @@ internal fun timingLabel(offsetMillis: Long): String {
         else -> ""
     }
     val abs = kotlin.math.abs(tenths)
-    return stringResource(R.string.subtitles_timing_seconds, "$sign${abs / TENTHS_PER_SECOND}.${abs % TENTHS_PER_SECOND}")
+    return stringResource(
+        R.string.subtitles_timing_seconds,
+        "$sign${abs / TENTHS_PER_SECOND}.${abs % TENTHS_PER_SECOND}",
+    )
 }
 
 /** The film player's OpenSubtitles side, from [VodPlayerScreen]; null without Settee's key. */

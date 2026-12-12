@@ -29,7 +29,9 @@ internal fun minutesLeftText(remainingMillis: Long): String {
 internal fun coverStatusText(status: CoverStatus?): List<String> = when (status) {
     null -> emptyList()
     is CoverStatus.InProgress -> {
-        val episode = status.episode?.let { stringResource(R.string.common_season_episode, it.season, it.episodeNumber) }
+        val episode = status.episode?.let {
+            stringResource(R.string.common_season_episode, it.season, it.episodeNumber)
+        }
         val left = status.remainingMillis?.let { minutesLeftText(it) }
         listOfNotNull(episode, left).ifEmpty { listOf(stringResource(R.string.watch_badge_in_progress)) }
     }

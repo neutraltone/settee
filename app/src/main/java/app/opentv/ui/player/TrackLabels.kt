@@ -20,4 +20,5 @@ internal fun languageName(code: String?): String? = code?.takeIf { it.isNotBlank
 
 /** A stream track's row: its own label, else its language, else its place in the list. */
 internal fun trackLabel(resources: Resources, label: String?, language: String?, index: Int): String =
-    label?.takeIf { it.isNotBlank() } ?: languageName(language) ?: resources.getString(R.string.player_track_numbered, index + 1)
+    label?.takeIf { it.isNotBlank() } ?: languageName(language)
+        ?: resources.getString(R.string.player_track_numbered, index + 1)

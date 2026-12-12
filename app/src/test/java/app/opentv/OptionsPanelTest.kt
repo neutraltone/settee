@@ -186,7 +186,11 @@ class OptionsPanelTest {
 
         val context = ApplicationProvider.getApplicationContext<Application>()
         val left = context.resources.getQuantityString(R.plurals.player_sleep_left, 1, 1)
-        val label = context.getString(R.string.player_option_with_value, context.getString(R.string.settings_sleep_timer), left)
+        val label = context.getString(
+            R.string.player_option_with_value,
+            context.getString(R.string.settings_sleep_timer),
+            left,
+        )
         compose.onNodeWithText(label).assertIsFocused()
     }
 

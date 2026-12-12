@@ -161,7 +161,14 @@ private fun NextEpisodeCardView(
                 SetteeType.Body,
                 color = SetteeColors.QuietText,
             )
-            Text(card.title.ifBlank { stringResource(R.string.episode_untitled) }, SetteeType.RowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                card.title.ifBlank {
+                    stringResource(R.string.episode_untitled)
+                },
+                SetteeType.RowTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 if (showing.counting) {

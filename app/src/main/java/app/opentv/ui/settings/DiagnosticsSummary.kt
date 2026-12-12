@@ -45,7 +45,10 @@ internal fun opensSummary(context: Context, report: DiagnosticsReport) = report.
     val last = opens.lastOrNull() ?: return@summary context.getString(R.string.diagnostics_none_yet)
     val failed = opens.count { it.failure != null }
     // How long a failure took says nothing about how fast things open, so it's called a failure.
-    val value = if (last.failure == null) R.plurals.diagnostics_opens_value else R.plurals.diagnostics_opens_failed_value
+    val value = when (last.failure) {
+        null -> R.plurals.diagnostics_opens_value
+        else -> R.plurals.diagnostics_opens_failed_value
+    }
     context.resources.getQuantityString(value, opens.size, context.seconds(last.millis), failed, opens.size)
 }
 

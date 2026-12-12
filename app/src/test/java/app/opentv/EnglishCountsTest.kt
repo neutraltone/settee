@@ -27,8 +27,12 @@ class EnglishCountsTest {
 
     @Test
     fun `recordings in use in Recording settings`() {
-        assertThat(count(R.plurals.settings_rec_storage, 1, "2 GB", 1, "8 GB")).isEqualTo("2 GB used by 1 recording · 8 GB free")
-        assertThat(count(R.plurals.settings_rec_storage, 2, "2 GB", 2, "8 GB")).isEqualTo("2 GB used by 2 recordings · 8 GB free")
+        assertThat(
+            count(R.plurals.settings_rec_storage, 1, "2 GB", 1, "8 GB"),
+        ).isEqualTo("2 GB used by 1 recording · 8 GB free")
+        assertThat(
+            count(R.plurals.settings_rec_storage, 2, "2 GB", 2, "8 GB"),
+        ).isEqualTo("2 GB used by 2 recordings · 8 GB free")
     }
 
     @Test

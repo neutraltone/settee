@@ -1030,13 +1030,12 @@ private fun OptionPanel(
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalContext.current.resources
-    val offLabel = stringResource(R.string.player_subtitles_off)
     val standardLabel = stringResource(R.string.player_quality_standard)
     val fitLabel = stringResource(R.string.player_aspect_fit)
     val fillLabel = stringResource(R.string.player_aspect_fill)
     val stretchLabel = stringResource(R.string.player_aspect_stretch)
     val options: List<Option> = when (panel) {
-        PlayerPanel.SUBTITLES -> buildSubtitleOptions(resources, controller, tracks, offLabel, subtitlePicks, onDone)
+        PlayerPanel.SUBTITLES -> buildSubtitleOptions(resources, controller, tracks, subtitlePicks, onDone)
         PlayerPanel.AUDIO -> buildAudioOptions(resources, controller, tracks, onDone)
         PlayerPanel.QUALITY -> variants.map { v ->
             Option(v.qualityLabel.ifEmpty { standardLabel }, v.id == currentId) {
@@ -1085,14 +1084,13 @@ private fun buildSubtitleOptions(
     resources: Resources,
     controller: PlayerController,
     tracks: Tracks,
-    offLabel: String,
     subtitlePicks: SubtitlePicks,
     onDone: () -> Unit,
 ): List<Option> {
     val textGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
     val anySelected = textGroups.any { g -> (0 until g.length).any { g.isTrackSelected(it) } }
     val list = mutableListOf<Option>()
-    list += Option(offLabel, !anySelected) {
+    list += Option(resources.getString(R.string.player_subtitles_off), !anySelected) {
         controller.disableText()
         subtitlePicks.onOff()
         onDone()

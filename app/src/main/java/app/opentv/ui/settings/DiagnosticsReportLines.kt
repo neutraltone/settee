@@ -35,12 +35,11 @@ internal fun kindName(kind: OpenKind): Int = when (kind) {
 }
 
 /** In the device's own time and format: this screen is read by whoever is in front of the TV. */
-internal fun Context.time(utcMillis: Long): String =
-    getString(
-        R.string.common_date_and_time,
-        DateFormat.getMediumDateFormat(this).format(utcMillis),
-        DateFormat.getTimeFormat(this).format(utcMillis),
-    )
+internal fun Context.time(utcMillis: Long): String = getString(
+    R.string.common_date_and_time,
+    DateFormat.getMediumDateFormat(this).format(utcMillis),
+    DateFormat.getTimeFormat(this).format(utcMillis),
+)
 
 @Composable
 internal fun Part(@StringRes title: Int, body: @Composable () -> Unit) {
