@@ -110,10 +110,26 @@ class NextEpisodeOverlayTest {
     }
 
     @Test
+    @Config(qualifiers = "+pl")
+    fun `in Polish, the countdown is counted as Polish counts it at 1, 2 to 4 and 5 or more`() {
+        showPlayer()
+
+        secondsLeft(22)
+        compose.onNodeWithText("Następny odcinek za 22 sekundy").assertExists()
+        secondsLeft(5)
+        compose.onNodeWithText("Następny odcinek za 5 sekund").assertExists()
+        captureScreen("next_episode_pl")
+        secondsLeft(3)
+        compose.onNodeWithText("Następny odcinek za 3 sekundy").assertExists()
+        secondsLeft(1)
+        compose.onNodeWithText("Następny odcinek za 1 sekundę").assertExists()
+    }
+
+    @Test
     @Config(qualifiers = "+fr")
     fun `in French the card's two buttons share its width side by side, every word showing`() {
-        // The French the issue measured (#507), longer than both buttons' English; the card's own
-        // strings fall back to English until they're translated.
+        // The French the issue measured (#507), longer than both buttons' English, and what
+        // player_play_now and player_watch_credits say in French.
         compose.setTvContent {
             Box(Modifier.width(NEXT_EPISODE_BUTTONS_WIDTH)) {
                 NextEpisodeButtons("Lire maintenant", "Regarder le générique", onPlay = {}, onLeave = {})
