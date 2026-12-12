@@ -13,13 +13,18 @@ import app.opentv.core.JourneyTimer.Journey
  * lookup is part of the wait, to Movie Details or Series Details first drawing their content. The
  * journey is cancelled if Back finds no page, or the viewer goes anywhere else before it draws.
  *
+ * While it waits, [samples] samples what Settee's threads are doing (#799), from 3 s after the press,
+ * and a slow return's report carries them. Drawing or leaving stops the ones not yet taken.
+ *
  * The press, the landing, every change of screen and the page drawing all come on the main thread.
- * Nothing is allocated but the [Tags] for an end, once per return.
+ * Nothing is allocated but the [Tags] for an end, once per return, and one [ThreadSamples.Run] per
+ * press, which arranges nothing while Crash Reports are off.
  */
 class BackFromPlayer(
     private val journeys: JourneyTimer,
     private val sinceProcessStart: () -> Long,
     private val busy: () -> List<Busy>,
+    private val samples: ThreadSamples,
 ) {
     /** Whether the page is being looked up for a press, so a second press as the player goes changes nothing. */
     private var leaving = false
@@ -29,6 +34,9 @@ class BackFromPlayer(
     private var page: Page? = null
     private var since = SinceStart.of(0)
 
+    /** This return's thread samples, from the press until it draws or is cancelled. */
+    private var sampling: ThreadSamples.Run? = null
+
     /** Back pressed in the VOD player: the journey starts, unless an earlier press's page is still being looked up. */
     fun pressed() {
         if (leaving) return
@@ -36,6 +44,8 @@ class BackFromPlayer(
         landedOn = null
         page = null
         since = SinceStart.of(sinceProcessStart())
+        sampling?.stop()
+        sampling = samples.start()
         journeys.start(Journey.BACK_FROM_PLAYER)
     }
 
@@ -69,13 +79,17 @@ class BackFromPlayer(
         if (leaving) return
         page = null
         landedOn = null
-        journeys.end(Journey.BACK_FROM_PLAYER, backFromPlayer = Tags(landing, busy(), since))
+        val taken = sampling?.stop().orEmpty()
+        sampling = null
+        journeys.end(Journey.BACK_FROM_PLAYER, backFromPlayer = Tags(landing, busy(), since, taken))
     }
 
     private fun cancel() {
         leaving = false
         landedOn = null
         page = null
+        sampling?.stop()
+        sampling = null
         journeys.cancel(Journey.BACK_FROM_PLAYER)
     }
 
@@ -120,9 +134,14 @@ class BackFromPlayer(
 
     /**
      * A return's three extra tags (ADR 0010): fixed values only, never a title, an id or a name. [busy] in
-     * any order; it's sent in [Busy]'s.
+     * any order; it's sent in [Busy]'s. With them, the thread [samples] taken while it waited (#799).
      */
-    class Tags(val page: Page, busy: List<Busy>, val sinceStart: SinceStart) {
+    class Tags(
+        val page: Page,
+        busy: List<Busy>,
+        val sinceStart: SinceStart,
+        val samples: List<ThreadSamples.Sample> = emptyList(),
+    ) {
         val busy: String = Busy.entries.filter { it in busy }.joinToString(",") { it.tag }.ifEmpty { NONE }
 
         private companion object {

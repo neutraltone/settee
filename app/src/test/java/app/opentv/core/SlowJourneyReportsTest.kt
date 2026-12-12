@@ -248,6 +248,63 @@ class SlowJourneyReportsTest {
     }
 
     @Test
+    fun `a slow return carries each thread sample's summary and the kept threads' trimmed stacks`() {
+        reports.setOn(true)
+        val writerWait = arrayOf(
+            StackTraceElement("java.util.concurrent.locks.LockSupport", "park", null, 1),
+            StackTraceElement("android.database.sqlite.SQLiteConnectionPool", "waitForConnection", null, 2),
+            StackTraceElement("android.database.sqlite.SQLiteSession", "beginTransaction", null, 3),
+            StackTraceElement("app.opentv.data.repo.EpgRepository", "writeBatch", null, 4),
+            StackTraceElement("kotlinx.coroutines.DispatchedTask", "run", null, 5),
+            StackTraceElement("java.lang.Thread", "run", null, 6),
+        )
+        val idle = arrayOf(StackTraceElement("android.os.MessageQueue", "nativePollOnce", null, 1))
+        val stacks = listOf(
+            ThreadSamples.Stack("arch_disk_io_0", Thread.State.WAITING, writerWait),
+            ThreadSamples.Stack("arch_disk_io_1", Thread.State.WAITING, writerWait),
+            ThreadSamples.Stack("main", Thread.State.RUNNABLE, idle),
+        )
+
+        timer.start(Journey.BACK_FROM_PLAYER)
+        clock += 12_000
+        timer.end(
+            Journey.BACK_FROM_PLAYER,
+            backFromPlayer = BackFromPlayer.Tags(
+                BackFromPlayer.Page.NEW,
+                listOf(BackFromPlayer.Busy.GUIDE),
+                BackFromPlayer.SinceStart.of(millis = 60_000),
+                listOf(ThreadSamples.sample(3, stacks), ThreadSamples.sample(10, stacks.drop(1))),
+            ),
+        )
+
+        val event = sentEvents().single()
+        assertThat(event).contains("\"db-3s\":\"writer:2\"")
+        assertThat(event).contains("\"db-10s\":\"writer:1\"")
+        assertThat(event).contains("\"name\":\"db-3s arch_disk_io_0 writer\"")
+        assertThat(event).contains("\"name\":\"db-10s main idle\"")
+        assertThat(event).contains("\"state\":\"WAITING\"")
+        assertThat(event).contains("\"module\":\"app.opentv.data.repo.EpgRepository\"")
+        assertThat(event).contains("\"function\":\"waitForConnection\"")
+        assertThat(event).contains("\"module\":\"kotlinx.coroutines.DispatchedTask\"")
+        assertThat(event).doesNotContain("LockSupport")
+        assertThat(event).doesNotContain("java.lang.Thread")
+    }
+
+    @Test
+    fun `a slow return that took no samples carries no sample tags or threads`() {
+        reports.setOn(true)
+
+        timer.start(Journey.BACK_FROM_PLAYER)
+        clock += 4_000
+        val tags = BackFromPlayer.Tags(BackFromPlayer.Page.RETURNED, emptyList(), BackFromPlayer.SinceStart.of(1_000))
+        timer.end(Journey.BACK_FROM_PLAYER, backFromPlayer = tags)
+
+        val event = sentEvents().single()
+        assertThat(event).doesNotContain("db-3s")
+        assertThat(event).doesNotContain("\"threads\"")
+    }
+
+    @Test
     fun `a slow return with nothing busy says none`() {
         reports.setOn(true)
 

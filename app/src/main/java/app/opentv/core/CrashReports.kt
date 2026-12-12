@@ -165,8 +165,12 @@ class CrashReports(
 
     private val mayHold: Boolean get() = available && settings.crashReportsRefusals < MOST_REFUSALS
 
-    // Whether a handled error goes now: a build that has reports, the viewer's yes, and Sentry started.
-    private val reporting: Boolean get() = available && on.value && Sentry.isEnabled()
+    /**
+     * Whether a handled report goes now: a build that has reports, the viewer's yes, and Sentry started.
+     * [ThreadSamples] checks it too before sampling a slow Back's threads (#799), so nothing is sampled
+     * for a report that can't go.
+     */
+    internal val reporting: Boolean get() = available && on.value && Sentry.isEnabled()
 
     /**
      * Called once, from `OpenTvApp.onCreate`: starts Sentry if the build and the viewer allow it, or

@@ -532,6 +532,7 @@ object ServiceLocator {
                         BackFromPlayer.Busy.DETAILS.takeIf { catalogRepository.fillingDetails },
                     )
                 },
+                samples = ThreadSamples(on = { crashReports.reporting }),
             )
         }
 

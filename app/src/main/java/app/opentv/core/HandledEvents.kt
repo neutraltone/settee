@@ -10,6 +10,9 @@ import io.sentry.SentryEvent
 import io.sentry.SentryLevel
 import io.sentry.protocol.Device
 import io.sentry.protocol.Message
+import io.sentry.protocol.SentryStackFrame
+import io.sentry.protocol.SentryStackTrace
+import io.sentry.protocol.SentryThread
 
 /**
  * What each [HandledReport] is sent as, for [CrashReports]: the one place a kind becomes an event, so
@@ -42,7 +45,10 @@ internal object HandledEvents {
 
     /**
      * A Slow Journey (ADR 0010): a message event of tags, with no stack. The journey alone titles it,
-     * so Sentry groups each journey's reports as one issue.
+     * so Sentry groups each journey's reports as one issue. A slow Back from a player adds its thread
+     * samples (#799): each one's summary as its `db-<n>s` tag, and the kept threads as the event's
+     * threads, which Sentry turns back into real names with the release's R8 mapping, as it does a
+     * crash's. A text extra would stay in R8's names.
      */
     private fun slowJourney(slow: JourneyTimer.SlowJourney) = SentryEvent().apply {
         val journey = slow.journey.tag
@@ -56,8 +62,34 @@ internal object HandledEvents {
             setTag(CrashScrubbing.PAGE_TAG, it.page.tag)
             setTag(CrashScrubbing.BUSY_TAG, it.busy)
             setTag(CrashScrubbing.SINCE_START_TAG, it.sinceStart.seconds.toString())
+            it.samples.forEach { sample -> setTag(sample.tag, sample.summary) }
+            threads = it.samples.flatMap { sample -> sample.threads.map { thread -> sample to thread } }
+                .mapIndexed { i, (sample, thread) -> sampled(i.toLong(), sample, thread) }
+                .takeIf { threads -> threads.isNotEmpty() }
         }
     }
+
+    /**
+     * One thread of a sample, under its [ThreadSamples.SampledThread.reportedName]. Frames caller first,
+     * as Sentry has them, with class, method and line only.
+     */
+    private fun sampled(id: Long, sample: ThreadSamples.Sample, thread: ThreadSamples.SampledThread) =
+        SentryThread().apply {
+            this.id = id
+            name = thread.reportedName(sample)
+            state = thread.state.name
+            isMain = thread.name == ThreadSamples.MAIN
+            stacktrace = SentryStackTrace(
+                thread.frames.asReversed().map { from ->
+                    SentryStackFrame().apply {
+                        module = from.className
+                        function = from.methodName
+                        lineno = from.lineNumber.takeIf { it >= 0 }
+                        isInApp = from.className.startsWith(ThreadSamples.SETTEE)
+                    }
+                },
+            )
+        }
 
     /**
      * An Error Report: a message naming its kind, with the kind, the detail line and who sent it as
