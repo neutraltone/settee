@@ -53,6 +53,7 @@ class VodPlayerViewModel(
     private val graph: ServiceLocator.Graph = ServiceLocator.get(app),
     clock: () -> Long = SystemClock::elapsedRealtime,
     private val savedState: SavedStateHandle? = null,
+    private val titleLogos: TitleLogos = graph.titleLogos,
 ) : AndroidViewModel(app) {
 
     /** The signature the default view model factory looks for to hand over the saved state. */
@@ -256,6 +257,12 @@ class VodPlayerViewModel(
     private var promoting: Job? = null
 
     /**
+     * Loads what's playing's Title Logo into memory again when Settee comes back in front: the memory
+     * was emptied while it was behind, and Back would open Details on the written title (#795).
+     */
+    fun backInFront() = promoteLogo(playingTitle)
+
+    /**
      * Loads [title]'s Title Logo into memory from the disk, if it was chosen, so the Details Back opens show
      * it on their first frame (#795): leaving Settee during the film empties the logo memory.
      */
@@ -268,7 +275,7 @@ class VodPlayerViewModel(
         promoting?.cancel()
         promoting = viewModelScope.launch {
             // A logo is never worth a failure in the player.
-            runCatching { graph.titleLogos.promote(subject) }.onFailure { if (it is CancellationException) throw it }
+            runCatching { titleLogos.promote(subject) }.onFailure { if (it is CancellationException) throw it }
         }
     }
 

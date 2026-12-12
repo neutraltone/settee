@@ -335,7 +335,10 @@ fun VodPlayerContent(
             controller.behindAnotherApp = true
             marking.launch { withContext(NonCancellable) { viewModel.saveProgress() } }
         },
-        onBack = { controller.behindAnotherApp = false },
+        onBack = {
+            controller.behindAnotherApp = false
+            viewModel.backInFront()
+        },
     )
     val panelFocus = remember { FocusRequester() }
     // Where the Highlight was on the controls, for a panel closing to give it back to.
