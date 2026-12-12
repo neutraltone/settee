@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -40,6 +41,7 @@ import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberHighlightTextHeight
+import app.opentv.ui.design.startToEndGradient
 import app.opentv.ui.detailLine
 import app.opentv.ui.nameList
 import app.opentv.ui.runtimeText
@@ -117,7 +119,7 @@ internal fun BackdropArt(backdrop: Backdrop?) {
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
         )
-        Box(Modifier.matchParentSize().background(AcrossFade))
+        Box(Modifier.matchParentSize().drawBehind { drawRect(startToEndGradient(layoutDirection, size.width, *AcrossFade)) })
         Box(Modifier.matchParentSize().background(DownFade))
     }
 }
@@ -200,8 +202,9 @@ private fun <T : Any> Fading(value: T?, content: @Composable (T) -> Unit) {
 }
 
 /**
- * Out past the frame's margin at the top and right, as rows run out past it at the sides, taking
- * up only the space inside it. Held to the margin, the art stopped short of the screen's corner.
+ * Out past the frame's margin at the top and end (the left in right-to-left), as rows run out past
+ * it at the sides, taking up only the space inside it. Held to the margin, the art stopped short of
+ * the screen's corner.
  */
 private fun Modifier.toTheEdges() = layout { measurable, constraints ->
     val side = SetteeSpace.ScreenSide.roundToPx()
@@ -214,7 +217,7 @@ private fun Modifier.toTheEdges() = layout { measurable, constraints ->
             maxHeight = constraints.maxHeight + top,
         ),
     )
-    layout(placeable.width - side, placeable.height - top) { placeable.place(0, -top) }
+    layout(placeable.width - side, placeable.height - top) { placeable.placeRelative(0, -top) }
 }
 
 private val BACKDROP_HEIGHT = 260.dp
@@ -223,13 +226,14 @@ private const val BACKDROP_TEXT_WIDTH = 0.55f
 private val BACKDROP_TEXT_HEIGHT = 150.dp
 
 /**
- * From the screen's background at the art's left edge to the art itself. It stays dark under the
- * whole text column (the first [BACKDROP_TEXT_WIDTH]) and clears only past it: fading out from the
- * art's edge left the synopsis's line ends on the bright middle of a backdrop at under 2:1. At least
+ * From the screen's background at the start edge, under the text, to the art itself (the art itself
+ * isn't mirrored). It stays dark under the whole text column (the first [BACKDROP_TEXT_WIDTH]) and
+ * clears only past it: fading out from the art's edge left the synopsis's line ends on the bright
+ * middle of a backdrop at under 2:1. At least
  * 0.9 of the background stays under the quiet facts line and 0.7 under the synopsis's last words,
  * enough for 4.5:1 on a white backdrop.
  */
-private val AcrossFade = Brush.horizontalGradient(
+private val AcrossFade = arrayOf(
     0.3f to SetteeColors.Background,
     0.42f to SetteeColors.Background.copy(alpha = 0.9f),
     0.55f to SetteeColors.Background.copy(alpha = 0.72f),

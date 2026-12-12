@@ -11,6 +11,8 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -19,6 +21,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -42,6 +45,7 @@ import app.opentv.data.parser.displayTitle
 import app.opentv.ui.MainShell
 import app.opentv.ui.Tab
 import app.opentv.ui.VodViewModel
+import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.visibleTabs
 import app.opentv.ui.vod.MoviesScreen
 import app.opentv.ui.vod.ProvidersCarry
@@ -82,7 +86,7 @@ class VodBrowseTest {
     private lateinit var view: View
     private val device = DeviceKeyboard(compose) { view }
 
-    private fun movie(id: Long, name: String, category: String = "action", added: Long = id) = Movie(
+    private fun movie(id: Long, name: String, category: String = "action", added: Long = id, wide: Boolean = false) = Movie(
         id = id,
         sourceId = 1,
         streamId = "$id",
@@ -96,10 +100,12 @@ class VodBrowseTest {
         containerExtension = "mkv",
         streamUrl = "https://example.com/$id",
         addedMillis = added,
+        backdropUrl = if (wide) "https://example.com/wide/$id.jpg" else null,
     )
 
     /** Movies' Recently added row runs newest first: "Heat" then "Ronin", "Alien", "Brazil". */
-    private fun library() = runBlocking {
+    /** [wide]: each film has wide art, for its backdrop. */
+    private fun library(wide: Boolean = false) = runBlocking {
         graph.database.categories().upsertAll(
             listOf(
                 Category("action", 1, "Action", StreamKind.MOVIE, sortIndex = 0),
@@ -108,17 +114,17 @@ class VodBrowseTest {
         )
         graph.database.movies().upsertAll(
             listOf(
-                movie(1, "Brazil", category = "comedy"),
-                movie(2, "Alien"),
-                movie(3, "Ronin"),
-                movie(4, "Heat"),
+                movie(1, "Brazil", category = "comedy", wide = wide),
+                movie(2, "Alien", wide = wide),
+                movie(3, "Ronin", wide = wide),
+                movie(4, "Heat", wide = wide),
             ),
         )
     }
 
     /** The rail with Movies open, its Highlight on Movies in the rail. */
-    private fun setMovies() {
-        library()
+    private fun setMovies(wide: Boolean = false) {
+        library(wide)
         compose.setTvContent {
             MainShell(
                 tabs = visibleTabs(liveEnabled = true, moviesEnabled = true, seriesEnabled = true),
@@ -206,6 +212,26 @@ class VodBrowseTest {
         assertThat(highlight().right).isGreaterThan(TV_WIDTH / 2)
         assertBackdrop(hasText(synopsisOf(firstTitle)))
         captureScreen("movies_rtl")
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, the backdrop's art runs to the left edge, and fades dark under the text on the right`() {
+        setMovies(wide = true)
+        pressOkOnMoviesInTheRail()
+        assertBackdrop(hasText(synopsisOf(firstTitle)))
+        compose.mainClock.advanceTimeBy(FADE_MILLIS)
+
+        val synopsis = compose.onAllNodes(hasText(synopsisOf(firstTitle))).onFirst().getUnclippedBoundsInRoot()
+        assertThat(synopsis.right).isGreaterThan(TV_WIDTH / 2)
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        val dp = pixels.width / TV_WIDTH.value
+        val y = (synopsis.top.value * dp).toInt()
+        val edge = pixels[(4 * dp).toInt(), y]
+        assertThat(edge).isNotEqualTo(SetteeColors.Background)
+        assertThat(pixels[(400 * dp).toInt(), y].luminance()).isLessThan(edge.luminance())
+        assertThat(pixels[((synopsis.right.value + 8) * dp).toInt(), y]).isEqualTo(SetteeColors.Background)
+        captureScreen("movies_backdrop_rtl")
     }
 
     @Test
