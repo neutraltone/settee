@@ -2,6 +2,8 @@
 
 An IPTV player for TV boxes and phones: it plays live channels, movies and series from a provider the viewer already pays for, and remembers what each viewer has watched and liked.
 
+Each language's translation of the terms the viewer sees is in [app/src/main/translation-terms.md](app/src/main/translation-terms.md); translations use it.
+
 ## Viewers
 
 **Profile**:
