@@ -2,6 +2,30 @@
 
 Settee is based on OpenTV 0.11.8; everything before this is in [OpenTV's changelog](https://github.com/opentvproject/opentv/blob/v0.11.8/CHANGELOG.md).
 
+## [1.11.0](https://github.com/neutraltone/settee/compare/v1.10.0...v1.11.0) (2026-12-12)
+
+
+### Features
+
+* **#527:** "Are you still watching?" waits for 5 episodes in a row, or 3 hours with nobody touching the remote ([#791](https://github.com/neutraltone/settee/issues/791)) ([380cc66](https://github.com/neutraltone/settee/commit/380cc66edb238fa34dd2a946b32e1406a98ee3b1))
+* **#659:** Movies, Shows and Details show a title's own logo in place of its written title ([#792](https://github.com/neutraltone/settee/issues/792)) ([3cbbc6e](https://github.com/neutraltone/settee/commit/3cbbc6e88fb896ffec8065535a89440a4e1e9f2c))
+* **#767:** a Movies or Shows category shows its covers after a few seconds at most, even while titles are still being grouped ([#794](https://github.com/neutraltone/settee/issues/794)) ([938b55f](https://github.com/neutraltone/settee/commit/938b55f2e7b980b2669aa69d831fe0316a82403c))
+
+
+### Bug fixes
+
+* **#129:** live TV rides over a provider's short pauses instead of stopping to rebuffer ([#797](https://github.com/neutraltone/settee/issues/797)) ([d8ad563](https://github.com/neutraltone/settee/commit/d8ad563b47b00b5b50edc22aaf8c31cb52b4ec6f))
+* **#369:** after guide matches change, Setup's guide-ready count no longer includes channels the guide stopped showing ([#784](https://github.com/neutraltone/settee/issues/784)) ([f70d53e](https://github.com/neutraltone/settee/commit/f70d53e6fcb29a087432bb8291373252c7503a3d))
+* **#378:** after Try again on the phone pairing screen, the phone still carries on to the OpenSubtitles sign-in in Setup ([#790](https://github.com/neutraltone/settee/issues/790)) ([1927f9f](https://github.com/neutraltone/settee/commit/1927f9f6ea05f2b4165007daf395bb77ebb65aac))
+* **#451:** holding Up or Down on the live picture tunes only the channel you stop at ([#785](https://github.com/neutraltone/settee/issues/785)) ([3b4a83f](https://github.com/neutraltone/settee/commit/3b4a83f6784ad2378f32214636fe83c7f9deee1a))
+* **#476:** search says nothing matches only once it has looked, and keeps the last results meanwhile ([#778](https://github.com/neutraltone/settee/issues/778)) ([ca28b62](https://github.com/neutraltone/settee/commit/ca28b62ec943fc1983b8cfe53a2af5bd8c626c47))
+* **#482:** with no provider, Home says so and offers Add a provider, as Live does ([#787](https://github.com/neutraltone/settee/issues/787)) ([c3d1bf1](https://github.com/neutraltone/settee/commit/c3d1bf169df679527b65cc32ff1e0c573debd769))
+* **#499:** pressing OK twice quickly opens a page or player once, and one Back returns to where you were ([#793](https://github.com/neutraltone/settee/issues/793)) ([caa7fed](https://github.com/neutraltone/settee/commit/caa7fed3720e1c1c0a9b274521c8d2da89d8c071))
+* **#501:** search finds names whatever their accents, case or quotes, and a % or _ typed means itself ([#779](https://github.com/neutraltone/settee/issues/779)) ([608373c](https://github.com/neutraltone/settee/commit/608373c3fc097d24e3966144f04af75febf80f7f))
+* **#503:** after five wrong parental PINs, Settee makes you wait before trying again ([#776](https://github.com/neutraltone/settee/issues/776)) ([d06dc33](https://github.com/neutraltone/settee/commit/d06dc33e235e7e084bff4c2001d8eaa707c251f9))
+* **#505:** guide times, panels on a sub-path, logins with stray spaces and MACs typed any way are read as meant ([#777](https://github.com/neutraltone/settee/issues/777)) ([7c91848](https://github.com/neutraltone/settee/commit/7c91848592f130ba5e56284fa3bec23bc3cf5384))
+* **#684:** time spent on Who's watching? or the crash question no longer counts as a slow start ([#789](https://github.com/neutraltone/settee/issues/789)) ([decbbcf](https://github.com/neutraltone/settee/commit/decbbcf298ab2e5bd759f0edd7ed06ba043ea8cc))
+
 ## [1.10.0](https://github.com/neutraltone/settee/compare/v1.9.0...v1.10.0) (2026-12-10)
 
 
