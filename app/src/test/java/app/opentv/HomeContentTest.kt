@@ -10,12 +10,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -408,6 +411,35 @@ class HomeContentTest {
 
         compose.onNodeWithText("Collateral").assertIsFocused()
         captureScreen("home_initial")
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Home opens on the first card at the right, and cards moved past it fade out at the right edge`() {
+        setHome(
+            resume = emptyList(),
+            favourites = emptyList(),
+            channels = emptyList(),
+            recent = (1L..8L).map { cover(movie(it, "Film $it")) },
+        )
+        compose.onNodeWithText("Film 1").assertIsFocused()
+        assertThat(compose.onNodeWithText("Film 1").getUnclippedBoundsInRoot().right).isGreaterThan(TV_WIDTH / 2)
+        captureScreen("home_rtl")
+
+        repeat(7) {
+            compose.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+            compose.waitForIdle()
+        }
+
+        compose.onNodeWithText("Film 8").assertIsFocused()
+        // The cards scrolled past the margin fade into the background towards the row's right end,
+        // darker nearer the edge, rather than stopping there as a hard fragment of art.
+        val card = compose.onNodeWithText("Film 8").getUnclippedBoundsInRoot()
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        val dp = pixels.width / TV_WIDTH.value
+        val y = ((card.top.value + card.bottom.value) / 2 * dp).toInt()
+        fun fromRight(x: Int) = pixels[pixels.width - 1 - (x * dp).toInt(), y].luminance()
+        assertThat(fromRight(22)).isLessThan(fromRight(40))
     }
 
     @Test
