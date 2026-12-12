@@ -22,14 +22,19 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_season_episode">ف%1$d ق%2$d</string>
     <string name="episode_untitled">قسمت</string>
+    <string name="player_title_episode">%1$s · %2$s</string>
+    <string name="player_title_catchup">%1$s · %2$s</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_list_comma">"، "</string>
     <string name="common_runtime_hours_minutes">%1$d س %2$d د</string>
     <string name="common_runtime_minutes">%1$d د</string>
     <string name="common_time_and_title">"%1$s   %2$s"</string>
     <string name="common_time_range">%1$s–%2$s</string>
+    <string name="player_option_with_value">%1$s · %2$s</string>
     <string name="common_size_gb">%1$s GB</string>
     <string name="common_size_mb">%1$s MB</string>
+    <string name="subtitles_timing_seconds">%1$s ثانیه</string>
+    <string name="player_track_numbered">ترک %1$d</string>
     <string name="common_two_sentences">%1$s %2$s</string>
     <string name="common_label_value">%1$s: %2$s</string>
     <string name="common_date_and_time">%1$s %2$s</string>
@@ -65,6 +70,10 @@
     <string name="guide_loading_channels">در حال بارگذاری کانال‌های شما</string>
     <string name="guide_fetching_desc">در حال دریافت فهرست کانال‌ها و راهنما از ارائه‌دهنده شما. برای ارائه‌دهنده‌های بزرگ، بار اول ممکن است چند دقیقه طول بکشد.</string>
     <string name="guide_no_favourites_title">هنوز علاقه‌مندی‌ای وجود ندارد</string>
+    <string name="guide_no_favourites_hint">کانال‌های مورد علاقه شما اینجا نشان داده می‌شوند. برای افزودن یک کانال، دکمه انتخاب را روی آن نگه دارید.</string>
+    <string name="guide_choose_category">یک دسته انتخاب کنید</string>
+    <string name="guide_empty_category_title">اینجا چیزی برای نمایش نیست</string>
+    <string name="guide_empty_category_hint">همه کانال‌های اینجا پنهان هستند. می‌توانید آن‌ها را دوباره در مدیریت کانال‌ها، در تنظیمات، نمایش دهید.</string>
     <string name="no_provider_title">هنوز کانالی وجود ندارد</string>
     <string name="no_provider_desc">کانال‌های ارائه‌دهنده شما اینجا نمایش داده می‌شوند. برای شروع، ارائه‌دهنده خود را اضافه کنید.</string>
     <string name="add_provider_button">افزودن ارائه‌دهنده</string>
@@ -85,6 +94,7 @@
     <string name="rec_record_now">ضبط هم‌اکنون</string>
     <string name="rec_schedule_recording">زمان‌بندی ضبط</string>
     <string name="rec_scheduled_title">زمان‌بندی‌شده: %1$s</string>
+    <string name="rec_scheduled_may_not_fit">زمان‌بندی‌شده: %1$s. %2$s.</string>
     <string name="rec_recording_channel">● در حال ضبط %1$s</string>
     <string name="rec_record_series">ضبط کل مجموعه</string>
     <string name="rec_record_series_named">ضبط کل مجموعه — %1$s</string>
@@ -93,6 +103,7 @@
     <string name="rec_empty_state">هنوز ضبطی وجود ندارد. هنگام تماشا روی ضبط بزنید، یا یک برنامه را در راهنما انتخاب کنید.</string>
     <string name="rec_reminder_autoswitch">تعویض خودکار</string>
     <string name="rec_cancel_reminder">لغو یادآور</string>
+    <string name="rec_cancel_recording">لغو ضبط</string>
     <string name="rec_status_failed">ناموفق · %1$s</string>
     <string name="rec_notification_one">در حال ضبط ۱ برنامه</string>
     <plurals name="rec_notification_many">
@@ -119,10 +130,19 @@
     <string name="rec_background_prompt_allow">اجازه دادن</string>
     <string name="rec_background_prompt_not_now">الان نه</string>
     <string name="player_pause">توقف موقت</string>
+    <string name="player_close">بستن</string>
+    <string name="player_previous_episode">قسمت قبلی</string>
+    <string name="player_next_episode">قسمت بعدی</string>
+    <string name="player_paused_left">متوقف · %1$s مانده</string>
     <string name="player_subtitles">زیرنویس</string>
     <string name="player_audio">صدا</string>
     <string name="player_quality">کیفیت</string>
     <string name="player_record">ضبط</string>
+    <string name="player_options">گزینه‌ها</string>
+    <plurals name="player_sleep_left">
+        <item quantity="one">%1$d دقیقه مانده</item>
+        <item quantity="other">%1$d دقیقه مانده</item>
+    </plurals>
     <string name="player_pop_out">پنجره شناور</string>
     <string name="player_last">قبلی</string>
     <string name="player_quality_standard">استاندارد</string>
@@ -138,6 +158,21 @@
     <string name="settings_language_system">پیش‌فرض سیستم</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
+    <string name="player_next_episode_label">بعدی</string>
+    <plurals name="player_next_episode_in">
+        <item quantity="one">قسمت بعدی تا %1$d ثانیه دیگر</item>
+        <item quantity="other">قسمت بعدی تا %1$d ثانیه دیگر</item>
+    </plurals>
+    <string name="player_next_episode_press_ok">برای پخش OK را بزنید</string>
+    <string name="player_watch_credits">تماشای تیتراژ پایانی</string>
+    <string name="player_play_now">پخش همین حالا</string>
+    <string name="player_skip_intro">رد کردن تیتراژ آغازین</string>
+    <string name="player_skip_recap">رد کردن خلاصه</string>
+    <string name="player_skip_recap_and_intro">رد کردن خلاصه و تیتراژ آغازین</string>
+    <string name="player_skip_intro_and_recap">رد کردن تیتراژ آغازین و خلاصه</string>
+    <string name="player_still_watching">هنوز تماشا می‌کنید؟</string>
+    <string name="player_continue_watching">ادامه تماشا</string>
+    <string name="player_stop">توقف</string>
     <string name="settings_sleep_timer">زمان‌سنج خواب</string>
     <string name="settings_sleep_off">خاموش</string>
     <plurals name="settings_sleep_minutes">
@@ -230,6 +265,7 @@
     <string name="webmanager_qr_desc">کد QR پیونددهنده به مدیریت کانال روی این دستگاه</string>
     <string name="webmanager_local_only">این صفحه توسط همین تلویزیون، روی شبکه خودتان ارائه می‌شود — هرگز از خانه شما خارج نمی‌شود.</string>
     <string name="channels_manager_title">مدیریت کانال‌ها</string>
+    <string name="channels_manager_search">جستجوی کانال‌ها</string>
     <string name="channels_manager_hint">برای پنهان کردن یا افزودن کانال‌ها به علاقه‌مندی‌ها جستجو کنید</string>
     <string name="channels_manager_search_hint">کانالی را جستجو کنید، سپس آن را از راهنما پنهان کنید یا ستاره‌دار کنید.</string>
     <string name="channels_manager_no_match">هیچ کانالی با «%1$s» مطابقت ندارد. کلمات کمتر یا متفاوتی را امتحان کنید.</string>
@@ -282,6 +318,15 @@
     <string name="vod_play">پخش</string>
     <string name="options_mark_watched">علامت‌گذاری به‌عنوان دیده‌شده</string>
     <string name="options_mark_unwatched">علامت‌گذاری به‌عنوان دیده‌نشده</string>
+    <string name="options_mark_watched_up_to_here">علامت‌گذاری به‌عنوان دیده‌شده تا اینجا</string>
+    <string name="options_mark_season_watched">علامت‌گذاری فصل به‌عنوان دیده‌شده</string>
+    <string name="options_mark_season_unwatched">علامت‌گذاری فصل به‌عنوان دیده‌نشده</string>
+    <string name="options_remove_continue_watching">حذف از ادامه تماشا</string>
+    <string name="options_add_favourite">افزودن به علاقه‌مندی‌ها</string>
+    <string name="options_remove_favourite">حذف از علاقه‌مندی‌ها</string>
+    <string name="options_hide_channel">پنهان کردن کانال</string>
+    <string name="options_channel_hidden">%1$s پنهان شد. آن را از تنظیمات ← مدیریت کانال‌ها برگردانید.</string>
+    <string name="options_schedule_later">زمان‌بندی پخش بعدی</string>
     <string name="watch_badge_in_progress">در حال تماشا</string>
     <string name="watch_badge_new_episode">قسمت جدید</string>
     <plurals name="watch_badge_minutes_left">
@@ -289,6 +334,7 @@
         <item quantity="other">%1$d دقیقه مانده</item>
     </plurals>
     <string name="options_play_from_start">پخش از ابتدا</string>
+    <string name="options_show_info">نمایش اطلاعات</string>
     <string name="vod_play_from_start_title">از ابتدا پخش شود؟</string>
     <string name="vod_quality">کیفیت</string>
     <string name="vod_quality_other">دیگر</string>
@@ -321,6 +367,7 @@
     <string name="reminder_channel_name">یادآورهای برنامه</string>
     <string name="reminder_channel_desc">هنگام شروع برنامه‌ای که برایش یادآور تنظیم کرده‌اید، به شما اطلاع می‌دهد</string>
     <string name="rec_record_from">ضبط از</string>
+    <string name="programme_quality">کیفیت</string>
     <string name="rec_source_unknown">ارائه‌دهنده</string>
     <string name="rec_clashes">با ضبط دیگری تداخل دارد</string>
     <string name="rec_section_series_links">پیوندهای مجموعه</string>
@@ -333,14 +380,21 @@
     <string name="rec_series_remove">حذف پیوند مجموعه</string>
     <string name="rec_section_recorded">ضبط‌شده</string>
     <string name="rec_for_profile">برای %1$s</string>
+    <string name="rec_watching_live_badge">در حال ضبط · زنده</string>
     <string name="rec_switch_now_title">در حال ضبط %1$s</string>
     <string name="rec_switch_now_text">اکنون در حال ضبط در %1$s — برای تماشا ضربه بزنید</string>
     <string name="rec_switch_soon_title">ضبط به‌زودی: %1$s</string>
     <string name="rec_switch_soon_text">تا ۳۰ ثانیه دیگر در %1$s شروع می‌شود — این صفحه به آن تغییر می‌کند</string>
     <string name="rec_switch_keep_watching">ادامه تماشا</string>
+    <string name="rec_live_warn_title">ضبط در جریان است</string>
+    <string name="rec_live_warn_body">فقط یک اتصال دارید، پس تماشای زنده الان ضبط «%1$s» را متوقف می‌کند.</string>
+    <string name="rec_live_warn_watch">تماشای زنده (توقف ضبط)</string>
+    <string name="rec_live_warn_keep">ادامه ضبط</string>
     <string name="rec_switch_channel_name">تعویض خودکار ضبط</string>
     <string name="rec_switch_channel_desc">پیش از تغییر صفحه به یک ضبط زمان‌بندی‌شده هشدار می‌دهد</string>
+    <string name="opensubtitles_qr_desc">کد QR برای ورود به OpenSubtitles از تلفن</string>
     <string name="tmdb_attribution">این محصول از API ‏TMDB استفاده می‌کند اما مورد تأیید یا گواهی TMDB نیست.</string>
+    <string name="timings_attribution">زمان‌های تیتراژ آغازین و پایانی از TheIntroDB ‏(theintrodb.org) و IntroDB ‏(introdb.app) تحت مجوز Open Database License.</string>
     <string name="guide_next_prefix">بعدی  %1$s  %2$s</string>
     <string name="vod_empty_category_movies">در این دسته فیلمی وجود ندارد.</string>
     <string name="vod_empty_category_shows">در این دسته سریالی وجود ندارد.</string>
@@ -380,6 +434,7 @@
     <string name="error_no_first_frame_device">این دستگاه نتوانست این ویدیو را نمایش دهد. دوباره تلاش کنید، یا چیز دیگری انتخاب کنید.</string>
     <string name="error_login">ارائه‌دهنده شما ورودتان را نپذیرفت. اطلاعات ارائه‌دهنده خود را در تنظیمات بررسی کنید.</string>
     <string name="refresh_save_failed">ارائه‌دهنده ذخیره نشد.</string>
+    <string name="status_syncing_devices">در حال همگام‌سازی با دستگاه‌های دیگرتان</string>
     <string name="error_catalogue">بارگذاری کانال‌های ارائه‌دهنده شما ممکن نشد. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_movies_list">فهرست فیلم‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
     <string name="error_shows_list">فهرست سریال‌های ارائه‌دهنده شما نرسید. کمی بعد دوباره تلاش کنید.</string>
@@ -447,6 +502,7 @@
     <string name="update_failed_tv">دانلود به‌روزرسانی ممکن نشد. بررسی کنید این تلویزیون به اینترنت وصل باشد، سپس دوباره تلاش کنید.</string>
     <string name="update_failed_device">دانلود به‌روزرسانی ممکن نشد. بررسی کنید این دستگاه به اینترنت وصل باشد، سپس دوباره تلاش کنید.</string>
     <string name="update_close">بستن</string>
+    <string name="player_loading">در حال بارگیری</string>
     <string name="playback_link_refused">ارائه‌دهنده شما پیوندی برای این کانال نداد. بازخوانی ارائه‌دهنده را در تنظیمات امتحان کنید.</string>
     <string name="playback_no_catchup">ارائه‌دهنده شما پخش معوق ارائه نمی‌دهد، پس برنامه‌های گذشته قابل پخش نیستند.</string>
     <string name="error_video_format_tv">این تلویزیون نمی‌تواند این قالب ویدیو را پخش کند.</string>
@@ -457,6 +513,7 @@
     <string name="error_format_device">این دستگاه نمی‌تواند این قالب را پخش کند.</string>
     <string name="error_out_of_memory_tv">این پخش به حافظه‌ای بیش از آنچه این تلویزیون دارد نیاز دارد.</string>
     <string name="error_out_of_memory_device">این پخش به حافظه‌ای بیش از آنچه این دستگاه دارد نیاز دارد.</string>
+    <string name="playback_try_other_quality">شاید کیفیت دیگری کار کند.</string>
     <string name="onboarding_xtream_or_playlist_help">اگر ارائه‌دهنده به جای اطلاعات ورود یک پیوند طولانی به شما داده است، آن را به‌عنوان فهرست پخش اضافه کنید.</string>
     <string name="providers_empty">هنوز ارائه‌دهنده‌ای وجود ندارد. برای شروع، سرویسی را که هزینه‌اش را می‌پردازید اضافه کنید.</string>
     <string name="addons_empty">هنوز افزونه‌ای وجود ندارد. برای افزودن، پیوند یک افزونه را در بالا بچسبانید.</string>
@@ -473,6 +530,19 @@
     <string name="player_stepped_down_for_sound_device">این دستگاه نمی‌تواند این قالب صدا را پخش کند (%1$s). به‌جای آن نسخهٔ دیگری پخش می‌شود. اگر تلویزیون یا ساندبار شما از آن پشتیبانی می‌کند، روشن کردن صدای فراگیر در تنظیمات این دستگاه ممکن است کمک کند.</string>
     <string name="player_stepped_down_unnamed_tv">این تلویزیون نمی‌تواند این کیفیت را پخش کند. به‌جای آن کیفیت دیگری پخش می‌شود.</string>
     <string name="player_stepped_down_unnamed_device">این دستگاه نمی‌تواند این کیفیت را پخش کند. به‌جای آن کیفیت دیگری پخش می‌شود.</string>
+    <string name="player_back_to_live">توقف بیش از حد طول کشید. بازگشت به پخش زنده.</string>
+    <string name="live_pause_prompt_title">پخش زنده متوقف شود؟</string>
+    <string name="live_pause_prompt_turn_on">روشن کردن و توقف</string>
+    <string name="live_pause_prompt_not_now">حالا نه</string>
+    <string name="live_pause_prompt_dont_ask">دوباره نپرس</string>
+    <plurals name="live_pause_prompt_body">
+        <item quantity="one">توقف پخش زنده آخرین دقیقه این کانال را در حافظه نگه می‌دارد تا بتوانید تا یک دقیقه توقف کنید و تا لحظه روشن کردنش به عقب برگردید. حافظه بیشتری مصرف می‌کند: روی دستگاه‌هایی مثل Fire TV Stick ممکن است پخش قطع‌ووصل شود یا برنامه بسته شود. برای روشن شدن، تصویر برای لحظه‌ای دوباره شروع می‌شود. می‌توانید آن را در تنظیمات › ضبط خاموش کنید.</item>
+        <item quantity="other">توقف پخش زنده %1$d دقیقه آخر این کانال را در حافظه نگه می‌دارد تا بتوانید تا %1$d دقیقه توقف کنید و تا لحظه روشن کردنش به عقب برگردید. حافظه بیشتری مصرف می‌کند: روی دستگاه‌هایی مثل Fire TV Stick ممکن است پخش قطع‌ووصل شود یا برنامه بسته شود. برای روشن شدن، تصویر برای لحظه‌ای دوباره شروع می‌شود. می‌توانید آن را در تنظیمات › ضبط خاموش کنید.</item>
+    </plurals>
+    <plurals name="live_pause_prompt_body_seconds">
+        <item quantity="one">توقف پخش زنده آخرین ثانیه این کانال را در حافظه نگه می‌دارد تا بتوانید تا یک ثانیه توقف کنید و تا لحظه روشن کردنش به عقب برگردید. حافظه آزاد این دستگاه کم است، پس ممکن است پخش قطع‌ووصل شود یا برنامه بسته شود. برای روشن شدن، تصویر برای لحظه‌ای دوباره شروع می‌شود. می‌توانید آن را در تنظیمات › ضبط خاموش کنید.</item>
+        <item quantity="other">توقف پخش زنده %1$d ثانیه آخر این کانال را در حافظه نگه می‌دارد تا بتوانید تا %1$d ثانیه توقف کنید و تا لحظه روشن کردنش به عقب برگردید. حافظه آزاد این دستگاه کم است، پس ممکن است پخش قطع‌ووصل شود یا برنامه بسته شود. برای روشن شدن، تصویر برای لحظه‌ای دوباره شروع می‌شود. می‌توانید آن را در تنظیمات › ضبط خاموش کنید.</item>
+    </plurals>
     <string name="vod_language_title">اینجا فقط به %1$s</string>
     <string name="vod_language_title_unnamed">اینجا فقط به زبانی دیگر</string>
     <string name="vod_language_body_tv">این تلویزیون نمی‌تواند نسخه‌ای به زبان شما را پخش کند.</string>
@@ -509,6 +579,32 @@
     <string name="error_opensubtitles_not_kept_device">این دستگاه نتوانست این زیرنویس را نگه دارد. دوباره امتحان کنید یا زیرنویس دیگری انتخاب کنید.</string>
     <string name="error_opensubtitles_sign_in_not_saved_tv">OpenSubtitles ورود را پذیرفت، اما این تلویزیون نتوانست آن را ذخیره کند. این تلویزیون را دوباره راه‌اندازی کنید و دوباره وارد شوید.</string>
     <string name="error_opensubtitles_sign_in_not_saved_device">OpenSubtitles ورود را پذیرفت، اما این دستگاه نتوانست آن را ذخیره کند. این دستگاه را دوباره راه‌اندازی کنید و دوباره وارد شوید.</string>
+    <string name="opensubtitles_attribution">زیرنویس‌ها از OpenSubtitles.com</string>
+    <string name="opensubtitles_find">یافتن زیرنویس آنلاین</string>
+    <string name="opensubtitles_searching">در حال جستجوی زیرنویس…</string>
+    <string name="opensubtitles_downloading">در حال دانلود</string>
+    <string name="opensubtitles_hearing_impaired">برای کم‌شنوایان</string>
+    <string name="opensubtitles_forced">اجباری</string>
+    <string name="opensubtitles_downloaded">دانلودشده</string>
+    <string name="opensubtitles_timing">زمان‌بندی</string>
+    <string name="opensubtitles_timing_hint">چپ برای زودتر، راست برای دیرتر</string>
+    <string name="opensubtitles_fetched">زیرنویس از OpenSubtitles</string>
+    <string name="opensubtitles_sign_out">خروج</string>
+    <string name="opensubtitles_sign_in_here">ورود در این تلویزیون</string>
+    <string name="opensubtitles_sign_in_again">دوباره وارد شوید</string>
+    <string name="opensubtitles_sign_in_phone">یا با تلفن اسکن کنید تا همان‌جا وارد شوید</string>
+    <string name="opensubtitles_username">نام کاربری</string>
+    <string name="opensubtitles_password">گذرواژه</string>
+    <string name="opensubtitles_create_account">حساب ندارید؟ در opensubtitles.com یک حساب رایگان بسازید</string>
+    <string name="opensubtitles_signed_in_as">واردشده با نام %1$s</string>
+    <string name="opensubtitles_not_signed_in">وارد نشده‌اید. بدون حساب روزی ۵ زیرنویس می‌توانید بگیرید.</string>
+    <plurals name="opensubtitles_downloads_left">
+        <item quantity="one">امروز %1$d دانلود مانده</item>
+        <item quantity="other">امروز %1$d دانلود مانده</item>
+    </plurals>
+    <string name="opensubtitles_auto">دریافت خودکار زیرنویس‌های ناموجود</string>
+    <string name="opensubtitles_auto_detail">وقتی فیلم یا قسمتی زیرنویسی به زبان شما ندارد</string>
+    <string name="opensubtitles_signing_in">در حال ورود…</string>
     <string name="error_not_a_guide">این نشانی راهنمای برنامه نیست. بررسی کنید که پیوند درست باشد، یا اگر Wi-Fi درخواست ورود کرد، وارد شوید.</string>
     <string name="settings_guide_bad_address">این یک نشانی وب نیست. بررسی کنید که همان‌طور که پیوند راهنما نشان می‌دهد نوشته شده باشد، مثلاً example.com/guide.xml.</string>
     <string name="diagnostics_database_failed">Settee نتوانست پایگاه داده‌اش را بخواند، پس این اعداد در دسترس نیستند.</string>
@@ -542,6 +638,17 @@
     <string name="error_torrent_unsupported">تورنت‌ها برای پخش به Android 8.0 یا جدیدتر نیاز دارند. جریانی انتخاب کنید که تورنت نباشد.</string>
     <string name="error_torrent_failed">تورنت به‌خاطر خطای خودش متوقف شد. دوباره امتحان کنید یا جریان دیگری انتخاب کنید.</string>
     <string name="vod_addon_torrent">تورنت</string>
+    <string name="player_torrent_connecting">در حال یافتن کسانی که این تورنت را به اشتراک می‌گذارند</string>
+    <plurals name="player_torrent_found">
+        <item quantity="one">%1$d نفر پیدا شد که آن را به اشتراک می‌گذارد</item>
+        <item quantity="other">%1$d نفر پیدا شدند که آن را به اشتراک می‌گذارند</item>
+    </plurals>
+    <plurals name="player_torrent_fetching">
+        <item quantity="one">در حال دریافت از %1$d نفر</item>
+        <item quantity="other">در حال دریافت از %1$d نفر</item>
+    </plurals>
+    <string name="player_torrent_fetching_again">این بخش برای باز کردن جا پاک شده بود، پس دوباره دریافت می‌شود.</string>
+    <string name="player_torrent_too_slow">کندتر از سرعت پخش می‌رسد، پس مدام متوقف می‌شود. نسخه کوچک‌تر شاید روان پخش شود.</string>
     <string name="settings_addons_torrents">تورنت‌ها</string>
     <string name="settings_addons_torrents_off">خاموش. تورنت‌هایی که افزونه‌های شما پیدا می‌کنند فهرست می‌شوند، اما پخش نمی‌شوند.</string>
     <string name="settings_addons_torrents_on">روشن. هر کسی که تورنتی را که پخش می‌کنید به اشتراک می‌گذارد، می‌تواند نشانی اینترنتی شما را ببیند.</string>
