@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.PanelRow
 import app.opentv.ui.design.SidePanel
+import app.opentv.ui.design.SidePanelWidth
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -53,6 +54,24 @@ class SidePanelSlideTest {
         assertThat(early).isGreaterThan(midway)
         assertThat(midway).isGreaterThan(settled)
         compose.onNodeWithText("Subtitles").assertIsInSidePanel()
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, a side panel slides in from the left edge and settles there`() {
+        compose.panel()
+
+        compose.open()
+        val early = compose.rowRight()
+        compose.mainClock.advanceTimeBy(100)
+        val midway = compose.rowRight()
+        compose.mainClock.advanceTimeBy(1_000)
+        val settled = compose.rowRight()
+
+        assertThat(early).isLessThan(midway)
+        assertThat(midway).isLessThan(settled)
+        assertThat(settled.value).isAtMost(SidePanelWidth.value)
+        captureScreen("side_panel_rtl")
     }
 
     @Test
@@ -138,3 +157,6 @@ class SidePanelSlideTest {
 
 private fun ComposeContentTestRule.rowLeft(label: String = "Subtitles") =
     onNodeWithText(label).getUnclippedBoundsInRoot().left
+
+private fun ComposeContentTestRule.rowRight(label: String = "Subtitles") =
+    onNodeWithText(label).getUnclippedBoundsInRoot().right

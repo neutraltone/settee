@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -77,7 +76,7 @@ internal fun NoInformationCell(
                 }
             }
             .fillMaxHeight()
-            .drawBehind { drawLine(SetteeColors.Rule, Offset(0f, 0f), Offset(0f, size.height), RULE.toPx()) },
+            .drawBehind { drawStartRule() },
     ) { highlighted ->
         Text(
             stringResource(R.string.guide_no_info),

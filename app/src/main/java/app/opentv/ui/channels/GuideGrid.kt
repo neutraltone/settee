@@ -46,6 +46,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -70,6 +71,7 @@ import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.alongLine
+import app.opentv.ui.design.startEdge
 import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.RowHighlight
 import app.opentv.ui.options.openOptionsOn
@@ -646,7 +648,7 @@ private fun ProgrammeCell(
             }
             .width(width)
             .fillMaxHeight()
-            .drawBehind { drawLine(SetteeColors.Rule, Offset(0f, 0f), Offset(0f, size.height), RULE.toPx()) },
+            .drawBehind { drawStartRule() },
     ) { highlighted ->
         Text(
             programme.title,
@@ -672,5 +674,11 @@ internal val HEADER_HEIGHT = 32.dp
 private val LOGO = 32.dp
 internal val CELL_PADDING = 10.dp
 internal val RULE = 1.dp
+
+/** The rule at a programme's start edge: its right in right-to-left, where the guide's time runs leftwards. */
+internal fun DrawScope.drawStartRule() {
+    val x = layoutDirection.startEdge(size.width)
+    drawLine(SetteeColors.Rule, Offset(x, 0f), Offset(x, size.height), RULE.toPx())
+}
 private val STRONG_RULE = 2.dp
 internal val HALF_HOUR_WIDTH: Dp = (30 * MINUTE_DP).dp
