@@ -72,7 +72,7 @@ class Converters {
 }
 
 /** The schema's version, which anything kept outside the database can check its row ids against. */
-const val DATABASE_VERSION = 24
+const val DATABASE_VERSION = 25
 
 @Database(
     entities = [
@@ -446,6 +446,17 @@ abstract class OpenTvDatabase : RoomDatabase() {
         }
 
         /**
+         * 24 → 25: films and shows are looked up by TMDB id through an index, rather than by reading the
+         * whole table (#815). Only indexes change, so nothing is lost.
+         */
+        private val TMDB_ID_INDEX = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_movies_tmdbId` ON `movies` (`tmdbId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_series_tmdbId` ON `series` (`tmdbId`)")
+            }
+        }
+
+        /**
          * Every migration, in order. Shared with the migration test so neither list can lag. None
          * before 9: those schemas are wiped instead (see [WIPED_SCHEMAS]).
          */
@@ -465,6 +476,7 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 CHANNEL_NAME_KEY,
                 SEARCH_FORMS,
                 TITLE_LOGOS,
+                TMDB_ID_INDEX,
             )
 
         /** The schemas opened empty rather than migrated; see [build]. */
