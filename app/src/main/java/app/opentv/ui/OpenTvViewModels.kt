@@ -1712,16 +1712,7 @@ class VodViewModel @JvmOverloads constructor(
         return titles.distinct(graph.catalogRepository.moreLikeThis(series)) { it.id }
             .filter { own == null || titles.of(it.id) !== own }
             .map {
-                SuggestedShow(
-                    TitleCover(
-                        it.id,
-                        it.name,
-                        it.posterUrl,
-                        titles.badgeFor(it.id, it.name),
-                        titles.of(it.id)?.key ?: it.id,
-                    ),
-                    it,
-                )
+                SuggestedShow(titles.cover(it.id, it.name, it.posterUrl), it)
             }
     }
 

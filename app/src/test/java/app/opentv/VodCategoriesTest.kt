@@ -9,6 +9,7 @@ import app.opentv.data.model.Category
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.StreamKind
+import app.opentv.data.repo.CoverBadge
 import app.opentv.data.repo.SourceDirectory
 import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.categoryGroupKey
@@ -99,7 +100,9 @@ class VodCategoriesTest {
         }
         viewModel.selectMovieCategory(films.browseKey)
 
-        val covers = viewModel.movieGrid.names({ "${it.id} ${it.name} ${it.badge} ${it.posterUrl}" }) {
+        val covers = viewModel.movieGrid.names({
+            "${it.id} ${it.name} ${(it.badge as CoverBadge.OfTitle).label} ${it.posterUrl}"
+        }) {
             it.size ==
                 2
         }

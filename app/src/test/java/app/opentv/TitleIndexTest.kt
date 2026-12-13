@@ -15,6 +15,7 @@ import app.opentv.data.model.CoverRow
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.StreamKind
+import app.opentv.data.repo.CoverBadge
 import app.opentv.data.repo.TitleIndex
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.regroupGapMillis
@@ -218,8 +219,25 @@ class TitleIndexTest {
 
         assertThat(covers.map { it.id }).containsExactly(1L, 2L).inOrder()
         assertThat(covers.map { it.titleKey }).containsExactly(1L, 2L).inOrder()
-        assertThat(covers.map { it.badgeFromName }).containsExactly(true, true)
+        assertThat(covers.map { it.badge }).containsExactly(CoverBadge.FromName, CoverBadge.FromName)
     }
+
+    @Test
+    fun `a row's own cover, as a shelf draws it, is under its title's key and badge once grouped`(): Unit =
+        runBlocking {
+            db.movies().upsertAll(
+                listOf(movie(1, "4K-EN - Superbad (2007)", "4k"), movie(2, "EN - Superbad (2007)", "en")),
+            )
+            val titles = index.movies.filterNotNull().first()
+
+            val grouped = titles.cover(2, "EN - Superbad (2007)", null)
+            val ungrouped = TitleIndex.Titles.NONE.cover(2, "EN - Superbad (2007)", null)
+
+            assertThat(grouped.titleKey).isEqualTo(1L)
+            assertThat(grouped.badge).isEqualTo(CoverBadge.OfTitle(titles.badgeOf(2)))
+            assertThat(ungrouped.titleKey).isEqualTo(2L)
+            assertThat(ungrouped.badge).isEqualTo(CoverBadge.FromName)
+        }
 
     @Test
     fun `a cover's badge counts every Version and what its category says`(): Unit = runBlocking {

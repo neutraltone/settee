@@ -97,6 +97,15 @@ class TitleIndex(
             return title.badge
         }
 
+        /**
+         * The cover of the film or show [id] on its own, as a shelf draws it: under its title's key and badge,
+         * or before the index has seen it, its own id and what its [name] says.
+         */
+        fun cover(id: Long, name: String, posterUrl: String?): TitleCover {
+            val title = byId[id] ?: return TitleCover(id, name, posterUrl, CoverBadge.FromName)
+            return TitleCover(id, name, posterUrl, CoverBadge.OfTitle(title.badge), title.key)
+        }
+
         /** [items] with only the first of each title's Versions, in their order. */
         fun <T> distinct(items: List<T>, idOf: (T) -> Long): List<T> = items.distinctBy { byId[idOf(it)] ?: idOf(it) }
 
@@ -251,7 +260,7 @@ class TitleIndex(
             val title = Title(
                 LongArray(versions.size) { versions[it].id },
                 titleBadge(traits, decoders),
-                unplayable.takeIf { it.isNotEmpty() }?.let { gone -> LongArray(gone.size) { gone[it].id } },
+                unplayable.takeIf { it.isNotEmpty() }?.let { rows -> LongArray(rows.size) { rows[it].id } },
             )
             versions.forEach { byId[it.id] = title }
         }

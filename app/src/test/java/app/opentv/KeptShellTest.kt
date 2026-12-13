@@ -52,6 +52,7 @@ import app.opentv.data.model.Movie
 import app.opentv.data.model.Recording
 import app.opentv.data.model.RecordingStatus
 import app.opentv.data.model.Series
+import app.opentv.data.repo.CoverBadge
 import app.opentv.data.repo.GenreGroup
 import app.opentv.data.repo.MediaKey
 import app.opentv.data.repo.TitleCover
@@ -497,8 +498,8 @@ class KeptShellTest {
         captureScreen("movies_grid_back_from_title")
     }
 
-    @Test
-    fun `Back to a category's grid when the title opened has left it puts the highlight on its first cover`() {
+    /** Opens Grid 3 from a category's grid and plays it; [meanwhile] changes the grid before Back. */
+    private fun backToGridAfterPlayingGrid3(meanwhile: (List<TitleCover>) -> List<TitleCover>) {
         var grid by mutableStateOf(gridCovers(1L..24L))
         setApp(grid = { grid })
         openGrid()
@@ -508,10 +509,14 @@ class KeptShellTest {
         assertThat(opened).isEqualTo("Grid 3")
         compose.onAllNodes(isFocused() and hasTestTag("Movie option 1")).onFirst().assertExists()
         playAndLeave(3)
-        grid = grid.filterNot { it.name == "Grid 3" }
+        grid = meanwhile(grid)
         compose.waitForIdle()
-
         back()
+    }
+
+    @Test
+    fun `Back to a category's grid when the title opened has left it puts the highlight on its first cover`() {
+        backToGridAfterPlayingGrid3 { grid -> grid.filterNot { it.name == "Grid 3" } }
 
         gridCover("Grid 1").assertIsFocused()
         captureScreen("movies_grid_back_title_gone")
@@ -519,20 +524,21 @@ class KeptShellTest {
 
     @Test
     fun `Back to a category's grid when another Version now stands for the title opened puts the highlight on it`() {
-        var grid by mutableStateOf(gridCovers(1L..24L))
-        setApp(grid = { grid })
-        openGrid()
-        gridCover("Grid 1").requestFocus()
-        press(Key.DirectionRight, times = 2)
-        press(Key.DirectionCenter)
-        assertThat(opened).isEqualTo("Grid 3")
-        compose.onAllNodes(isFocused() and hasTestTag("Movie option 1")).onFirst().assertExists()
-        playAndLeave(3)
         // The titles were grouped while it played: Grid 3's cover is now another of its Versions.
-        grid = grid.map { if (it.id == 3L) TitleCover(99, "4K-EN - Grid 3", it.posterUrl, titleKey = 3) else it }
-        compose.waitForIdle()
+        backToGridAfterPlayingGrid3 { grid ->
+            grid.map { if (it.id == 3L) TitleCover(99, "4K-EN - Grid 3", it.posterUrl, titleKey = 3) else it }
+        }
 
-        back()
+        gridCover("Grid 3").assertIsFocused()
+    }
+
+    @Test
+    fun `Back to a category's grid when the titles were grouped and the Version opened has gone finds its title`() {
+        // Opened before the titles were grouped, under its own id; grouped since, under another Version's,
+        // and a refresh took the one opened away.
+        backToGridAfterPlayingGrid3 { grid ->
+            grid.map { if (it.id == 3L) TitleCover(40, "4K-EN - Grid 3", it.posterUrl, titleKey = 40) else it }
+        }
 
         gridCover("Grid 3").assertIsFocused()
     }
@@ -540,7 +546,7 @@ class KeptShellTest {
     @Test
     fun `a grid's cover not grouped into its title yet shows its cleaned name and its name's Quality`() {
         setApp(grid = {
-            listOf(TitleCover(1, "4K-EN - Barbie (2023)", null, badgeFromName = true)) + gridCovers(2L..12L)
+            listOf(TitleCover(1, "4K-EN - Barbie (2023)", null, badge = CoverBadge.FromName)) + gridCovers(2L..12L)
         })
         homeShowing()
         compose.runOnIdle { nav.selectShellTab(Tab.MOVIES) }

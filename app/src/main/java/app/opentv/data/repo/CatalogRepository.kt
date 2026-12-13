@@ -100,19 +100,29 @@ sealed interface VodTitle {
  * One cover on Movies or Shows, in a row or a category's grid: a film or show, however many of its
  * Versions are listed. [name] is the provider's, where a Quality is written; the card shows it cleaned
  * ([VodTitleCleaner]), worked out when drawn, as a category's grid has thousands of covers and shows
- * twenty (#767). [badge] is what its Versions say of its Quality ([titleBadge]), or when [badgeFromName],
- * what its own name says, also worked out when drawn: a row the titles haven't been grouped with yet.
- * [titleKey] tells its title apart whichever Version stands for it. Compose infers it's stable from its
- * fields, so the data layer needs no Compose annotation.
+ * twenty (#767). [titleKey] tells its title apart whichever Version stands for it ([TitleIndex.Title.key]),
+ * or before the titles are grouped, its own row's id. Compose infers it's stable from its fields, so the
+ * data layer needs no Compose annotation.
  */
 data class TitleCover(
     val id: Long,
     val name: String,
     val posterUrl: String?,
-    val badge: String? = null,
+    val badge: CoverBadge = CoverBadge.OfTitle(null),
     val titleKey: Long = id,
-    val badgeFromName: Boolean = false,
 )
+
+/** What a [TitleCover]'s badge says of its Quality. */
+sealed interface CoverBadge {
+    /** Its title's, from all its Versions ([titleBadge]); null for none. */
+    data class OfTitle(val label: String?) : CoverBadge
+
+    /**
+     * What its own name says ([nameBadge]), worked out when drawn: a row the titles haven't been grouped
+     * with yet, whose name nothing has parsed (#767).
+     */
+    data object FromName : CoverBadge
+}
 
 /**
  * A category's films or shows as grid covers, one per title however many of its Versions the category
@@ -136,16 +146,15 @@ internal fun titleCovers(
         val versions = indexed.map { it.value }
         val grouped = title as? TitleIndex.Title
         val shown = versions.firstOrNull { it.id == highlighted }
-            ?: grouped?.let { t -> versions.firstOrNull { t.plays(it.id) } }
+            ?: grouped?.let { versions.firstOrNull { row -> grouped.plays(row.id) } }
             ?: versions.first()
-        val at = indexed.first { it.value === shown }.takeIf { shown.id == highlighted } ?: indexed.first()
-        at.index to TitleCover(
+        val place = indexed.first { it.value === shown }.takeIf { shown.id == highlighted } ?: indexed.first()
+        place.index to TitleCover(
             id = shown.id,
             name = shown.name,
             posterUrl = shown.posterUrl ?: versions.firstNotNullOfOrNull { it.posterUrl },
-            badge = grouped?.badge,
+            badge = grouped?.let { CoverBadge.OfTitle(it.badge) } ?: CoverBadge.FromName,
             titleKey = grouped?.key ?: shown.id,
-            badgeFromName = grouped == null,
         )
     }
     .sortedBy { it.first }
