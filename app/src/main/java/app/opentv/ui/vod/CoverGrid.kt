@@ -36,7 +36,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import app.opentv.data.parser.VodTitleCleaner
+import app.opentv.data.repo.CoverBadge
 import app.opentv.data.repo.TitleCover
+import app.opentv.data.repo.nameBadge
 import app.opentv.ui.OnShellReturn
 import app.opentv.ui.contentStart
 import app.opentv.ui.design.ArtCard
@@ -48,7 +51,9 @@ import app.opentv.ui.railReturnTarget
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.size.Size
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.withContext
 
 /**
  * A category's whole grid, with the same covers as the rows. Right out of the sidebar or the rail
@@ -83,11 +88,18 @@ internal fun ScreenFrameScope.CoverGrid(
  * after the grid was built again under a player, and the first cover when it has gone (#384).
  * Without this nothing in Movies or Shows answered, and the Highlight fell to the rail.
  *
- * By id, and failing that by title: a cover's id is the first of its Versions this device plays
- * ([TitleCover]), which can change while the title's page is open.
+ * By id, then by its title's key: a cover's id is the first of its Versions this device plays
+ * ([TitleCover]), which can change while the title's page is open. Failing both, by cleaned title: a
+ * title's key is its own row's id until the titles are grouped, and the Version opened may have gone
+ * since. Cleaning every name in a big category takes a second or more on a Stick (#767), so that's
+ * done off the main thread, and only when nothing else found it.
  */
 @Stable
-private class CoverReturn(private val lastId: MutableState<Long?>, private val lastTitle: MutableState<String?>) {
+private class CoverReturn(
+    private val lastId: MutableState<Long?>,
+    private val lastTitleKey: MutableState<Long?>,
+    private val lastTitle: MutableState<String?>,
+) {
     /** The cover [requester] is on while the Highlight goes back. */
     var target: Long? by mutableStateOf(null)
 
@@ -95,24 +107,32 @@ private class CoverReturn(private val lastId: MutableState<Long?>, private val l
 
     fun highlighted(cover: TitleCover) {
         lastId.value = cover.id
-        lastTitle.value = cover.title
+        lastTitleKey.value = cover.titleKey
+        lastTitle.value = VodTitleCleaner.clean(cover.name)
     }
 
     /** Where in [covers] the Highlight goes back to. */
-    fun indexIn(covers: List<TitleCover>): Int = covers.indexOfFirst { it.id == lastId.value }.takeIf { it >= 0 }
-        ?: covers.indexOfFirst { it.title == lastTitle.value }.coerceAtLeast(0)
+    suspend fun indexIn(covers: List<TitleCover>): Int =
+        covers.indexOfFirst { it.id == lastId.value }.takeIf { it >= 0 }
+            ?: covers.indexOfFirst { it.titleKey == lastTitleKey.value }.takeIf { it >= 0 }
+            ?: lastTitle.value?.let { title ->
+                withContext(Dispatchers.Default) { covers.indexOfFirst { VodTitleCleaner.clean(it.name) == title } }
+            }?.takeIf { it >= 0 }
+            ?: 0
 }
 
 /** Saved, so it outlives the grid being built again under a player. */
 @Composable
 private fun rememberCoverReturn(state: LazyGridState, covers: List<TitleCover>): CoverReturn {
     val lastId = rememberSaveable { mutableStateOf<Long?>(null) }
+    val lastTitleKey = rememberSaveable { mutableStateOf<Long?>(null) }
     val lastTitle = rememberSaveable { mutableStateOf<String?>(null) }
-    val coverReturn = remember(lastId, lastTitle) { CoverReturn(lastId, lastTitle) }
+    val coverReturn = remember(lastId, lastTitleKey, lastTitle) { CoverReturn(lastId, lastTitleKey, lastTitle) }
     val latestCovers by rememberUpdatedState(covers)
     OnShellReturn {
-        val index = coverReturn.indexIn(latestCovers)
-        coverReturn.target = latestCovers[index].id
+        val covers = latestCovers
+        val index = coverReturn.indexIn(covers)
+        coverReturn.target = covers[index].id
         if (state.layoutInfo.visibleItemsInfo.none { it.index == index }) state.scrollToItem(index)
         // The requester goes on the target cover when it's next composed, scrolled to or not.
         withFrameNanos {}
@@ -211,13 +231,19 @@ internal fun TitleArt(
     onOpen: () -> Unit,
     onOptions: (() -> Unit)?,
 ) {
+    // Worked out here rather than for every cover in a category, most of which are never drawn (#767).
+    val title = remember(cover.name) { VodTitleCleaner.clean(cover.name) }
+    val badge = when (val shown = cover.badge) {
+        is CoverBadge.OfTitle -> shown.label
+        CoverBadge.FromName -> remember(cover.name) { nameBadge(cover.name) }
+    }
     ArtCard(
-        title = cover.title,
+        title = title,
         artworkUrl = cover.posterUrl,
         onClick = onOpen,
         size = ArtCardSize.Portrait,
         modifier = modifier.onFocusChanged { if (it.isFocused) onHighlight(cover.id) },
-        badge = badgeText(cover.badge),
+        badge = badgeText(badge),
         onOptions = onOptions,
     )
 }

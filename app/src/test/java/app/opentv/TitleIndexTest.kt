@@ -15,6 +15,7 @@ import app.opentv.data.model.CoverRow
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.StreamKind
+import app.opentv.data.repo.CoverBadge
 import app.opentv.data.repo.TitleIndex
 import app.opentv.data.repo.VodTitle
 import app.opentv.data.repo.regroupGapMillis
@@ -174,8 +175,8 @@ class TitleIndexTest {
         val rows = names.mapIndexed { i, name -> CoverRow(i + 1L, name, null, null) }
         val titles = index.movies.filterNotNull().first()
 
-        assertThat(titleCovers(rows, titles, stick).map { it.id }).containsExactly(1L)
-        assertThat(titleCovers(rows, titles, stick, highlighted = 2).map { it.id }).containsExactly(2L)
+        assertThat(titleCovers(rows, titles).map { it.id }).containsExactly(1L)
+        assertThat(titleCovers(rows, titles, highlighted = 2).map { it.id }).containsExactly(2L)
     }
 
     @Test
@@ -187,9 +188,56 @@ class TitleIndexTest {
         val rows = names.mapIndexed { i, name -> CoverRow(i + 1L, name, null, null) }
         val titles = index.movies.filterNotNull().first()
 
-        assertThat(titleCovers(rows, titles, stick).map { it.id }).containsExactly(1L, 2L).inOrder()
-        assertThat(titleCovers(rows, titles, stick, highlighted = 3).map { it.id }).containsExactly(2L, 3L).inOrder()
+        assertThat(titleCovers(rows, titles).map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(titleCovers(rows, titles, highlighted = 3).map { it.id }).containsExactly(2L, 3L).inOrder()
     }
+
+    @Test
+    fun `a title's cover is its first Version in the category that plays here, under the title's key`(): Unit =
+        runBlocking {
+            val names = listOf("4K-EN - Superbad (2007)", "EN - Superbad (2007)", "EN - Juno (2007)")
+            db.movies().upsertAll(
+                listOf(movie(1, names[0], "4k"), movie(2, names[1], "en"), movie(3, names[2], "en", tmdbId = "7326")),
+            )
+            val rows = names.mapIndexed { i, name -> CoverRow(i + 1L, name, null, null) }
+            val titles = index.movies.filterNotNull().first()
+
+            val covers = titleCovers(rows, titles)
+
+            // The Stick decodes up to 1080p, so the 4K Version doesn't stand for Superbad, but the title
+            // keeps one key whichever of its Versions does.
+            assertThat(covers.map { it.id }).containsExactly(2L, 3L).inOrder()
+            assertThat(covers.map { it.titleKey }).containsExactly(1L, 3L).inOrder()
+        }
+
+    @Test
+    fun `before grouping, each row is its own cover under its own key, its badge left to its name`() {
+        val rows =
+            listOf(CoverRow(1, "4K-EN - Superbad (2007)", null, null), CoverRow(2, "EN - Superbad (2007)", null, null))
+
+        val covers = titleCovers(rows, TitleIndex.Titles.NONE)
+
+        assertThat(covers.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(covers.map { it.titleKey }).containsExactly(1L, 2L).inOrder()
+        assertThat(covers.map { it.badge }).containsExactly(CoverBadge.FromName, CoverBadge.FromName)
+    }
+
+    @Test
+    fun `a row's own cover, as a shelf draws it, is under its title's key and badge once grouped`(): Unit =
+        runBlocking {
+            db.movies().upsertAll(
+                listOf(movie(1, "4K-EN - Superbad (2007)", "4k"), movie(2, "EN - Superbad (2007)", "en")),
+            )
+            val titles = index.movies.filterNotNull().first()
+
+            val grouped = titles.cover(2, "EN - Superbad (2007)", null)
+            val ungrouped = TitleIndex.Titles.NONE.cover(2, "EN - Superbad (2007)", null)
+
+            assertThat(grouped.titleKey).isEqualTo(1L)
+            assertThat(grouped.badge).isEqualTo(CoverBadge.OfTitle(titles.badgeOf(2)))
+            assertThat(ungrouped.titleKey).isEqualTo(2L)
+            assertThat(ungrouped.badge).isEqualTo(CoverBadge.FromName)
+        }
 
     @Test
     fun `a cover's badge counts every Version and what its category says`(): Unit = runBlocking {

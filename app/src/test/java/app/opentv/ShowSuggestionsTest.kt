@@ -58,6 +58,6 @@ class ShowSuggestionsTest {
 
         val covers = viewModel.moreLikeThis(graph.database.series().byIds(listOf(1L)).single())
 
-        assertThat(covers.map { it.title }).containsExactly("Harbour")
+        assertThat(covers.map { it.name }).containsExactly("Harbour")
     }
 }
