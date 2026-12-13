@@ -19,7 +19,7 @@ import org.junit.Test
  */
 class CoverPrefetcherTest {
 
-    private val covers = (0L until 80L).map { TitleCover(it, "$it", "Title $it", "https://example.com/$it.jpg") }
+    private val covers = (0L until 80L).map { TitleCover(it, "Title $it", "https://example.com/$it.jpg") }
 
     /** Every prefetch asked for, in order. */
     private val prefetches = mutableListOf<Prefetch>()

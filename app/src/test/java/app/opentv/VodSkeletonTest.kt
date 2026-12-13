@@ -189,7 +189,7 @@ class VodSkeletonTest {
                     resume = emptyList(),
                     rows = listOf(TitleRow("favourites", "Favourites", favourites)),
                     onResume = {},
-                    cover = { TitleCover(it.id, it.name, it.name, posterUrl = null) },
+                    cover = { TitleCover(it.id, it.name, posterUrl = null) },
                     onOpen = {},
                     onHighlight = {},
                     options = { null },

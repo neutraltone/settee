@@ -80,7 +80,7 @@ class CoverGridPrefetchTest {
     fun resetCoil() = Coil.reset()
 
     private fun covers(name: String) =
-        (1L..200L).map { TitleCover(it, "$it", "$name $it", "https://example.com/$name/$it.jpg") }
+        (1L..200L).map { TitleCover(it, "$name $it", "https://example.com/$name/$it.jpg") }
 
     private fun titleOf(url: String) = url.removePrefix("https://example.com/").removeSuffix(".jpg").replace('/', ' ')
 

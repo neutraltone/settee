@@ -55,10 +55,8 @@ import app.opentv.data.model.Category
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.StreamKind
-import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.GenreGroup
 import app.opentv.data.repo.MediaKey
-import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.TitleKind
 import app.opentv.ui.Backdrop
 import app.opentv.ui.DrawnLog
@@ -374,11 +372,9 @@ internal fun ScreenFrameScope.SeriesShelves(
     )
 }
 
-private fun Movie.cover(badges: CoverBadges) =
-    TitleCover(id, name, displayTitle, posterUrl, badges.of(StreamKind.MOVIE, id, name))
+private fun Movie.cover(badges: CoverBadges) = badges.cover(StreamKind.MOVIE, id, name, posterUrl)
 
-private fun Series.cover(badges: CoverBadges) =
-    TitleCover(id, name, displayTitle, posterUrl, badges.of(StreamKind.SERIES, id, name))
+private fun Series.cover(badges: CoverBadges) = badges.cover(StreamKind.SERIES, id, name, posterUrl)
 
 /**
  * One of For you's rows; [modifier] goes around it (a held row's, see [rememberHeldRow]). A [pending]

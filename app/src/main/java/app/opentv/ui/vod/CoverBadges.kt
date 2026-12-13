@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.data.model.StreamKind
 import app.opentv.data.repo.CAM_BADGE
+import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.TitleIndex
 
 /**
@@ -24,10 +25,13 @@ import app.opentv.data.repo.TitleIndex
  */
 @Immutable
 class CoverBadges(private val movies: TitleIndex.Titles, private val series: TitleIndex.Titles) {
-    fun of(kind: StreamKind, id: Long, name: String): String? = when (kind) {
-        StreamKind.SERIES -> series.badgeFor(id, name)
-        else -> movies.badgeFor(id, name)
-    }
+    fun of(kind: StreamKind, id: Long, name: String): String? = titlesOf(kind).badgeFor(id, name)
+
+    /** The cover of film or show [id] on its own, under its title's key and badge ([TitleIndex.Titles.cover]). */
+    fun cover(kind: StreamKind, id: Long, name: String, posterUrl: String?): TitleCover =
+        titlesOf(kind).cover(id, name, posterUrl)
+
+    private fun titlesOf(kind: StreamKind) = if (kind == StreamKind.SERIES) series else movies
 
     companion object {
         val NONE = CoverBadges(TitleIndex.Titles.NONE, TitleIndex.Titles.NONE)
