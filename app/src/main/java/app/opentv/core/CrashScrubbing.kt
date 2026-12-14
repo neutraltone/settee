@@ -57,6 +57,12 @@ internal object CrashScrubbing {
     /** Who sent an Error Report: `settee`, on its own with Crash Reports on, or `viewer`. */
     const val SENT_BY_TAG = "sent-by"
 
+    /**
+     * The context a slow Back's report names each sampled pool thread's statement in, by the thread's
+     * reported name (#820): the statement's fixed SQL, never its values.
+     */
+    const val STATEMENTS_CONTEXT = "sql"
+
     /** The kind of Source a report is about: `xtream`, `m3u`, `stalker` or `stremio`, never which one. */
     const val SOURCE_KIND_TAG = "source-kind"
 
@@ -126,9 +132,22 @@ internal object CrashScrubbing {
         return mappings.takeIf { it.isNotEmpty() }?.let { DebugMeta().apply { images = it } }
     }
 
-    /** Device model, free memory, the Android or Fire OS version, and Settee's version: nothing else. */
+    /**
+     * Device model, free memory, the Android or Fire OS version, Settee's version and a slow Back's
+     * sampled statements, under [STATEMENTS_CONTEXT]: nothing else.
+     */
     private fun keepContexts(event: SentryEvent) {
         val contexts = event.contexts
+        // Of a slow Back's sampled statements (#820), only those under a sampled thread's fixed name
+        // whose value reads as an SQL statement, each scrubbed as well.
+        val statements = (contexts[STATEMENTS_CONTEXT] as? Map<*, *>).orEmpty().entries
+            .mapNotNull { (thread, statement) ->
+                val name = (thread as? String)?.takeIf(ThreadSamples.SAMPLED_THREAD_NAME::matches)
+                val sql = (statement as? String)?.takeIf(STATEMENT::matches)
+                if (name != null && sql != null) name to scrub(sql) else null
+            }
+            .toMap()
+            .takeIf { it.isNotEmpty() }
         val device = contexts.device?.let { from ->
             Device().apply {
                 model = from.model
@@ -152,6 +171,7 @@ internal object CrashScrubbing {
         device?.let(contexts::setDevice)
         os?.let(contexts::setOperatingSystem)
         app?.let(contexts::setApp)
+        statements?.let { contexts[STATEMENTS_CONTEXT] = it }
     }
 
     private fun exception(from: SentryException) = SentryException().apply {
@@ -238,6 +258,23 @@ internal object CrashScrubbing {
 
     // How the JDK and OkHttp name a host outside a URL: Unable to resolve host "x", failed to connect to x/1.2.3.4.
     private val NAMED_HOST = Regex("""(?i)(resolve host "|connect to )[^\s"/:]+""")
+
+    // How Room's statements start, upper-case as all Settee's are: each keyword with the word SQL needs after
+    // it, so a title such as "Select Few" or "UPDATE: Live at the Roundhouse" in the statements field is
+    // no statement. SampledStatementsTest runs Room's own through it.
+    private val STATEMENT = listOf(
+        """SELECT\b.*\bFROM\b.*""",
+        """(INSERT|REPLACE)( OR [A-Z]+)? INTO\b.*""",
+        """UPDATE( OR [A-Z]+)? `?\w+`? SET\b.*""",
+        """DELETE FROM\b.*""",
+        """WITH\b.*\bAS\b.*""",
+        """(CREATE|DROP)( TEMP| TEMPORARY| UNIQUE)? (TABLE|INDEX|TRIGGER|VIEW)\b.*""",
+        """ALTER TABLE\b.*""",
+        """PRAGMA \w.*""",
+        // Statements of a word or two are whole statements, or "END OF DAYS" would pass.
+        """(BEGIN( DEFERRED| IMMEDIATE| EXCLUSIVE)?|COMMIT|END|ROLLBACK)( TRANSACTION)?;?\s*""",
+        """(SAVEPOINT|RELEASE( SAVEPOINT)?) \w+;?\s*""",
+    ).joinToString("|").let { statements -> Regex("""(?s)\s*(?:$statements)""") }
 
     private val MAC = Regex("""(?i)\b[0-9a-f]{2}([:-])[0-9a-f]{2}(?:\1[0-9a-f]{2}){4}\b""")
     private val ENCODED_MAC = Regex("""(?i)\b[0-9a-f]{2}(?:%3A[0-9a-f]{2}){5}\b""")

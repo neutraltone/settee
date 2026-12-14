@@ -109,6 +109,48 @@ class CrashScrubbingTest {
             .inOrder()
     }
 
+    @Test
+    fun `a sampled thread's statement passes as statement text, and nothing else in that field does`() {
+        val event = SentryEvent().apply {
+            setTag("journey", "back-from-player")
+            contexts[CrashScrubbing.STATEMENTS_CONTEXT] = mapOf(
+                "db-3s arch_disk_io_0 sql" to "SELECT * FROM channels WHERE source = ? AND streamId = ?",
+                "db-10s arch_disk_io_1 connection" to
+                    "SELECT id FROM movies WHERE url = 'http://u:p@panel.example.com/movie/u/p/7.mkv'",
+                "db-3s arch_disk_io_2 sql" to "The Quiet Road",
+                "db-3s arch_disk_io_3 sql" to "00:1A:79:00:00:01",
+                "db-3s arch_disk_io_5 sql" to "Select Few: Live at the Roundhouse",
+                "db-3s arch_disk_io_6 sql" to "UPDATE: The Quiet Road, Season 2",
+                "db-3s arch_disk_io_7 sql" to "DELETED SCENES",
+                "db-3s arch_disk_io_8 sql" to "END OF DAYS",
+                "OkHttp https://example.com/get.php" to "SELECT 1",
+                "db-3s arch_disk_io_4 sql" to 42,
+            )
+            contexts["title"] = mapOf("db-3s arch_disk_io_0 sql" to "SELECT 1")
+        }
+
+        val scrubbed = CrashScrubbing.event(event, installId = null, screen = null)
+
+        assertThat(scrubbed.contexts[CrashScrubbing.STATEMENTS_CONTEXT]).isEqualTo(
+            mapOf(
+                "db-3s arch_disk_io_0 sql" to "SELECT * FROM channels WHERE source = ? AND streamId = ?",
+                "db-10s arch_disk_io_1 connection" to "SELECT id FROM movies WHERE url = 'http:///movie/*/*/7.mkv'",
+            ),
+        )
+        assertThat(scrubbed.contexts["title"]).isNull()
+    }
+
+    @Test
+    fun `a statements field with no statement in it is dropped whole`() {
+        val event = SentryEvent().apply {
+            contexts[CrashScrubbing.STATEMENTS_CONTEXT] = mapOf("db-3s arch_disk_io_2 sql" to "The Quiet Road")
+        }
+
+        val scrubbed = CrashScrubbing.event(event, installId = null, screen = null)
+
+        assertThat(scrubbed.contexts[CrashScrubbing.STATEMENTS_CONTEXT]).isNull()
+    }
+
     private companion object {
         const val MAPPING_ID = "0b5b5f2a-8c1e-4f5e-9d3a-2a7f1c9e4b6d"
     }

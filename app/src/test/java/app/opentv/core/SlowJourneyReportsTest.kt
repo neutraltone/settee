@@ -291,6 +291,43 @@ class SlowJourneyReportsTest {
     }
 
     @Test
+    fun `a slow return names the statement each pool thread running SQL had started, and no other's`() {
+        reports.setOn(true)
+        val inSql = arrayOf(
+            StackTraceElement("android.database.sqlite.SQLiteConnection", "nativeExecuteForCursorWindow", null, 1),
+            StackTraceElement("app.opentv.data.db.ChannelDao_Impl", "hiddenChange", null, 2),
+        )
+        val idle = arrayOf(StackTraceElement("java.util.concurrent.ThreadPoolExecutor", "getTask", null, 1))
+        val stacks = listOf(
+            ThreadSamples.Stack("arch_disk_io_0", Thread.State.RUNNABLE, inSql),
+            ThreadSamples.Stack("arch_disk_io_1", Thread.State.WAITING, idle),
+        )
+        val statements = mapOf(
+            "arch_disk_io_0" to "SELECT * FROM channel_hidden_changes WHERE source = ? AND streamId = ?",
+            "arch_disk_io_1" to "UPDATE channels SET hidden = ? WHERE id = ?",
+        )
+
+        timer.start(Journey.BACK_FROM_PLAYER)
+        clock += 12_000
+        timer.end(
+            Journey.BACK_FROM_PLAYER,
+            backFromPlayer = BackFromPlayer.Tags(
+                BackFromPlayer.Page.NEW,
+                emptyList(),
+                BackFromPlayer.SinceStart.of(millis = 60_000),
+                listOf(ThreadSamples.sample(3, stacks, statements::get)),
+            ),
+        )
+
+        val event = sentEvents().single()
+        assertThat(event).contains(
+            "\"sql\":{\"db-3s arch_disk_io_0 sql\":" +
+                "\"SELECT * FROM channel_hidden_changes WHERE source = ? AND streamId = ?\"}",
+        )
+        assertThat(event).doesNotContain("UPDATE channels")
+    }
+
+    @Test
     fun `a slow return that took no samples carries no sample tags or threads`() {
         reports.setOn(true)
 
