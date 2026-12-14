@@ -17,10 +17,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -38,6 +41,7 @@ import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.RailReturn
 import app.opentv.ui.channels.GuideGrid
+import app.opentv.ui.design.SetteeColors
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -186,6 +190,93 @@ class GuideScrollingTest {
         press(Key.DirectionRight)
         compose.onNode(programme("D1 0")).assertIsFocused()
         press(Key.DirectionLeft)
+
+        compose.onNode(programme("D0 47")).assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, holding Left from now visits every programme to the end of the day, then pages to the next`() {
+        val noon = 12 * 60 * MINUTE_MS
+        val today = programmes("T", noon, listOf(30, 240) + List(15) { 30 })
+        val highlighted = mutableListOf<String>()
+        var nextDay = 0
+        compose.setTvContent {
+            GuideGrid(
+                rows = listOf(row(1, today)),
+                windowStartMillis = noon,
+                windowEndMillis = 24 * 60 * MINUTE_MS,
+                onWatch = {},
+                onHighlight = { _, programme -> programme?.let { highlighted += it.title } },
+                onNextDay = {
+                    nextDay++
+                    true
+                },
+                nowMillis = noon + 10 * MINUTE_MS,
+            )
+        }
+
+        press(Key.DirectionLeft, times = 4)
+        compose.onNode(programme("T 3")).assertIsFocused()
+        captureScreen("guide_rtl")
+        press(Key.DirectionLeft, times = today.size - 4)
+
+        compose.runOnIdle {
+            assertThat(highlighted.dropConsecutiveRepeats()).containsExactlyElementsIn(today.map { it.title }).inOrder()
+            assertThat(nextDay).isEqualTo(0)
+        }
+        press(Key.DirectionLeft)
+        compose.runOnIdle { assertThat(nextDay).isEqualTo(1) }
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, each programme's rule is on its right edge, where it starts, beside the channel`() {
+        val noon = 12 * 60 * MINUTE_MS
+        compose.setTvContent {
+            GuideGrid(
+                rows = listOf(row(1, programmes("T", noon, listOf(30, 60, 60, 60)))),
+                windowStartMillis = noon,
+                windowEndMillis = 24 * 60 * MINUTE_MS,
+                onWatch = {},
+                nowMillis = noon + 10 * MINUTE_MS,
+            )
+        }
+        compose.waitForIdle()
+
+        // The first programme's start, beside the channel, is its right edge: its rule is there.
+        val cell = compose.onNode(programme("T 0")).getUnclippedBoundsInRoot()
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        val dp = pixels.width / TV_WIDTH.value
+        val y = ((cell.top.value + cell.bottom.value) / 2 * dp).toInt()
+        assertThat(pixels[(cell.right.value * dp).toInt() - 1, y]).isEqualTo(SetteeColors.Rule)
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, Right before a later day's first programme lands on the previous day's last`() {
+        var day by mutableIntStateOf(1)
+        var landOnRow by mutableStateOf<Any?>(null)
+        compose.setTvContent {
+            GuideGrid(
+                rows = listOf(row(1, halfHours("D$day", day * DAY_MS))),
+                windowStartMillis = day * DAY_MS,
+                onWatch = {},
+                dayOffset = day,
+                onPrevDay = { row ->
+                    day -= 1
+                    landOnRow = row.key
+                    true
+                },
+                landOnRow = landOnRow,
+                landAtEnd = landOnRow != null,
+                onLanded = { landOnRow = null },
+            )
+        }
+
+        press(Key.DirectionLeft)
+        compose.onNode(programme("D1 0")).assertIsFocused()
+        press(Key.DirectionRight)
 
         compose.onNode(programme("D0 47")).assertIsFocused()
     }

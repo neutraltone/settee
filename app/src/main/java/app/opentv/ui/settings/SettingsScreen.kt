@@ -57,14 +57,16 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.core.CrashReports
@@ -73,10 +75,12 @@ import app.opentv.data.repo.OpenSubtitles
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.Icon
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.alongLine
 
 /** Settings' sections, in the order the left pane lists them. */
 enum class SettingsSection(@StringRes val title: Int, @StringRes val hint: Int, val icon: ImageVector) {
@@ -223,6 +227,7 @@ fun SettingsScreen(
         }
         runCatching { current.requestFocus() }
     }
+    val layout = settingsLayout(LocalConfiguration.current.screenWidthDp)
     Row(
         modifier
             .fillMaxSize()
@@ -238,14 +243,14 @@ fun SettingsScreen(
     ) {
         Column(
             Modifier
-                .width(SECTIONS_WIDTH)
+                .width(layout.sectionsWidth)
                 .fillMaxHeight()
                 .background(SetteeColors.Surface)
                 // With OpenSubtitles the sections are taller than a 1080p TV (#386): without
                 // scrolling, the column squeezed the last ones, About down to nothing the
                 // Highlight could reach.
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SetteeSpace.ScreenSide, vertical = SetteeSpace.ScreenTopBottom)
+                .padding(horizontal = layout.side, vertical = SetteeSpace.ScreenTopBottom)
                 .onFocusChanged { if (it.hasFocus) lastIn.pane = false }
                 .focusGroup(),
         ) {
@@ -254,11 +259,13 @@ fun SettingsScreen(
             shownSections(openSubtitles, crashReports).forEach { section ->
                 SectionRow(
                     section = section,
+                    titleLines = layout.titleLines,
+                    icon = layout.icons,
                     isCurrent = section == memory.section,
                     onHighlighted = { memory.highlightSection(section) },
                     onClick = { runCatching { pane.requestFocus() } },
                     modifier = (if (section == memory.section) Modifier.focusRequester(current) else Modifier)
-                        .focusProperties { right = pane },
+                        .focusProperties { end = pane },
                 )
             }
         }
@@ -266,20 +273,22 @@ fun SettingsScreen(
         // next, which opened scrolled past its title with nothing above its first row to bring it back.
         val paneScroll = key(memory.section) { rememberScrollState() }
         val paneLeft = remember { mutableStateOf<FocusRequester?>(null) }
+        val layoutDirection = LocalLayoutDirection.current
         Column(
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
                 .verticalScroll(paneScroll)
-                .padding(horizontal = SetteeSpace.ScreenSide, vertical = SetteeSpace.ScreenTopBottom)
+                .padding(horizontal = layout.side, vertical = SetteeSpace.ScreenTopBottom)
                 .onFocusChanged {
                     inPane = it.hasFocus
                     if (it.hasFocus) lastIn.pane = true
                 }
-                // Left goes back to the sections: the nearest section by position is rarely the one
-                // being shown. Only a Help beside its row (HelpBesideRow) has something to its left.
+                // Left (Right in right-to-left) goes back to the sections: the nearest section by
+                // position is rarely the one being shown. Only a Help beside its row (HelpBesideRow)
+                // has something before it.
                 .onPreviewKeyEvent { event ->
-                    if (event.key != Key.DirectionLeft) return@onPreviewKeyEvent false
+                    if (event.key.alongLine(layoutDirection) != LineKey.Start) return@onPreviewKeyEvent false
                     if (event.type == KeyEventType.KeyDown) {
                         val beside = paneLeft.value
                         if (beside == null || runCatching { beside.requestFocus() }.isFailure) {
@@ -369,6 +378,8 @@ private fun pane(content: @Composable () -> Unit): @Composable () -> Unit = cont
 @Composable
 private fun SectionRow(
     section: SettingsSection,
+    titleLines: Int,
+    icon: Boolean,
     isCurrent: Boolean,
     onHighlighted: () -> Unit,
     onClick: () -> Unit,
@@ -391,21 +402,41 @@ private fun SectionRow(
             Modifier.padding(horizontal = SECTION_PADDING, vertical = SECTION_PADDING_VERTICAL),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(section.icon, contentDescription = null, tint = colour, modifier = Modifier.size(ICON_SIZE))
-            Spacer(Modifier.width(SECTION_PADDING))
+            if (icon) {
+                Icon(section.icon, contentDescription = null, tint = colour, modifier = Modifier.size(ICON_SIZE))
+                Spacer(Modifier.width(SECTION_PADDING))
+            }
             // Two lines, not one: a longer language's title ("Gérer depuis un téléphone ou un
             // ordinateur"), or a larger font size, runs past the column's width (#507).
             Text(
                 stringResource(section.title),
                 SetteeType.Synopsis,
                 color = colour,
-                maxLines = 2,
+                maxLines = titleLines,
             )
         }
     }
 }
 
+/**
+ * How wide the sections are, the margin at each side of them and of the section beside them, and how
+ * many lines a section's title may take. A TV's or a phone held sideways is the fixed column; a phone
+ * held upright is too narrow for it, which left the section beside it almost no room, so there the
+ * sections take a share of the width, with narrower margins, a line more for a title and no icons,
+ * whose room a long word ("Конфиденциальность") needed to stay whole.
+ */
+private data class SettingsLayout(val sectionsWidth: Dp, val side: Dp, val titleLines: Int, val icons: Boolean = true)
+
+private fun settingsLayout(screenWidthDp: Int): SettingsLayout = if (screenWidthDp >= COMPACT_BELOW_DP) {
+    SettingsLayout(SECTIONS_WIDTH, SetteeSpace.ScreenSide, titleLines = 2)
+} else {
+    SettingsLayout((screenWidthDp * COMPACT_SECTIONS_SHARE).dp, COMPACT_SIDE, titleLines = 3, icons = false)
+}
+
 private val SECTIONS_WIDTH = 360.dp
+private const val COMPACT_BELOW_DP = 600
+private const val COMPACT_SECTIONS_SHARE = 0.55f
+private val COMPACT_SIDE = 12.dp
 private val SECTION_PADDING = 12.dp
 private val SECTION_PADDING_VERTICAL = 9.dp
 private val ICON_SIZE = 22.dp

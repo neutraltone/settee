@@ -434,7 +434,7 @@ object ServiceLocator {
 
         val playbackSources: PlaybackSources by lazy {
             val torrentsOn = { settings.torrentsEnabled.value }
-            PlaybackSources(database, xtreamApi, stalkerApi, channelLineup, torrentsOn = torrentsOn)
+            PlaybackSources(database, xtreamApi, stalkerApi, channelLineup, appContext, torrentsOn = torrentsOn)
         }
 
         /**

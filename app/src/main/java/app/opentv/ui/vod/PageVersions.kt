@@ -19,6 +19,7 @@ import app.opentv.ui.design.ConfirmPanel
 import app.opentv.ui.design.PanelRow
 import app.opentv.ui.design.PanelTitle
 import app.opentv.ui.design.SidePanel
+import app.opentv.ui.detailLine
 import java.util.Locale
 
 /**
@@ -163,7 +164,7 @@ internal fun versionLabel(traits: VersionTraits): String {
         },
         traits.sound,
     )
-    return parts.joinToString(" · ").ifEmpty { stringResource(R.string.vod_quality_other) }
+    return detailLine(parts).ifEmpty { stringResource(R.string.vod_quality_other) }
 }
 
 /** A language's name in the viewer's own language: `de` is "German" to an English viewer. */

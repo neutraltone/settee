@@ -2,6 +2,8 @@
 
 An IPTV player for TV boxes and phones: it plays live channels, movies and series from a provider the viewer already pays for, and remembers what each viewer has watched and liked.
 
+Each language's translation of the terms the viewer sees is in [app/src/main/translation-terms.md](app/src/main/translation-terms.md); translations use it.
+
 ## Viewers
 
 **Profile**:
@@ -212,11 +214,11 @@ The one thing on screen the remote is currently on: what OK would press. There i
 _Avoid_: Focus, selection, cursor
 
 **Rail**:
-The left-hand navigation: Home, Live TV, Movies, Shows and Recordings, with Search, the Profile and Settings set apart from them. It shows icons until it has the Highlight, then opens with a label for each.
+The navigation down the start side of the screen (the left, or the right in Arabic and Persian): Home, Live TV, Movies, Shows and Recordings, with Search, the Profile and Settings set apart from them. It shows icons until it has the Highlight, then opens with a label for each.
 _Avoid_: Sidebar (that's the Categories Sidebar), menu, nav
 
 **Settings**:
-Where the box is set up: its sections down the left, and the highlighted section's settings beside them, so nothing has to be opened to see what's inside.
+Where the box is set up: its sections down the start side, and the highlighted section's settings beside them, so nothing has to be opened to see what's inside.
 _Avoid_: Preferences, options (that's an item's options), menu
 
 **Crash Report**:

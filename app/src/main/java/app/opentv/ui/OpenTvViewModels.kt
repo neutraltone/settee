@@ -2017,7 +2017,7 @@ data class HomeChannel(val channel: LineupChannel, val nowOn: String? = null)
  * the providers have Recently Added. The state is null only until quick checks say which rows to
  * expect; then each row comes as its cards do, the rest held as skeletons ([HomeState.loading]), so
  * Home is never blank for seconds and never flashes its nothing-here hint at a Profile that has rows.
- * A content type switched off in settings is left off Home too, as its tab is from the side menu.
+ * A content type switched off in settings is left off Home too, as its tab is from the Rail.
  */
 class HomeViewModel @JvmOverloads constructor(
     app: Application,
@@ -2606,7 +2606,13 @@ class SyncViewModel(app: Application) : AndroidViewModel(app) {
             _nasState.value = when {
                 failure != null -> NasState.Failed(failure)
                 result is NasSync.Result.Success && result.peers > 0 ->
-                    NasState.Done(ctx.getString(R.string.sync_nas_done, result.merged, result.peers))
+                    NasState.Done(
+                        ctx.getString(
+                            R.string.sync_nas_done_from,
+                            ctx.resources.getQuantityString(R.plurals.sync_items, result.merged, result.merged),
+                            ctx.resources.getQuantityString(R.plurals.sync_devices, result.peers, result.peers),
+                        ),
+                    )
                 else -> NasState.Done(ctx.getString(R.string.sync_nas_uploaded))
             }
         }

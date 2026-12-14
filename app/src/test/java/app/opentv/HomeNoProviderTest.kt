@@ -40,7 +40,7 @@ class HomeNoProviderTest {
     @get:Rule
     val artwork = PlaceholderArtwork()
 
-    /** What a test's Home asked for, in order: the side menu to take the highlight, or Add a provider. */
+    /** What a test's Home asked for, in order: the Rail to take the highlight, or Add a provider. */
     private val events = mutableListOf<String>()
 
     private val resume = listOf(
@@ -69,7 +69,7 @@ class HomeNoProviderTest {
             onOpenMovie = {},
             onPlayChannel = {},
             takeFocus = takeFocus,
-            onNothingToShow = { events += "side menu" },
+            onNothingToShow = { events += "Rail" },
             arrangement = arrangement,
             onAddProvider = { events += "add provider" }.takeUnless { hasProvider },
         )
@@ -89,12 +89,12 @@ class HomeNoProviderTest {
 
         compose.onNodeWithText("Add a provider").performKeyInput { pressKey(Key.DirectionCenter) }
 
-        // The button kept the highlight rather than Home handing it to the side menu.
+        // The button kept the highlight rather than Home handing it to the Rail.
         assertThat(events).containsExactly("add provider")
     }
 
     @Test
-    fun `with no provider, Home picked in the side menu leaves the highlight there`() {
+    fun `with no provider, Home picked in the Rail leaves the highlight there`() {
         setHome(hasProvider = false, takeFocus = false)
 
         compose.onNodeWithText("Add a provider").assertIsNotFocused()
@@ -102,16 +102,16 @@ class HomeNoProviderTest {
     }
 
     @Test
-    fun `with a provider and nothing to show, Home keeps its hint and hands the highlight to the side menu`() {
+    fun `with a provider and nothing to show, Home keeps its hint and hands the highlight to the Rail`() {
         setHome(hasProvider = true)
 
         compose.onNodeWithText("What you watch and favourite will show up here.").assertExists()
         compose.onNodeWithText("Add a provider").assertDoesNotExist()
-        assertThat(events).containsExactly("side menu")
+        assertThat(events).containsExactly("Rail")
     }
 
     @Test
-    fun `with a provider and its full rows hidden, Home says so and hands the highlight to the side menu`() {
+    fun `with a provider and its full rows hidden, Home says so and hands the highlight to the Rail`() {
         setHome(
             hasProvider = true,
             continueWatching = resume,
@@ -122,7 +122,7 @@ class HomeNoProviderTest {
             "You've hidden Home's rows. Turn them back on in Settings → Display → Home rows.",
         ).assertExists()
         compose.onNodeWithText("Add a provider").assertDoesNotExist()
-        assertThat(events).containsExactly("side menu")
+        assertThat(events).containsExactly("Rail")
     }
 
     @Test

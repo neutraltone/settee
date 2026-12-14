@@ -329,7 +329,8 @@ class XtreamApi(
                     episodeId = episodeId,
                     season = obj["season"].asIntOrNull ?: seasonHint ?: 1,
                     episodeNumber = obj["episode_num"].asIntOrNull ?: 0,
-                    title = obj["title"].asStringOrNull ?: "Episode",
+                    // Blank, not a word: the screens say "Episode" in the viewer's language when there's none.
+                    title = obj["title"].asStringOrNull.orEmpty(),
                     plot = episodeInfo?.get("plot").asStringOrNull,
                     durationSeconds = episodeInfo?.get("duration_secs").asIntOrNull,
                     stillUrl = episodeInfo?.get("movie_image").asStringOrNull?.takeIf { it.isNotBlank() },

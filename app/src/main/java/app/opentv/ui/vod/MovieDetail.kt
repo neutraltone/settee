@@ -67,8 +67,10 @@ import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberButtonRow
 import app.opentv.ui.design.rememberShelfMemory
 import app.opentv.ui.design.shelfCard
+import app.opentv.ui.detailLine
 import app.opentv.ui.options.OptionsSubject
 import app.opentv.ui.options.openOptionsOn
+import app.opentv.ui.runtimeText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -486,11 +488,13 @@ private fun MovieHero(movie: Movie, status: CoverStatus?, titleLogo: ImageBitmap
     HeroTitle(HeroHeading(movie.displayTitle, titleLogo), lines = DETAILS_TITLE_LINES)
     Spacer(Modifier.height(8.dp))
     HeroMetaLine(
-        heroMeta(
-            firstGenre(movie.genre),
-            movie.year?.toString(),
-            movie.durationSeconds?.takeIf { it > 0 }?.let { runtimeText(it) },
-            heroStatusText(status),
+        detailLine(
+            listOf(
+                firstGenre(movie.genre),
+                movie.year?.toString(),
+                movie.durationSeconds?.takeIf { it > 0 }?.let { runtimeText(it) },
+                heroStatusText(status),
+            ),
         ),
     )
     movie.plot?.takeIf { it.isNotBlank() }?.let {

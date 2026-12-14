@@ -111,7 +111,7 @@ class AddonShowPageTest {
         compose.showPagePill("Season 1").assertIsDisplayed()
         compose.showPagePill("Season 2").assertIsDisplayed()
         compose.episodeRow(1, 2).assertIsDisplayed()
-        compose.onNodeWithText(app.getString(R.string.vod_play_episode, 1, 1)).assertIsFocused()
+        compose.onNodeWithText("Play S1 E1").assertIsFocused()
         captureScreen("series_detail_addon_show")
     }
 

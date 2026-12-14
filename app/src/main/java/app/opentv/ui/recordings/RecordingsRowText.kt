@@ -9,12 +9,15 @@ import android.content.res.Resources
 import android.text.format.Formatter
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.core.ViewerError
 import app.opentv.data.model.Recording
 import app.opentv.data.model.RecordingStatus
 import app.opentv.ui.dayTime
+import app.opentv.ui.detailLine
+import app.opentv.ui.runtimeText
 import java.util.concurrent.TimeUnit
 
 // What a row on the Recordings screen says: its title, the quiet line under it, and why it stopped.
@@ -45,13 +48,14 @@ internal fun RecordingsRow.line(profileNames: Map<Long, String>): String {
         is RecordingsRow.Recorded -> recording.details()
     }
     val profile = recording?.profileId?.let { profileNames[it] }?.let { stringResource(R.string.rec_for_profile, it) }
-    return (parts + listOfNotNull(profile)).filter { it.isNotBlank() }.joinToString(" · ")
+    return detailLine(parts + profile)
 }
 
 @Composable
 private fun RecordingsRow.SeriesLink.nextAiring(): String = when {
-    nextAtMillis != null && booked > 1 -> stringResource(
-        R.string.rec_series_next_more,
+    nextAtMillis != null && booked > 1 -> pluralStringResource(
+        R.plurals.rec_series_next_more,
+        booked - 1,
         formatWhen(nextAtMillis),
         booked - 1,
     )
@@ -130,10 +134,6 @@ internal val RecordingsRow.recording: Recording?
 @Composable
 private fun formatWhen(utcMillis: Long): String = if (utcMillis <= 0) "" else dayTime(utcMillis)
 
-private fun formatLength(millis: Long): String {
-    if (millis <= 0) return ""
-    val minutes = TimeUnit.MILLISECONDS.toMinutes(millis)
-    val hours = TimeUnit.MINUTES.toHours(minutes)
-    val rest = minutes - TimeUnit.HOURS.toMinutes(hours)
-    return if (hours > 0) "${hours}h ${rest}m" else "${rest}m"
-}
+@Composable
+private fun formatLength(millis: Long): String =
+    if (millis <= 0) "" else runtimeText(TimeUnit.MILLISECONDS.toSeconds(millis).toInt())

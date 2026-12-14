@@ -211,11 +211,11 @@ class GuideChannelOptionsTest {
         showGrid()
         pressMenuOn("BBC One")
         waitFor("Schedule a later programme").performClick()
-        waitFor("8:00 PM   Late Film")
+        waitFor("8:00 PM  Late Film")
 
         zone.value = ZoneId.of("Asia/Tokyo")
 
-        waitFor("5:00 AM   Late Film")
+        waitFor("5:00 AM  Late Film")
         compose.onNode(hasText("8:00 PM", substring = true)).assertDoesNotExist()
     }
 

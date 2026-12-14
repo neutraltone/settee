@@ -41,6 +41,7 @@ import app.opentv.data.repo.CoverBadge
 import app.opentv.data.repo.TitleCover
 import app.opentv.data.repo.nameBadge
 import app.opentv.ui.OnShellReturn
+import app.opentv.ui.contentStart
 import app.opentv.ui.design.ArtCard
 import app.opentv.ui.design.ArtCardSize
 import app.opentv.ui.design.ScreenFrameScope
@@ -157,12 +158,15 @@ private fun ScreenFrameScope.CoverRows(
         contentPadding = PaddingValues(vertical = SetteeSpace.LiftRoom),
         horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap),
         verticalArrangement = Arrangement.spacedBy(SetteeSpace.RowGap),
-        modifier = Modifier.fillMaxSize().railReturnTarget(),
+        modifier = Modifier.fillMaxSize().railReturnTarget(grid = true),
     ) {
         gridItems(covers, key = { it.id }, contentType = { "cover" }) { cover ->
+            val first = if (cover.id == covers.first().id) Modifier.contentStart() else Modifier
             TitleArt(
                 cover,
-                if (cover.id == coverReturn.target) Modifier.focusRequester(coverReturn.requester) else Modifier,
+                first.then(
+                    if (cover.id == coverReturn.target) Modifier.focusRequester(coverReturn.requester) else Modifier,
+                ),
                 { id ->
                     coverReturn.highlighted(cover)
                     onHighlight(id)

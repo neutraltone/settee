@@ -10,6 +10,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.data.repo.CoverStatus
+import kotlin.time.Duration.Companion.seconds
 
 /** How long is left, as "22 min left". */
 @Composable
@@ -28,13 +29,25 @@ internal fun minutesLeftText(remainingMillis: Long): String {
 internal fun coverStatusText(status: CoverStatus?): List<String> = when (status) {
     null -> emptyList()
     is CoverStatus.InProgress -> {
-        val episode = status.episode?.let { stringResource(R.string.home_cover_episode, it.season, it.episodeNumber) }
+        val episode = status.episode?.let {
+            stringResource(R.string.common_season_episode, it.season, it.episodeNumber)
+        }
         val left = status.remainingMillis?.let { minutesLeftText(it) }
         listOfNotNull(episode, left).ifEmpty { listOf(stringResource(R.string.watch_badge_in_progress)) }
     }
     is CoverStatus.UpNext -> listOf(
-        stringResource(R.string.home_cover_episode, status.episode.season, status.episode.episodeNumber),
+        stringResource(R.string.common_season_episode, status.episode.season, status.episode.episodeNumber),
     )
     CoverStatus.NewEpisode -> listOf(stringResource(R.string.watch_badge_new_episode))
     CoverStatus.Watched -> listOf(stringResource(R.string.watch_badge_watched))
+}
+
+/** A running time, as "1h 52m" or "45m": a film's, or a recording's. */
+@Composable
+internal fun runtimeText(seconds: Int): String = seconds.seconds.toComponents { hours, minutes, _, _ ->
+    if (hours > 0) {
+        stringResource(R.string.common_runtime_hours_minutes, hours, minutes)
+    } else {
+        stringResource(R.string.common_runtime_minutes, minutes)
+    }
 }

@@ -5,9 +5,11 @@
  */
 package app.opentv.data.repo
 
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import app.opentv.R
 import app.opentv.core.ErrorWording
 import app.opentv.core.ReportedSource
 import app.opentv.data.db.OpenTvDatabase
@@ -172,11 +174,14 @@ enum class RecordedOn { DEVICE, NAS, USB }
  * The one place a title becomes something playable: its URL (minted now for a Stalker channel),
  * its source's user agent and its title.
  */
+@Suppress("LongParameterList") // Its sources, the words for titles, and what tests set.
 class PlaybackSources(
     private val db: OpenTvDatabase,
     private val xtreamApi: XtreamApi,
     private val stalkerApi: StalkerApi,
     private val lineup: ChannelLineup,
+    /** Words the title line with the app's language. */
+    private val context: Context,
     private val clock: () -> Long = System::currentTimeMillis,
     /** The Torrents switch, `AppSettings.torrentsEnabled`: off, an add-on's torrent doesn't play. */
     private val torrentsOn: () -> Boolean = { false },
@@ -273,7 +278,7 @@ class PlaybackSources(
     private suspend fun addonStream(key: MediaKey.AddonStream): Playable.Ready {
         val title = when (val of = key.title) {
             is MediaKey.Movie -> db.movies().byId(of.movieId).or(Failure.GONE).displayTitle
-            is MediaKey.Episode -> db.episodes().byId(of.episodeId).or(Failure.GONE).playerTitle
+            is MediaKey.Episode -> db.episodes().byId(of.episodeId).or(Failure.GONE).playerTitle(context)
         }
         if (isTorrentUri(key.url)) {
             if (!torrentsOn()) throw Unplayable(Failure.TORRENTS_OFF, title)
@@ -306,7 +311,7 @@ class PlaybackSources(
             key,
             episode.streamUrl,
             userAgentOf(source),
-            episode.playerTitle,
+            episode.playerTitle(context),
             isLive = false,
             source = ReportedSource.of(source?.kind),
         )
@@ -334,7 +339,7 @@ class PlaybackSources(
             key,
             url,
             userAgentOf(source),
-            "${channel.shownName} · ${programme.title}",
+            context.getString(R.string.player_title_catchup, channel.shownName, programme.title),
             isLive = false,
             source = ReportedSource.of(source.kind),
         )
@@ -423,7 +428,14 @@ private fun recordUrlFor(streamUrl: String): String =
 private fun userAgentOf(source: Source?) = source?.userAgent ?: Source.DEFAULT_USER_AGENT
 
 /** What the player calls an episode, wherever it was started from. */
-val Episode.playerTitle: String get() = "S${season}E$episodeNumber · $title"
+fun Episode.playerTitle(context: Context): String = context.getString(
+    R.string.player_title_episode,
+    context.getString(R.string.common_season_episode, season, episodeNumber),
+    shownTitle(context),
+)
+
+/** The episode's title, or "Episode" in the app's language when the provider gave it none. */
+fun Episode.shownTitle(context: Context): String = title.ifBlank { context.getString(R.string.episode_untitled) }
 
 private const val TAG = "PlaybackSources"
 private const val USER_AGENT = "User-Agent"

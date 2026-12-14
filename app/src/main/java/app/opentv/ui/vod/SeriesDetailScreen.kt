@@ -30,6 +30,7 @@ import app.opentv.ui.VodViewModel
 import app.opentv.ui.design.ScreenFrame
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.detailLine
 
 /**
  * A show's page. Episodes are fetched when it opens rather than during catalogue sync: pulling every
@@ -144,11 +145,13 @@ internal fun SeriesDetailWaiting(series: Series, titleLogo: ImageBitmap? = null)
 internal fun ShowHeroText(series: Series, seasonCount: Int, status: CoverStatus?) {
     Spacer(Modifier.height(8.dp))
     HeroMetaLine(
-        heroMeta(
-            firstGenre(series.genre),
-            seasonCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vod_season_count, it, it) },
-            series.year?.toString(),
-            heroStatusText(status),
+        detailLine(
+            listOf(
+                firstGenre(series.genre),
+                seasonCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vod_season_count, it, it) },
+                series.year?.toString(),
+                heroStatusText(status),
+            ),
         ),
     )
     series.plot?.takeIf { it.isNotBlank() }?.let {

@@ -250,7 +250,7 @@ class PairingServerTest {
         val (code, page) = get("http://${session.host}:${session.port}/")
 
         assertThat(code).isEqualTo(404)
-        assertThat(page).isEqualTo("Not found.")
+        assertThat(page).isEqualTo("There's nothing at this address.")
     }
 
     @Test

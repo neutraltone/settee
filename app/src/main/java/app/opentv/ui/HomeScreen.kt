@@ -30,6 +30,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -301,14 +302,17 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
     val focus = rememberRestoreFocus(target, start) { restoring = null }
 
     // Home opens on its first card, so OK straight away picks up what was last watched — unless
-    // [takeFocus] is false because Home was just picked in the side menu, where the highlight
-    // stays. The request lands on the list, which hands focus to its first card; it waits a frame
+    // [takeFocus] is false because Home was just picked in the Rail, where the highlight
+    // stays. The request lands on the list, which hands focus to its first card (the row's start
+    // in right-to-left too: RailReturn.enterContent); it waits a frame
     // because a lazy list only composes its cards when it is first laid out. Coming back to a
     // picked card, the list instead scrolls to its row, which highlights the card itself.
     val column = rememberLazyListState()
     val confirmLive = LocalConfirmLive.current
     val covered = LocalShellCovered.current
     val shellReturn = LocalShellReturn.current
+    val railReturn = LocalRailReturn.current
+    val layoutDirection = LocalLayoutDirection.current
     LaunchedEffect(start) {
         // Built under the screen it will come back from (a player let it go): the pick waits for Back.
         if (covered) return@LaunchedEffect
@@ -316,7 +320,7 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
         if (!takeFocus || restoring != null) return@LaunchedEffect
         column.scrollToItem(0)
         withFrameNanos {}
-        runCatching { start.requestFocus() }
+        railReturn.enterContent(start, layoutDirection)
     }
     // Back to Home, and the highlight couldn't go straight back to its card (KeptShell): to the
     // picked card if there is one, as when Home is built on its return, otherwise the first.
@@ -330,7 +334,7 @@ private fun ScreenFrameScope.HomeRows(shelves: List<HomeShelf>, takeFocus: Boole
         }
         column.scrollToItem(0)
         withFrameNanos {}
-        runCatching { start.requestFocus() }
+        railReturn.enterContent(start, layoutDirection)
     }
     LaunchedEffect(target?.rowIndex) { target?.let { column.scrollToItem(it.rowIndex) } }
     // The picked card's row can still be loading: its place holds the Highlight until the card lands.
@@ -632,7 +636,7 @@ internal fun ScreenFrameScope.ContinueWatchingShelf(
 private fun resumeStatusText(card: ResumeItem): List<String> = listOfNotNull(
     when {
         card.newEpisode -> stringResource(R.string.watch_badge_new_episode)
-        else -> card.episode?.let { stringResource(R.string.home_cover_episode, it.season, it.episode) }
+        else -> card.episode?.let { stringResource(R.string.common_season_episode, it.season, it.episode) }
     },
 )
 

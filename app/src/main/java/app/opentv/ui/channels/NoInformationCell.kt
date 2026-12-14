@@ -16,20 +16,21 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import app.opentv.R
 import app.opentv.ui.LocalRailReturn
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.alongLine
 
 /**
  * A row with nothing on this day: one cell across the strip, so Up and Down from a programme have
@@ -51,6 +52,7 @@ internal fun NoInformationCell(
     modifier: Modifier = Modifier,
 ) {
     val railReturn = LocalRailReturn.current
+    val layoutDirection = LocalLayoutDirection.current
     val self = remember { FocusRequester() }
     // Gone while the Rail would come back to it (the day's programmes arrived): back to the channel.
     DisposableEffect(self) { onDispose { if (railReturn.target === self) railReturn.target = railFallback } }
@@ -67,14 +69,14 @@ internal fun NoInformationCell(
             }
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (event.key) {
-                    Key.DirectionRight -> onNextDay?.unlessHeld(event) != null
-                    Key.DirectionLeft -> onPrevDay?.unlessHeld(event) != null
-                    else -> false
+                when (event.key.alongLine(layoutDirection)) {
+                    LineKey.End -> onNextDay?.unlessHeld(event) != null
+                    LineKey.Start -> onPrevDay?.unlessHeld(event) != null
+                    null -> false
                 }
             }
             .fillMaxHeight()
-            .drawBehind { drawLine(SetteeColors.Rule, Offset(0f, 0f), Offset(0f, size.height), RULE.toPx()) },
+            .drawBehind { drawStartRule() },
     ) { highlighted ->
         Text(
             stringResource(R.string.guide_no_info),

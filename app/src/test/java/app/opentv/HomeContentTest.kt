@@ -169,7 +169,7 @@ class HomeContentTest {
     /** The channel a test's Home last played. */
     private var played: Channel? = null
 
-    /** False when a test's Home was picked in the side menu, where the highlight stays. */
+    /** False when a test's Home was picked in the Rail, where the highlight stays. */
     private var takeFocus = true
 
     /** The movie a test's Home last opened. */
@@ -307,7 +307,7 @@ class HomeContentTest {
         }
     }
 
-    /** False when a test's Home comes back while the side menu has the highlight. */
+    /** False when a test's Home comes back while the Rail has the highlight. */
     private var homeTakesFocus by mutableStateOf(true)
 
     private fun resumeItem(id: Long, title: String) = ResumeItem(
@@ -318,7 +318,7 @@ class HomeContentTest {
         titleKey = "movie:1:$id",
     )
 
-    /** Leaves Home without picking anything (from the side menu, say) and comes back. */
+    /** Leaves Home without picking anything (from the Rail, say) and comes back. */
     private fun leaveAndComeBack() {
         home = false
         compose.waitForIdle()
@@ -562,7 +562,7 @@ class HomeContentTest {
     }
 
     @Test
-    fun `a pick Home came back to with the highlight on the side menu isn't kept for later`() {
+    fun `a pick Home came back to with the highlight on the Rail isn't kept for later`() {
         setHomeToLeave(movies = { listOf(movie(2, "Heat"), movie(4, "Ronin")) })
         homeTakesFocus = false
         pickAndComeBack("Ronin")
@@ -761,7 +761,7 @@ class HomeContentTest {
     }
 
     @Test
-    fun `Home picked from the side menu leaves the highlight on the menu`() {
+    fun `Home picked from the Rail leaves the highlight on the Rail`() {
         takeFocus = false
 
         setHome()

@@ -15,8 +15,8 @@ class FreeSpaceTextTest {
 
     @Test
     fun `free space is written in gigabytes with one decimal, so the window's 960 MiB reads 1 GB`() {
-        assertThat(freeSpaceText(960 * mib, Locale.UK)).isEqualTo("1.0 GB")
-        assertThat(freeSpaceText(712 * mib, Locale.UK)).isEqualTo("0.7 GB")
-        assertThat(freeSpaceText(960 * mib, Locale.GERMANY)).isEqualTo("1,0 GB")
+        assertThat(freeSpaceGigabytes(960 * mib, Locale.UK)).isEqualTo("1.0")
+        assertThat(freeSpaceGigabytes(712 * mib, Locale.UK)).isEqualTo("0.7")
+        assertThat(freeSpaceGigabytes(960 * mib, Locale.GERMANY)).isEqualTo("1,0")
     }
 }

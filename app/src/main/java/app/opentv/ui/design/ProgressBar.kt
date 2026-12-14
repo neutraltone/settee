@@ -74,7 +74,8 @@ private fun Modifier.heartbeat(): Modifier {
         drawContent()
         // Read here, while drawing, so each frame redraws the bar without recomposing anything.
         val (where, strength) = beatAt(beat.value) ?: return@drawWithContent
-        val centre = size.width * where
+        // Measured from the fill's start, so the band leaves its leading edge, the left in right-to-left.
+        val centre = layoutDirection.startEdge(size.width) + size.width * where * layoutDirection.towardsEnd
         drawRect(
             Brush.horizontalGradient(
                 0f to Color.Transparent,
