@@ -6,10 +6,7 @@
 package app.opentv.ui.vod
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -23,19 +20,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.opentv.R
 import app.opentv.ui.design.AerialTv
-import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.ScreenFrame
-import app.opentv.ui.design.SetteeColors
-import app.opentv.ui.design.SetteeShapes
-import app.opentv.ui.design.SetteeSpace
-import app.opentv.ui.design.rememberSkeletonPulse
+import app.opentv.ui.design.SkeletonButton
+import app.opentv.ui.design.SkeletonButtons
 import kotlinx.coroutines.delay
 
 /* What Movie Details and Series Details show while they wait to draw their content. */
@@ -72,54 +64,36 @@ private fun waitedLong(): Boolean {
 private const val AERIAL_TV_AFTER_MILLIS = 500L
 
 /**
- * Where Details' buttons will be, while a Hero drawn from a handed-over title waits for them (#766): a blank
- * pill for each of [buttons], under the skeletons' one slow pulse, so the page waits as its rows do. The
- * small aerial TV sat here once, and looked like a stray icon where the buttons go.
- *
- * Each pill is the size of the real button with that label and icon, set by an invisible one, so it matches
- * at any font size and the row lands on it without moving. Nothing in it can take the Highlight or be heard:
- * until the stored reads are back the main button may yet change from Play to Resume, so the pills say nothing.
+ * Where Details' buttons will be, while a Hero drawn from a handed-over title waits for them (#766): a
+ * skeleton pill for each of [buttons] ([SkeletonButtons]), so the page waits as its rows do. The small aerial
+ * TV sat here once, and looked like a stray icon where the buttons go.
  */
 @Composable
 internal fun HeldButtonRow(buttons: List<HeldButton>) {
-    val pulse = rememberSkeletonPulse()
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap),
-        modifier = pulse.testTag(SKELETON_BUTTONS).clearAndSetSemantics {},
-    ) {
-        for (button in buttons) {
-            Box {
-                PillButton(
-                    label = stringResource(button.label),
-                    onClick = {},
-                    icon = button.icon,
-                    enabled = false,
-                    modifier = Modifier.alpha(0f),
-                )
-                Box(Modifier.matchParentSize().background(SetteeColors.Surface, SetteeShapes.Pill))
-            }
-        }
-    }
+    SkeletonButtons(buttons.map { SkeletonButton(stringResource(it.label), it.icon) })
 }
 
-/** A button a [HeldButtonRow] holds the place of: its label and icon, which set its pill's size. */
+/**
+ * A button on Details: its label and icon as the page draws it, so a [HeldButtonRow] holding its place is
+ * the size it will be.
+ */
 internal class HeldButton(@StringRes val label: Int, val icon: ImageVector)
 
+/**
+ * The buttons Details draw, read by both the real rows and the [HeldButtonRow]s that wait for them, so a
+ * change to one changes the other and the held row stays the size of the row that replaces it.
+ */
+internal object DetailButton {
+    val Play = HeldButton(R.string.vod_play, Icons.Filled.PlayArrow)
+    val Favourite = HeldButton(R.string.common_favourite, Icons.Outlined.StarOutline)
+    val MarkWatched = HeldButton(R.string.options_mark_watched, Icons.Filled.Check)
+}
+
 /** The buttons every film's Details have, whatever else the film adds. */
-internal val FILM_HELD_BUTTONS = listOf(
-    HeldButton(R.string.vod_play, Icons.Filled.PlayArrow),
-    HeldButton(R.string.common_favourite, Icons.Outlined.StarOutline),
-    HeldButton(R.string.options_mark_watched, Icons.Filled.Check),
-)
+internal val FILM_HELD_BUTTONS = listOf(DetailButton.Play, DetailButton.Favourite, DetailButton.MarkWatched)
 
-/** The buttons every show's Details have. */
-internal val SHOW_HELD_BUTTONS = listOf(
-    HeldButton(R.string.vod_play, Icons.Filled.PlayArrow),
-    HeldButton(R.string.common_favourite, Icons.Outlined.StarOutline),
-)
-
-/** [HeldButtonRow]'s, for tests. */
-internal const val SKELETON_BUTTONS = "skeleton_buttons"
+/** The buttons a show's Details have while its episodes may still be coming. */
+internal val SHOW_HELD_BUTTONS = listOf(DetailButton.Play, DetailButton.Favourite)
 
 /** [LoadingDetail]'s, for tests that Details came back without it (#758). */
 internal const val LOADING_DETAIL_TAG = "loading_detail"

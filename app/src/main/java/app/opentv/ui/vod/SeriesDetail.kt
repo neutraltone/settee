@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -282,7 +281,7 @@ private fun ShowHero(
     ShowHeroText(series, shown.all.count { it.number > 0 }, status)
     val action = shown.mainAction
     val main = action?.let { mainActionLabel(it) }
-        ?: stringResource(R.string.vod_play).takeIf { hero.awaitingEpisodes }
+        ?: stringResource(DetailButton.Play.label).takeIf { hero.awaitingEpisodes }
     val star = favouriteLabel(favourite)
     BoxWithConstraints {
         val row =
@@ -296,7 +295,7 @@ private fun ShowHero(
             if (main != null) {
                 PillButton(
                     label = main,
-                    icon = Icons.Filled.PlayArrow,
+                    icon = DetailButton.Play.icon,
                     onClick = { action?.let { onPlayEpisode(MediaKey.Episode(it.episode.id)) } },
                     modifier = Modifier.focusRequester(
                         nav.focus.main,

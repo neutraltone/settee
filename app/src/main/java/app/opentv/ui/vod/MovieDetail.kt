@@ -20,10 +20,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RemoveDone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -385,10 +383,10 @@ private fun MovieButtons(
     spot: ReturnSpot,
     modifier: Modifier = Modifier,
 ) {
-    val play = stringResource(if (resumes) R.string.vod_resume else R.string.vod_play)
+    val play = stringResource(if (resumes) R.string.vod_resume else DetailButton.Play.label)
     val quality = stringResource(R.string.vod_quality).takeIf { showsPill }
     val star = favouriteLabel(favourite)
-    val mark = stringResource(if (watched) R.string.options_mark_unwatched else R.string.options_mark_watched)
+    val mark = stringResource(if (watched) R.string.options_mark_unwatched else DetailButton.MarkWatched.label)
     val addons = stringResource(R.string.vod_addon_sources).takeIf { onAddonSources != null }
     BoxWithConstraints(modifier) {
         val row = rememberButtonRow(
@@ -404,7 +402,7 @@ private fun MovieButtons(
         Row(horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap)) {
             PillButton(
                 label = play,
-                icon = Icons.Filled.PlayArrow,
+                icon = DetailButton.Play.icon,
                 onClick = onPlay,
                 modifier = (
                     if (plays) {
@@ -438,7 +436,7 @@ private fun MovieButtons(
             )
             PillButton(
                 label = mark,
-                icon = if (watched) Icons.Filled.RemoveDone else Icons.Filled.Check,
+                icon = if (watched) Icons.Filled.RemoveDone else DetailButton.MarkWatched.icon,
                 onClick = { onSetWatched(!watched) },
                 modifier = Modifier.returnSpot(spot, null).then(row.tracking("mark")),
                 fit = row.fit("mark"),
