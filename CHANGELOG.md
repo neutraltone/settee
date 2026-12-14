@@ -2,6 +2,18 @@
 
 Settee is based on OpenTV 0.11.8; everything before this is in [OpenTV's changelog](https://github.com/opentvproject/opentv/blob/v0.11.8/CHANGELOG.md).
 
+## [1.12.1](https://github.com/neutraltone/settee/compare/v1.12.0...v1.12.1) (2026-12-14)
+
+
+### Bug fixes
+
+* **#826:** while a film's or show's buttons load, blank pulsing pills stand where they'll be, instead of a little TV ([#842](https://github.com/neutraltone/settee/issues/842)) ([e51b70d](https://github.com/neutraltone/settee/commit/e51b70d9ba0849e8f7dad612928e35d52452971d))
+
+
+### Performance
+
+* **#819:** Favourites, the Live tab and catalogue refresh stop reading the whole catalogue every time it changes ([#821](https://github.com/neutraltone/settee/issues/821)) ([2fdbb54](https://github.com/neutraltone/settee/commit/2fdbb5448288a563269697ae03cb1edd227c7e4c))
+
 ## [1.12.0](https://github.com/neutraltone/settee/compare/v1.11.0...v1.12.0) (2026-12-14)
 
 
