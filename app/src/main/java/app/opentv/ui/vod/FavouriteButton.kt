@@ -7,7 +7,6 @@ package app.opentv.ui.vod
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,7 +27,7 @@ internal fun FavouriteButton(
 ) {
     PillButton(
         label = favouriteLabel(favourite),
-        icon = if (favourite == true) Icons.Filled.Star else Icons.Outlined.StarOutline,
+        icon = if (favourite == true) Icons.Filled.Star else DetailButton.Favourite.icon,
         onClick = { favourite?.let { onSetFavourite(!it) } },
         modifier = modifier,
         fit = fit,
@@ -37,4 +36,4 @@ internal fun FavouriteButton(
 
 @Composable
 internal fun favouriteLabel(favourite: Boolean?): String =
-    stringResource(if (favourite == true) R.string.common_remove_favourite else R.string.common_favourite)
+    stringResource(if (favourite == true) R.string.common_remove_favourite else DetailButton.Favourite.label)

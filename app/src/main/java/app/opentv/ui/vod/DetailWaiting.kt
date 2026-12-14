@@ -5,10 +5,13 @@
  */
 package app.opentv.ui.vod
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,15 +20,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.opentv.R
 import app.opentv.ui.design.AerialTv
-import app.opentv.ui.design.AerialTvSize
-import app.opentv.ui.design.PillButton
 import app.opentv.ui.design.ScreenFrame
+import app.opentv.ui.design.SkeletonButton
+import app.opentv.ui.design.SkeletonButtons
 import kotlinx.coroutines.delay
 
 /* What Movie Details and Series Details show while they wait to draw their content. */
@@ -62,27 +64,36 @@ private fun waitedLong(): Boolean {
 private const val AERIAL_TV_AFTER_MILLIS = 500L
 
 /**
- * Where Details' buttons will be, while a Hero drawn from a handed-over title waits for them (#766): blank
- * and exactly as tall as the row, so nothing moves when the buttons take it, with the small aerial TV in it
- * once the wait passes [AERIAL_TV_AFTER_MILLIS]. Nothing in it can take the Highlight: until the stored
- * reads are back, the main button may yet change from Play to Resume under it.
+ * Where Details' buttons will be, while a Hero drawn from a handed-over title waits for them (#766): a
+ * skeleton pill for each of [buttons] ([SkeletonButtons]), so the page waits as its rows do. The small aerial
+ * TV sat here once, and looked like a stray icon where the buttons go.
  */
 @Composable
-internal fun HeldButtonRow() {
-    val slow = waitedLong()
-    Box(contentAlignment = Alignment.CenterStart) {
-        // A button that can't be seen, reached or heard sets the height, so it matches the real row at any
-        // font size, where a fixed height would drift from it.
-        PillButton(
-            label = " ",
-            onClick = {},
-            icon = Icons.Filled.PlayArrow,
-            enabled = false,
-            modifier = Modifier.alpha(0f).clearAndSetSemantics {},
-        )
-        if (slow) AerialTv(stringResource(R.string.vod_detail_loading), size = AerialTvSize.Small)
-    }
+internal fun HeldButtonRow(buttons: List<HeldButton>) {
+    SkeletonButtons(buttons.map { SkeletonButton(stringResource(it.label), it.icon) })
 }
+
+/**
+ * A button on Details: its label and icon as the page draws it, so a [HeldButtonRow] holding its place is
+ * the size it will be.
+ */
+internal class HeldButton(@StringRes val label: Int, val icon: ImageVector)
+
+/**
+ * The buttons Details draw, read by both the real rows and the [HeldButtonRow]s that wait for them, so a
+ * change to one changes the other and the held row stays the size of the row that replaces it.
+ */
+internal object DetailButton {
+    val Play = HeldButton(R.string.vod_play, Icons.Filled.PlayArrow)
+    val Favourite = HeldButton(R.string.common_favourite, Icons.Outlined.StarOutline)
+    val MarkWatched = HeldButton(R.string.options_mark_watched, Icons.Filled.Check)
+}
+
+/** The buttons every film's Details have, whatever else the film adds. */
+internal val FILM_HELD_BUTTONS = listOf(DetailButton.Play, DetailButton.Favourite, DetailButton.MarkWatched)
+
+/** The buttons a show's Details have while its episodes may still be coming. */
+internal val SHOW_HELD_BUTTONS = listOf(DetailButton.Play, DetailButton.Favourite)
 
 /** [LoadingDetail]'s, for tests that Details came back without it (#758). */
 internal const val LOADING_DETAIL_TAG = "loading_detail"

@@ -125,7 +125,7 @@ private fun Waiting(page: SeriesPage, series: Series?, titleLogo: ImageBitmap?) 
 
 /**
  * Series Details while their buttons wait, for a show whose opener handed it over ([SeriesPage.handedOver]):
- * the title and Hero laid out as [SeriesDetailContent] lays them out, with the buttons' space held blank and
+ * the title and Hero laid out as [SeriesDetailContent] lays them out, with skeleton pills where the buttons go and
  * nothing below until the stored episodes are read. Nothing here takes the Highlight.
  */
 @Composable
@@ -135,7 +135,7 @@ internal fun SeriesDetailWaiting(series: Series, titleLogo: ImageBitmap? = null)
             HeroTitle(HeroHeading(series.displayTitle, titleLogo), lines = DETAILS_TITLE_LINES)
             // No season count yet: the seasons come with the stored episodes.
             ShowHeroText(series, seasonCount = 0, status = null)
-            HeldButtonRow()
+            HeldButtonRow(SHOW_HELD_BUTTONS)
         }
     }
 }

@@ -6,6 +6,7 @@
 package app.opentv
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
@@ -21,8 +25,13 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import app.opentv.ui.design.PillButton
+import app.opentv.ui.design.SKELETON_BUTTONS
 import app.opentv.ui.design.SKELETON_CARD
 import app.opentv.ui.design.ScreenFrame
+import app.opentv.ui.design.SetteeSpace
+import app.opentv.ui.design.SkeletonButton
+import app.opentv.ui.design.SkeletonButtons
 import app.opentv.ui.design.SkeletonCards
 import app.opentv.ui.design.SkeletonGrid
 import app.opentv.ui.design.SkeletonGuide
@@ -93,6 +102,51 @@ class SkeletonTest {
         assertFillsTheWidth(SkeletonCards.ContinueWatching(largeFirst = true))
     }
 
+    @Test
+    fun `button pills are the size of the buttons they hold the place of`() {
+        compose.mainClock.autoAdvance = false
+        compose.setTvContent {
+            ScreenFrame {
+                Column {
+                    SkeletonButtons(
+                        listOf(
+                            SkeletonButton("Play", Icons.Filled.PlayArrow),
+                            SkeletonButton("Favourite", Icons.Filled.Star),
+                        ),
+                    )
+                    Row(
+                        Modifier.testTag("buttons"),
+                        horizontalArrangement = Arrangement.spacedBy(SetteeSpace.CardGap),
+                    ) {
+                        PillButton("Play", onClick = {}, icon = Icons.Filled.PlayArrow)
+                        PillButton("Favourite", onClick = {}, icon = Icons.Filled.Star)
+                    }
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(100)
+
+        val pills = compose.onNodeWithTag(SKELETON_BUTTONS).fetchSemanticsNode().size
+        assertThat(pills).isEqualTo(compose.onNodeWithTag("buttons").fetchSemanticsNode().size)
+    }
+
+    @Test
+    fun `in a row too narrow for their labels, button pills shrink as the buttons do and stay inside it`() {
+        compose.mainClock.autoAdvance = false
+        val labels = listOf("A rather long first label", "Another long label", "And a third long one")
+        compose.setTvContent {
+            ScreenFrame {
+                Box(Modifier.width(NARROW_ROW)) {
+                    SkeletonButtons(labels.map { SkeletonButton(it, Icons.Filled.Star) })
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(100)
+
+        val width = compose.onNodeWithTag(SKELETON_BUTTONS).fetchSemanticsNode().size.width
+        assertThat(width).isAtMost(with(compose.density) { NARROW_ROW.roundToPx() })
+    }
+
     private fun assertFillsTheWidth(cards: SkeletonCards) {
         compose.mainClock.autoAdvance = false
         compose.setTvContent { ScreenFrame { SkeletonShelf("Row", cards = cards) } }
@@ -104,5 +158,9 @@ class SkeletonTest {
         // The last card reaches the screen's edge; the one before it doesn't, or the last is wasted.
         assertThat(rights.last()).isAtLeast(width)
         assertThat(rights[rights.size - 2]).isLessThan(width)
+    }
+
+    private companion object {
+        val NARROW_ROW = 400.dp
     }
 }
