@@ -148,6 +148,33 @@ Movies' suggestions come 2.5 s sooner and Shows' 1.4 s sooner, about half a seco
 
 With the key matching, `VodFeeds` logs nothing. After a refresh or something watched, the saved rows still draw at once and the rebuild runs behind them, logging its `grouping_ms` and `picks_ms`; that case wasn't measured.
 
+### Looking up a title's TMDB matches (#815)
+
+On the same Stick and `.pr` build setup as above, both builds compiled `speed-profile`, on 2026-12-14, with the real provider plus `tools/perf/big_provider.py --seed 1 --guide-start 2026-12-13` (40,000 films, 10,000 shows) loaded. Before is `main` at `4659c09b`, schema 24. After is PR #816, the same code as `c694ace6`, installed over the `main` build so the database migrated to 25 and gained the `tmdbId` indexes. A temporary log line, not committed, timed every `picksWithTmdbIds` and `byTmdbId` call. Back → page drawn runs from the Back key event to the page's first frame (`TitlePageDrawn`).
+
+Journey, 10 times per build: on Inception's page, open Paycheck (the first card in More like this), wait 2.5 s, press Back. For shows, from Breaking Bad to Better Call Saul and Back. Each build was measured during a refresh's guide phase, with 1–3 cores busy, and while quiet, after a refresh with the guides switched off. Median (p90) in ms:
+
+| | Before | After |
+|---|---:|---:|
+| **During a refresh** | | |
+| Films, `picksWithTmdbIds` | 193.6 (249.8) | **6.7 (21.7)** |
+| Films, `byTmdbId` | 177.6 (197.8) | **4.3 (14.9)** |
+| Shows, `picksWithTmdbIds` | 57.6 (89.5) | **7.6 (21.2)** |
+| Films, Back → page drawn | 371.5 | 442.5 |
+| Shows, Back → page drawn | 222.5 | 249.5 |
+| **Quiet** | | |
+| Films, `picksWithTmdbIds` | 154.2 (175.1) | **3.0 (5.2)** |
+| Films, `byTmdbId` | 120.6 (152.7) | **5.1 (29.0)** |
+| Shows, `picksWithTmdbIds` | 54.1 (62.4) | **5.1 (11.1)** |
+| Films, Back → page drawn | 318.5 | 292.0 |
+| Shows, Back → page drawn | 195.0 | 184.0 |
+
+Every lookup is 87–98% faster. Back in this journey didn't change noticeably: its differences, −27 to +71 ms, are within run-to-run spread (films during a refresh ranged 278–534 ms before and 346–837 ms after). The page Back returns to is already built and runs no lookup.
+
+The difference shows when lookups compete with a refresh's writes. Back from Inception's player, while the refresh was writing the made-up provider's films and shows, drew the page in 19,476 ms before and 2,184 ms after. Trending's lookups took 18,076 and 17,724 ms before, and 47 and 131 ms after. That was one try per build, so it's an observation.
+
+The same wait reached a viewer on 1.11.0: Sentry's SETTEE-ANDROID-W, on 2026-12-14, recorded Back from a Walking Dead episode to its show page taking 30.3 s with no refresh running and 0.6 s of network. At 3 s and 10 s, all four database threads were scanning a table, one of them in `MovieDao.picksWithTmdbIds`.
+
 ## What stands out
 
 - **The guide is the weakest screen.** Most of its frames miss the deadline, and holding Down draws about a third as many frames as holding Right on Home.

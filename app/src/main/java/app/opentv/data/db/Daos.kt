@@ -1329,7 +1329,7 @@ interface MovieDao : LikeThisPicks {
      * The films with any of these TMDB ids: TMDB's recommendations for one film, a page of 20, so well
      * inside the bound-variable limit.
      */
-    @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies WHERE tmdbId IN (:tmdbIds)")
+    @Query(MOVIES_WITH_TMDB_IDS)
     override suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
 
     /** At most 500 films, such as For you's rows' winners, in no particular order. */
@@ -1594,7 +1594,7 @@ interface SeriesDao : LikeThisPicks {
     ): List<TitlePick>
 
     /** The shows with any of these TMDB ids; see [MovieDao.picksWithTmdbIds]. */
-    @Query("SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series WHERE tmdbId IN (:tmdbIds)")
+    @Query(SERIES_WITH_TMDB_IDS)
     override suspend fun picksWithTmdbIds(tmdbIds: List<String>): List<TitlePick>
 
     /** A page of the shows as grouping into titles reads them; see [MOVIE_VERSION_ROWS_PAGE]. */
@@ -2248,6 +2248,14 @@ internal const val MOVIE_PICKS_PAGE = """
     SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies
     WHERE id > :after ORDER BY id LIMIT :pageSize
 """
+
+/** The films with any of these TMDB ids, read through `tmdbId`'s index (see [Movie]'s). */
+internal const val MOVIES_WITH_TMDB_IDS =
+    "SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM movies WHERE tmdbId IN (:tmdbIds)"
+
+/** The shows with any of these TMDB ids. See [MOVIES_WITH_TMDB_IDS]. */
+internal const val SERIES_WITH_TMDB_IDS =
+    "SELECT id, sourceId, genre, rating, addedMillis, tmdbId FROM series WHERE tmdbId IN (:tmdbIds)"
 
 /** A page of For you's shows. See [MOVIE_PICKS_PAGE]. */
 internal const val SERIES_PICKS_PAGE = """

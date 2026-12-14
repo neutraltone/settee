@@ -449,6 +449,10 @@ data class GuideProgramme(
         Index(value = ["sourceId", "categoryId"]),
         // Home's Recently Added walks it backwards, rather than sorting the library on every write.
         Index(value = ["addedMillis"]),
+        // Trending, More Like This and add-on titles look titles up by it: scanning the table instead held
+        // Room's threads while a page opened by Back waited for one (#815). Not unique: Versions from
+        // different sources share a TMDB id.
+        Index(value = ["tmdbId"]),
     ],
 )
 data class Movie(
@@ -548,6 +552,8 @@ data class Movie(
         Index(value = ["sourceId", "categoryId"]),
         // See Movie's.
         Index(value = ["addedMillis"]),
+        // See Movie's.
+        Index(value = ["tmdbId"]),
     ],
 )
 data class Series(

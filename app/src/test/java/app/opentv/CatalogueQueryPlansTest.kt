@@ -10,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.opentv.data.db.CHANNELS_NAMED
 import app.opentv.data.db.EPISODES_OF_PLAYED_SERIES
 import app.opentv.data.db.MOVIES_IN_CATEGORY
+import app.opentv.data.db.MOVIES_WITH_TMDB_IDS
 import app.opentv.data.db.MOVIE_PICKS_PAGE
 import app.opentv.data.db.MOVIE_VERSION_ROWS_PAGE
 import app.opentv.data.db.NEWEST_MOVIES_NOT_LOOKED_UP
@@ -18,6 +19,7 @@ import app.opentv.data.db.PLAYED_EPISODES
 import app.opentv.data.db.SERIES_IN_CATEGORY
 import app.opentv.data.db.SERIES_PICKS_PAGE
 import app.opentv.data.db.SERIES_VERSION_ROWS_PAGE
+import app.opentv.data.db.SERIES_WITH_TMDB_IDS
 import app.opentv.data.db.STARTED_SERIES
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
@@ -87,5 +89,16 @@ class CatalogueQueryPlansTest {
         // Once a suffix match on the group key: a scan of every channel for each favourite (#582).
         assertThat(planOf(CHANNELS_NAMED).joinToString()).contains("USING INDEX")
         assertThat(planOf(CHANNELS_NAMED).filter { it.startsWith("SCAN") }).isEmpty()
+    }
+
+    @Test
+    fun `films and shows are found by TMDB id through an index rather than reading every one`() {
+        // A list of ids, as callers pass: a single one SQLite would plan as tmdbId = ? instead.
+        for (sql in listOf(MOVIES_WITH_TMDB_IDS, SERIES_WITH_TMDB_IDS)) {
+            assertThat(sql).contains("(:tmdbIds)")
+            assertThat(
+                planOf(sql.replace("(:tmdbIds)", "('1', '2', '3')")).single(),
+            ).containsMatch("""USING (COVERING )?INDEX index_(movies|series)_tmdbId""")
+        }
     }
 }
