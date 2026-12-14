@@ -64,7 +64,9 @@ enum class LiveStreamFormat(val extension: String) {
  * A configured provider. Everything lives on-device; there is no OpenTV account
  * and no OpenTV server. See docs/ARCHITECTURE.md for why.
  */
-@Entity(tableName = "sources")
+// Indexed by name, not unique, so no insert or rename starts failing: Favourites and Live Preview join
+// sources by name, and without it SQLite read the whole catalogue table instead (#819).
+@Entity(tableName = "sources", indices = [Index(value = ["name"])])
 data class Source(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -163,8 +165,9 @@ data class SourceCategoryName(val sourceId: Long, val id: String, val name: Stri
     tableName = "channels",
     indices = [
         Index(value = ["sourceId", "streamId"], unique = true),
-        Index(value = ["sourceId", "categoryId"]),
-        Index(value = ["groupKey"]),
+        // Category first: Live's category lists filter by category alone, and a filter by source alone
+        // takes the (sourceId, streamId) index (#819).
+        Index(value = ["categoryId", "sourceId"]),
         Index(value = ["nameKey"]),
     ],
 )
@@ -324,7 +327,6 @@ data class EpgFeed(
 @Entity(
     tableName = "epg_channels",
     primaryKeys = ["feedId", "epgId"],
-    indices = [Index(value = ["normalizedKey"])],
 )
 data class EpgChannelAlias(
     val feedId: Long,

@@ -278,9 +278,9 @@ class CatalogRepository(
     fun observeChannelsInIncludingHidden(sourceId: Long?, categoryIds: List<String>): Flow<List<Channel>> =
         channelDao.observeInCategoriesIncludingHidden(sourceId, categoryIds)
 
-    /** Reactive number of visible channels on disk — the UI uses this to tell "guide still
+    /** Whether any visible channels are on disk — the UI uses this to tell "guide still
      * building" (channels exist) apart from "nothing loaded" (a failed or empty sync). */
-    fun observeChannelCount(): Flow<Int> = channelDao.observeVisibleCount()
+    fun observeHasChannels(): Flow<Boolean> = channelDao.observeHasVisibleChannels()
 
     fun observeCategories(kind: StreamKind): Flow<List<Category>> = categoryDao.observe(kind)
 

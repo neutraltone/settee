@@ -418,8 +418,9 @@ constructor(
 
     /** [channelOf] as it changes: null while the row is gone, hidden or locked. */
     fun channel(channelId: Long): Flow<LineupChannel?> =
-        // The count re-emits on any change to the channels table: only this row's names are folded.
-        combine(channelDao.observeVisibleCount(), locked, favourites.channelIds()) { _, _, _ -> }
+        // Room re-runs this on any change to the channels table, so it emits again even when its answer
+        // stays the same: only this row's names are folded.
+        combine(channelDao.observeHasVisibleChannels(), locked, favourites.channelIds()) { _, _, _ -> }
             .mapLatest { channelOf(channelId) }
             .distinctUntilChanged()
 

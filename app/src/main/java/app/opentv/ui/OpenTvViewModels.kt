@@ -664,14 +664,13 @@ class ChannelsViewModel @JvmOverloads constructor(
     /**
      * Whether the catalogue has any channels yet, as a tri-state that stops the home screen
      * spinning forever when a provider fails to load:
-     *  - null  → the count query hasn't returned; still checking, keep showing the loader.
+     *  - null  → the query hasn't returned; still checking, keep showing the loader.
      *  - true  → channels are on disk, so an empty [guideRows] just means the guide is still building.
      *  - false → confirmed empty; if a provider is configured the last sync failed or returned
      *            nothing, so the screen shows a recoverable error instead of an endless spinner.
      */
     val channelsPresent: StateFlow<Boolean?> =
-        graph.catalogRepository.observeChannelCount()
-            .map { it > 0 }
+        graph.catalogRepository.observeHasChannels()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun selectCategory(id: String?) {

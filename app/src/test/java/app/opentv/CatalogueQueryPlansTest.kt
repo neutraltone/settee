@@ -7,8 +7,23 @@ package app.opentv
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.data.db.ANY_VISIBLE_CHANNEL
+import app.opentv.data.db.CHANNELS_IN_CATEGORIES
+import app.opentv.data.db.CHANNELS_IN_CATEGORIES_INCLUDING_HIDDEN
+import app.opentv.data.db.CHANNELS_IN_CATEGORY_INCLUDING_HIDDEN
 import app.opentv.data.db.CHANNELS_NAMED
+import app.opentv.data.db.CHANNELS_OF_SOURCE
+import app.opentv.data.db.CHANNEL_BY_SOURCE_NAME
+import app.opentv.data.db.CHANNEL_COUNTS_BY_CATEGORY
+import app.opentv.data.db.CHANNEL_COUNT_OF_SOURCE
+import app.opentv.data.db.DELETE_CHANNELS_OF_SOURCE
+import app.opentv.data.db.DELETE_EMPTY_LIVE_CATEGORIES
+import app.opentv.data.db.DELETE_STALE_CHANNELS
 import app.opentv.data.db.EPISODES_OF_PLAYED_SERIES
+import app.opentv.data.db.FAVOURITE_CHANNELS
+import app.opentv.data.db.FAVOURITE_CHANNEL_IDS
+import app.opentv.data.db.FORGET_EDITS_OF_STALE
+import app.opentv.data.db.KEEP_EDITS_OF_STALE
 import app.opentv.data.db.MOVIES_IN_CATEGORY
 import app.opentv.data.db.MOVIES_WITH_TMDB_IDS
 import app.opentv.data.db.MOVIE_PICKS_PAGE
@@ -20,7 +35,11 @@ import app.opentv.data.db.SERIES_IN_CATEGORY
 import app.opentv.data.db.SERIES_PICKS_PAGE
 import app.opentv.data.db.SERIES_VERSION_ROWS_PAGE
 import app.opentv.data.db.SERIES_WITH_TMDB_IDS
+import app.opentv.data.db.STALE_WATCHED_MOVIES
+import app.opentv.data.db.STARRED_MOVIES
+import app.opentv.data.db.STARRED_SERIES
 import app.opentv.data.db.STARTED_SERIES
+import app.opentv.data.db.WATCHED_EPISODES_OF_STALE_SERIES
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Test
@@ -100,5 +119,78 @@ class CatalogueQueryPlansTest {
                 planOf(sql.replace("(:tmdbIds)", "('1', '2', '3')")).single(),
             ).containsMatch("""USING (COVERING )?INDEX index_(movies|series)_tmdbId""")
         }
+    }
+
+    @Test
+    fun `Favourites and Live Preview find their source by name rather than reading every title`() {
+        // Joined on the source's name with nothing indexing it, SQLite read the whole of movies, series
+        // or channels instead, on every write to them (#819).
+        val scan = Regex("""SCAN (TABLE )?(movies|series|channels)\b""")
+        val queries =
+            listOf(STARRED_MOVIES, STARRED_SERIES, FAVOURITE_CHANNELS, FAVOURITE_CHANNEL_IDS, CHANNEL_BY_SOURCE_NAME)
+        for (sql in queries) {
+            val plan = planOf(sql)
+            assertThat(plan.filter { scan.containsMatchIn(it) }).isEmpty()
+            assertThat(plan.joinToString()).contains("index_sources_name")
+        }
+    }
+
+    @Test
+    fun `the Live tab finds a category's channels through an index rather than reading every channel`() {
+        // An index led by sourceId can't serve a filter by category alone (#819).
+        for (sql in listOf(CHANNELS_IN_CATEGORIES, CHANNELS_IN_CATEGORIES_INCLUDING_HIDDEN)) {
+            assertThat(planOf(sql.replace("(:categoryIds)", "('1', '2')")).first())
+                .contains("USING INDEX index_channels_categoryId_sourceId (categoryId=?)")
+        }
+        assertThat(planOf(CHANNELS_IN_CATEGORY_INCLUDING_HIDDEN).first())
+            .contains("USING INDEX index_channels_categoryId_sourceId (categoryId=?)")
+    }
+
+    @Test
+    fun `a source's channels are found through an index rather than reading every channel`() {
+        // Each of these went through the (sourceId, categoryId) index before it became (categoryId, sourceId).
+        val channels = Regex("""^(SCAN|SEARCH) (TABLE )?(channels|c)\b""")
+        for (
+        sql in listOf(
+            CHANNEL_COUNT_OF_SOURCE,
+            CHANNELS_OF_SOURCE,
+            DELETE_STALE_CHANNELS,
+            DELETE_CHANNELS_OF_SOURCE,
+            FORGET_EDITS_OF_STALE,
+            KEEP_EDITS_OF_STALE,
+            DELETE_EMPTY_LIVE_CATEGORIES,
+            CHANNEL_COUNTS_BY_CATEGORY,
+        )
+        ) {
+            val reads = planOf(sql).filter { channels.containsMatchIn(it) }
+            assertThat(reads).isNotEmpty()
+            for (read in reads) assertThat(read).containsMatch("USING (COVERING )?INDEX")
+        }
+    }
+
+    @Test
+    fun `a refresh finds stale titles with resume points from the positions rather than from every stale title`() {
+        // A source pointed at another panel leaves all its titles stale; starting from those and scanning
+        // the positions for each took about a second on a Mac, twice a refresh (#819).
+        val movies = planOf(STALE_WATCHED_MOVIES)
+        assertThat(movies.first()).containsMatch("^SCAN (TABLE )?playback_positions")
+        assertThat(movies.joinToString("\n")).containsMatch("""SEARCH (TABLE )?movies USING INTEGER PRIMARY KEY""")
+
+        val episodes = planOf(WATCHED_EPISODES_OF_STALE_SERIES)
+        assertThat(episodes.first()).containsMatch("^SCAN (TABLE )?playback_positions")
+        assertThat(episodes.joinToString("\n")).containsMatch("""SEARCH (TABLE )?episodes USING INTEGER PRIMARY KEY""")
+        assertThat(episodes.joinToString("\n")).containsMatch("""SEARCH (TABLE )?series USING INDEX""")
+    }
+
+    @Test
+    fun `asking whether any channel is visible stops at the first rather than counting them all`() {
+        // Callers only ask "any?" (or use it as a change signal), yet a COUNT read every channel on every
+        // write to them (#819). Counting compiles to these opcodes; EXISTS compiles to none of them.
+        val counting = setOf("AggStep", "AggStep1", "AggFinal", "AggValue", "Count")
+        val program = test.db.query(SimpleSQLiteQuery("EXPLAIN $ANY_VISIBLE_CHANNEL")).use { rows ->
+            buildList { while (rows.moveToNext()) add(rows.getString(1)) }
+        }
+        assertThat(program).isNotEmpty()
+        assertThat(program.filter { it in counting }).isEmpty()
     }
 }
