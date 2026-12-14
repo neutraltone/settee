@@ -95,17 +95,17 @@ object WhosWatchingAsked {
  * its own; nothing sits behind it, so Back leaves the app as it does from Home. [stills] holds a frame
  * from what each Profile last played, by Profile id, to sit behind their initial.
  *
- * Showing it stops [journeys] timing the cold start ([AskingBeforeHome]).
+ * Showing it stops [coldStart] timing the cold start ([AskingBeforeHome]).
  */
 @Composable
 fun WhosWatchingScreen(
     profiles: List<Profile>,
     lastActiveId: Long,
     stills: Map<Long, String> = emptyMap(),
-    journeys: JourneyTimer = ServiceLocator.get(LocalContext.current).journeys,
+    coldStart: JourneyTimer.SampledJourney = ServiceLocator.get(LocalContext.current).coldStart,
     onChoose: (Long) -> Unit,
 ) {
-    AskingBeforeHome(journeys)
+    AskingBeforeHome(coldStart)
     val start = profiles.indexOfFirst { it.id == lastActiveId }.coerceAtLeast(0)
     val row = rememberLazyListState(initialFirstVisibleItemIndex = start)
     val highlight = remember { FocusRequester() }

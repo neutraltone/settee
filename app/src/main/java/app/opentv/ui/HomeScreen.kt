@@ -35,7 +35,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
-import app.opentv.core.JourneyTimer
 import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Channel
 import app.opentv.data.model.Movie
@@ -99,7 +98,7 @@ internal fun HomeScreen(
     onOpenProviders: (sourceId: Long) -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
 ) {
-    val journeys = ServiceLocator.get(LocalContext.current).journeys
+    val coldStart = ServiceLocator.get(LocalContext.current).coldStart
     val banner by viewModel.providerBanner.collectAsState()
     // Null only until the quick checks of which rows to expect are back: then every row is drawn,
     // as its cards or as a skeleton holding its place.
@@ -139,7 +138,7 @@ internal fun HomeScreen(
         onOpenProviders = onOpenProviders,
         loading = state.loading,
         liveLoading = state.liveLoading,
-        onFirstRowDrawn = { journeys.end(JourneyTimer.Journey.COLD_START) },
+        onFirstRowDrawn = { coldStart.end() },
         onAddProvider = onAddProvider,
     )
 }

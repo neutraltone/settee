@@ -167,7 +167,7 @@ class CrashReports(
 
     /**
      * Whether a handled report goes now: a build that has reports, the viewer's yes, and Sentry started.
-     * [ThreadSamples] checks it too before sampling a slow Back's threads (#799), so nothing is sampled
+     * [ThreadSamples] checks it too before sampling a journey's threads (#799, #823), so nothing is sampled
      * for a report that can't go.
      */
     internal val reporting: Boolean get() = available && on.value && Sentry.isEnabled()

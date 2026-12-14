@@ -6,6 +6,7 @@
 package app.opentv.core
 
 import app.opentv.core.BackFromPlayer.Page
+import app.opentv.core.JourneyTimer.Journey
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
@@ -60,7 +61,7 @@ class BackFromPlayerSamplesTest {
         waitFor(12_000)
         back.drawn()
 
-        assertThat(slow.single().backFromPlayer!!.samples.map { it.tag }).containsExactly("db-3s", "db-10s").inOrder()
+        assertThat(slow.single().samples.map { it.tag }).containsExactly("db-3s", "db-10s").inOrder()
     }
 
     @Test
@@ -70,7 +71,7 @@ class BackFromPlayerSamplesTest {
         back.drawn()
         waitFor(20_000)
 
-        assertThat(slow.single().backFromPlayer!!.samples.map { it.tag }).containsExactly("db-3s")
+        assertThat(slow.single().samples.map { it.tag }).containsExactly("db-3s")
         assertThat(sampled).isEqualTo(1)
     }
 
@@ -109,7 +110,7 @@ class BackFromPlayerSamplesTest {
     fun `a second press while the page is looked up doesn't arrange a second set`() {
         back.pressed()
         back.pressed()
-        assertThat(tasks).hasSize(ThreadSamples.AT_SECONDS.size)
+        assertThat(tasks).hasSize(Journey.BACK_FROM_PLAYER.sampledAt.size)
     }
 
     @Test
@@ -122,7 +123,7 @@ class BackFromPlayerSamplesTest {
         waitFor(4_000)
         back.drawn()
 
-        assertThat(slow.single().backFromPlayer!!.samples).hasSize(1)
+        assertThat(slow.single().samples).hasSize(1)
         assertThat(sampled).isEqualTo(2)
     }
 }

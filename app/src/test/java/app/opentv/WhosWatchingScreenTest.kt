@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import app.opentv.core.JourneyTimer
 import app.opentv.core.JourneyTimer.Journey
+import app.opentv.core.ThreadSamples
 import app.opentv.data.model.Profile
 import app.opentv.ui.WhosWatchingScreen
 import com.google.common.truth.Truth.assertThat
@@ -61,7 +62,7 @@ class WhosWatchingScreenTest {
             profiles = profiles,
             lastActiveId = lastActive,
             stills = stills,
-            journeys = journeys,
+            coldStart = journeys.SampledJourney(Journey.COLD_START, ThreadSamples(on = { false })),
             onChoose = { chosen += it },
         )
     }

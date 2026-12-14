@@ -19,6 +19,9 @@ import org.junit.Test
  */
 class ThreadSamplesTest {
 
+    /** When a Back from a player is sampled: the times the run tests below arrange. */
+    private val backTimes = JourneyTimer.Journey.BACK_FROM_PLAYER.sampledAt
+
     // Canned stacks, top first, as Thread.getAllStackTraces gives them.
 
     private val writerWait = frames(
@@ -250,7 +253,7 @@ class ThreadSamplesTest {
             listOf(pool())
         }, scheduler = scheduler)
 
-        val run = samples.start()
+        val run = samples.start(backTimes)
         scheduler.advance(2_999)
         assertThat(sampled).isEqualTo(0)
         scheduler.advance(1)
@@ -269,7 +272,7 @@ class ThreadSamplesTest {
             listOf(pool())
         }, scheduler = scheduler)
 
-        val run = samples.start()
+        val run = samples.start(backTimes)
         scheduler.advance(2_000)
         assertThat(run.stop()).isEmpty()
         scheduler.advance(20_000)
@@ -287,7 +290,7 @@ class ThreadSamplesTest {
             listOf(pool())
         }, scheduler = scheduler)
 
-        val run = samples.start()
+        val run = samples.start(backTimes)
         scheduler.advance(5_000)
         assertThat(run.stop().map { it.tag }).containsExactly("db-3s")
         scheduler.advance(20_000)
@@ -306,13 +309,13 @@ class ThreadSamplesTest {
             listOf(pool())
         }, scheduler = scheduler)
 
-        val off = samples.start()
+        val off = samples.start(backTimes)
         scheduler.advance(20_000)
         assertThat(off.stop()).isEmpty()
 
         // Turned off while a return waits: what's left isn't taken either.
         on = true
-        val turnedOff = samples.start()
+        val turnedOff = samples.start(backTimes)
         on = false
         scheduler.advance(20_000)
 

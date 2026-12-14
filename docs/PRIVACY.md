@@ -135,29 +135,33 @@ having expired are never reported.
 
 With crash reports on, Settee also times a few things it does: opening the app until Home has its
 first row, opening Movies or Shows until the first row shows, refreshing your catalogue, starting
-something playing until its first picture, and going Back from a film or episode until its page shows. It sends a report only when Settee's own part took clearly
-longer than it normally does on a Fire TV Stick, not counting time spent waiting for your provider or
-the internet (only the waiting each of these did itself, so something else downloading or playing at
-the same time doesn't hide it), and at most once for each of these each time Settee is opened. When things are fine,
-nothing is sent and nothing about the timing is kept. A report contains only which of these it was,
-how long Settee's own part took and how long was spent waiting on the network (each rounded to a
-tenth of a second), how much memory was free, the screen it was on, and what kind of provider it was
-(Xtream, M3U, Stalker or Stremio), with the version and device details listed above. A report about
-going Back from a film or episode also says whether its page was already open underneath or opened
-new, which of Settee's background jobs were running (a catalogue refresh, the guide, or looking up film
-details), and roughly how long Settee had been open (to the nearest 10 seconds, then minute). If it
-was still waiting 3 seconds after you pressed Back, and again at 10, Settee notes what its database
-threads were doing at that moment, and the report carries that: for each thread, whether it was
+something playing until its first picture, and going Back from a film or episode until its page shows.
+It sends a report only when Settee's own part took clearly longer than it normally does on a Fire TV
+Stick, not counting time spent waiting for your provider or the internet (only the waiting each of
+these did itself, so something else downloading or playing at the same time doesn't hide it), and at
+most once for each of these each time Settee is opened. When things are fine, nothing is sent and
+nothing about the timing is kept. A report contains only which of these it was, how long Settee's own
+part took and how long was spent waiting on the network (each rounded to a tenth of a second), how
+much memory was free, the screen it was on, and what kind of provider it was (Xtream, M3U, Stalker or
+Stremio), with the version and device details listed above. A report about going Back from a film or
+episode also says whether its page was already open underneath or opened new, which of Settee's
+background jobs were running (a catalogue refresh, the guide, or looking up film details), and roughly
+how long Settee had been open (to the nearest 10 seconds, then minute). If it was still waiting 3
+seconds after you pressed Back, and again at 10, Settee notes what its database threads were doing at
+that moment, and the report carries that. Opening the app does the same while you wait for Home: 6
+seconds after Settee started, then at 20 and at 60. Each note says, for each thread, whether it was
 waiting for the database, running a database query, waiting for work or doing something else, and
 where in Settee's, Room's or SQLite's code it was, as the names of the classes and methods and the
 line numbers, like the stack of a crash. Threads are named only by fixed labels (`main`, Room's
 `arch_disk_io_0` and so on, or just `thread`), never by their own names. For each of Room's database
 threads that was running a query or waiting to, it also carries the query that thread had started, as
-the fixed text written into Settee (such as `SELECT * FROM channels WHERE source = ? AND streamId = ?`),
-with a `?` where each value goes: never the values themselves, so never a name, title, address or login
-from your provider. These notes are only taken
-with crash reports on, and are thrown away if the page shows within 3 seconds or you go elsewhere. It never
-contains your provider's address, name or login, what was playing, or which channel or title.
+the fixed text written into Settee (such as
+`SELECT * FROM channels WHERE source = ? AND streamId = ?`), with a `?` where each value goes: never
+the values themselves, so never a name, title, address or login from your provider. These notes are
+only taken with crash reports on, and are only sent with a report about a slow one: if the page or
+Home shows in time, or you go elsewhere first, they're thrown away unsent, and if it shows before the
+first of them, none is taken. It never contains your provider's address, name or login, what was
+playing, or which channel or title.
 
 ### Error reports
 

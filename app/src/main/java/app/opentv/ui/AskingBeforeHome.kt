@@ -19,6 +19,6 @@ import app.opentv.core.JourneyTimer
  * for a frame. Choosing opens Home in a new navigation, which would otherwise end the start it timed.
  */
 @Composable
-internal fun AskingBeforeHome(journeys: JourneyTimer) {
-    SideEffect { journeys.cancel(JourneyTimer.Journey.COLD_START) }
+internal fun AskingBeforeHome(coldStart: JourneyTimer.SampledJourney) {
+    SideEffect { coldStart.cancel() }
 }

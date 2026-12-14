@@ -110,6 +110,45 @@ class CrashScrubbingTest {
     }
 
     @Test
+    fun `a slow cold start's thread samples keep their summary tags, thread names and statements`() {
+        val event = SentryEvent().apply {
+            setTag("journey", "cold-start")
+            setTag("db-6s", "sql:1")
+            setTag("db-20s", "writer:2")
+            setTag("db-60s", "idle:4")
+            setTag("db-7s", "writer:1")
+            threads = listOf(
+                "db-6s arch_disk_io_0 sql",
+                "db-20s main other",
+                "db-60s thread idle",
+                "db-7s arch_disk_io_0 sql",
+            ).map { thread -> SentryThread().apply { name = thread } }
+            contexts[CrashScrubbing.STATEMENTS_CONTEXT] = mapOf(
+                "db-6s arch_disk_io_0 sql" to "SELECT * FROM channels WHERE source = ?",
+                "db-7s arch_disk_io_0 sql" to "SELECT * FROM movies WHERE source = ?",
+            )
+        }
+
+        val scrubbed = CrashScrubbing.event(event, installId = null, screen = null)
+
+        assertThat(scrubbed.tags).containsExactly(
+            "journey",
+            "cold-start",
+            "db-6s",
+            "sql:1",
+            "db-20s",
+            "writer:2",
+            "db-60s",
+            "idle:4",
+        )
+        assertThat(scrubbed.threads!!.map { it.name })
+            .containsExactly("db-6s arch_disk_io_0 sql", "db-20s main other", "db-60s thread idle", null)
+            .inOrder()
+        assertThat(scrubbed.contexts[CrashScrubbing.STATEMENTS_CONTEXT])
+            .isEqualTo(mapOf("db-6s arch_disk_io_0 sql" to "SELECT * FROM channels WHERE source = ?"))
+    }
+
+    @Test
     fun `a sampled thread's statement passes as statement text, and nothing else in that field does`() {
         val event = SentryEvent().apply {
             setTag("journey", "back-from-player")
