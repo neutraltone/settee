@@ -58,7 +58,7 @@ internal object CrashScrubbing {
     const val SENT_BY_TAG = "sent-by"
 
     /**
-     * The context a slow Back's report names each sampled pool thread's statement in, by the thread's
+     * The context a slow journey's report names each sampled pool thread's statement in, by the thread's
      * reported name (#820): the statement's fixed SQL, never its values.
      */
     const val STATEMENTS_CONTEXT = "sql"
@@ -68,7 +68,8 @@ internal object CrashScrubbing {
 
     /**
      * The tags an event may carry besides [SCREEN_TAG], each value [scrub]bed. Every other tag is dropped.
-     * With them, a slow Back's thread samples' summaries, `db-3s` and `db-10s` (#799).
+     * With them, a slow journey's thread samples' summaries, `db-<n>s` for each of
+     * [ThreadSamples.ALL_SECONDS] (#799, #823).
      */
     private val TAGS_KEPT = setOf(
         SERVICE_TAG,
@@ -84,7 +85,7 @@ internal object CrashScrubbing {
         ERROR_DETAIL_TAG,
         SENT_BY_TAG,
         SOURCE_KIND_TAG,
-    ) + ThreadSamples.AT_SECONDS.map(ThreadSamples::tag)
+    ) + ThreadSamples.ALL_SECONDS.map(ThreadSamples::tag)
 
     /** Breadcrumbs: none are on the list. Even a navigation one can carry a route's arguments. */
     @Suppress("FunctionOnlyReturningConstant", "UnusedParameter") // The before-breadcrumb hook's shape.
@@ -133,12 +134,12 @@ internal object CrashScrubbing {
     }
 
     /**
-     * Device model, free memory, the Android or Fire OS version, Settee's version and a slow Back's
+     * Device model, free memory, the Android or Fire OS version, Settee's version and a slow journey's
      * sampled statements, under [STATEMENTS_CONTEXT]: nothing else.
      */
     private fun keepContexts(event: SentryEvent) {
         val contexts = event.contexts
-        // Of a slow Back's sampled statements (#820), only those under a sampled thread's fixed name
+        // Of a slow journey's sampled statements (#820), only those under a sampled thread's fixed name
         // whose value reads as an SQL statement, each scrubbed as well.
         val statements = (contexts[STATEMENTS_CONTEXT] as? Map<*, *>).orEmpty().entries
             .mapNotNull { (thread, statement) ->
@@ -191,7 +192,7 @@ internal object CrashScrubbing {
         }
     }
 
-    // Names only for the main thread and a slow Back's sampled threads, whose names are made of fixed
+    // Names only for the main thread and a slow journey's sampled threads, whose names are made of fixed
     // values: any other can be named after what it's doing, as OkHttp's are after the address they're fetching.
     private fun thread(from: SentryThread) = SentryThread().apply {
         id = from.id

@@ -115,6 +115,7 @@ fun MainScreen(
     val context = LocalContext.current
     val settings = remember { AppSettings.get(context) }
     val journeys = remember { ServiceLocator.get(context).journeys }
+    val coldStart = remember { ServiceLocator.get(context).coldStart }
     val liveEnabled by settings.liveEnabled.collectAsState()
     val moviesEnabled by settings.moviesEnabled.collectAsState()
     val seriesEnabled by settings.seriesEnabled.collectAsState()
@@ -145,6 +146,8 @@ fun MainScreen(
             tabs = visibleTabs,
             current = tab,
             onSelect = { selected ->
+                // A tab picked before Home's first row drew means the viewer left a cold start's Home.
+                coldStart.cancel()
                 journeys.tabSelected(selected)
                 onSelectTab(selected)
             },
@@ -204,10 +207,9 @@ fun MainScreen(
 
 /**
  * Opening Movies or Shows is timed from its tab being picked to its first row drawn (ADR 0010); picking
- * any other tab first means the viewer left, and so does a cold start's Home.
+ * any other tab first means the viewer left.
  */
 private fun JourneyTimer.tabSelected(tab: Tab) {
-    cancel(JourneyTimer.Journey.COLD_START)
     cancel(JourneyTimer.Journey.OPEN_MOVIES)
     cancel(JourneyTimer.Journey.OPEN_SHOWS)
     when (tab) {

@@ -47,7 +47,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.opentv.core.CaughtError
-import app.opentv.core.JourneyTimer
 import app.opentv.core.ServiceLocator
 import app.opentv.data.db.wontOpen
 import app.opentv.data.model.Movie
@@ -359,13 +358,13 @@ private fun OpenTvApp(isTelevision: Boolean, launchedToPlay: Boolean) {
     val navController = key(navGeneration) { rememberNavController() }
     // The screen a Crash Report names: the route's name only, which CrashReports cuts down to.
     val crashReports = ServiceLocator.get(LocalContext.current).crashReports
-    val journeys = ServiceLocator.get(LocalContext.current).journeys
+    val coldStart = ServiceLocator.get(LocalContext.current).coldStart
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
             crashReports.screenOpened(destination.route)
             // A launch that opens on another screen, such as Setup, hasn't been slow to show Home. Who's
             // watching? and the crash question aren't destinations: each cancels the cold start itself.
-            if (destination.route != Routes.MAIN) journeys.cancel(JourneyTimer.Journey.COLD_START)
+            if (destination.route != Routes.MAIN) coldStart.cancel()
         }
         navController.addOnDestinationChangedListener(listener)
         onDispose { navController.removeOnDestinationChangedListener(listener) }

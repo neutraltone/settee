@@ -575,8 +575,23 @@ object ServiceLocator {
                         BackFromPlayer.Busy.DETAILS.takeIf { catalogRepository.fillingDetails },
                     )
                 },
-                samples = ThreadSamples(on = { crashReports.reporting }, statements = statements::last),
+                samples = threadSamples,
             )
+        }
+
+        /**
+         * Times a cold start, from the process starting to Home's first row drawn, and samples its threads
+         * while it waits (#823): started in `Application.onCreate`, ended by Home, and cancelled by every
+         * screen a launch can show before Home (another destination, a tab picked, Who's watching? and
+         * the crash question), all on the main thread.
+         */
+        val coldStart: JourneyTimer.SampledJourney by lazy {
+            journeys.SampledJourney(JourneyTimer.Journey.COLD_START, threadSamples)
+        }
+
+        /** What the database threads are doing, for the journeys sampled: only while Crash Reports are on. */
+        private val threadSamples: ThreadSamples by lazy {
+            ThreadSamples(on = { crashReports.reporting }, statements = statements::last)
         }
 
         /** GitHub's latest release, for About's check and the automatic one. */

@@ -273,8 +273,8 @@ class SlowJourneyReportsTest {
                 BackFromPlayer.Page.NEW,
                 listOf(BackFromPlayer.Busy.GUIDE),
                 BackFromPlayer.SinceStart.of(millis = 60_000),
-                listOf(ThreadSamples.sample(3, stacks), ThreadSamples.sample(10, stacks.drop(1))),
             ),
+            samples = listOf(ThreadSamples.sample(3, stacks), ThreadSamples.sample(10, stacks.drop(1))),
         )
 
         val event = sentEvents().single()
@@ -315,8 +315,8 @@ class SlowJourneyReportsTest {
                 BackFromPlayer.Page.NEW,
                 emptyList(),
                 BackFromPlayer.SinceStart.of(millis = 60_000),
-                listOf(ThreadSamples.sample(3, stacks, statements::get)),
             ),
+            samples = listOf(ThreadSamples.sample(3, stacks, statements::get)),
         )
 
         val event = sentEvents().single()
@@ -325,6 +325,40 @@ class SlowJourneyReportsTest {
                 "\"SELECT * FROM channel_hidden_changes WHERE source = ? AND streamId = ?\"}",
         )
         assertThat(event).doesNotContain("UPDATE channels")
+    }
+
+    @Test
+    fun `a slow cold start carries its samples' summaries, threads and statements as a slow return does`() {
+        reports.setOn(true)
+        val inSql = arrayOf(
+            StackTraceElement("android.database.sqlite.SQLiteConnection", "nativeExecuteForCursorWindow", null, 1),
+            StackTraceElement("app.opentv.data.db.ChannelDao_Impl", "homeRows", null, 2),
+        )
+        val idle = arrayOf(StackTraceElement("android.os.MessageQueue", "nativePollOnce", null, 1))
+        val stacks = listOf(
+            ThreadSamples.Stack("arch_disk_io_0", Thread.State.RUNNABLE, inSql),
+            ThreadSamples.Stack("main", Thread.State.RUNNABLE, idle),
+        )
+        val statements = mapOf("arch_disk_io_0" to "SELECT * FROM channels WHERE source = ?")
+
+        timer.start(Journey.COLD_START)
+        clock += 25_000
+        timer.end(
+            Journey.COLD_START,
+            samples = listOf(ThreadSamples.sample(6, stacks, statements::get), ThreadSamples.sample(20, stacks)),
+        )
+
+        val event = sentEvents().single()
+        assertThat(event).contains("SLOW_JOURNEY: cold-start")
+        assertThat(event).contains("\"db-6s\":\"sql:1\"")
+        assertThat(event).contains("\"db-20s\":\"sql:1\"")
+        assertThat(event).contains("\"name\":\"db-6s arch_disk_io_0 sql\"")
+        assertThat(event).contains("\"name\":\"db-20s main idle\"")
+        assertThat(event).contains("\"module\":\"app.opentv.data.db.ChannelDao_Impl\"")
+        assertThat(event).contains(
+            "\"db-6s arch_disk_io_0 sql\":\"SELECT * FROM channels WHERE source = ?\"",
+        )
+        assertThat(event).doesNotContain("\"page\"")
     }
 
     @Test

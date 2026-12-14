@@ -11,6 +11,15 @@ import okhttp3.Call
 import okhttp3.EventListener
 
 /**
+ * When a cold start's threads are sampled, in seconds after the process started: just past its 6 s
+ * threshold, then twice later, as starts have taken up to 100 s (#823).
+ */
+private val COLD_START_SAMPLED_AT = listOf(6, 20, 60)
+
+/** When a Back from a player's threads are sampled, in seconds after the press (#799). */
+private val BACK_FROM_PLAYER_SAMPLED_AT = listOf(3, 10)
+
+/**
  * Times the journeys that matter (ADR 0010, Slow Journeys): when each starts and ends, and how long the
  * network kept it waiting meanwhile, which the HTTP clients mark through [network] and [streaming], and
  * the torrent's data source through [streamWait]. Waiting that isn't a call, such as for another
@@ -42,10 +51,18 @@ class JourneyTimer(
      * `tools/perf/stick_baseline.py`. The one marked provisional is a cautious guess until the stick
      * measures it, when it becomes 2–3× that median. ADR 0010's table lists the same numbers, and
      * changes with them. [waitsOnStream]: whether a stream's calls and reads are this journey's wait.
+     * [sampledAt]: when its threads are sampled while it waits, in seconds after it began, each sent as
+     * the tag `db-<n>s` ([ThreadSamples], [SampledJourney]); none for a journey that isn't sampled. ADR
+     * 0010 says why each journey's times are what they are, and what a sample was measured to cost.
      */
-    enum class Journey(val tag: String, val thresholdMillis: Long, val waitsOnStream: Boolean = false) {
+    enum class Journey(
+        val tag: String,
+        val thresholdMillis: Long,
+        val waitsOnStream: Boolean = false,
+        val sampledAt: List<Int> = emptyList(),
+    ) {
         /** Process start to Home's first row drawn with its cards (stick median 2.2 s, measured). */
-        COLD_START("cold-start", thresholdMillis = 6_000),
+        COLD_START("cold-start", thresholdMillis = 6_000, sampledAt = COLD_START_SAMPLED_AT),
 
         /** Movies selected to its first row drawn (stick median 0.65 s on a big provider, #716). */
         OPEN_MOVIES("open-movies", thresholdMillis = 2_000),
@@ -70,13 +87,14 @@ class JourneyTimer(
          * Back pressed in the film or episode player to the title page it returns to drawn with its buttons
          * ([BackFromPlayer], #765). Provisional: none measured.
          */
-        BACK_FROM_PLAYER("back-from-player", thresholdMillis = 3_000),
+        BACK_FROM_PLAYER("back-from-player", thresholdMillis = 3_000, sampledAt = BACK_FROM_PLAYER_SAMPLED_AT),
     }
 
     /**
      * A journey that was too slow: Settee's own time [ownMillis] and [networkMillis] waiting, between
      * [startedAt] and [endedAt] on the timer's clock, for a Source of [source]'s kind, or null when it
      * isn't one Source's, and for [Journey.BACK_FROM_PLAYER] alone, its extra [backFromPlayer] tags.
+     * [samples] are the thread samples taken while it waited, for the journeys sampled ([ThreadSamples]).
      * Reported as it is, with no error at all.
      */
     @Suppress("LongParameterList") // What one report carries, each read by HandledEvents or CrashReports.
@@ -88,6 +106,7 @@ class JourneyTimer(
         val startedAt: Long,
         val endedAt: Long,
         val backFromPlayer: BackFromPlayer.Tags? = null,
+        val samples: List<ThreadSamples.Sample> = emptyList(),
     ) : HandledReport
 
     /**
@@ -150,12 +169,45 @@ class JourneyTimer(
         startedAt[journey.ordinal] = NOT_RUNNING
     }
 
+    /**
+     * [journey], for one with a [Journey.sampledAt], with its thread samples taken by [samples] while it
+     * waits (ADR 0010): timed through this rather than [start] and [end]. Each start arranges its samples
+     * at [Journey.sampledAt] after it began, on this timer's clock, skipping any time already past, and
+     * its end or cancel stops those not yet taken. Its end carries those taken. For one owner, which calls
+     * it from one thread; made as `journeys.SampledJourney(journey, samples)`.
+     */
+    inner class SampledJourney(private val journey: Journey, private val samples: ThreadSamples) {
+        private var sampling: ThreadSamples.Run? = null
+
+        /** Starts timing and sampling it from [at], on this timer's clock: now, unless earlier. */
+        fun start(at: Long = now()) {
+            sampling?.stop()
+            sampling = samples.start(journey.sampledAt, elapsedMillis = now() - at)
+            this@JourneyTimer.start(journey, at)
+        }
+
+        /** It has reached its end, with [backFromPlayer]'s tags for that journey: as [JourneyTimer.end]. */
+        fun end(backFromPlayer: BackFromPlayer.Tags? = null): TimeTaken? {
+            val taken = sampling?.stop().orEmpty()
+            sampling = null
+            return this@JourneyTimer.end(journey, backFromPlayer = backFromPlayer, samples = taken)
+        }
+
+        /** Stops timing it without an end, and takes no more samples. */
+        fun cancel() {
+            sampling?.stop()
+            sampling = null
+            this@JourneyTimer.cancel(journey)
+        }
+    }
+
     /** Whether [journey] is being timed. */
     fun running(journey: Journey): Boolean = synchronized(lock) { startedAt[journey.ordinal] != NOT_RUNNING }
 
     /**
      * [journey] has reached its end, for a Source of [source]'s kind, with [backFromPlayer]'s tags for
-     * [Journey.BACK_FROM_PLAYER]. Does nothing unless it's running.
+     * [Journey.BACK_FROM_PLAYER], and the thread [samples] taken while it waited, if it was sampled.
+     * Does nothing unless it's running.
      * Tells [slow] if Settee's own part of it passed the threshold, the first time this process.
      * Returns how long it took and waited, for a log to say; null when it wasn't running.
      */
@@ -163,6 +215,7 @@ class JourneyTimer(
         journey: Journey,
         source: ReportedSource? = null,
         backFromPlayer: BackFromPlayer.Tags? = null,
+        samples: List<ThreadSamples.Sample> = emptyList(),
     ): TimeTaken? {
         var done: FinishedJourney? = null
         var took: TimeTaken? = null
@@ -183,7 +236,7 @@ class JourneyTimer(
                 null
             } else {
                 reported[i] = true
-                SlowJourney(journey, own, network, source, started, ended, backFromPlayer)
+                SlowJourney(journey, own, network, source, started, ended, backFromPlayer, samples)
             }
         }
         done?.let { finished?.invoke(it) }

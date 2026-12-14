@@ -26,16 +26,16 @@ import app.opentv.ui.design.SidePanel
  * The Highlight starts on Send, unlike Setup's "Not now": this is about the one report of a crash the
  * viewer just saw, not a standing yes. Back answers nothing, and the question comes back next launch.
  *
- * Showing it stops [journeys] timing the cold start ([AskingBeforeHome]).
+ * Showing it stops [coldStart] timing the cold start ([AskingBeforeHome]).
  */
 @Composable
 fun CrashQuestion(
     crashReports: CrashReports,
-    journeys: JourneyTimer = ServiceLocator.get(LocalContext.current).journeys,
+    coldStart: JourneyTimer.SampledJourney = ServiceLocator.get(LocalContext.current).coldStart,
 ) {
     val ask by crashReports.askAboutHeld.collectAsState()
     if (!ask) return
-    AskingBeforeHome(journeys)
+    AskingBeforeHome(coldStart)
     SidePanel(onBack = crashReports::askLater) {
         PanelTitle(stringResource(R.string.crash_question_title))
         // What a report holds is the Privacy pane's own sentence, so the two can't promise different things.

@@ -11,13 +11,14 @@ import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
 /**
- * Samples of what Settee's database threads are doing while a Back from a player waits for its page
- * (#799, ADR 0010), so a slow one's report says whether Room's pool was waiting for SQLite's writer
- * (#761) or free while something else used the processor. [start] arranges one sample [AT_SECONDS]
- * after the press for each, and the [Run] it gives back stops the rest when the page draws or the
- * viewer leaves. A return that draws within 3 s takes none.
+ * Samples of what Settee's database threads are doing while a journey waits (ADR 0010), so a slow one's
+ * report says whether Room's pool was waiting for SQLite's writer (#761) or free while something else
+ * used the processor. The journeys sampled are those with a [JourneyTimer.Journey.sampledAt], each at its
+ * own times: a Back from a player waiting for its page (#799) and a cold start waiting for Home (#823).
+ * [start] arranges one sample at each time, and the [Run] it gives back stops the rest when the journey
+ * ends or is cancelled ([JourneyTimer.SampledJourney]). One that ends before its first time takes none.
  *
- * Only while [on], which is Crash Reports' own gate: checked when a return starts and again as each
+ * Only while [on], which is Crash Reports' own gate: checked when a journey starts and again as each
  * sample is due. Samples are taken on [scheduler]'s thread, never the main one, from [threads].
  *
  * A sample holds class, method and line names, thread names of fixed patterns, and for a pool thread
@@ -102,11 +103,11 @@ class ThreadSamples(
     }
 
     /**
-     * The threads kept [atSeconds] after the press, at most [MOST_THREADS] (Room's pool first), and
+     * The threads kept [atSeconds] after the journey began, at most [MOST_THREADS] (Room's pool first), and
      * [summary], how many of Room's pool threads were in each [Kind], such as `writer:3,sql:1`.
      */
     class Sample(val atSeconds: Int, val threads: List<SampledThread>) {
-        /** The tag [summary] is sent as: `db-3s`, `db-10s`. */
+        /** The tag [summary] is sent as, such as `db-3s` or `db-20s`. */
         val tag: String get() = tag(atSeconds)
 
         val summary: String = threads.filter { POOL.matches(it.name) }.groupingBy { it.kind }.eachCount()
@@ -118,16 +119,19 @@ class ThreadSamples(
             threads.mapNotNull { thread -> thread.statement?.let { thread.reportedName(this) to it } }.toMap()
     }
 
-    /** One return's samples, from [start] until [stop]. Safe from any thread. */
+    /** One journey's samples, from [start] until [stop]. Safe from any thread. */
     inner class Run internal constructor() {
         private val lock = Any()
         private val taken = mutableListOf<Sample>()
         private val pending = mutableListOf<Cancel>()
         private var stopped = false
 
-        internal fun arrange() {
-            for (seconds in AT_SECONDS) {
-                val cancel = scheduler.after(seconds * MILLIS) { take(seconds) }
+        internal fun arrange(atSeconds: List<Int>, elapsedMillis: Long) {
+            for (seconds in atSeconds) {
+                // One whose time passed before the journey was reached would say what came after it.
+                val delay = seconds * MILLIS - elapsedMillis
+                if (delay < 0) continue
+                val cancel = scheduler.after(delay) { take(seconds) }
                 synchronized(lock) { if (stopped) cancel.cancel() else pending += cancel }
             }
         }
@@ -147,12 +151,17 @@ class ThreadSamples(
         }
     }
 
-    /** A return has started: its samples are arranged, unless Crash Reports are off. */
-    fun start(): Run = Run().also { if (on()) it.arrange() }
+    /**
+     * A journey has started, [elapsedMillis] ago: its samples are arranged [atSeconds] after it began,
+     * unless Crash Reports are off. Those already past are skipped. Each should be one of [ALL_SECONDS]:
+     * the scrubber drops any other's tag and threads.
+     */
+    fun start(atSeconds: List<Int>, elapsedMillis: Long = 0): Run =
+        Run().also { if (on()) it.arrange(atSeconds, elapsedMillis) }
 
     companion object {
-        /** When samples are taken, in seconds after the press: each becomes the tag `db-<n>s`. */
-        val AT_SECONDS = listOf(3, 10)
+        /** Every time any journey is sampled at, so every `db-<n>s` tag a report can carry. */
+        val ALL_SECONDS = JourneyTimer.Journey.entries.flatMap { it.sampledAt }.distinct().sorted()
 
         const val MAIN = "main"
 
@@ -184,7 +193,7 @@ class ThreadSamples(
         /** Every name [SampledThread.reportedName] can give. */
         val SAMPLED_THREAD_NAME = Regex(
             listOf(
-                AT_SECONDS.joinToString("|") { tag(it) },
+                ALL_SECONDS.joinToString("|") { tag(it) },
                 listOf(MAIN, POOL.pattern, OTHER_THREAD).joinToString("|"),
                 Kind.entries.joinToString("|") { it.tag },
             ).joinToString(" ") { "($it)" },
@@ -201,7 +210,7 @@ class ThreadSamples(
         }
 
         /**
-         * The threads of [stacks] worth keeping, [atSeconds] after the press, each with its [Kind], and a
+         * The threads of [stacks] worth keeping, [atSeconds] after the journey began, each with its [Kind], and a
          * pool thread running SQL or waiting for a connection with what [statements] says it started.
          */
         fun sample(

@@ -45,12 +45,13 @@ internal object HandledEvents {
 
     /**
      * A Slow Journey (ADR 0010): a message event of tags, with no stack. The journey alone titles it,
-     * so Sentry groups each journey's reports as one issue. A slow Back from a player adds its thread
-     * samples (#799): each one's summary as its `db-<n>s` tag, and the kept threads as the event's
-     * threads, which Sentry turns back into real names with the release's R8 mapping, as it does a
-     * crash's. A text extra would stay in R8's names. A pool thread's statement (#820) goes in the
-     * [CrashScrubbing.STATEMENTS_CONTEXT] context under the thread's name: a thread has no field of
-     * its own for text, and its name must stay one of the fixed ones.
+     * so Sentry groups each journey's reports as one issue. A slow journey that was sampled, a Back
+     * from a player (#799) or a cold start (#823), adds its thread samples: each one's summary as its
+     * `db-<n>s` tag, and the kept threads as the event's threads, which Sentry turns back into real
+     * names with the release's R8 mapping, as it does a crash's. A text extra would stay in R8's names.
+     * A pool thread's statement (#820) goes in the [CrashScrubbing.STATEMENTS_CONTEXT] context under
+     * the thread's name: a thread has no field of its own for text, and its name must stay one of the
+     * fixed ones.
      */
     private fun slowJourney(slow: JourneyTimer.SlowJourney) = SentryEvent().apply {
         val journey = slow.journey.tag
@@ -64,14 +65,15 @@ internal object HandledEvents {
             setTag(CrashScrubbing.PAGE_TAG, it.page.tag)
             setTag(CrashScrubbing.BUSY_TAG, it.busy)
             setTag(CrashScrubbing.SINCE_START_TAG, it.sinceStart.seconds.toString())
-            it.samples.forEach { sample -> setTag(sample.tag, sample.summary) }
-            threads = it.samples.flatMap { sample -> sample.threads.map { thread -> sample to thread } }
-                .mapIndexed { i, (sample, thread) -> sampled(i.toLong(), sample, thread) }
-                .takeIf { threads -> threads.isNotEmpty() }
-            it.samples.flatMap { sample -> sample.statements().entries }.associate { (thread, sql) -> thread to sql }
-                .takeIf { statements -> statements.isNotEmpty() }
-                ?.let { statements -> contexts[CrashScrubbing.STATEMENTS_CONTEXT] = statements }
         }
+        val samples = slow.samples
+        samples.forEach { sample -> setTag(sample.tag, sample.summary) }
+        threads = samples.flatMap { sample -> sample.threads.map { thread -> sample to thread } }
+            .mapIndexed { i, (sample, thread) -> sampled(i.toLong(), sample, thread) }
+            .takeIf { threads -> threads.isNotEmpty() }
+        samples.flatMap { sample -> sample.statements().entries }.associate { (thread, sql) -> thread to sql }
+            .takeIf { statements -> statements.isNotEmpty() }
+            ?.let { statements -> contexts[CrashScrubbing.STATEMENTS_CONTEXT] = statements }
     }
 
     /**

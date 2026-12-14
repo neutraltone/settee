@@ -12,7 +12,6 @@ import android.content.Context
 import android.os.Process
 import android.util.Log
 import app.opentv.core.AppSettings
-import app.opentv.core.JourneyTimer
 import app.opentv.core.LocaleUtils
 import app.opentv.core.ServiceLocator
 import app.opentv.core.carryLivePreviewFromBefore
@@ -107,7 +106,7 @@ open class OpenTvApp :
         // Timed from the process starting, only when it started to show a screen: not for a sync or an
         // alarm, which could leave it running until the viewer opens Settee hours later.
         if (startedForAScreen()) {
-            graph.journeys.start(JourneyTimer.Journey.COLD_START, at = Process.getStartElapsedRealtime())
+            graph.coldStart.start(at = Process.getStartElapsedRealtime())
         }
         SyncWorker.schedule(this)
 
