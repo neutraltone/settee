@@ -110,10 +110,27 @@ class NextEpisodeOverlayTest {
     }
 
     @Test
+    @Config(qualifiers = "+pl")
+    fun `in Polish, the countdown is counted as Polish counts it at 1, 2 to 4 and 5 or more`() {
+        showPlayer()
+
+        // The countdown runs from 15, so 12, which Polish counts with 5 and not with 2, stands in for 22.
+        secondsLeft(12)
+        compose.onNodeWithText("Następny odcinek za 12 sekund").assertExists()
+        secondsLeft(5)
+        compose.onNodeWithText("Następny odcinek za 5 sekund").assertExists()
+        captureScreen("next_episode_pl")
+        secondsLeft(3)
+        compose.onNodeWithText("Następny odcinek za 3 sekundy").assertExists()
+        secondsLeft(1)
+        compose.onNodeWithText("Następny odcinek za 1 sekundę").assertExists()
+    }
+
+    @Test
     @Config(qualifiers = "+fr")
     fun `in French the card's two buttons share its width side by side, every word showing`() {
-        // The French the issue measured (#507), longer than both buttons' English; the card's own
-        // strings fall back to English until they're translated.
+        // The French the issue measured (#507), longer than both buttons' English, and what
+        // player_play_now and player_watch_credits say in French.
         compose.setTvContent {
             Box(Modifier.width(NEXT_EPISODE_BUTTONS_WIDTH)) {
                 NextEpisodeButtons("Lire maintenant", "Regarder le générique", onPlay = {}, onLeave = {})
@@ -130,6 +147,50 @@ class NextEpisodeOverlayTest {
         assertThat(leaveButton.left).isGreaterThan(playButton.right)
         assertThat(leaveButton.right).isAtMost(NEXT_EPISODE_BUTTONS_WIDTH.value * density())
         captureScreen("next_episode_fr")
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun `in German the card shows every word, on the screen`() {
+        showPlayer()
+
+        secondsLeft(12)
+
+        assertCardFits("Als Nächstes", "Nächste Folge in 12 Sekunden", "Jetzt abspielen", "Abspann ansehen")
+        captureScreen("next_episode_de")
+    }
+
+    @Test
+    @Config(qualifiers = "+ru")
+    fun `in Russian the card shows every word, on the screen`() {
+        showPlayer()
+
+        secondsLeft(12)
+
+        assertCardFits("Далее", "Следующая серия через 12 секунд", "Смотреть сейчас", "Смотреть титры")
+        captureScreen("next_episode_ru")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-$SIDEWAYS_PHONE")
+    fun `in Russian on a phone the card shows every word, on the screen`() {
+        showPlayer()
+
+        secondsLeft(12)
+
+        assertCardFits("Далее", "Следующая серия через 12 секунд", "Смотреть сейчас", "Смотреть титры")
+        captureScreen("next_episode_ru_phone")
+    }
+
+    /** Each of [words] is drawn whole on the Next Episode card, and the card is all on the screen. */
+    private fun assertCardFits(vararg words: String) {
+        words.forEach { compose.onNodeWithText(it, useUnmergedTree = true).assertShownWhole() }
+        val card = compose.onNodeWithTag(NEXT_EPISODE_CARD_TAG).getUnclippedBoundsInRoot()
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        assertThat(card.left).isAtLeast(screen.left)
+        assertThat(card.top).isAtLeast(screen.top)
+        assertThat(card.right).isAtMost(screen.right)
+        assertThat(card.bottom).isAtMost(screen.bottom)
     }
 
     private fun density() = compose.density.density

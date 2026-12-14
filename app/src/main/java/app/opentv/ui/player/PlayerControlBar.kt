@@ -6,6 +6,7 @@
 package app.opentv.ui.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Close
@@ -65,6 +67,7 @@ import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberButtonRow
+import app.opentv.ui.design.rememberPillsFit
 import app.opentv.ui.design.rememberTextHeight
 import app.opentv.ui.design.rememberWholeLabels
 import app.opentv.ui.formatPlaybackTime
@@ -141,8 +144,9 @@ internal fun PlayerControlBar(
     val toPills = if (pillsUp && pills.isNotEmpty()) firstPill else FocusRequester.Cancel
     fun FocusProperties.along(spot: FocusRequester) {
         up = aboveRowFocus ?: close
-        left = focus.leftOf(spot)
-        right = focus.rightOf(spot)
+        // Start and end, not left and right: the row mirrors in right-to-left.
+        start = focus.leftOf(spot)
+        end = focus.rightOf(spot)
     }
     val dimmed = Modifier.alpha(if (seekPickedUp) DIMMED_ALPHA else 1f)
     val lastHighlight = remember { LastHighlight() }
@@ -424,9 +428,10 @@ private class LastHighlight {
  * The pills, with Up back to the row above ([up]) and the remote kept inside the row's ends. [each]
  * is a pill's own modifier.
  *
- * One row, never scrolled or wrapped (#507), and no label ever cut: where they don't all fit, as in
- * German or Russian at a larger font size, the pill with the Highlight keeps its whole label and the
- * others all show their icon alone ([rememberButtonRow]). It follows the Highlight by
+ * One row, never wrapped (#507), and no label ever cut: where they don't all fit, as in German or
+ * Russian at a larger font size, the pill with the Highlight keeps its whole label and the others all
+ * show their icon alone ([rememberButtonRow]). Only where even that has no room, on a phone held
+ * upright, does the row scroll, every label whole ([rememberPillsFit]). It follows the Highlight by
  * the pill's kind, as Record's label changes to Stop under it.
  */
 @Composable
@@ -448,19 +453,30 @@ private fun PillRow(
                 iconGap = PillIconGap,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(PillGap)) {
+        val fits = rememberPillsFit(
+            pills.map { it.label },
+            rowWidth = constraints.maxWidth,
+            gap = PillGap,
+            padding = PillPadding,
+            icon = PillIconSize,
+            iconGap = PillIconGap,
+        )
+        Row(
+            (if (fits) Modifier else Modifier.horizontalScroll(rememberScrollState())),
+            horizontalArrangement = Arrangement.spacedBy(PillGap),
+        ) {
             pills.forEachIndexed { index, pill ->
                 Pill(
                     pill,
-                    label = row.fit(pill.kind.name),
+                    label = if (fits) row.fit(pill.kind.name) else PillLabel.Whole,
                     modifier = each(pill)
                         .then(row.tracking(pill.kind.name))
                         .then(if (index == 0) Modifier.focusRequester(firstPill) else Modifier)
                         .focusProperties {
                             this.up = up
                             down = FocusRequester.Cancel
-                            if (index == 0) left = FocusRequester.Cancel
-                            if (index == pills.lastIndex) right = FocusRequester.Cancel
+                            if (index == 0) start = FocusRequester.Cancel
+                            if (index == pills.lastIndex) end = FocusRequester.Cancel
                         },
                 )
             }

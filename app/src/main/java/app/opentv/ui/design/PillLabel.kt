@@ -55,6 +55,29 @@ fun rememberWholeLabels(
     }
 }
 
+/**
+ * Whether a row [rowWidth] pixels wide has room for [labels]' pills as [rememberWholeLabels] lays them
+ * out at the narrowest: the longest label whole beside every other pill's icon. A phone held upright
+ * hasn't, even for the icons alone, and the last pills were squeezed to slivers; there the row scrolls
+ * instead, every label whole, and the Highlight brings each pill into view.
+ */
+@Composable
+fun rememberPillsFit(labels: List<String>, rowWidth: Int, gap: Dp, padding: Dp, icon: Dp, iconGap: Dp): Boolean {
+    val natural = rememberNaturalWidths(labels)
+    return with(LocalDensity.current) {
+        pillsFit(
+            natural,
+            room = rowWidth - gap.roundToPx() * (labels.size - 1),
+            labelled = (padding * 2 + icon + iconGap).roundToPx(),
+            iconOnly = (padding * 2 + icon).roundToPx(),
+        )
+    }
+}
+
+/** [rememberPillsFit]'s sum, in pixels, with [wholeLabels]' pixel in hand for each pill. */
+internal fun pillsFit(natural: List<Int>, room: Int, labelled: Int, iconOnly: Int): Boolean =
+    natural.isEmpty() || (natural.max() + labelled + iconOnly * (natural.size - 1) <= room - natural.size)
+
 /** Each of [labels]' widths in the face Text will draw it in, so these are the widths the Row will find. */
 @Composable
 private fun rememberNaturalWidths(labels: List<String>): List<Int> {

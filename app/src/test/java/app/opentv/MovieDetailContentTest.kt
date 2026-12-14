@@ -7,6 +7,8 @@ package app.opentv
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
@@ -16,6 +18,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -177,6 +181,22 @@ class MovieDetailContentTest {
         compose.onNodeWithText("A long drive home, and everything said on the way.").assertIsDisplayed()
         compose.onNodeWithText("More like this").assertDoesNotExist()
         captureScreen("movie_detail")
+    }
+
+    @Test
+    @Config(qualifiers = ARABIC)
+    fun `in Arabic, the hero's text is on the right, and the art fades dark under it`() {
+        show()
+
+        compose.onNodeWithText(testGraph.app.getString(R.string.vod_play)).assertIsFocused()
+        val synopsis = compose.onNodeWithText(film.plot!!).getUnclippedBoundsInRoot()
+        assertThat(synopsis.right).isGreaterThan(TV_WIDTH / 2)
+        // In the screen's side margins, level with the synopsis: dark at its start, the art at its end.
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        val dp = pixels.width / TV_WIDTH.value
+        val y = (synopsis.top.value * dp).toInt()
+        assertThat(pixels[(950 * dp).toInt(), y].luminance()).isLessThan(pixels[(10 * dp).toInt(), y].luminance())
+        captureScreen("movie_detail_rtl")
     }
 
     @Test

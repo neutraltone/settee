@@ -57,17 +57,24 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.opentv.R
 import app.opentv.ui.design.HighlightStyle
 import app.opentv.ui.design.HighlightSurface
 import app.opentv.ui.design.Icon
+import app.opentv.ui.design.LineKey
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeSpace
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.design.alongLine
+import app.opentv.ui.design.enterRow
+import app.opentv.ui.design.startStripLeft
+import app.opentv.ui.design.towardsEnd
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -136,6 +143,7 @@ internal fun MainShell(
         }
     }
     val travel = RAIL_OPEN - RAIL_CLOSED
+    val layoutDirection = LocalLayoutDirection.current
     Box(
         modifier
             .fillMaxWidth()
@@ -150,7 +158,7 @@ internal fun MainShell(
                     .padding(start = if (slide.contentLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                     .graphicsLayer {
                         val settled = if (slide.contentLaidOutOpen) travel.toPx() else 0f
-                        translationX = slide.open() * travel.toPx() - settled
+                        translationX = (slide.open() * travel.toPx() - settled) * layoutDirection.towardsEnd
                     }
                     .fillMaxHeight()
                     .onFocusChanged { shellReturn.contentHasFocus = it.hasFocus }
@@ -189,12 +197,15 @@ internal fun MainShell(
             currentItem = currentItem,
             railReturn = railReturn,
             entry = entry,
-            // Drawn last, over the tab's left edge while it slides, and clipped to the sliding edge.
+            // Drawn last, over the tab's near edge while it slides, and clipped to the sliding edge:
+            // the part beside the screen's edge shows, which is its right part in right-to-left.
             modifier = Modifier
                 .zIndex(1f)
                 .width(if (slide.railLaidOutOpen) RAIL_OPEN else RAIL_CLOSED)
                 .drawWithContent {
-                    clipRect(right = (RAIL_CLOSED + travel * slide.open()).toPx()) {
+                    val shown = (RAIL_CLOSED + travel * slide.open()).toPx()
+                    val left = layoutDirection.startStripLeft(size.width, shown)
+                    clipRect(left = left, right = left + shown) {
                         this@drawWithContent.drawContent()
                     }
                 }
@@ -316,6 +327,7 @@ private fun EnterContentAfterPick(
     contentFocus: FocusRequester,
 ) {
     val stillInRail by rememberUpdatedState(railFocused)
+    val layoutDirection = LocalLayoutDirection.current
     // The tab took the Highlight (or the viewer left the rail some other way): the entry is over.
     LaunchedEffect(railFocused) { if (!railFocused) entry.entering = false }
     LaunchedEffect(entry.entering, railReturn) {
@@ -327,8 +339,9 @@ private fun EnterContentAfterPick(
                 return@LaunchedEffect
             }
             if (entry.tabTakesItself && attempt < ENTRY_TRIES - 1) return@repeat
-            val moved = runCatching { railReturn.target?.requestFocus() }.getOrDefault(false) == true ||
-                runCatching { contentFocus.requestFocus() }.getOrDefault(false)
+            // The row left is entered as a press out of the rail would, so it takes the Highlight at
+            // its first card in right-to-left too ([enterRow]).
+            val moved = railReturn.enter(layoutDirection) || railReturn.enterContent(contentFocus, layoutDirection)
             if (moved) {
                 entry.entering = false
                 return@LaunchedEffect
@@ -348,6 +361,52 @@ private fun EnterContentAfterPick(
  */
 internal class RailReturn {
     var target: FocusRequester? = null
+
+    /** Whether [target] is a grid rather than one row or cell ([railReturnTarget]). */
+    var targetIsGrid = false
+
+    /**
+     * Puts the Highlight back in [target], false when there's none or it can't take it. A row is
+     * entered at its first card in right-to-left too ([enterRow]); a grid as Compose enters it, at
+     * its top-left card, since no direction enters one at its top-right.
+     */
+    fun enter(layoutDirection: LayoutDirection): Boolean {
+        val into = target ?: return false
+        return runCatching { if (targetIsGrid) into.requestFocus() else into.enterRow(layoutDirection) }
+            .getOrDefault(false)
+    }
+
+    /** Where the tab on show starts, if composed ([contentStart]): a grid's first cover, the guide's first channel. */
+    var contentStart: FocusRequester? = null
+
+    /**
+     * Puts the Highlight in a tab's [content] with no row to go back to, at its first row's first
+     * card. Compose enters content at its top-left card, which in right-to-left is the far end of
+     * the first row: there the row it landed in is entered again from its start, and a grid's first
+     * cover or the guide's first channel is asked for by name ([contentStart]), since no direction
+     * enters a grid at its top-right.
+     */
+    fun enterContent(content: FocusRequester, layoutDirection: LayoutDirection): Boolean {
+        if (runCatching { contentStart?.requestFocus() }.getOrNull() == true) return true
+        val entered = runCatching { content.requestFocus() }.getOrDefault(false)
+        if (entered && layoutDirection == LayoutDirection.Rtl && !targetIsGrid) enter(layoutDirection)
+        return entered
+    }
+}
+
+/**
+ * Marks where entering the tab lands when there's no row to go back to: a grid's first cover, or the
+ * guide's first channel.
+ */
+@Composable
+internal fun Modifier.contentStart(): Modifier {
+    val railReturn = LocalRailReturn.current
+    val requester = remember { FocusRequester() }
+    DisposableEffect(railReturn, requester) {
+        railReturn.contentStart = requester
+        onDispose { if (railReturn.contentStart === requester) railReturn.contentStart = null }
+    }
+    return focusRequester(requester)
 }
 
 internal val LocalRailReturn = staticCompositionLocalOf { RailReturn() }
@@ -414,12 +473,20 @@ internal fun OnShellReturn(ready: Boolean = true, answer: suspend () -> Unit) {
     LaunchedEffect(shellReturn) { snapshotFlow { shellReturn.asked && isReady }.filter { it }.collect { latest() } }
 }
 
-/** Marks a row (or the guide) as where Right out of the rail goes back to once it has had the Highlight. */
+/**
+ * Marks a row (or the guide, or a [grid]) as where Right out of the rail goes back to once it has
+ * had the Highlight.
+ */
 @Composable
-internal fun Modifier.railReturnTarget(): Modifier {
+internal fun Modifier.railReturnTarget(grid: Boolean = false): Modifier {
     val railReturn = LocalRailReturn.current
     val requester = remember { FocusRequester() }
-    return focusRequester(requester).onFocusChanged { if (it.hasFocus) railReturn.target = requester }.focusGroup()
+    return focusRequester(requester).onFocusChanged {
+        if (it.hasFocus) {
+            railReturn.target = requester
+            railReturn.targetIsGrid = grid
+        }
+    }.focusGroup()
 }
 
 /** A lazy list row that Right out of the rail comes back to ([railReturnTarget]). */
@@ -442,6 +509,7 @@ private fun Rail(
     entry: RailEntry,
     modifier: Modifier = Modifier,
 ) {
+    val layoutDirection = LocalLayoutDirection.current
     Column(
         modifier
             .fillMaxHeight()
@@ -463,11 +531,9 @@ private fun Rail(
             }
             // A key, not focusProperties' onExit: onExit never saw the Right press in the prototype's tests.
             .onKeyEvent { event ->
-                val target = railReturn.target
-                if (event.key != Key.DirectionRight || event.type != KeyEventType.KeyDown || target == null) {
-                    return@onKeyEvent false
-                }
-                runCatching { target.requestFocus() }.getOrDefault(false)
+                val towardsContent = event.key.alongLine(layoutDirection) == LineKey.End
+                if (!towardsContent || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                railReturn.enter(layoutDirection)
             }
             .focusGroup()
             .padding(

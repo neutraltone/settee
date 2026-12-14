@@ -60,6 +60,35 @@ class VodPlayerPillsTest {
     }
 
     @Test
+    @Config(qualifiers = "+de")
+    fun `in German every film pill shows its whole label, in one row on the screen`() {
+        showPills()
+
+        assertFit(GERMAN)
+        assertThat(GERMAN.filterNot { compose.showsLabel(it) }).isEmpty()
+        captureScreen("vod_player_pills_de")
+    }
+
+    @Test
+    @Config(qualifiers = "+ru")
+    fun `in Russian every film pill shows its whole label, in one row on the screen`() {
+        showPills()
+
+        assertFit(PILLS)
+        assertThat(PILLS.filterNot { compose.showsLabel(it) }).isEmpty()
+        captureScreen("vod_player_pills_ru")
+    }
+
+    @Test
+    @Config(qualifiers = "ru-$SIDEWAYS_PHONE")
+    fun `in Russian on a phone no film pill's label is cut, and they're all in one row on the screen`() {
+        showPills()
+
+        assertFit(PILLS)
+        captureScreen("vod_player_pills_ru_phone")
+    }
+
+    @Test
     @Config(qualifiers = "+ru")
     fun `in Russian at a larger font size the highlighted pill keeps its label, all others go to icons`() {
         showPills(fontScale = 2f)
@@ -84,7 +113,7 @@ class VodPlayerPillsTest {
     }
 
     /** A movie with two Versions, so it has every film pill: Quality, Sleep timer, Mark watched and Options. */
-    private fun showPills(fontScale: Float) {
+    private fun showPills(fontScale: Float = 1f) {
         runBlocking {
             graph.database.sources().insert(
                 Source(id = 1, name = "Provider", kind = SourceKind.XTREAM, url = "http://example.com"),
@@ -132,9 +161,9 @@ class VodPlayerPillsTest {
         compose.waitForIdle()
     }
 
-    private fun assertFit() {
-        compose.assertInOneRow(PILLS, screenRight = compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
-        compose.assertNoLabelCut(PILLS)
+    private fun assertFit(labels: List<String> = PILLS) {
+        compose.assertInOneRow(labels, screenRight = compose.onRoot().fetchSemanticsNode().boundsInRoot.right)
+        compose.assertNoLabelCut(labels)
     }
 
     private companion object {
@@ -142,7 +171,7 @@ class VodPlayerPillsTest {
         const val MARK_WATCHED = "Отметить как просмотренное"
         const val SLEEP_TIMER = "Таймер сна"
 
-        // Quality and Options aren't translated yet, so they're English in every language.
-        val PILLS = listOf("Quality", SLEEP_TIMER, MARK_WATCHED, "Options")
+        val PILLS = listOf("Качество", SLEEP_TIMER, MARK_WATCHED, "Параметры")
+        val GERMAN = listOf("Qualität", "Sleep-Timer", "Als gesehen markieren", "Optionen")
     }
 }

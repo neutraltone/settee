@@ -18,6 +18,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opentv.pairing.ServerSecrets
@@ -54,6 +55,24 @@ import org.junit.rules.ExternalResource
 
 /** The Fire TV Stick's display: 1920x1080 landscape at xhdpi (960x540dp), television UI mode, D-pad. */
 const val TV_1080P = RobolectricDeviceQualifiers.Television1080p
+
+/** [TV_1080P]'s width. */
+val TV_WIDTH = 960.dp
+
+/**
+ * Arabic, right to left, on top of the class's [TV_1080P]: a test method adds
+ * `@Config(qualifiers = ARABIC)` for the screen's right-to-left run, and captures `<screen>_rtl`.
+ */
+const val ARABIC = "+ar-ldrtl"
+
+/**
+ * A small phone held sideways, as a phone is held to watch (740 x 360dp). It replaces the class's
+ * [TV_1080P] rather than adding to it, so a language goes in front: `@Config(qualifiers = "ru-$SIDEWAYS_PHONE")`.
+ */
+const val SIDEWAYS_PHONE = "w740dp-h360dp-normal-long-land-xxhdpi"
+
+/** A phone held upright (411 x 891dp), in place of [TV_1080P] as [SIDEWAYS_PHONE] is: `"de-$UPRIGHT_PHONE"`. */
+const val UPRIGHT_PHONE = "w411dp-h891dp-normal-long-port-xxhdpi"
 
 private val screenNamePattern = Regex("[a-z0-9_]+")
 

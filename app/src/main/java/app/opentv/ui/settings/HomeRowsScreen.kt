@@ -247,7 +247,7 @@ private class HomeRowsState(initial: HomeArrangement, private val onArrange: (Ho
 
 /**
  * With a row in hand, Up and Down move it, and Left and Right are swallowed so the Highlight can't
- * leave for the side menu with it.
+ * leave for the section list with it.
  */
 private fun Modifier.movesLiftedRow(state: HomeRowsState) = onPreviewKeyEvent { event ->
     if (state.lifted == null) return@onPreviewKeyEvent false

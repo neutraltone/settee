@@ -568,6 +568,33 @@ class RecordingsContentTest {
     }
 
     @Test
+    fun `a recording over an hour gives its length in hours and minutes`() {
+        val long = completed(1).let { it.copy(endedAtMillis = it.startedAtMillis + 80 * MINUTE) }
+        show(recordings = listOf(long))
+
+        row("Recorded 1").assert(hasText("Channel 1 · 1h 20m · 1.5 GB", substring = true))
+    }
+
+    @Test
+    fun `a series link with one more booked counts it`() {
+        show(recordings = (10L..11L).map { booking(it).copy(seriesRuleId = 1) }, seriesRules = listOf(seriesLink(1)))
+
+        row("Series 1").assert(hasText("+1 more", substring = true))
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun `in German, a recording's line is put together by the German resources`() {
+        val long = completed(1).let { it.copy(endedAtMillis = it.startedAtMillis + 80 * MINUTE) }
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        show(recordings = listOf(long))
+
+        val separator = context.getString(R.string.common_list_separator)
+        val length = context.getString(R.string.common_runtime_hours_minutes, 1, 20)
+        row("Recorded 1").assert(hasText("Channel 1$separator$length", substring = true))
+    }
+
+    @Test
     fun `a Reminder that will switch to its channel by itself says so, and one that only reminds doesn't`() {
         show(reminders = listOf(reminder(1, autoTune = true), reminder(2, autoTune = false)))
 
@@ -618,6 +645,21 @@ class RecordingsContentTest {
         row("Booking 1").assert(hasText("Room for about 40 minutes, so it may not fit", substring = true))
         row("Booking 2").assert(hasText("may not fit", substring = true).not())
         captureScreen("recordings_may_not_fit")
+    }
+
+    @Test
+    @Config(qualifiers = "+pl")
+    fun `in Polish, the room a booking has is counted as Polish counts it at 1, 2 to 4 and 5 or more`() {
+        show(
+            recordings = (1L..4L).map(::booking),
+            shortOfRoom = mapOf(1L to 1L, 2L to 3L, 3L to 5L, 4L to 120L),
+        )
+
+        row("Booking 1").assert(hasText("Miejsce na około 1 minutę, więc może się nie zmieścić", substring = true))
+        row("Booking 2").assert(hasText("Miejsce na około 3 minuty, więc może się nie zmieścić", substring = true))
+        row("Booking 3").assert(hasText("Miejsce na około 5 minut, więc może się nie zmieścić", substring = true))
+        row("Booking 4").assert(hasText("Miejsce na około 2 godziny, więc może się nie zmieścić", substring = true))
+        captureScreen("recordings_may_not_fit_pl")
     }
 
     @Test

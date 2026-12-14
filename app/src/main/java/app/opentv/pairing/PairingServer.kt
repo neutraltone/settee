@@ -70,6 +70,10 @@ class PairingServer(
 
     private val text: (Int) -> String = { resources().getString(it) }
 
+    /** A request that arrived cut off, refused in the TV's words. */
+    private val badRequest: ByteArray
+        get() = PairingHttp.httpResponse("400 Bad Request", "text/plain", text(R.string.pairing_phone_bad_request))
+
     /** Ends a session left listening, so a code on screen isn't left open on the network for ever. */
     private val timer = SessionTimer(scope, sessionTimeoutMillis, timerDispatcher) {
         if (running && _state.value is State.Listening) {
@@ -224,7 +228,7 @@ class PairingServer(
     }
 
     private fun open() {
-        val opened = when (val opening = PhoneAddress.open()) {
+        val opened = when (val opening = PhoneAddress.open(text)) {
             is PhoneAddress.Opening.Opened -> opening.address
             PhoneAddress.Opening.NoNetwork -> {
                 _state.value = State.Failed(ServerProblem.NO_NETWORK)
@@ -320,7 +324,7 @@ class PairingServer(
         // A form cut off partway is refused, not saved: its last field, a password or an address,
         // would be stored as if it were whole.
         if (!sent.complete) {
-            output.write(PairingHttp.httpResponse("400 Bad Request", "text/plain", "Bad request."))
+            output.write(badRequest)
             return
         }
         val body = sent.text
@@ -426,6 +430,7 @@ class PairingServer(
                     "403 Forbidden",
                     "text/html",
                     PairingPage.message(
+                        text,
                         text(R.string.pairing_phone_too_many_title),
                         text(R.string.pairing_phone_too_many_body),
                         detail = ErrorCode.of(R.string.pairing_phone_too_many_body)?.name,
@@ -533,7 +538,7 @@ class PairingServer(
     private fun end(output: java.io.OutputStream, ended: State, title: Int, body: Int) {
         timer.cancel()
         _state.value = ended
-        finish(output, PairingPage.message(text(title), text(body)))
+        finish(output, PairingPage.message(text, text(title), text(body)))
     }
 
     private companion object {
@@ -587,14 +592,20 @@ private fun draftFrom(form: Map<String, String>, text: (Int) -> String): Source?
 /** What the phone is told once the TV has answered about a provider: all done, stopped, or nothing heard. */
 private fun afterProvider(answer: PairingServer.Reply?, text: (Int) -> String): String = when (answer) {
     PairingServer.Reply.AllDone -> PairingPage.message(
+        text,
         text(R.string.pairing_phone_all_done_title),
         text(R.string.pairing_phone_all_done_body),
     )
     PairingServer.Reply.Stopped -> PairingPage.message(
+        text,
         text(R.string.pairing_phone_stopped_title),
         text(R.string.pairing_phone_stopped_body),
     )
-    else -> PairingPage.message(text(R.string.pairing_phone_sent_title), text(R.string.pairing_phone_sent_body))
+    else -> PairingPage.message(
+        text,
+        text(R.string.pairing_phone_sent_title),
+        text(R.string.pairing_phone_sent_body),
+    )
 }
 
 /** The page the QR code opens for [asked], with why the TV turned the last try down when it did. */
@@ -650,10 +661,12 @@ private fun receivedFrom(
 /** What the phone is told once the TV has answered: saved, or the TV left before it did. */
 private fun afterAnswer(answer: PairingServer.Reply?, text: (Int) -> String): String = when {
     answer == PairingServer.Reply.KeySaved -> PairingPage.message(
+        text,
         text(R.string.pairing_phone_opensubtitles_saved_title),
         text(R.string.pairing_phone_opensubtitles_saved_body),
     )
     else -> PairingPage.message(
+        text,
         text(R.string.pairing_phone_stopped_title),
         text(R.string.pairing_phone_stopped_body),
     )

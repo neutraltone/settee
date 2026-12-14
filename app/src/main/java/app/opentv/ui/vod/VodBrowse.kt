@@ -7,7 +7,6 @@ package app.opentv.ui.vod
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,23 +27,13 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.core.JourneyTimer.Journey
@@ -565,6 +554,7 @@ private fun VodBrowse(
     val slide = rememberSidebarSlide()
     val sidebar = remember { FocusRequester() }
     val content = remember { FocusRequester() }
+    val layoutDirection = LocalLayoutDirection.current
     LaunchedEffect(slide.open) {
         if (!slide.open) return@LaunchedEffect
         // Once it's been composed and laid out, which is when it can take the Highlight.
@@ -576,22 +566,7 @@ private fun VodBrowse(
             Modifier
                 .padding(start = if (slide.contentLaidOutOpen) CategoriesSidebarWidth else 0.dp)
                 .testTag("browse-content")
-                .graphicsLayer {
-                    val travel = CategoriesSidebarWidth.toPx()
-                    translationX = slide.progress.value * travel - if (slide.contentLaidOutOpen) travel else 0f
-                }
-                .focusRequester(content)
-                // Touch can put the Highlight back in the content without passing Right or Left.
-                .onFocusChanged { if (it.hasFocus) slide.open = false }
-                .focusProperties {
-                    onExit = {
-                        if (requestedFocusDirection == FocusDirection.Left) {
-                            slide.open = true
-                            cancelFocusChange()
-                        }
-                    }
-                }
-                .focusGroup(),
+                .besideSidebar(slide, layoutDirection, content),
         ) {
             BackdropArt(backdrop.shown)
             Column(Modifier.fillMaxSize()) {
@@ -613,10 +588,7 @@ private fun VodBrowse(
                 onPickCategory,
                 content,
                 onLeave = { slide.open = false },
-                Modifier
-                    .zIndex(1f)
-                    .graphicsLayer { translationX = (slide.progress.value - 1f) * CategoriesSidebarWidth.toPx() }
-                    .focusRequester(sidebar),
+                Modifier.slidingSidebar(slide, layoutDirection).focusRequester(sidebar),
             )
         }
     }
@@ -636,7 +608,6 @@ private fun BrowseSidebar(
     modifier: Modifier,
 ) {
     val railReturn = LocalRailReturn.current
-    val focusManager = LocalFocusManager.current
     val findHint = stringResource(R.string.categories_find)
     CategoriesSidebar(
         pinned = listOf(SidebarEntry(FOR_YOU, stringResource(R.string.vod_for_you))),
@@ -650,20 +621,7 @@ private fun BrowseSidebar(
         findBox = { state, box -> TextField(state, findHint, FIND_MAX_LENGTH, box) },
         modifier = modifier
             .background(SetteeColors.Surface)
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                val moved = when (event.key) {
-                    // With no row to go back to (a category was just picked), the content takes it.
-                    Key.DirectionRight ->
-                        runCatching { railReturn.target?.requestFocus() }.getOrDefault(false) == true ||
-                            runCatching { content.requestFocus() }.getOrDefault(false)
-                    // Every row is at the sidebar's left edge, so Left leaves it, for the rail.
-                    Key.DirectionLeft -> focusManager.moveFocus(FocusDirection.Left)
-                    else -> return@onKeyEvent false
-                }
-                if (moved) onLeave()
-                moved
-            },
+            .leavesSidebar(content, onLeave),
     )
 }
 

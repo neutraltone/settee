@@ -237,11 +237,12 @@ android {
         // Existing findings live in the baseline so CI fails only on new ones; regenerate with
         // ./gradlew updateLintBaseline after fixing some, never to hide a new finding.
         baseline = file("lint-baseline.xml")
-        // New strings go in the base file only and fall back to English, so a missing
-        // translation is expected, not an error. Dependency versions are Dependabot's job.
+        // Every offered language is complete (#681): a string missing from any values-*, or a plural
+        // missing a quantity its language needs, fails the build rather than falling back to English.
+        error += setOf("MissingTranslation", "MissingQuantity")
+        // Dependency versions are Dependabot's job.
         disable +=
             setOf(
-                "MissingTranslation",
                 "GradleDependency",
                 "AndroidGradlePluginVersion",
                 "NewerVersionAvailable",

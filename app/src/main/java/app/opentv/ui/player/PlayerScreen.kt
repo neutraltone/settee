@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.player
 
+import android.content.res.Resources
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -58,6 +59,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -487,6 +489,8 @@ fun LivePlayerContent(
         onBack()
     }
 
+    val layoutDirection = LocalLayoutDirection.current
+
     // Read when asked rather than when last drawn: a key can arrive between the state changing and
     // the screen being drawn again.
     fun liveScreen() = LiveScreen(
@@ -661,7 +665,7 @@ fun LivePlayerContent(
                     if (releasing || repeating) return@onPreviewKeyEvent true
                 }
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (val key = liveKey(event.key, liveScreen())) {
+                when (val key = liveKey(event.key, liveScreen(), layoutDirection)) {
                     LiveKey.PassThrough -> false
                     is LiveKey.Digit -> {
                         numberEntry = (numberEntry + key.digit).take(4)
@@ -792,7 +796,7 @@ fun LivePlayerContent(
                                         Modifier
                                             .focusRequester(helpFocus)
                                             .focusProperties {
-                                                left = if (report?.offered == true) reportFocus else retryFocus
+                                                start = if (report?.offered == true) reportFocus else retryFocus
                                             }
                                             .onFocusChanged { helpHighlighted = it.isFocused },
                                     )
@@ -809,13 +813,13 @@ fun LivePlayerContent(
                                             onClick = { controller.retry() },
                                             modifier = Modifier
                                                 .focusRequester(retryFocus)
-                                                .focusProperties { if (report?.offered != true) right = helpFocus }
+                                                .focusProperties { if (report?.offered != true) end = helpFocus }
                                                 .onFocusChanged { retryHighlighted = it.isFocused },
                                         )
                                         ReportButton(
                                             report,
                                             returnTo = retryFocus,
-                                            Modifier.focusRequester(reportFocus).focusProperties { right = helpFocus },
+                                            Modifier.focusRequester(reportFocus).focusProperties { end = helpFocus },
                                         )
                                     }
                                 }
@@ -1028,14 +1032,14 @@ private fun OptionPanel(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val offLabel = stringResource(R.string.player_subtitles_off)
+    val resources = LocalContext.current.resources
     val standardLabel = stringResource(R.string.player_quality_standard)
     val fitLabel = stringResource(R.string.player_aspect_fit)
     val fillLabel = stringResource(R.string.player_aspect_fill)
     val stretchLabel = stringResource(R.string.player_aspect_stretch)
     val options: List<Option> = when (panel) {
-        PlayerPanel.SUBTITLES -> buildSubtitleOptions(controller, tracks, offLabel, subtitlePicks, onDone)
-        PlayerPanel.AUDIO -> buildAudioOptions(controller, tracks, onDone)
+        PlayerPanel.SUBTITLES -> buildSubtitleOptions(resources, controller, tracks, subtitlePicks, onDone)
+        PlayerPanel.AUDIO -> buildAudioOptions(resources, controller, tracks, onDone)
         PlayerPanel.QUALITY -> variants.map { v ->
             Option(v.qualityLabel.ifEmpty { standardLabel }, v.id == currentId) {
                 onTune(v)
@@ -1080,16 +1084,16 @@ private data class Option(val label: String, val selected: Boolean, val onClick:
 
 @OptIn(UnstableApi::class)
 private fun buildSubtitleOptions(
+    resources: Resources,
     controller: PlayerController,
     tracks: Tracks,
-    offLabel: String,
     subtitlePicks: SubtitlePicks,
     onDone: () -> Unit,
 ): List<Option> {
     val textGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
     val anySelected = textGroups.any { g -> (0 until g.length).any { g.isTrackSelected(it) } }
     val list = mutableListOf<Option>()
-    list += Option(offLabel, !anySelected) {
+    list += Option(resources.getString(R.string.player_subtitles_off), !anySelected) {
         controller.disableText()
         subtitlePicks.onOff()
         onDone()
@@ -1098,7 +1102,7 @@ private fun buildSubtitleOptions(
         for (i in 0 until group.length) {
             if (!group.isTrackSupported(i)) continue
             val format = group.getTrackFormat(i)
-            list += Option(trackLabel(format.label, format.language, list.size), group.isTrackSelected(i)) {
+            list += Option(trackLabel(resources, format.label, format.language, list.size), group.isTrackSelected(i)) {
                 controller.selectTrack(group, i)
                 subtitlePicks.onPicked(format.language)
                 onDone()
@@ -1109,14 +1113,19 @@ private fun buildSubtitleOptions(
 }
 
 @OptIn(UnstableApi::class)
-private fun buildAudioOptions(controller: PlayerController, tracks: Tracks, onDone: () -> Unit): List<Option> {
+private fun buildAudioOptions(
+    resources: Resources,
+    controller: PlayerController,
+    tracks: Tracks,
+    onDone: () -> Unit,
+): List<Option> {
     val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
     val list = mutableListOf<Option>()
     audioGroups.forEach { group ->
         for (i in 0 until group.length) {
             if (!group.isTrackSupported(i)) continue
             val format = group.getTrackFormat(i)
-            list += Option(trackLabel(format.label, format.language, list.size), group.isTrackSelected(i)) {
+            list += Option(trackLabel(resources, format.label, format.language, list.size), group.isTrackSelected(i)) {
                 controller.selectTrack(group, i)
                 onDone()
             }

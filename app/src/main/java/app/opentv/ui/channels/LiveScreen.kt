@@ -7,7 +7,6 @@ package app.opentv.ui.channels
 
 import android.view.WindowManager
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,23 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -78,10 +68,14 @@ import app.opentv.ui.design.ScreenFrameScope
 import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SidebarEntry
 import app.opentv.ui.design.TextField
+import app.opentv.ui.design.alongLine
 import app.opentv.ui.options.LocalConfirmLive
 import app.opentv.ui.rememberErrorReport
 import app.opentv.ui.rememberOpeningPlace
+import app.opentv.ui.vod.besideSidebar
+import app.opentv.ui.vod.leavesSidebar
 import app.opentv.ui.vod.rememberSidebarSlide
+import app.opentv.ui.vod.slidingSidebar
 import kotlinx.coroutines.delay
 
 /** Where the Highlight lands on the guide's [day], once paged there: [row]'s last cell with [atEnd], else its first. */
@@ -356,7 +350,7 @@ fun LiveScreen(
  *
  * Left out of the guide (only its first column has nothing further left) opens the sidebar on the
  * current category. Right from the sidebar goes back to the cell the viewer left ([LocalRailReturn]),
- * and Left from it to the rail; either closes it.
+ * and Left from it to the rail; either closes it. Mirrored in right-to-left ([alongLine]).
  */
 @Composable
 private fun LiveBrowse(
@@ -368,6 +362,7 @@ private fun LiveBrowse(
     val slide = rememberSidebarSlide()
     val sidebar = remember { FocusRequester() }
     val guide = remember { FocusRequester() }
+    val layoutDirection = LocalLayoutDirection.current
     LaunchedEffect(slide.open) {
         if (!slide.open) return@LaunchedEffect
         // Once it's been composed and laid out, which is when it can take the Highlight.
@@ -379,22 +374,7 @@ private fun LiveBrowse(
             Modifier
                 .padding(start = if (slide.contentLaidOutOpen) CategoriesSidebarWidth else 0.dp)
                 .testTag("live-content")
-                .graphicsLayer {
-                    val travel = CategoriesSidebarWidth.toPx()
-                    translationX = slide.progress.value * travel - if (slide.contentLaidOutOpen) travel else 0f
-                }
-                .focusRequester(guide)
-                // Touch can put the Highlight back in the guide without passing Right or Left.
-                .onFocusChanged { if (it.hasFocus) slide.open = false }
-                .focusProperties {
-                    onExit = {
-                        if (requestedFocusDirection == FocusDirection.Left) {
-                            slide.open = true
-                            cancelFocusChange()
-                        }
-                    }
-                }
-                .focusGroup(),
+                .besideSidebar(slide, layoutDirection, guide),
         ) {
             content { slide.open = true }
         }
@@ -405,10 +385,7 @@ private fun LiveBrowse(
                 onPick,
                 guide,
                 onLeave = { slide.open = false },
-                Modifier
-                    .zIndex(1f)
-                    .graphicsLayer { translationX = (slide.progress.value - 1f) * CategoriesSidebarWidth.toPx() }
-                    .focusRequester(sidebar),
+                Modifier.slidingSidebar(slide, layoutDirection).focusRequester(sidebar),
             )
         }
     }
@@ -425,7 +402,6 @@ private fun LiveSidebar(
     modifier: Modifier,
 ) {
     val railReturn = LocalRailReturn.current
-    val focusManager = LocalFocusManager.current
     val findHint = stringResource(R.string.categories_find)
     CategoriesSidebar(
         pinned = listOf(
@@ -442,20 +418,7 @@ private fun LiveSidebar(
         findBox = { state, box -> TextField(state, findHint, FIND_MAX_LENGTH, box) },
         modifier = modifier
             .background(SetteeColors.Surface)
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                val moved = when (event.key) {
-                    // With no cell to go back to (a category was just picked), the guide takes it.
-                    Key.DirectionRight ->
-                        runCatching { railReturn.target?.requestFocus() }.getOrDefault(false) == true ||
-                            runCatching { guide.requestFocus() }.getOrDefault(false)
-                    // Every row is at the sidebar's left edge, so Left leaves it, for the rail.
-                    Key.DirectionLeft -> focusManager.moveFocus(FocusDirection.Left)
-                    else -> return@onKeyEvent false
-                }
-                if (moved) onLeave()
-                moved
-            },
+            .leavesSidebar(guide, onLeave),
     )
 }
 

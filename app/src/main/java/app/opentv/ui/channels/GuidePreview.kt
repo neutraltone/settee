@@ -52,6 +52,7 @@ import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
 import app.opentv.ui.design.rememberHighlightTextHeight
+import app.opentv.ui.detailLine
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -125,9 +126,13 @@ internal fun ScreenFrameScope.GuideBand(
                 return@Column
             }
             Text(programme.title, SetteeType.Section, maxLines = TITLE_LINES)
-            val times = "${clockTime(programme.startUtcMillis)}–${clockTime(programme.endUtcMillis)}"
+            val times = stringResource(
+                R.string.common_time_range,
+                clockTime(programme.startUtcMillis),
+                clockTime(programme.endUtcMillis),
+            )
             Text(
-                "$times  ·  ${row.primary.shownName}",
+                detailLine(listOf(times, row.primary.shownName)),
                 SetteeType.Body,
                 color = SetteeColors.QuietText,
                 maxLines = 1,

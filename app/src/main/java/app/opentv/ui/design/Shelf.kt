@@ -26,8 +26,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -150,8 +150,11 @@ private class KeepInsideMargin(private val margin: Float) : BringIntoViewSpec {
 private fun Modifier.fadeBehindTheMargin() = drawWithContent {
     drawContent()
     val width = MARGIN_FADE.toPx()
+    val fade = arrayOf(0f to SetteeColors.Background, 1f to Color.Transparent)
     drawRect(
-        Brush.horizontalGradient(0f to SetteeColors.Background, 1f to Color.Transparent, endX = width),
+        startToEndGradient(layoutDirection, size.width, *fade, length = width),
+        // At the start edge, which is the right in right-to-left.
+        topLeft = Offset(layoutDirection.startStripLeft(size.width, width), 0f),
         size = Size(width, size.height),
     )
 }

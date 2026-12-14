@@ -136,5 +136,6 @@ private fun ItemOption.ChannelAction.label(): String = when (this) {
     ItemOption.StopRecording -> stringResource(R.string.rec_stop_recording)
     is ItemOption.RecordWholeSeries -> stringResource(R.string.rec_record_series_named, programme.title)
     ItemOption.ScheduleLater -> stringResource(R.string.options_schedule_later)
-    is ItemOption.LaterProgramme -> "${clockTime(programme.startUtcMillis)}   ${programme.title}"
+    is ItemOption.LaterProgramme ->
+        stringResource(R.string.common_time_and_title, clockTime(programme.startUtcMillis), programme.title)
 }

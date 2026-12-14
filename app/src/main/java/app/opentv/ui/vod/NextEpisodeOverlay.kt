@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -134,7 +135,15 @@ private fun NextEpisodeCardView(
             .background(SetteeColors.Surface, SetteeShapes.Card)
             .clip(SetteeShapes.Card),
     ) {
-        Box(Modifier.fillMaxWidth().height(CARD_WIDTH * 9 / 16).background(SetteeColors.Raised)) {
+        // The still gives way to the words: on a screen too short for both, as a phone held sideways
+        // is, it takes only the height they leave, rather than push the countdown and buttons off.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .height(CARD_WIDTH * 9 / 16)
+                .background(SetteeColors.Raised),
+        ) {
             card.imageUrl?.let { url ->
                 AsyncImage(
                     model = url,
@@ -156,15 +165,22 @@ private fun NextEpisodeCardView(
             Text(stringResource(R.string.player_next_episode_label), SetteeType.Body, color = SetteeColors.Accent)
             Spacer(Modifier.height(4.dp))
             Text(
-                stringResource(R.string.player_next_episode_number, card.season, card.episode),
+                stringResource(R.string.common_season_episode, card.season, card.episode),
                 SetteeType.Body,
                 color = SetteeColors.QuietText,
             )
-            Text(card.title, SetteeType.RowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                card.title.ifBlank {
+                    stringResource(R.string.episode_untitled)
+                },
+                SetteeType.RowTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 if (showing.counting) {
-                    stringResource(R.string.player_next_episode_in, showing.secondsLeft)
+                    pluralStringResource(R.plurals.player_next_episode_in, showing.secondsLeft, showing.secondsLeft)
                 } else {
                     stringResource(R.string.player_next_episode_press_ok)
                 },

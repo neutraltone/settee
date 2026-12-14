@@ -246,7 +246,7 @@ class RecordingService : Service() {
     private fun buildNotification(count: Int): Notification {
         val text = when (count) {
             0, 1 -> getString(R.string.rec_notification_one)
-            else -> getString(R.string.rec_notification_many, count)
+            else -> resources.getQuantityString(R.plurals.rec_notification_many, count, count)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))

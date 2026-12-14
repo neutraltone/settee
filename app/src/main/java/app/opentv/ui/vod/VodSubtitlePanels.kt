@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -38,10 +39,12 @@ import app.opentv.ui.design.SetteeColors
 import app.opentv.ui.design.SetteeShapes
 import app.opentv.ui.design.SetteeType
 import app.opentv.ui.design.Text
+import app.opentv.ui.detailLine
 import app.opentv.ui.player.PlayerChoice
 import app.opentv.ui.player.SubtitlePicks
 import app.opentv.ui.player.languageName
 import app.opentv.ui.player.useViewerStyle
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -174,8 +177,9 @@ internal fun openSubtitlesChoices(subtitles: VodSubtitles, onFind: () -> Unit, o
             stringResource(R.string.opensubtitles_timing),
             selected = false,
             onClick = {},
-            detail = timingLabel(current.subtitle.offsetMillis) + " · " +
-                stringResource(R.string.opensubtitles_timing_hint),
+            detail = detailLine(
+                listOf(timingLabel(current.subtitle.offsetMillis), stringResource(R.string.opensubtitles_timing_hint)),
+            ),
             onAdjust = subtitles::nudge,
         )
     }
@@ -187,22 +191,28 @@ internal fun openSubtitlesChoices(subtitles: VodSubtitles, onFind: () -> Unit, o
                 subtitles.show(subtitle, picked = true)
                 onDone()
             },
-            detail = listOfNotNull(downloadedLabel, kindLabels[subtitle.kind]).joinToString(" · "),
+            detail = detailLine(listOf(downloadedLabel, kindLabels[subtitle.kind])),
         )
     }
     return listOfNotNull(entry, timing) + saved
 }
 
-/** "+0.3 s", "−1.2 s", "0.0 s". */
-internal fun timingLabel(offsetMillis: Long): String {
+/** "+0.3 s", "−1.2 s", "0.0 s", with the decimal mark of the language Settee is in ("+0,3 s"). */
+@Composable
+internal fun timingLabel(offsetMillis: Long): String = stringResource(
+    R.string.subtitles_timing_seconds,
+    timingSeconds(offsetMillis, LocalConfiguration.current.locales[0]),
+)
+
+/** [timingLabel]'s number: signed, to a tenth of a second, and a true minus rather than a hyphen. */
+internal fun timingSeconds(offsetMillis: Long, locale: Locale): String {
     val tenths = offsetMillis / TENTH
     val sign = when {
         tenths > 0 -> "+"
         tenths < 0 -> "−"
         else -> ""
     }
-    val abs = kotlin.math.abs(tenths)
-    return "$sign${abs / TENTHS_PER_SECOND}.${abs % TENTHS_PER_SECOND} s"
+    return sign + String.format(locale, "%.1f", kotlin.math.abs(tenths) / TENTHS_PER_SECOND)
 }
 
 /** The film player's OpenSubtitles side, from [VodPlayerScreen]; null without Settee's key. */
@@ -211,7 +221,7 @@ val LocalVodSubtitles = staticCompositionLocalOf<VodSubtitles?> { null }
 private const val CUE_POLL_MILLIS = 100L
 private const val NOTE_MILLIS = 4_000L
 private const val TENTH = 100L
-private const val TENTHS_PER_SECOND = 10L
+private const val TENTHS_PER_SECOND = 10.0
 
 const val OPENSUBTITLES_RESULTS_TAG = "opensubtitles_results"
 const val DOWNLOADED_SUBTITLE_TAG = "downloaded_subtitle"
