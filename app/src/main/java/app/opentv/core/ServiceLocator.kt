@@ -16,6 +16,7 @@ import app.opentv.BuildConfig
 import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.DATABASE_VERSION
 import app.opentv.data.db.OpenTvDatabase
+import app.opentv.data.db.StatementRecorder
 import app.opentv.data.model.Episode
 import app.opentv.data.model.Series
 import app.opentv.data.remote.IntroDbClient
@@ -188,8 +189,12 @@ object ServiceLocator {
             VodFeedSnapshots(java.io.File(appContext.filesDir, "vod-feeds"), DATABASE_VERSION, clock, dispatchers)
         }
 
+        /** The statement each of the database's threads last started, for a slow Back's samples (#820). */
+        private val statements = StatementRecorder()
+
         val database: OpenTvDatabase by lazy {
-            openDatabase?.invoke() ?: OpenTvDatabase.build(context, onWiped = settings::forgetDatabaseRows)
+            openDatabase?.invoke()
+                ?: OpenTvDatabase.build(context, onWiped = settings::forgetDatabaseRows, statements = statements)
         }
 
         /** How Settee's own services report turning down Settee's request (ADR 0010): each names itself. */
@@ -570,7 +575,7 @@ object ServiceLocator {
                         BackFromPlayer.Busy.DETAILS.takeIf { catalogRepository.fillingDetails },
                     )
                 },
-                samples = ThreadSamples(on = { crashReports.reporting }),
+                samples = ThreadSamples(on = { crashReports.reporting }, statements = statements::last),
             )
         }
 
