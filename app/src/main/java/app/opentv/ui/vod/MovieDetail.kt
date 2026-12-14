@@ -247,7 +247,7 @@ internal fun MovieDetailContent(
 
 /**
  * Movie Details while their buttons wait, for a film whose opener handed it over ([MoviePage.handedOver]):
- * the Hero laid out as [MovieDetailContent] lays it out, with the buttons' space held blank and More like
+ * the Hero laid out as [MovieDetailContent] lays it out, with skeleton pills where the buttons go and More like
  * this as its placeholder row, so the Hero is already where it stays. Nothing here takes the Highlight.
  */
 @Composable
@@ -259,7 +259,7 @@ private fun MovieDetailWaiting(movie: Movie, titleLogo: ImageBitmap?) {
                 Column(Modifier.fillMaxWidth().height(heroHeight), verticalArrangement = Arrangement.Bottom) {
                     MovieHero(movie, status = null, titleLogo)
                     Spacer(Modifier.height(18.dp))
-                    HeldButtonRow()
+                    HeldButtonRow(FILM_HELD_BUTTONS)
                 }
                 Spacer(Modifier.height(SetteeSpace.RowGap))
                 SkeletonShelf(stringResource(R.string.vod_more_like_this))
