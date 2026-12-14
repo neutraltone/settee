@@ -2,6 +2,24 @@
 
 Settee is based on OpenTV 0.11.8; everything before this is in [OpenTV's changelog](https://github.com/opentvproject/opentv/blob/v0.11.8/CHANGELOG.md).
 
+## [1.12.0](https://github.com/neutraltone/settee/compare/v1.11.0...v1.12.0) (2026-12-14)
+
+
+### Features
+
+* **#681:** Settee works fully in your language, Arabic and Persian mirrored ([#812](https://github.com/neutraltone/settee/issues/812)) ([5cebf7c](https://github.com/neutraltone/settee/commit/5cebf7ccfad21917449f4fecf22b86c682462228))
+
+
+### Bug fixes
+
+* **#817:** a refresh with a big TV guide finishes on the Fire TV Stick instead of starting again every ten minutes ([#818](https://github.com/neutraltone/settee/issues/818)) ([431d268](https://github.com/neutraltone/settee/commit/431d268ad432be5885814862b95ca1bada86e61c))
+
+
+### Performance
+
+* **#767:** a big Movies or Shows category shows its covers in a fraction of the time ([#813](https://github.com/neutraltone/settee/issues/813)) ([4659c09](https://github.com/neutraltone/settee/commit/4659c09be6b2876ae41f01094671e5c998d5a149))
+* **#815:** back to a film or show's page doesn't wait while Settee searches every film and show for its matches ([#816](https://github.com/neutraltone/settee/issues/816)) ([7645f90](https://github.com/neutraltone/settee/commit/7645f90e0fd912e165d4bc214152806a2d160e7b))
+
 ## [1.11.0](https://github.com/neutraltone/settee/compare/v1.10.0...v1.11.0) (2026-12-12)
 
 
