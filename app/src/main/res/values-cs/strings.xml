@@ -123,6 +123,9 @@
     </plurals>
     <string name="rec_channel_name">Nahrávání</string>
     <string name="rec_channel_desc">Zobrazeno, když Settee nahrává</string>
+    <string name="refresh_notification">Obnovují se seznamy vašich poskytovatelů</string>
+    <string name="refresh_channel_name">Obnovování poskytovatelů</string>
+    <string name="refresh_channel_desc">Zobrazuje se, když Settee obnovuje kanály, filmy, seriály a TV program vašich poskytovatelů</string>
     <string name="rec_error_missed">Tohle se nenahrálo, protože Settee neběželo, když se to vysílalo.</string>
     <string name="rec_error_missed_late">Tohle se nenahrálo, protože to Android spustil až po skončení.</string>
     <string name="rec_error_interrupted">Tato nahrávka se zastavila, protože Settee bylo během vysílání zavřené.</string>

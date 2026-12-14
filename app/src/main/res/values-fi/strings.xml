@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Tallennus</string>
     <string name="rec_channel_desc">Näytetään, kun Settee tallentaa</string>
+    <string name="refresh_notification">Palveluntarjoajiesi listoja päivitetään</string>
+    <string name="refresh_channel_name">Palveluntarjoajien päivitys</string>
+    <string name="refresh_channel_desc">Näytetään, kun Settee päivittää palveluntarjoajiesi kanavia, elokuvia, sarjoja ja TV-opasta</string>
     <string name="rec_error_missed">Tämä jäi tallentamatta, koska Settee ei ollut käynnissä sen aikana.</string>
     <string name="rec_error_missed_late">Tämä jäi tallentamatta, koska Android käynnisti sen vasta sen päätyttyä.</string>
     <string name="rec_error_interrupted">Tämä tallennus pysähtyi, koska Settee suljettiin sen ollessa käynnissä.</string>

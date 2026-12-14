@@ -117,6 +117,9 @@
     </plurals>
     <string name="rec_channel_name">การบันทึก</string>
     <string name="rec_channel_desc">แสดงขณะ Settee กำลังบันทึก</string>
+    <string name="refresh_notification">กำลังรีเฟรชรายการของผู้ให้บริการ</string>
+    <string name="refresh_channel_name">กำลังรีเฟรชผู้ให้บริการ</string>
+    <string name="refresh_channel_desc">แสดงขณะที่ Settee รีเฟรชช่อง ภาพยนตร์ รายการ และผังรายการทีวีของผู้ให้บริการ</string>
     <string name="rec_error_missed">พลาดรายการนี้เพราะ Settee ไม่ได้ทำงานระหว่างที่ออกอากาศ</string>
     <string name="rec_error_missed_late">พลาดรายการนี้เพราะ Android เริ่มบันทึกหลังจากรายการจบแล้ว</string>
     <string name="rec_error_interrupted">การบันทึกนี้หยุดลงเพราะ Settee ถูกปิดขณะที่รายการกำลังออกอากาศ</string>

@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Aufnahme</string>
     <string name="rec_channel_desc">Wird angezeigt, während Settee aufnimmt</string>
+    <string name="refresh_notification">Listen deiner Anbieter werden aktualisiert</string>
+    <string name="refresh_channel_name">Anbieter werden aktualisiert</string>
+    <string name="refresh_channel_desc">Wird angezeigt, während Settee Sender, Filme, Serien und TV-Programm deiner Anbieter aktualisiert</string>
     <string name="rec_error_missed">Das wurde verpasst, weil Settee während der Sendung nicht lief.</string>
     <string name="rec_error_missed_late">Das wurde verpasst, weil Android die Aufnahme erst nach dem Ende gestartet hat.</string>
     <string name="rec_error_interrupted">Diese Aufnahme wurde beendet, weil Settee währenddessen geschlossen wurde.</string>

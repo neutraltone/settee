@@ -121,6 +121,9 @@
     </plurals>
     <string name="rec_channel_name">Grabación</string>
     <string name="rec_channel_desc">Se muestra mientras Settee está grabando</string>
+    <string name="refresh_notification">Actualizando las listas de tus proveedores</string>
+    <string name="refresh_channel_name">Actualizando proveedores</string>
+    <string name="refresh_channel_desc">Se muestra mientras Settee actualiza los canales, películas, series y guía de TV de tus proveedores</string>
     <string name="rec_error_missed">Esto se perdió porque Settee no estaba abierto mientras se emitía.</string>
     <string name="rec_error_missed_late">Esto se perdió porque Android lo inició cuando ya había terminado.</string>
     <string name="rec_error_interrupted">Esta grabación se detuvo porque Settee se cerró mientras se emitía.</string>

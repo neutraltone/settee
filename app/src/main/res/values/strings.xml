@@ -144,6 +144,9 @@
     </plurals>
     <string name="rec_channel_name">Recording</string>
     <string name="rec_channel_desc">Shown while Settee is recording</string>
+    <string name="refresh_notification">Refreshing your providers\' lists</string>
+    <string name="refresh_channel_name">Refreshing providers</string>
+    <string name="refresh_channel_desc">Shown while Settee refreshes your providers\' channels, films, shows and TV guide</string>
     <string name="rec_error_missed">This was missed because Settee wasn\'t running while it was on.</string>
     <string name="rec_error_missed_late">This was missed because Android started it after it had ended.</string>
     <string name="rec_error_interrupted">This recording stopped because Settee was closed while it was on.</string>

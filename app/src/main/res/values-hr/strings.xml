@@ -121,6 +121,9 @@
     </plurals>
     <string name="rec_channel_name">Snimanje</string>
     <string name="rec_channel_desc">Prikazuje se dok Settee snima</string>
+    <string name="refresh_notification">Osvježavanje popisa vaših pružatelja</string>
+    <string name="refresh_channel_name">Osvježavanje pružatelja</string>
+    <string name="refresh_channel_desc">Prikazuje se dok Settee osvježava kanale, filmove, serije i TV vodič vaših pružatelja</string>
     <string name="rec_error_missed">Ovo je propušteno jer Settee nije radio dok se emitiralo.</string>
     <string name="rec_error_missed_late">Ovo je propušteno jer ga je Android pokrenuo nakon što je završilo.</string>
     <string name="rec_error_interrupted">Ova snimka se zaustavila jer je Settee bio zatvoren dok se emitirala.</string>

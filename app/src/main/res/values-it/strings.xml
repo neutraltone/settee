@@ -121,6 +121,9 @@
     </plurals>
     <string name="rec_channel_name">Registrazione</string>
     <string name="rec_channel_desc">Mostrato mentre Settee sta registrando</string>
+    <string name="refresh_notification">Aggiornamento degli elenchi dei tuoi provider</string>
+    <string name="refresh_channel_name">Aggiornamento provider</string>
+    <string name="refresh_channel_desc">Mostrato mentre Settee aggiorna canali, film, serie e guida TV dei tuoi provider</string>
     <string name="rec_error_missed">Questa registrazione è stata persa perché Settee non era in esecuzione durante la messa in onda.</string>
     <string name="rec_error_missed_late">Questa registrazione è stata persa perché Android l\'ha avviata quando era già finita.</string>
     <string name="rec_error_interrupted">Questa registrazione si è interrotta perché Settee è stato chiuso mentre andava in onda.</string>

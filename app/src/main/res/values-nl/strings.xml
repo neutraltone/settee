@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Opname</string>
     <string name="rec_channel_desc">Wordt getoond terwijl Settee opneemt</string>
+    <string name="refresh_notification">Lijsten van je aanbieders worden vernieuwd</string>
+    <string name="refresh_channel_name">Aanbieders vernieuwen</string>
+    <string name="refresh_channel_desc">Wordt getoond terwijl Settee de zenders, films, series en tv-gids van je aanbieders vernieuwt</string>
     <string name="rec_error_missed">Dit is gemist omdat Settee niet draaide terwijl het werd uitgezonden.</string>
     <string name="rec_error_missed_late">Dit is gemist omdat Android het pas startte toen het al was afgelopen.</string>
     <string name="rec_error_interrupted">Deze opname is gestopt omdat Settee werd gesloten terwijl het programma liep.</string>

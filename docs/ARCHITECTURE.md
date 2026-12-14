@@ -210,6 +210,11 @@ order, so the triggers can't drift apart.
   the booking one: a rule's booking holds that while it starts an airing that's on now, and a Kotlin
   `Mutex` can't be taken twice.
 - **Manual refreshes run as background work,** so they outlive the screen, which watches `state` instead.
+- **The periodic and manual refreshes run as a foreground worker (`setForeground`, typed `dataSync`),**
+  because as ordinary work they're JobScheduler jobs, which Android stops at ten minutes, and channels plus
+  a big guide on a Fire TV Stick take longer (#817). If Android refuses the foreground service (12+, from
+  the background), the refresh runs as ordinary work. A manual refresh Android stopped anyway reruns as
+  `ManualAgain`, keeping the guides it downloaded since the viewer pressed Refresh.
 
 ## Catalogue refresh preserves what the user did
 

@@ -120,6 +120,9 @@
     </plurals>
     <string name="rec_channel_name">ضبط</string>
     <string name="rec_channel_desc">هنگام ضبط Settee نمایش داده می‌شود</string>
+    <string name="refresh_notification">در حال به‌روزرسانی فهرست‌های ارائه‌دهندگان شما</string>
+    <string name="refresh_channel_name">به‌روزرسانی ارائه‌دهندگان</string>
+    <string name="refresh_channel_desc">هنگامی که Settee کانال‌ها، فیلم‌ها، سریال‌ها و راهنمای تلویزیون ارائه‌دهندگان شما را به‌روز می‌کند نمایش داده می‌شود</string>
     <string name="rec_error_missed">این برنامه از دست رفت چون Settee هنگام پخش آن اجرا نمی‌شد.</string>
     <string name="rec_error_missed_late">این برنامه از دست رفت چون Android آن را پس از پایانش شروع کرد.</string>
     <string name="rec_error_interrupted">این ضبط متوقف شد، چون Settee در حین پخش آن بسته شد.</string>

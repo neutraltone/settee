@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Kayıt</string>
     <string name="rec_channel_desc">Settee kayıt yaparken gösterilir</string>
+    <string name="refresh_notification">Sağlayıcılarınızın listeleri yenileniyor</string>
+    <string name="refresh_channel_name">Sağlayıcılar yenileniyor</string>
+    <string name="refresh_channel_desc">Settee sağlayıcılarınızın kanallarını, filmlerini, dizilerini ve TV rehberini yenilerken gösterilir</string>
     <string name="rec_error_missed">Bu kaçırıldı, çünkü yayın sırasında Settee çalışmıyordu.</string>
     <string name="rec_error_missed_late">Bu kaçırıldı, çünkü Android kaydı yayın bittikten sonra başlattı.</string>
     <string name="rec_error_interrupted">Bu kayıt, sürerken Settee kapatıldığı için durdu.</string>

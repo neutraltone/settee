@@ -117,6 +117,9 @@
     </plurals>
     <string name="rec_channel_name">録画</string>
     <string name="rec_channel_desc">Setteeが録画している間に表示されます</string>
+    <string name="refresh_notification">プロバイダのリストを更新しています</string>
+    <string name="refresh_channel_name">プロバイダの更新</string>
+    <string name="refresh_channel_desc">Settee がプロバイダのチャンネル、映画、番組、番組表を更新している間に表示されます</string>
     <string name="rec_error_missed">放送中に Settee が起動していなかったため、録画できませんでした。</string>
     <string name="rec_error_missed_late">Android が終了後に録画を開始したため、録画できませんでした。</string>
     <string name="rec_error_interrupted">放送中にSetteeが閉じられたため、この録画は止まりました。</string>

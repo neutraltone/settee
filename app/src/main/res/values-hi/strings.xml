@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">रिकॉर्डिंग</string>
     <string name="rec_channel_desc">Settee के रिकॉर्ड करते समय दिखाया जाता है</string>
+    <string name="refresh_notification">आपके प्रदाताओं की सूचियाँ रीफ़्रेश हो रही हैं</string>
+    <string name="refresh_channel_name">प्रदाता रीफ़्रेश हो रहे हैं</string>
+    <string name="refresh_channel_desc">जब Settee आपके प्रदाताओं के चैनल, फ़िल्में, शो और टीवी गाइड रीफ़्रेश करता है तब दिखता है</string>
     <string name="rec_error_missed">यह छूट गया क्योंकि इसके प्रसारण के दौरान Settee चल नहीं रहा था।</string>
     <string name="rec_error_missed_late">यह छूट गया क्योंकि Android ने इसे खत्म होने के बाद शुरू किया।</string>
     <string name="rec_error_interrupted">यह रिकॉर्डिंग रुक गई, क्योंकि इसके चलते समय Settee बंद हो गया था।</string>
