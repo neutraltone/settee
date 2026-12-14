@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Inspelning</string>
     <string name="rec_channel_desc">Visas medan Settee spelar in</string>
+    <string name="refresh_notification">Uppdaterar dina leverantörers listor</string>
+    <string name="refresh_channel_name">Uppdaterar leverantörer</string>
+    <string name="refresh_channel_desc">Visas medan Settee uppdaterar dina leverantörers kanaler, filmer, serier och tv-guide</string>
     <string name="rec_error_missed">Det här missades eftersom Settee inte var igång medan det sändes.</string>
     <string name="rec_error_missed_late">Det här missades eftersom Android startade det efter att det hade slutat.</string>
     <string name="rec_error_interrupted">Inspelningen stoppades eftersom Settee stängdes medan den pågick.</string>

@@ -117,6 +117,9 @@
     </plurals>
     <string name="rec_channel_name">녹화</string>
     <string name="rec_channel_desc">Settee가 녹화하는 동안 표시됩니다</string>
+    <string name="refresh_notification">제공업체 목록을 새로 고치는 중</string>
+    <string name="refresh_channel_name">제공업체 새로 고침</string>
+    <string name="refresh_channel_desc">Settee가 제공업체의 채널, 영화, 프로그램, TV 편성표를 새로 고치는 동안 표시됩니다</string>
     <string name="rec_error_missed">방송되는 동안 Settee가 실행 중이 아니어서 녹화하지 못했어요.</string>
     <string name="rec_error_missed_late">Android가 방송이 끝난 뒤에 녹화를 시작해서 녹화하지 못했어요.</string>
     <string name="rec_error_interrupted">방송 중에 Settee가 닫혀서 이 녹화가 중단됐어요.</string>

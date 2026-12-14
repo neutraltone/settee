@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- The Catalogue Refresh runs in WorkManager's foreground service, typed dataSync below (#817). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Scheduled recordings: an exact alarm starts a booked capture at broadcast time, and the
@@ -133,6 +135,15 @@
             android:name=".recording.RecordingService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!--
+          WorkManager's own service, which the Catalogue Refresh runs in so JobScheduler's ten-minute
+          limit doesn't stop a big guide part way (#817). Android 14 needs its type declared.
+        -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
 
         <!-- Starts a booked recording when its alarm fires; re-arms bookings after a reboot or an update. -->
         <receiver

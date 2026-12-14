@@ -117,6 +117,9 @@
     </plurals>
     <string name="rec_channel_name">Rekaman</string>
     <string name="rec_channel_desc">Ditampilkan saat Settee sedang merekam</string>
+    <string name="refresh_notification">Memperbarui daftar penyedia Anda</string>
+    <string name="refresh_channel_name">Memperbarui penyedia</string>
+    <string name="refresh_channel_desc">Ditampilkan saat Settee memperbarui saluran, film, acara, dan panduan TV penyedia Anda</string>
     <string name="rec_error_missed">Ini terlewat karena Settee tidak berjalan saat acaranya tayang.</string>
     <string name="rec_error_missed_late">Ini terlewat karena Android memulainya setelah acaranya selesai.</string>
     <string name="rec_error_interrupted">Rekaman ini berhenti karena Settee ditutup saat acaranya berlangsung.</string>

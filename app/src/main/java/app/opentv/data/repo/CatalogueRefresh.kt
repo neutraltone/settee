@@ -64,6 +64,22 @@ class CatalogueRefresh(
         data object Manual : Catalogue
 
         /**
+         * A [Manual] refresh run again after Android stopped it part way (#817): forced still, but
+         * the guides downloaded since the viewer pressed Refresh, at [pressedAt], are kept, so a
+         * rerun doesn't start the guide over.
+         */
+        data class ManualAgain(val pressedAt: Long) : Catalogue
+
+        companion object {
+            /**
+             * The manual refresh the viewer pressed at [pressedAt] (0 when unknown); [again] when this
+             * is a rerun of one Android stopped.
+             */
+            fun manual(pressedAt: Long, again: Boolean): Catalogue =
+                if (again && pressedAt > 0) ManualAgain(pressedAt) else Manual
+        }
+
+        /**
          * On the TV or from a phone: channels now, to show the login works, the guide afterwards.
          * Without [keepIfFails], a provider whose channels don't load is removed again: a phone puts
          * the details right and sends them again, and can't say which provider it means, so keeping
@@ -258,7 +274,12 @@ class CatalogueRefresh(
                     }
                 }
             }
-            val summary = syncGuide(force = trigger == Trigger.Manual, timed = everyProvider)
+            val summary = when (trigger) {
+                Trigger.Periodic -> syncGuide(force = false, timed = everyProvider)
+                Trigger.Manual -> syncGuide(force = true, timed = everyProvider)
+                is Trigger.ManualAgain ->
+                    syncGuide(force = true, timed = everyProvider, fetchedSince = trigger.pressedAt)
+            }
             // Written, guide and all: the rescan after is the recordings', not the catalogue's. A
             // refresh of providers of more than one kind isn't any one kind's.
             val kind = ReportedSource.of(enabled.map { it.kind }.distinct().singleOrNull())
@@ -602,11 +623,13 @@ class CatalogueRefresh(
      * downloaded, since they're as fresh as the viewer could ask, but still downloads any it skipped.
      * Every pass is marked, with how far through it is, whichever trigger started it: the periodic
      * refresh's pass is the one most often running while someone browses. A refresh's pass logs the
-     * guide and matching as phases for the providers [timed].
+     * guide and matching as phases for the providers [timed]. A forced pass leaves out the feeds
+     * downloaded since [fetchedSince] too.
      */
     private suspend fun syncGuide(
         force: Boolean,
         timed: PhaseTag? = null,
+        fetchedSince: Long? = null,
         progress: (EpgRepository.SyncProgress) -> Unit = {},
     ): EpgRepository.SyncSummary {
         val runningSince = guidePassStarted.get()
@@ -617,7 +640,10 @@ class CatalogueRefresh(
             guidePassStarted.set(now)
             try {
                 marking(guideBuilds, { copy(refreshingGuide = it, guideProgress = if (it) guideProgress else null) }) {
-                    val skip = runningSince.takeIf { force && it > 0 }
+                    // Either is as fresh as the viewer asked for, so the earlier leaves out both.
+                    val skip = listOfNotNull(runningSince.takeIf { it > 0 }, fetchedSince)
+                        .minOrNull()
+                        ?.takeIf { force }
                     val written = phase(Phase.GUIDE, timed, begun = guideBegun, failed = { it.anyFailed }) {
                         guide.writeGuides(now, force, skipFetchedSince = skip) { done ->
                             _state.update { it.copy(guideProgress = done.share) }

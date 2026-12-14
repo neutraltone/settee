@@ -123,6 +123,9 @@
     </plurals>
     <string name="rec_channel_name">Запис</string>
     <string name="rec_channel_desc">Показується під час запису в Settee</string>
+    <string name="refresh_notification">Оновлення списків ваших провайдерів</string>
+    <string name="refresh_channel_name">Оновлення провайдерів</string>
+    <string name="refresh_channel_desc">Показується, поки Settee оновлює канали, фільми, серіали й телепрограму ваших провайдерів</string>
     <string name="rec_error_missed">Цей запис пропущено, бо Settee не працював під час ефіру.</string>
     <string name="rec_error_missed_late">Цей запис пропущено, бо Android запустив його вже після завершення.</string>
     <string name="rec_error_interrupted">Запис зупинився, бо Settee закрили під час ефіру.</string>

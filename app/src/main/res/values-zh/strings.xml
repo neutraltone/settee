@@ -117,6 +117,9 @@
     </plurals>
     <string name="rec_channel_name">录制</string>
     <string name="rec_channel_desc">Settee 录制时显示</string>
+    <string name="refresh_notification">正在刷新提供商的列表</string>
+    <string name="refresh_channel_name">正在刷新提供商</string>
+    <string name="refresh_channel_desc">Settee 刷新提供商的频道、电影、剧集和电视指南时显示</string>
     <string name="rec_error_missed">已错过：播出期间 Settee 没有运行。</string>
     <string name="rec_error_missed_late">已错过：Android 在节目结束后才开始录制。</string>
     <string name="rec_error_interrupted">节目播出期间 Settee 被关闭，所以这次录制停止了。</string>

@@ -128,6 +128,9 @@
     </plurals>
     <string name="rec_channel_name">التسجيل</string>
     <string name="rec_channel_desc">يظهر أثناء تسجيل Settee</string>
+    <string name="refresh_notification">جارٍ تحديث قوائم مزوّديك</string>
+    <string name="refresh_channel_name">تحديث المزوّدين</string>
+    <string name="refresh_channel_desc">يظهر أثناء تحديث Settee لقنوات مزوّديك وأفلامهم ومسلسلاتهم ودليل التلفزيون</string>
     <string name="rec_error_missed">فاتك هذا التسجيل لأن Settee لم يكن يعمل أثناء عرضه.</string>
     <string name="rec_error_missed_late">فاتك هذا التسجيل لأن Android بدأه بعد انتهائه.</string>
     <string name="rec_error_interrupted">توقف هذا التسجيل لأن Settee أُغلق أثناء عرضه.</string>

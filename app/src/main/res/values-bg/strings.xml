@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Запис</string>
     <string name="rec_channel_desc">Показва се, докато Settee записва</string>
+    <string name="refresh_notification">Списъците на доставчиците се обновяват</string>
+    <string name="refresh_channel_name">Обновяване на доставчиците</string>
+    <string name="refresh_channel_desc">Показва се, докато Settee обновява каналите, филмите, сериалите и ТВ програмата на доставчиците ви</string>
     <string name="rec_error_missed">Това е пропуснато, защото Settee не работеше, докато вървеше.</string>
     <string name="rec_error_missed_late">Това е пропуснато, защото Android го стартира, след като беше свършило.</string>
     <string name="rec_error_interrupted">Този запис спря, защото Settee беше затворен, докато вървеше.</string>

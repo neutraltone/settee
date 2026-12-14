@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Optagelse</string>
     <string name="rec_channel_desc">Vises, mens Settee optager</string>
+    <string name="refresh_notification">Opdaterer dine udbyderes lister</string>
+    <string name="refresh_channel_name">Opdaterer udbydere</string>
+    <string name="refresh_channel_desc">Vises, mens Settee opdaterer dine udbyderes kanaler, film, serier og tv-guide</string>
     <string name="rec_error_missed">Det her blev ikke optaget, fordi Settee ikke kørte, mens det blev sendt.</string>
     <string name="rec_error_missed_late">Det her blev ikke optaget, fordi Android startede det, efter det var slut.</string>
     <string name="rec_error_interrupted">Denne optagelse stoppede, fordi Settee blev lukket, mens den kørte.</string>

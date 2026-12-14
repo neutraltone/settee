@@ -6,17 +6,16 @@
 package app.opentv.recording
 
 import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import app.opentv.MainActivity
 import app.opentv.R
+import app.opentv.core.NotificationChannels
+import app.opentv.core.NotificationIds
 import app.opentv.core.RecordingSignals
 import app.opentv.core.ServiceLocator
 import app.opentv.data.db.wontOpen
@@ -124,7 +123,6 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
         !RecordingStorage.isUsbPlaceholder(rec.filePath)
 
     private fun notifySwitch(context: Context, rec: Recording) {
-        createChannel(context)
         val launch = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(MainActivity.EXTRA_WATCH_RECORDING, rec.id)
@@ -135,7 +133,7 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
             launch,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, NotificationChannels.RECORDING_SWITCH.ensure(context))
             .setContentTitle(context.getString(R.string.rec_switch_now_title, rec.title))
             .setContentText(context.getString(R.string.rec_switch_now_text, rec.channelName))
             .setSmallIcon(R.drawable.ic_notification)
@@ -144,12 +142,11 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setContentIntent(pi)
             .setFullScreenIntent(pi, true)
-        safeNotify(context, NOTIFICATION_BASE + rec.id.toInt(), builder.build())
+        safeNotify(context, NotificationIds.RECORDING_SWITCH_BASE + rec.id.toInt(), builder.build())
     }
 
     private fun notifyWarn(context: Context, rec: Recording) {
-        createChannel(context)
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, NotificationChannels.RECORDING_SWITCH.ensure(context))
             .setContentTitle(context.getString(R.string.rec_switch_soon_title, rec.title))
             .setContentText(context.getString(R.string.rec_switch_soon_text, rec.channelName))
             .setSmallIcon(R.drawable.ic_notification)
@@ -157,32 +154,14 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setTimeoutAfter(RecordingScheduler.WARN_LEAD_MILLIS)
-        safeNotify(context, WARN_NOTIFICATION_BASE + rec.id.toInt(), builder.build())
+        safeNotify(context, NotificationIds.RECORDING_WARN_BASE + rec.id.toInt(), builder.build())
     }
 
     private fun safeNotify(context: Context, id: Int, notification: Notification) {
         runCatching { NotificationManagerCompat.from(context).notify(id, notification) }
     }
 
-    private fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                manager.createNotificationChannel(
-                    NotificationChannel(
-                        CHANNEL_ID,
-                        context.getString(R.string.rec_switch_channel_name),
-                        NotificationManager.IMPORTANCE_HIGH,
-                    ).apply { description = context.getString(R.string.rec_switch_channel_desc) },
-                )
-            }
-        }
-    }
-
     private companion object {
-        const val CHANNEL_ID = "recording_switch"
-        const val NOTIFICATION_BASE = 6000
-        const val WARN_NOTIFICATION_BASE = 6500
         const val SWITCH_REQUEST_BASE = 7000
     }
 }

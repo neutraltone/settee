@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Εγγραφή</string>
     <string name="rec_channel_desc">Εμφανίζεται όσο το Settee πραγματοποιεί εγγραφή</string>
+    <string name="refresh_notification">Ανανέωση των λιστών των παρόχων σας</string>
+    <string name="refresh_channel_name">Ανανέωση παρόχων</string>
+    <string name="refresh_channel_desc">Εμφανίζεται όσο το Settee ανανεώνει τα κανάλια, τις ταινίες, τις σειρές και τον οδηγό τηλεόρασης των παρόχων σας</string>
     <string name="rec_error_missed">Αυτό χάθηκε επειδή το Settee δεν λειτουργούσε όσο προβαλλόταν.</string>
     <string name="rec_error_missed_late">Αυτό χάθηκε επειδή το Android το ξεκίνησε αφού είχε τελειώσει.</string>
     <string name="rec_error_interrupted">Αυτή η εγγραφή σταμάτησε επειδή το Settee έκλεισε ενώ ήταν σε εξέλιξη.</string>

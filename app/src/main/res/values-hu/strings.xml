@@ -119,6 +119,9 @@
     </plurals>
     <string name="rec_channel_name">Felvétel</string>
     <string name="rec_channel_desc">Akkor jelenik meg, amikor az Settee felvételt készít</string>
+    <string name="refresh_notification">A szolgáltatóid listáinak frissítése</string>
+    <string name="refresh_channel_name">Szolgáltatók frissítése</string>
+    <string name="refresh_channel_desc">Akkor látható, amikor a Settee frissíti a szolgáltatóid csatornáit, filmjeit, sorozatait és műsorújságját</string>
     <string name="rec_error_missed">Ez kimaradt, mert a Settee nem futott, amíg ment.</string>
     <string name="rec_error_missed_late">Ez kimaradt, mert az Android csak a vége után indította el.</string>
     <string name="rec_error_interrupted">Ez a felvétel leállt, mert a Settee bezárult, amíg tartott.</string>

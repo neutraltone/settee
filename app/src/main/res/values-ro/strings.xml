@@ -121,6 +121,9 @@
     </plurals>
     <string name="rec_channel_name">Înregistrare</string>
     <string name="rec_channel_desc">Afișat cât timp Settee înregistrează</string>
+    <string name="refresh_notification">Se actualizează listele furnizorilor tăi</string>
+    <string name="refresh_channel_name">Actualizare furnizori</string>
+    <string name="refresh_channel_desc">Afișat cât timp Settee actualizează canalele, filmele, serialele și ghidul TV ale furnizorilor tăi</string>
     <string name="rec_error_missed">Asta a fost ratată pentru că Settee nu rula cât timp s-a difuzat.</string>
     <string name="rec_error_missed_late">Asta a fost ratată pentru că Android a pornit-o după ce se terminase.</string>
     <string name="rec_error_interrupted">Această înregistrare s-a oprit pentru că Settee a fost închis în timp ce rula.</string>
