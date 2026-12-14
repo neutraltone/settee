@@ -5,8 +5,6 @@
  */
 package app.opentv.data.work
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -24,6 +22,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import app.opentv.R
+import app.opentv.core.NotificationChannels
+import app.opentv.core.NotificationIds
 import app.opentv.core.ServiceLocator
 import app.opentv.data.repo.CatalogueRefresh
 import java.util.concurrent.TimeUnit
@@ -51,11 +51,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
 
         val manual = inputData.getBoolean(KEY_MANUAL, false)
         val pressedAt = inputData.getLong(KEY_PRESSED_AT, 0L)
-        val trigger = when {
-            !manual -> CatalogueRefresh.Trigger.Periodic
-            // Run again after Android stopped it: what it already downloaded is as fresh as was asked for.
-            runAttemptCount > 0 && pressedAt > 0 -> CatalogueRefresh.Trigger.ManualAgain(pressedAt)
-            else -> CatalogueRefresh.Trigger.Manual
+        // Any attempt after the first is a rerun: WorkManager counts a run Android stopped as one.
+        val trigger = if (manual) {
+            CatalogueRefresh.Trigger.manual(pressedAt, again = runAttemptCount > 0)
+        } else {
+            CatalogueRefresh.Trigger.Periodic
         }
         val outcome = graph.catalogueRefresh.refresh(trigger)
         Log.i(TAG, "Refreshed ${outcome.channels} channels, ${outcome.problems} problem(s)")
@@ -83,19 +83,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
 
     private fun foregroundInfo(): ForegroundInfo {
         val context = applicationContext
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                manager.createNotificationChannel(
-                    NotificationChannel(
-                        CHANNEL_ID,
-                        context.getString(R.string.refresh_channel_name),
-                        NotificationManager.IMPORTANCE_LOW,
-                    ).apply { description = context.getString(R.string.refresh_channel_desc) },
-                )
-            }
-        }
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, NotificationChannels.CATALOGUE_REFRESH.ensure(context))
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(context.getString(R.string.refresh_notification))
             .setSmallIcon(R.drawable.ic_notification)
@@ -103,9 +91,13 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            ForegroundInfo(
+                NotificationIds.CATALOGUE_REFRESH,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+            )
         } else {
-            ForegroundInfo(NOTIFICATION_ID, notification)
+            ForegroundInfo(NotificationIds.CATALOGUE_REFRESH, notification)
         }
     }
 
@@ -115,12 +107,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         internal const val MANUAL_WORK_NAME = "opentv-manual-sync"
         private const val KEY_MANUAL = "manual"
         private const val KEY_PRESSED_AT = "pressedAt"
-        private const val CHANNEL_ID = "catalogue_refresh"
-        private const val NOTIFICATION_ID = 4211
 
         internal fun manualInput(pressedAt: Long) = workDataOf(KEY_MANUAL to true, KEY_PRESSED_AT to pressedAt)
-
-        internal fun periodicInput() = workDataOf()
 
         /**
          * Kick a manual Catalogue Refresh now, off the UI, as one-time work, which means it survives

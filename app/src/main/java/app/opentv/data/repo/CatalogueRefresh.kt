@@ -70,6 +70,15 @@ class CatalogueRefresh(
          */
         data class ManualAgain(val pressedAt: Long) : Catalogue
 
+        companion object {
+            /**
+             * The manual refresh the viewer pressed at [pressedAt] (0 when unknown); [again] when this
+             * is a rerun of one Android stopped.
+             */
+            fun manual(pressedAt: Long, again: Boolean): Catalogue =
+                if (again && pressedAt > 0) ManualAgain(pressedAt) else Manual
+        }
+
         /**
          * On the TV or from a phone: channels now, to show the login works, the guide afterwards.
          * Without [keepIfFails], a provider whose channels don't load is removed again: a phone puts

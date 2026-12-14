@@ -6,7 +6,6 @@
 package app.opentv.recording
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
@@ -18,6 +17,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import app.opentv.R
 import app.opentv.core.ErrorWording
+import app.opentv.core.NotificationChannels
+import app.opentv.core.NotificationIds
 import app.opentv.core.ServiceLocator
 import app.opentv.core.ViewerError
 import app.opentv.data.db.wontOpen
@@ -54,8 +55,7 @@ class RecordingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        createChannel()
-        startForeground(NOTIFICATION_ID, buildNotification(0))
+        startForeground(NotificationIds.RECORDING, buildNotification(0))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -211,7 +211,7 @@ class RecordingService : Service() {
             return
         }
         Log.i(TAG, "Task removed with ${captures.size} active recording(s) — keeping capture alive")
-        runCatching { startForeground(NOTIFICATION_ID, buildNotification(captures.size)) }
+        runCatching { startForeground(NotificationIds.RECORDING, buildNotification(captures.size)) }
     }
 
     override fun onDestroy() {
@@ -240,7 +240,7 @@ class RecordingService : Service() {
 
     private fun updateNotification() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(NOTIFICATION_ID, buildNotification(captures.size))
+        manager.notify(NotificationIds.RECORDING, buildNotification(captures.size))
     }
 
     private fun buildNotification(count: Int): Notification {
@@ -248,7 +248,7 @@ class RecordingService : Service() {
             0, 1 -> getString(R.string.rec_notification_one)
             else -> resources.getQuantityString(R.plurals.rec_notification_many, count, count)
         }
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        return NotificationCompat.Builder(this, NotificationChannels.RECORDINGS.ensure(this))
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_notification)
@@ -257,25 +257,8 @@ class RecordingService : Service() {
             .build()
     }
 
-    private fun createChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                manager.createNotificationChannel(
-                    NotificationChannel(
-                        CHANNEL_ID,
-                        getString(R.string.rec_channel_name),
-                        NotificationManager.IMPORTANCE_LOW,
-                    ).apply { description = getString(R.string.rec_channel_desc) },
-                )
-            }
-        }
-    }
-
     companion object {
         private const val TAG = "OpenTV"
-        private const val CHANNEL_ID = "recordings"
-        private const val NOTIFICATION_ID = 4210
         private const val MAX_WAKE_MILLIS = 6L * 60 * 60 * 1000 // 6h safety cap
         private const val STORAGE_FULL = "StorageFull"
 

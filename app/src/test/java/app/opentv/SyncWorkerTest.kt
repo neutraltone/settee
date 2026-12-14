@@ -16,6 +16,7 @@ import androidx.work.ForegroundUpdater
 import androidx.work.ListenableWorker
 import androidx.work.impl.foreground.SystemForegroundService
 import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.workDataOf
 import app.opentv.data.work.SyncWorker
 import com.google.common.truth.Truth.assertThat
 import com.google.common.util.concurrent.Futures
@@ -96,7 +97,7 @@ class SyncWorkerTest {
             )
         }
 
-        val result = run(SyncWorker.periodicInput(), foreground = refused)
+        val result = run(workDataOf(), foreground = refused)
 
         assertThat(result).isEqualTo(ListenableWorker.Result.success())
         assertThat(panel.asked).containsAtLeast("get_live_streams", "xmltv.php")
