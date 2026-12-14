@@ -210,13 +210,7 @@ interface ChannelDao {
      * "UK| GENERAL hevc") — the UI merges them into a single rail entry. The list is a
      * handful of ids, nowhere near SQLite's bound-variable cap.
      */
-    @Query(
-        """
-        SELECT * FROM channels
-        WHERE hidden = 0 AND categoryId IN (:categoryIds)
-        ORDER BY sortIndex, displayName
-        """,
-    )
+    @Query(CHANNELS_IN_CATEGORIES)
     fun observeInCategories(categoryIds: List<String>): Flow<List<Channel>>
 
     /**
@@ -227,14 +221,7 @@ interface ChannelDao {
      * its whole job is finding a hidden channel and switching it back on. Still scoped to a
      * category set (never the whole table) so the list stays a size a remote can actually scroll.
      */
-    @Query(
-        """
-        SELECT * FROM channels
-        WHERE (:sourceId IS NULL OR sourceId = :sourceId)
-          AND categoryId IN (:categoryIds)
-        ORDER BY sortIndex, displayName
-        """,
-    )
+    @Query(CHANNELS_IN_CATEGORIES_INCLUDING_HIDDEN)
     fun observeInCategoriesIncludingHidden(sourceId: Long?, categoryIds: List<String>): Flow<List<Channel>>
 
     /**
@@ -243,14 +230,7 @@ interface ChannelDao {
      * request at a time on a socket thread and wants a plain list, not a subscription, so this is
      * the suspend `List` sibling of [observeInCategoriesIncludingHidden], narrowed to one category.
      */
-    @Query(
-        """
-        SELECT * FROM channels
-        WHERE (:sourceId IS NULL OR sourceId = :sourceId)
-          AND categoryId = :categoryId
-        ORDER BY sortIndex, displayName
-        """,
-    )
+    @Query(CHANNELS_IN_CATEGORY_INCLUDING_HIDDEN)
     suspend fun channelsInCategoryIncludingHidden(sourceId: Long?, categoryId: String): List<Channel>
 
     /**
@@ -258,14 +238,7 @@ interface ChannelDao {
      * shows how many channels each holds. Grouped by (sourceId, categoryId) because a category id
      * is only unique within a source.
      */
-    @Query(
-        """
-        SELECT sourceId, categoryId, COUNT(*) AS count
-        FROM channels
-        WHERE categoryId IS NOT NULL
-        GROUP BY sourceId, categoryId
-        """,
-    )
+    @Query(CHANNEL_COUNTS_BY_CATEGORY)
     suspend fun channelCountsByCategory(): List<CategoryChannelCount>
 
     @Query(
@@ -301,16 +274,16 @@ interface ChannelDao {
     @Query(CHANNELS_NAMED)
     suspend fun sameName(nameKeys: List<String>): List<Channel>
 
-    @Query("SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId")
+    @Query(CHANNEL_COUNT_OF_SOURCE)
     suspend fun countForSource(sourceId: Long): Int
 
     /**
-     * Reactive count of channels the guide can actually show (hidden rows excluded). Lets the home
-     * screen tell "the guide is still building from channels on disk" apart from "nothing loaded",
-     * so a failed or empty sync surfaces an error instead of spinning forever.
+     * Whether any channel the guide can show is on disk (hidden rows excluded), again on every write to
+     * channels. Lets the home screen tell "the guide is still building from channels on disk" apart
+     * from "nothing loaded", so a failed or empty sync surfaces an error instead of spinning forever.
      */
-    @Query("SELECT COUNT(*) FROM channels WHERE hidden = 0")
-    fun observeVisibleCount(): Flow<Int>
+    @Query(ANY_VISIBLE_CHANNEL)
+    fun observeHasVisibleChannels(): Flow<Boolean>
 
     @Query("UPDATE channels SET hidden = :hidden WHERE id = :id")
     suspend fun setHidden(id: Long, hidden: Boolean)
@@ -358,7 +331,7 @@ interface ChannelDao {
     }
 
     /** Every channel for a source. The channels table is live-only, so these are its live channels. */
-    @Query("SELECT * FROM channels WHERE sourceId = :sourceId")
+    @Query(CHANNELS_OF_SOURCE)
     suspend fun forSource(sourceId: Long): List<Channel>
 
     /** Rewrites one channel's resolved playback URL. */
@@ -514,7 +487,7 @@ interface ChannelDao {
      * first means a sync that fails halfway leaves the user with an empty app — which is how
      * a player ends up telling people to reinstall to get their channels back.
      */
-    @Query("DELETE FROM channels WHERE sourceId = :sourceId AND lastSeenMillis < :syncStamp")
+    @Query(DELETE_STALE_CHANNELS)
     suspend fun deleteStale(sourceId: Long, syncStamp: Long)
 
     /**
@@ -566,24 +539,10 @@ interface ChannelDao {
      * Clears what was kept from an earlier time each stale channel went missing, so a name the viewer
      * has cleared since doesn't come back with it: [keepEditsOfStale] writes only channels with edits.
      */
-    @Query(
-        """
-        DELETE FROM channel_edits
-        WHERE source = (SELECT name FROM sources WHERE id = :sourceId)
-        AND streamId IN (SELECT streamId FROM channels WHERE sourceId = :sourceId AND lastSeenMillis < :syncStamp)
-        """,
-    )
+    @Query(FORGET_EDITS_OF_STALE)
     suspend fun forgetEditsOfStale(sourceId: Long, syncStamp: Long)
 
-    @Query(
-        """
-        INSERT OR REPLACE INTO channel_edits (source, streamId, sortIndex, customName, epgOverrideId, matchedEpgId)
-        SELECT s.name, c.streamId, c.sortIndex, c.customName, c.epgOverrideId, c.matchedEpgId
-        FROM channels c JOIN sources s ON s.id = c.sourceId
-        WHERE c.sourceId = :sourceId AND c.lastSeenMillis < :syncStamp
-        AND (c.sortIndex != 0 OR c.customName IS NOT NULL OR c.epgOverrideId IS NOT NULL OR c.matchedEpgId IS NOT NULL)
-        """,
-    )
+    @Query(KEEP_EDITS_OF_STALE)
     suspend fun keepEditsOfStale(sourceId: Long, syncStamp: Long)
 
     /**
@@ -621,7 +580,7 @@ interface ChannelDao {
     @Query("DELETE FROM reminders WHERE source = (SELECT name FROM sources WHERE id = :sourceId)")
     suspend fun deleteRemindersOfSource(sourceId: Long)
 
-    @Query("DELETE FROM channels WHERE sourceId = :sourceId")
+    @Query(DELETE_CHANNELS_OF_SOURCE)
     suspend fun deleteRowsOfSource(sourceId: Long)
 
     /**
@@ -834,10 +793,7 @@ interface CategoryDao {
      * subquery rather than a list of ids, which a playlist's group-titles could take past SQLite's
      * bound-variable limit.
      */
-    @Query(
-        "DELETE FROM categories WHERE sourceId = :sourceId AND kind = 'LIVE' AND id NOT IN " +
-            "(SELECT categoryId FROM channels WHERE sourceId = :sourceId AND categoryId IS NOT NULL)",
-    )
+    @Query(DELETE_EMPTY_LIVE_CATEGORIES)
     suspend fun deleteEmptyLive(sourceId: Long)
 }
 
@@ -1428,18 +1384,11 @@ interface MovieDao : LikeThisPicks {
 @Dao
 interface RetiredTitlesDao {
     /**
-     * [sourceId]'s films last listed before [stamp] that someone has a resume point on. From the
-     * positions' side, looked up by id: a source pointed at another panel leaves every film stale, and
-     * checking each of those against the positions would take far longer than the few positions there are.
+     * [sourceId]'s films last listed before [stamp] that someone has a resume point on. Reads every
+     * resume point, then finds each one's film by its primary key and keeps the stale ones of
+     * [sourceId]. See [STALE_WATCHED_MOVIES] for why it's written to go that way round.
      */
-    @Query(
-        """
-        SELECT DISTINCT movies.* FROM playback_positions
-        JOIN movies ON movies.id = CAST(substr(playback_positions.mediaKey, 7) AS INTEGER)
-        WHERE substr(playback_positions.mediaKey, 1, 6) = 'movie:'
-          AND movies.sourceId = :sourceId AND movies.lastSeenMillis < :stamp
-        """,
-    )
+    @Query(STALE_WATCHED_MOVIES)
     suspend fun staleWatchedMovies(sourceId: Long, stamp: Long): List<Movie>
 
     /** Deletes [sourceId]'s films last listed before [stamp]: the ones the provider dropped. */
@@ -1452,17 +1401,10 @@ interface RetiredTitlesDao {
 
     /**
      * The episodes someone has a resume point on, of [sourceId]'s series last listed before [stamp].
-     * From the positions' side, as [staleWatchedMovies] and for the same reason.
+     * Reads every resume point, then finds each one's episode by its primary key and that episode's
+     * series by (source, series id), as [staleWatchedMovies] does.
      */
-    @Query(
-        """
-        SELECT DISTINCT episodes.* FROM playback_positions
-        JOIN episodes ON episodes.id = CAST(substr(playback_positions.mediaKey, 4) AS INTEGER)
-        JOIN series ON series.sourceId = episodes.sourceId AND series.seriesId = episodes.seriesId
-        WHERE substr(playback_positions.mediaKey, 1, 3) = 'ep:'
-          AND series.sourceId = :sourceId AND series.lastSeenMillis < :stamp
-        """,
-    )
+    @Query(WATCHED_EPISODES_OF_STALE_SERIES)
     suspend fun watchedEpisodesOfStaleSeries(sourceId: Long, stamp: Long): List<Episode>
 
     /** Deletes the episodes of [sourceId]'s series last listed before [stamp], before those series go. */
@@ -1869,12 +1811,7 @@ interface LivePlaybackDao {
     @Query("SELECT * FROM live_playback WHERE profileId = :profileId")
     fun observe(profileId: Long): Flow<LivePlayback?>
 
-    @Query(
-        """
-        SELECT c.* FROM channels c JOIN sources src ON src.id = c.sourceId
-        WHERE src.name = :source AND c.streamId = :streamId
-        """,
-    )
+    @Query(CHANNEL_BY_SOURCE_NAME)
     fun observeChannel(source: String, streamId: String): Flow<Channel?>
 
     @Query("DELETE FROM live_playback WHERE profileId = :profileId")
@@ -1986,45 +1923,16 @@ interface FavouriteDao {
     @Query("DELETE FROM favourites WHERE profileId = :profileId")
     suspend fun deleteFor(profileId: Long)
 
-    @Query(
-        """
-        SELECT m.*, f.changedAtMillis AS starredAtMillis FROM favourites f
-        JOIN sources src ON src.name = f.source
-        JOIN movies m ON m.sourceId = src.id AND m.streamId = f.itemId
-        WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'MOVIE'
-        """,
-    )
+    @Query(STARRED_MOVIES)
     fun observeStarredMovies(profileId: Long): Flow<List<StarredMovie>>
 
-    @Query(
-        """
-        SELECT s.*, f.changedAtMillis AS starredAtMillis FROM favourites f
-        JOIN sources src ON src.name = f.source
-        JOIN series s ON s.sourceId = src.id AND s.seriesId = f.itemId
-        WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'SERIES'
-        """,
-    )
+    @Query(STARRED_SERIES)
     fun observeStarredSeries(profileId: Long): Flow<List<StarredSeries>>
 
-    @Query(
-        """
-        SELECT c.* FROM favourites f
-        JOIN sources src ON src.name = f.source
-        JOIN channels c ON c.sourceId = src.id AND c.streamId = f.itemId
-        WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'LIVE' AND c.hidden = 0
-        ORDER BY c.sortIndex, c.displayName
-        """,
-    )
+    @Query(FAVOURITE_CHANNELS)
     fun observeChannels(profileId: Long): Flow<List<Channel>>
 
-    @Query(
-        """
-        SELECT c.id FROM favourites f
-        JOIN sources src ON src.name = f.source
-        JOIN channels c ON c.sourceId = src.id AND c.streamId = f.itemId
-        WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'LIVE'
-        """,
-    )
+    @Query(FAVOURITE_CHANNEL_IDS)
     fun observeChannelIds(profileId: Long): Flow<List<Long>>
 }
 
@@ -2337,6 +2245,112 @@ private const val EPISODE_OF_POSITION =
     "substr(playback_positions.mediaKey, 1, 3) = 'ep:' " +
         "AND episodes.id = CAST(substr(playback_positions.mediaKey, 4) AS INTEGER)"
 
+/**
+ * The Live tab's and channel manager's category queries, found through the channels index on
+ * (categoryId, sourceId): a filter by category alone, which the index on (sourceId, categoryId) it
+ * replaced couldn't serve, so each read every channel (#819). Consts so the query-plan test reads them.
+ */
+internal const val CHANNELS_IN_CATEGORIES = """
+    SELECT * FROM channels
+    WHERE hidden = 0 AND categoryId IN (:categoryIds)
+    ORDER BY sortIndex, displayName
+"""
+
+/** See [CHANNELS_IN_CATEGORIES]. */
+internal const val CHANNELS_IN_CATEGORIES_INCLUDING_HIDDEN = """
+    SELECT * FROM channels
+    WHERE (:sourceId IS NULL OR sourceId = :sourceId)
+      AND categoryId IN (:categoryIds)
+    ORDER BY sortIndex, displayName
+"""
+
+/** See [CHANNELS_IN_CATEGORIES]. */
+internal const val CHANNELS_IN_CATEGORY_INCLUDING_HIDDEN = """
+    SELECT * FROM channels
+    WHERE (:sourceId IS NULL OR sourceId = :sourceId)
+      AND categoryId = :categoryId
+    ORDER BY sortIndex, displayName
+"""
+
+/**
+ * Channel queries that filter or group by source, each through an index since the (sourceId, categoryId)
+ * one became (categoryId, sourceId) (#819). Consts so the query-plan test reads them.
+ */
+internal const val CHANNEL_COUNT_OF_SOURCE =
+    "SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId"
+
+/** See [CHANNEL_COUNT_OF_SOURCE]. */
+internal const val CHANNEL_COUNTS_BY_CATEGORY = """
+    SELECT sourceId, categoryId, COUNT(*) AS count
+    FROM channels
+    WHERE categoryId IS NOT NULL
+    GROUP BY sourceId, categoryId
+"""
+
+/** See [CHANNEL_COUNT_OF_SOURCE]. */
+internal const val FORGET_EDITS_OF_STALE = """
+    DELETE FROM channel_edits
+    WHERE source = (SELECT name FROM sources WHERE id = :sourceId)
+    AND streamId IN (SELECT streamId FROM channels WHERE sourceId = :sourceId AND lastSeenMillis < :syncStamp)
+"""
+
+/** See [CHANNEL_COUNT_OF_SOURCE]. */
+internal const val KEEP_EDITS_OF_STALE = """
+    INSERT OR REPLACE INTO channel_edits (source, streamId, sortIndex, customName, epgOverrideId, matchedEpgId)
+    SELECT s.name, c.streamId, c.sortIndex, c.customName, c.epgOverrideId, c.matchedEpgId
+    FROM channels c JOIN sources s ON s.id = c.sourceId
+    WHERE c.sourceId = :sourceId AND c.lastSeenMillis < :syncStamp
+    AND (c.sortIndex != 0 OR c.customName IS NOT NULL OR c.epgOverrideId IS NOT NULL OR c.matchedEpgId IS NOT NULL)
+"""
+
+/** See [CHANNEL_COUNT_OF_SOURCE]. */
+internal const val CHANNELS_OF_SOURCE =
+    "SELECT * FROM channels WHERE sourceId = :sourceId"
+
+/** See [CHANNEL_COUNT_OF_SOURCE]. */
+internal const val DELETE_STALE_CHANNELS =
+    "DELETE FROM channels WHERE sourceId = :sourceId AND lastSeenMillis < :syncStamp"
+
+/** See [CHANNEL_COUNT_OF_SOURCE]. */
+internal const val DELETE_CHANNELS_OF_SOURCE =
+    "DELETE FROM channels WHERE sourceId = :sourceId"
+
+/** See [CHANNEL_COUNT_OF_SOURCE]. */
+internal const val DELETE_EMPTY_LIVE_CATEGORIES =
+    "DELETE FROM categories WHERE sourceId = :sourceId AND kind = 'LIVE' AND id NOT IN " +
+        "(SELECT categoryId FROM channels WHERE sourceId = :sourceId AND categoryId IS NOT NULL)"
+
+/**
+ * A source's stale films with a resume point: read from the positions, each film then found by its
+ * primary key. A source pointed at another panel leaves every film stale, and checking each against
+ * the positions took about a second on a Mac, twice a refresh. A plain JOIN let SQLite start from the
+ * films instead; CROSS JOIN keeps the positions first, as SQLite never reorders one (#819).
+ */
+internal const val STALE_WATCHED_MOVIES = """
+    SELECT DISTINCT movies.* FROM playback_positions
+    CROSS JOIN movies ON movies.id = CAST(substr(playback_positions.mediaKey, 7) AS INTEGER)
+    WHERE substr(playback_positions.mediaKey, 1, 6) = 'movie:'
+      AND movies.sourceId = :sourceId AND movies.lastSeenMillis < :stamp
+"""
+
+/**
+ * A source's stale series' episodes with a resume point: from the positions, each episode by its
+ * primary key and then its series by (source, series id). See [STALE_WATCHED_MOVIES].
+ */
+internal const val WATCHED_EPISODES_OF_STALE_SERIES = """
+    SELECT DISTINCT episodes.* FROM playback_positions
+    CROSS JOIN episodes ON episodes.id = CAST(substr(playback_positions.mediaKey, 4) AS INTEGER)
+    CROSS JOIN series ON series.sourceId = episodes.sourceId AND series.seriesId = episodes.seriesId
+    WHERE substr(playback_positions.mediaKey, 1, 3) = 'ep:'
+      AND series.sourceId = :sourceId AND series.lastSeenMillis < :stamp
+"""
+
+/**
+ * Whether any visible channel is stored: stops at the first, where a COUNT read all 50,000 on every
+ * write to channels, for callers that only ask "any?" (#819). A const so the query-plan test reads it.
+ */
+internal const val ANY_VISIBLE_CHANNEL = "SELECT EXISTS(SELECT 1 FROM channels WHERE hidden = 0)"
+
 /** Every channel called any of a list of name keys, in any region. See [ChannelDao.sameName]. */
 internal const val CHANNELS_NAMED = "SELECT * FROM channels WHERE nameKey IN (:nameKeys)"
 
@@ -2363,6 +2377,48 @@ internal const val EPISODES_OF_PLAYED_SERIES =
         "FROM playback_positions JOIN episodes ON " + EPISODE_OF_POSITION + " " +
         "WHERE playback_positions.profileId = :profileId) AS played_series " +
         "ON every.sourceId = played_series.sourceId AND every.seriesId = played_series.seriesId"
+
+/**
+ * A Profile's starred films. Each Favourite finds its source by name through `sources`' index, then its
+ * film by (source, stream id), so no query here reads the whole catalogue (#819).
+ */
+internal const val STARRED_MOVIES = """
+    SELECT m.*, f.changedAtMillis AS starredAtMillis FROM favourites f
+    JOIN sources src ON src.name = f.source
+    JOIN movies m ON m.sourceId = src.id AND m.streamId = f.itemId
+    WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'MOVIE'
+"""
+
+/** A Profile's starred shows. See [STARRED_MOVIES]. */
+internal const val STARRED_SERIES = """
+    SELECT s.*, f.changedAtMillis AS starredAtMillis FROM favourites f
+    JOIN sources src ON src.name = f.source
+    JOIN series s ON s.sourceId = src.id AND s.seriesId = f.itemId
+    WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'SERIES'
+"""
+
+/** A Profile's Favourite channels the guide shows. See [STARRED_MOVIES]. */
+internal const val FAVOURITE_CHANNELS = """
+    SELECT c.* FROM favourites f
+    JOIN sources src ON src.name = f.source
+    JOIN channels c ON c.sourceId = src.id AND c.streamId = f.itemId
+    WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'LIVE' AND c.hidden = 0
+    ORDER BY c.sortIndex, c.displayName
+"""
+
+/** The row ids of a Profile's Favourite channels, hidden ones too. See [STARRED_MOVIES]. */
+internal const val FAVOURITE_CHANNEL_IDS = """
+    SELECT c.id FROM favourites f
+    JOIN sources src ON src.name = f.source
+    JOIN channels c ON c.sourceId = src.id AND c.streamId = f.itemId
+    WHERE f.profileId = :profileId AND f.removed = 0 AND f.kind = 'LIVE'
+"""
+
+/** A channel by its source's name and stream id: Home's Live Preview. See [STARRED_MOVIES]. */
+internal const val CHANNEL_BY_SOURCE_NAME = """
+    SELECT c.* FROM channels c JOIN sources src ON src.id = c.sourceId
+    WHERE src.name = :source AND c.streamId = :streamId
+"""
 
 /** The intro, recap and credits timings looked up for episodes (#517); a cache, so never synced. */
 @Dao

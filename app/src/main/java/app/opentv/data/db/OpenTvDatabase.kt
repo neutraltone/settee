@@ -72,7 +72,7 @@ class Converters {
 }
 
 /** The schema's version, which anything kept outside the database can check its row ids against. */
-const val DATABASE_VERSION = 25
+const val DATABASE_VERSION = 26
 
 @Database(
     entities = [
@@ -457,6 +457,25 @@ abstract class OpenTvDatabase : RoomDatabase() {
         }
 
         /**
+         * 25 → 26: sources are found by name, and channels by category, through indexes, so Favourites, Live
+         * Preview and the Live tab's categories stop reading the whole catalogue (#819). The channel and
+         * guide indexes no query reads go, so every catalogue and guide write stops paying for them. Only
+         * indexes change, so nothing is lost.
+         */
+        private val CATALOGUE_INDEXES = object : Migration(25, 26) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_sources_name` ON `sources` (`name`)")
+                db.execSQL("DROP INDEX IF EXISTS `index_channels_sourceId_categoryId`")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_channels_categoryId_sourceId` " +
+                        "ON `channels` (`categoryId`, `sourceId`)",
+                )
+                db.execSQL("DROP INDEX IF EXISTS `index_channels_groupKey`")
+                db.execSQL("DROP INDEX IF EXISTS `index_epg_channels_normalizedKey`")
+            }
+        }
+
+        /**
          * Every migration, in order. Shared with the migration test so neither list can lag. None
          * before 9: those schemas are wiped instead (see [WIPED_SCHEMAS]).
          */
@@ -477,6 +496,7 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 SEARCH_FORMS,
                 TITLE_LOGOS,
                 TMDB_ID_INDEX,
+                CATALOGUE_INDEXES,
             )
 
         /** The schemas opened empty rather than migrated; see [build]. */
