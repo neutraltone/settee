@@ -151,7 +151,11 @@ threads were doing at that moment, and the report carries that: for each thread,
 waiting for the database, running a database query, waiting for work or doing something else, and
 where in Settee's, Room's or SQLite's code it was, as the names of the classes and methods and the
 line numbers, like the stack of a crash. Threads are named only by fixed labels (`main`, Room's
-`arch_disk_io_0` and so on, or just `thread`), never by their own names. These notes are only taken
+`arch_disk_io_0` and so on, or just `thread`), never by their own names. For each of Room's database
+threads that was running a query or waiting to, it also carries the query that thread had started, as
+the fixed text written into Settee (such as `SELECT * FROM channels WHERE source = ? AND streamId = ?`),
+with a `?` where each value goes: never the values themselves, so never a name, title, address or login
+from your provider. These notes are only taken
 with crash reports on, and are thrown away if the page shows within 3 seconds or you go elsewhere. It never
 contains your provider's address, name or login, what was playing, or which channel or title.
 

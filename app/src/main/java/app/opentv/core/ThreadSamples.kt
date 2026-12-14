@@ -20,13 +20,16 @@ import java.util.concurrent.TimeUnit
  * Only while [on], which is Crash Reports' own gate: checked when a return starts and again as each
  * sample is due. Samples are taken on [scheduler]'s thread, never the main one, from [threads].
  *
- * A sample holds class, method and line names and thread names of fixed patterns only ([Sample]):
- * never what a thread was working on, so no address, login, MAC or title can be in one.
+ * A sample holds class, method and line names, thread names of fixed patterns, and for a pool thread
+ * running SQL or waiting for a connection to, the fixed text of the statement it started (#820), from
+ * [statements]: the SQL as Room wrote it, with `?` for each value, never the values bound to it. So no
+ * address, login, MAC or title can be in one.
  */
 class ThreadSamples(
     private val on: () -> Boolean,
     private val threads: () -> List<Stack> = ::allThreads,
     private val scheduler: Scheduler = Scheduler.background,
+    private val statements: (threadName: String) -> String? = NO_STATEMENTS,
 ) {
     /** Where samples wait for their time: its own thread in the app, a fake clock in a test. */
     fun interface Scheduler {
@@ -79,12 +82,17 @@ class ThreadSamples(
     /**
      * One kept thread: [name] is `main`, Room's `arch_disk_io_<n>`, or [OTHER_THREAD] for any other,
      * and [frames] only those of [KEPT_PACKAGES] and the top coroutine frame, at most [MOST_FRAMES].
+     * [statement] is the SQL of the last statement a pool thread in [Kind.SQL] or [Kind.CONNECTION]
+     * started, without its values; null for any other. The last started, which is nearly always the one
+     * it's in: a cursor's later reads after a nested statement on the same thread are put down to the
+     * nested one.
      */
     class SampledThread(
         val name: String,
         val state: Thread.State,
         val kind: Kind,
         val frames: List<StackTraceElement>,
+        val statement: String? = null,
     ) {
         /**
          * What it's called in a report, such as `db-3s arch_disk_io_0 writer`: when, which and what it
@@ -104,6 +112,10 @@ class ThreadSamples(
         val summary: String = threads.filter { POOL.matches(it.name) }.groupingBy { it.kind }.eachCount()
             .let { counts -> Kind.entries.filter { it in counts }.joinToString(",") { "${it.tag}:${counts[it]}" } }
             .ifEmpty { NONE }
+
+        /** Each kept thread's [SampledThread.statement] by its [SampledThread.reportedName], if any has one. */
+        fun statements(): Map<String, String> =
+            threads.mapNotNull { thread -> thread.statement?.let { thread.reportedName(this) to it } }.toMap()
     }
 
     /** One return's samples, from [start] until [stop]. Safe from any thread. */
@@ -122,7 +134,7 @@ class ThreadSamples(
 
         private fun take(seconds: Int) {
             if (synchronized(lock) { stopped } || !on()) return
-            val sample = sample(seconds, threads())
+            val sample = sample(seconds, threads(), statements)
             synchronized(lock) { if (!stopped) taken += sample }
         }
 
@@ -144,6 +156,9 @@ class ThreadSamples(
 
         const val MAIN = "main"
 
+        /** Samples taken without the database's statements: no thread has one to tell. */
+        val NO_STATEMENTS: (threadName: String) -> String? = { null }
+
         /** A thread kept that is neither `main` nor Room's: its real name could say what it's fetching. */
         const val OTHER_THREAD = "thread"
 
@@ -161,6 +176,9 @@ class ThreadSamples(
         private const val COROUTINES = "kotlinx.coroutines."
         private const val MOST_THREADS = 16
         private const val MOST_FRAMES = 24
+
+        /** The kinds of pool thread whose statement a sample carries: the others aren't running one. */
+        private val WITH_STATEMENT = setOf(Kind.SQL, Kind.CONNECTION)
         private val POOL = Regex("""arch_disk_io_\d+""")
 
         /** Every name [SampledThread.reportedName] can give. */
@@ -182,16 +200,26 @@ class ThreadSamples(
             }
         }
 
-        /** The threads of [stacks] worth keeping, [atSeconds] after the press, each with its [Kind]. */
-        fun sample(atSeconds: Int, stacks: List<Stack>): Sample {
+        /**
+         * The threads of [stacks] worth keeping, [atSeconds] after the press, each with its [Kind], and a
+         * pool thread running SQL or waiting for a connection with what [statements] says it started.
+         */
+        fun sample(
+            atSeconds: Int,
+            stacks: List<Stack>,
+            statements: (threadName: String) -> String? = NO_STATEMENTS,
+        ): Sample {
             val kept = stacks.mapNotNull { stack ->
+                val pool = POOL.matches(stack.name)
                 val name = when {
-                    POOL.matches(stack.name) -> stack.name
+                    pool -> stack.name
                     stack.name == MAIN -> MAIN
                     stack.frames.any { it.isKept() } -> OTHER_THREAD
                     else -> return@mapNotNull null
                 }
-                SampledThread(name, stack.state, classify(stack.state, stack.frames), trimmed(stack.frames))
+                val kind = classify(stack.state, stack.frames)
+                val statement = if (pool && kind in WITH_STATEMENT) statements(stack.name) else null
+                SampledThread(name, stack.state, kind, trimmed(stack.frames), statement)
             }
             val ordered = kept.filter { POOL.matches(it.name) }.sortedBy { it.name } +
                 kept.filter { it.name == MAIN } +

@@ -485,10 +485,12 @@ abstract class OpenTvDatabase : RoomDatabase() {
         /**
          * [onWiped] runs when a stranger's database is rebuilt empty (see [WIPED_SCHEMAS]). Settings that
          * hold a row id (active profile, last channel) would otherwise outlive their rows and
-         * later match whatever reuses that id.
+         * later match whatever reuses that id. [statements] records the statement each thread starts, for
+         * a slow Back's thread samples (#820).
          */
-        fun build(context: Context, onWiped: () -> Unit = {}): OpenTvDatabase =
+        fun build(context: Context, onWiped: () -> Unit = {}, statements: StatementRecorder? = null): OpenTvDatabase =
             Room.databaseBuilder(context, OpenTvDatabase::class.java, FILE_NAME)
+                .apply { statements?.let { openHelperFactory(it.factory()) } }
                 // WAL keeps guide writes from blocking guide reads, so a background EPG
                 // refresh cannot make the UI stutter on a slow TV box.
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
