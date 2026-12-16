@@ -12,6 +12,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
+import androidx.room.useReaderConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
@@ -128,6 +129,23 @@ abstract class OpenTvDatabase : RoomDatabase() {
     abstract fun seriesRules(): SeriesRuleDao
     abstract fun reminders(): ReminderDao
     abstract fun episodeTimings(): EpisodeTimingsDao
+
+    /**
+     * Keeps Room observing every table for as long as it runs, which is until it's cancelled (#844).
+     * Room installs a table's triggers, in a write transaction, the first time anything observes it:
+     * observed from the start, no Flow's first read waits behind a long write, such as the guide's
+     * prune or a catalogue refresh. The tables come from the database rather than a list kept here, so
+     * one added later is covered too. Collects Room's flow rather than calling `addObserver`, which
+     * blocks until the triggers are in, and in a test whose queries run on one thread, never returns.
+     */
+    suspend fun observeEveryTable() {
+        val tables = useReaderConnection { connection ->
+            connection.usePrepared(EVERY_TABLE) { statement ->
+                buildList { while (statement.step()) add(statement.getText(0)) }
+            }
+        }
+        invalidationTracker.createFlow(*tables.toTypedArray(), emitInitialState = false).collect {}
+    }
 
     companion object {
         const val FILE_NAME = "opentv.db"
@@ -498,6 +516,10 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 TMDB_ID_INDEX,
                 CATALOGUE_INDEXES,
             )
+
+        /** Room's tables: SQLite's own, Android's and Room's bookkeeping aren't any of its entities'. */
+        private const val EVERY_TABLE = "SELECT name FROM sqlite_master WHERE type = 'table' " +
+            "AND name NOT LIKE 'sqlite_%' AND name NOT IN ('android_metadata', 'room_master_table')"
 
         /** The schemas opened empty rather than migrated; see [build]. */
         private val WIPED_SCHEMAS = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 11)

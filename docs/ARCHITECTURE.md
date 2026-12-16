@@ -88,8 +88,15 @@ scratch. It fixes nothing. The next refresh fails the same way.
    count towards the span, so what the parser skipped as too old doesn't widen it; and what lies
    before the span (already aired) or after it (past this download's horizon) stays.
 3. Everything else goes **by age** (`deleteEndedBefore`), never by source, and only **after** a
-   sync reports success: the step above is the only other deletion, and it only removes what a
-   finished download has just replaced.
+   pass that downloaded a guide, once its programmes are written: the step above is the only other
+   deletion, and it only removes what a finished download has just replaced. A pass that finds every
+   feed within its refresh window, as most launches do, prunes nothing (#844): on the Fire TV Stick
+   the prune is the slowest write a launch makes, and nothing new has arrived to replace what it
+   drops. It deletes 2,000 rows at a time, each batch its own transaction, picked in `id` order.
+   Guides are written channel by channel, so a day's ended programmes lie on almost every page of the
+   table: one `DELETE` held SQLite's write lock for about a minute on the Stick. Batches picked by
+   end time revisit those scattered pages again and again (514 MB of WAL on a model guide against
+   54 MB in `id` order); in `id` order each batch rewrites pages near the last.
 4. A failed sync, or one cut off part way, deletes nothing: what it wrote stays, and so does
    everything it didn't get to. It returns the reason.
 
@@ -99,7 +106,7 @@ split, since an Xtream login's address is one the viewer typed). `syncFeed` read
 feed succeeds if any of them gave programmes. `deleteSuperseded` only gets the spans of the addresses
 read in full, widened across them where two cover the same channel: one that failed or was cut off has
 said nothing about what replaces the rest, so the programmes it gave last time stay until they age out
-(`deleteEndedBefore`, which runs as after any successful sync). A failed address beside a working one
+(`deleteEndedBefore`, which runs after any pass that downloaded a guide). A failed address beside a working one
 is only logged (docs/ERRORS.md says why). When every address fails, the feed fails with the first
 address's reason.
 
@@ -185,6 +192,21 @@ its rows hundreds of times during one sync (#257). Two things stop that:
   of the last build, not from when the listings arrived: building "All channels" for a big
   provider outlasts the pause on a Fire TV Stick, and paced from arrival it rebuilt back to back.
   New channels and a new window's first listings never wait.
+
+### Every table is observed from the moment the database opens
+
+Before a Room `Flow` emits its first value, its tables must be observed: if nothing observes one yet,
+Room installs that table's triggers first, in a write transaction. So a screen's first read could wait
+behind whatever long write held the lock, and on the Stick the launch's guide prune held it for a
+minute while the first screen stayed black, waiting on Profiles and sources (#844). The graph keeps
+every table observed from when it builds the database (`OpenTvDatabase.observeEveryTable`, on
+`appScope`), long before a refresh can start a long write, so no first read ever needs the lock: not
+behind the prune, a catalogue refresh, or anything added later. The tables come from `sqlite_master`
+rather than a list kept by hand, so a new table is covered without anyone remembering it. It
+collects Room's own invalidation flow rather than calling `addObserver`, which blocks until the
+triggers are in: that can't run on the main thread, and in a virtual-time test it deadlocks the one
+thread Room's queries run on. The cost is a trigger firing for every row written: on the Mac model
+a 40,000-channel catalogue refresh and a 2,000-channel, 9-day guide write each took 10–15% longer.
 
 ## Every Catalogue Refresh goes through one module
 
