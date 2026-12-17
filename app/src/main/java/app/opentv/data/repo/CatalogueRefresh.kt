@@ -11,6 +11,7 @@ import app.opentv.core.AppSettings
 import app.opentv.core.JourneyTimer
 import app.opentv.core.JourneyTimer.Journey
 import app.opentv.core.ReportedSource
+import app.opentv.core.UnfinishedRefreshes
 import app.opentv.core.ViewerError
 import app.opentv.core.waiting
 import app.opentv.data.model.Source
@@ -19,6 +20,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 
 /**
  * Every Catalogue Refresh goes through here, whatever asked for it. Callers say which [Trigger] they
@@ -53,22 +57,33 @@ class CatalogueRefresh(
     private val scope: CoroutineScope,
     /** Times each refresh of every provider, as the `catalogue-refresh` journey (ADR 0010). */
     private val journeys: JourneyTimer? = null,
+    /** Keeps a marker of every refresh running, for one the process dies in to be reported (#848). */
+    private val unfinished: UnfinishedRefreshes? = null,
 ) {
     sealed interface Trigger {
+        /** The fixed word a report of a refresh that never finished names this trigger by (#848). */
+        val tag: String
+
         /** Everything, for every enabled provider. */
         sealed interface Catalogue : Trigger
 
-        data object Periodic : Catalogue
+        data object Periodic : Catalogue {
+            override val tag get() = "periodic"
+        }
 
         /** Refresh now in Settings and Home's refresh: the viewer asked, so the guide is forced. */
-        data object Manual : Catalogue
+        data object Manual : Catalogue {
+            override val tag get() = "manual"
+        }
 
         /**
          * A [Manual] refresh run again after Android stopped it part way (#817): forced still, but
          * the guides downloaded since the viewer pressed Refresh, at [pressedAt], are kept, so a
          * rerun doesn't start the guide over.
          */
-        data class ManualAgain(val pressedAt: Long) : Catalogue
+        data class ManualAgain(val pressedAt: Long) : Catalogue {
+            override val tag get() = "manual-again"
+        }
 
         companion object {
             /**
@@ -85,21 +100,31 @@ class CatalogueRefresh(
          * the details right and sends them again, and can't say which provider it means, so keeping
          * the first would make that try a second copy.
          */
-        data class ProviderAdded(val source: Source, val keepIfFails: Boolean = true) : Trigger
+        data class ProviderAdded(val source: Source, val keepIfFails: Boolean = true) : Trigger {
+            override val tag get() = "provider-added"
+        }
 
         /**
          * The first provider, saved while none was: [ProviderAdded], with movies and shows fetched
          * straight after the guide and each step's progress in [State.setup].
          */
-        data class Setup(val source: Source) : Trigger
+        data class Setup(val source: Source) : Trigger {
+            override val tag get() = "setup"
+        }
 
-        data object OpenedMoviesOrShows : Trigger
+        data object OpenedMoviesOrShows : Trigger {
+            override val tag get() = "opened-vod"
+        }
 
         sealed interface GuideOnly : Trigger
 
-        data object AppLaunch : GuideOnly
+        data object AppLaunch : GuideOnly {
+            override val tag get() = "app-launch"
+        }
 
-        data object GuideSettings : GuideOnly
+        data object GuideSettings : GuideOnly {
+            override val tag get() = "guide-settings"
+        }
     }
 
     sealed interface Outcome {
@@ -249,53 +274,61 @@ class CatalogueRefresh(
         var outcome: Outcome.Refreshed? = null
         // Finishing and the result are one state, so a result equal to the last still reaches screens.
         return marking(refreshes, { copy(refreshing = it, last = outcome ?: last) }) {
-            journeys?.start(Journey.CATALOGUE_REFRESH)
-            var channels = 0
-            val failures = LinkedHashMap<Long, ViewerError>()
-            val enabled = catalog.enabledSources()
-            val everyProvider = PhaseTag.everyProvider(enabled)
-            for ((index, source) in enabled.withIndex()) {
-                val provider = PhaseTag.provider(index, source)
-                // Already-fetched rows are left untouched by a switch that's off: turning the type
-                // back on and refreshing restores it.
-                val live = if (settings.liveEnabled.value) {
-                    phase(Phase.CHANNELS, provider, failed = { it is CatalogRepository.SyncResult.Failed }) {
-                        live(source)
-                    }
-                } else {
-                    CatalogRepository.SyncResult.Success(0, 0, 0)
-                }
-                when (live) {
-                    is CatalogRepository.SyncResult.Failed -> failures[source.id] = live.reason
-                    is CatalogRepository.SyncResult.Success -> {
-                        channels += live.channelCount
-                        // Nobody is watching this one, and waiting lets providers take turns.
-                        phase(Phase.MOVIES_AND_SHOWS, provider) { vod(source, waitForNewEpisodes = true) }
-                    }
-                }
-            }
-            val summary = when (trigger) {
-                Trigger.Periodic -> syncGuide(force = false, timed = everyProvider)
-                Trigger.Manual -> syncGuide(force = true, timed = everyProvider)
-                is Trigger.ManualAgain ->
-                    syncGuide(force = true, timed = everyProvider, fetchedSince = trigger.pressedAt)
-            }
-            // Written, guide and all: the rescan after is the recordings', not the catalogue's. A
-            // refresh of providers of more than one kind isn't any one kind's.
-            val kind = ReportedSource.of(enabled.map { it.kind }.distinct().singleOrNull())
-            journeys?.end(Journey.CATALOGUE_REFRESH, kind)?.let { took ->
-                logPhase(Phase.CATALOGUE_REFRESH, everyProvider, took, PhaseOutcome.OK)
-            }
-            phase(Phase.SERIES_RULES, everyProvider) { rescan() }
-            Outcome.Refreshed(channels, summary, failures).also { outcome = it }
+            watching(trigger) { refreshEverything(trigger) }.also { outcome = it }
         }
+    }
+
+    private suspend fun refreshEverything(trigger: Trigger.Catalogue): Outcome.Refreshed {
+        journeys?.start(Journey.CATALOGUE_REFRESH)
+        var channels = 0
+        val failures = LinkedHashMap<Long, ViewerError>()
+        val enabled = catalog.enabledSources()
+        val everyProvider = PhaseTag.everyProvider(enabled)
+        for ((index, source) in enabled.withIndex()) {
+            val provider = PhaseTag.provider(index, source)
+            // Already-fetched rows are left untouched by a switch that's off: turning the type
+            // back on and refreshing restores it.
+            val live = if (settings.liveEnabled.value) {
+                phase(Phase.CHANNELS, provider, failed = { it is CatalogRepository.SyncResult.Failed }) {
+                    live(source)
+                }
+            } else {
+                CatalogRepository.SyncResult.Success(0, 0, 0)
+            }
+            when (live) {
+                is CatalogRepository.SyncResult.Failed -> failures[source.id] = live.reason
+                is CatalogRepository.SyncResult.Success -> {
+                    channels += live.channelCount
+                    // Nobody is watching this one, and waiting lets providers take turns.
+                    phase(Phase.MOVIES_AND_SHOWS, provider) { vod(source, waitForNewEpisodes = true) }
+                }
+            }
+        }
+        val summary = when (trigger) {
+            Trigger.Periodic -> syncGuide(force = false, timed = everyProvider)
+            Trigger.Manual -> syncGuide(force = true, timed = everyProvider)
+            is Trigger.ManualAgain ->
+                syncGuide(force = true, timed = everyProvider, fetchedSince = trigger.pressedAt)
+        }
+        // Written, guide and all: the rescan after is the recordings', not the catalogue's. A
+        // refresh of providers of more than one kind isn't any one kind's.
+        val kind = ReportedSource.of(enabled.map { it.kind }.distinct().singleOrNull())
+        journeys?.end(Journey.CATALOGUE_REFRESH, kind, refreshSize = watched()?.size())?.let { took ->
+            logPhase(Phase.CATALOGUE_REFRESH, everyProvider, took, PhaseOutcome.OK)
+        }
+        phase(Phase.SERIES_RULES, everyProvider) { rescan() }
+        return Outcome.Refreshed(channels, summary, failures)
     }
 
     // In the module's scope: whoever asked leaving must not cost the provider its guide and rescan.
     suspend fun refresh(trigger: Trigger.ProviderAdded): Outcome.Added = scope.async {
+        watching(trigger) { addProvider(trigger) }
+    }.await()
+
+    private suspend fun addProvider(trigger: Trigger.ProviderAdded): Outcome.Added {
         // Before anything else, so a login that fails doesn't leave another account's record behind.
         settings.setVodFetchedAtMillis(trigger.source.id, 0L)
-        val outcome = when (val result = live(trigger.source)) {
+        val outcome = when (val result = phase(Phase.CHANNELS, null) { live(trigger.source) }) {
             is CatalogRepository.SyncResult.Failed -> Outcome.AddFailed(result.reason)
             is CatalogRepository.SyncResult.Success -> Outcome.ChannelsLoaded(result.channelCount)
         }
@@ -303,14 +336,16 @@ class CatalogueRefresh(
         _state.update { it.copy(last = outcome) }
         if (outcome is Outcome.ChannelsLoaded) {
             scope.launch {
-                runCatching { syncGuide(force = false) }
-                    .onSuccess { summary -> _state.update { it.copy(last = Outcome.GuideLoaded(summary)) } }
-                    .onFailure { Log.w(TAG, "Guide failed to load for a new provider", it) }
-                rescan()
+                watching(trigger) {
+                    runCatching { syncGuide(force = false) }
+                        .onSuccess { summary -> _state.update { it.copy(last = Outcome.GuideLoaded(summary)) } }
+                        .onFailure { Log.w(TAG, "Guide failed to load for a new provider", it) }
+                    phase(Phase.SERIES_RULES, null) { rescan() }
+                }
             }
         }
-        outcome
-    }.await()
+        return outcome
+    }
 
     suspend fun refresh(trigger: Trigger.Setup): Outcome {
         val source = trigger.source
@@ -327,7 +362,7 @@ class CatalogueRefresh(
         // Before anything suspends, so the screen opening next never sees the last try's state.
         val run = SetupRun(steps)
         val jobs = SetupJobs(source.id).also { setupRunning.set(it) }
-        val channels = scope.async { setUp(source, steps, run, jobs) }
+        val channels = scope.async { watching(trigger) { setUp(source, steps, run, jobs) } }
         jobs.channels = channels
         return try {
             channels.await()
@@ -377,7 +412,7 @@ class CatalogueRefresh(
     private suspend fun setUp(source: Source, steps: List<SetupStep>, run: SetupRun, jobs: SetupJobs): Outcome.Added {
         settings.setVodFetchedAtMillis(source.id, 0L)
         settings.setSetupSourceId(source.id)
-        val outcome = when (val result = live(source)) {
+        val outcome = when (val result = phase(Phase.CHANNELS, null) { live(source) }) {
             is CatalogRepository.SyncResult.Failed -> Outcome.AddFailed(result.reason)
             is CatalogRepository.SyncResult.Success -> Outcome.ChannelsLoaded(result.channelCount)
         }
@@ -392,46 +427,49 @@ class CatalogueRefresh(
         settings.setSetupSourceId(0L)
         if (outcome is Outcome.ChannelsLoaded) {
             run.stepDone(StepDone(SetupStep.CHANNELS, outcome.channels))
-            jobs.steps = scope.launch {
-                // One step after another, never two at once: two big downloads compete for a
-                // Stick's 1 GB and its network.
-                if (SetupStep.GUIDE in steps) {
-                    run.running(SetupStep.GUIDE)
-                    // Reported as adding a provider does, so whoever left for Live TV hears how the
-                    // guide went the way they would have without Setup.
-                    var thrown: Throwable? = null
-                    val guide = runCatching {
-                        syncGuide(force = false) { done ->
-                            run.update {
-                                copy(bar = run.bar.advance(SetupStep.GUIDE, done.share), found = done.programmes)
-                            }
-                        }
-                    }
-                        .onSuccess { summary -> _state.update { it.copy(last = Outcome.GuideLoaded(summary)) } }
-                        .onFailure {
-                            Log.w(TAG, "Guide failed to load during setup", it)
-                            thrown = it
-                        }
-                        .getOrNull()
-                    // Only when nothing came through: one dead feed among good ones still gives a guide.
-                    val failed = guide == null || (guide.feedsSucceeded == 0 && guide.feedsFailed > 0)
-                    val failure = thrown?.let { setupFailure(it, SetupStep.GUIDE) } ?: guide?.failure
-                    val step = StepDone(
-                        SetupStep.GUIDE,
-                        guide?.channelsMatched ?: 0,
-                        guide?.channelsTotal,
-                        failed,
-                        failure = failure.takeIf { failed },
-                    )
-                    run.stepDone(step)
-                }
-                vod(source, waitForNewEpisodes = false, setup = run)
-                run.sharedListsDone(source)
-                run.update { copy(running = null, finished = true, bar = run.bar.finish()) }
-                rescan()
-            }
+            jobs.steps = scope.launch { watching(Trigger.Setup(source)) { setUpTheRest(source, steps, run) } }
         }
         return outcome
+    }
+
+    /** Setup's steps after the channels, the guide, movies and shows, each in turn. */
+    private suspend fun setUpTheRest(source: Source, steps: List<SetupStep>, run: SetupRun) {
+        // One step after another, never two at once: two big downloads compete for a
+        // Stick's 1 GB and its network.
+        if (SetupStep.GUIDE in steps) {
+            run.running(SetupStep.GUIDE)
+            // Reported as adding a provider does, so whoever left for Live TV hears how the
+            // guide went the way they would have without Setup.
+            var thrown: Throwable? = null
+            val guide = runCatching {
+                syncGuide(force = false) { done ->
+                    run.update {
+                        copy(bar = run.bar.advance(SetupStep.GUIDE, done.share), found = done.programmes)
+                    }
+                }
+            }
+                .onSuccess { summary -> _state.update { it.copy(last = Outcome.GuideLoaded(summary)) } }
+                .onFailure {
+                    Log.w(TAG, "Guide failed to load during setup", it)
+                    thrown = it
+                }
+                .getOrNull()
+            // Only when nothing came through: one dead feed among good ones still gives a guide.
+            val failed = guide == null || (guide.feedsSucceeded == 0 && guide.feedsFailed > 0)
+            val failure = thrown?.let { setupFailure(it, SetupStep.GUIDE) } ?: guide?.failure
+            val step = StepDone(
+                SetupStep.GUIDE,
+                guide?.channelsMatched ?: 0,
+                guide?.channelsTotal,
+                failed,
+                failure = failure.takeIf { failed },
+            )
+            run.stepDone(step)
+        }
+        phase(Phase.MOVIES_AND_SHOWS, null) { vod(source, waitForNewEpisodes = false, setup = run) }
+        run.sharedListsDone(source)
+        run.update { copy(running = null, finished = true, bar = run.bar.finish()) }
+        phase(Phase.SERIES_RULES, null) { rescan() }
     }
 
     /** One [Trigger.Setup]'s steps and bar, kept in [State.setup] as they move. */
@@ -494,7 +532,6 @@ class CatalogueRefresh(
         }
     }
 
-    @Suppress("UnusedParameter") // The trigger is how a caller says what it is, as with the others.
     suspend fun refresh(trigger: Trigger.OpenedMoviesOrShows): Outcome.VodChecked {
         val wanted = settings.moviesEnabled.value || settings.seriesEnabled.value
         // Whether or not the list is due a fetch: tied to the fetch alone, it ran at most twice a day.
@@ -502,22 +539,47 @@ class CatalogueRefresh(
         // Only Xtream has movies and shows; the others would flash "Loading" over nothing.
         val stale = catalog.enabledSources().filter { wanted && it.kind.carriesMoviesAndShows && vodIsStale(it) }
         if (stale.isEmpty()) return Outcome.VodChecked(0)
-        return marking(vodChecks, { copy(loadingVod = it) }) {
-            // Checked again each time: a big provider's list takes minutes, and another refresh
-            // may have fetched the next one by the time its turn comes.
-            val fetching = stale.filter { source ->
-                vodIsStale(source).also {
-                    // The viewer is looking at a spinner, so New Episode detection doesn't hold it up.
-                    if (it) vod(source, waitForNewEpisodes = false)
-                }
+        return marking(vodChecks, { copy(loadingVod = it) }) { watching(trigger) { checkVod(stale) } }
+    }
+
+    private suspend fun checkVod(stale: List<Source>): Outcome.VodChecked {
+        // Checked again each time: a big provider's list takes minutes, and another refresh
+        // may have fetched the next one by the time its turn comes.
+        val fetching = stale.filter { source ->
+            vodIsStale(source).also {
+                // The viewer is looking at a spinner, so New Episode detection doesn't hold it up.
+                if (it) phase(Phase.MOVIES_AND_SHOWS, null) { vod(source, waitForNewEpisodes = false) }
             }
-            Outcome.VodChecked(fetching.size)
+        }
+        return Outcome.VodChecked(fetching.size)
+    }
+
+    suspend fun refresh(trigger: Trigger.GuideOnly): Outcome.GuideRefreshed = watching(trigger) {
+        if (trigger == Trigger.AppLaunch && settings.moviesEnabled.value) catalog.fillEveryProvidersGenres()
+        Outcome.GuideRefreshed(syncGuide(force = trigger == Trigger.GuideSettings))
+    }
+
+    /**
+     * Runs [block] as a refresh started by [trigger], on the marker of the refreshes running (#848) until
+     * it ends, however it ends: cancelled, as WorkManager stopping the worker does, included. Its phases
+     * find it through the coroutine's context, which a coroutine started in [scope] doesn't share, so
+     * work this goes on in the background is watched there on its own.
+     */
+    private suspend fun <T> watching(trigger: Trigger, block: suspend () -> T): T {
+        val refresh = unfinished?.begin(trigger.tag) ?: return block()
+        try {
+            return withContext(Watched(refresh)) { block() }
+        } finally {
+            refresh.end()
         }
     }
 
-    suspend fun refresh(trigger: Trigger.GuideOnly): Outcome.GuideRefreshed {
-        if (trigger == Trigger.AppLaunch && settings.moviesEnabled.value) catalog.fillEveryProvidersGenres()
-        return Outcome.GuideRefreshed(syncGuide(force = trigger == Trigger.GuideSettings))
+    /** The refresh this coroutine is part of, on the marker; null when none is. */
+    private suspend fun watched(): UnfinishedRefreshes.Refresh? = currentCoroutineContext()[Watched]?.refresh
+
+    /** Which running refresh a coroutine is part of, for its phases to say how far it has got. */
+    private class Watched(val refresh: UnfinishedRefreshes.Refresh) : AbstractCoroutineContextElement(Watched) {
+        companion object Key : CoroutineContext.Key<Watched>
     }
 
     /**
@@ -570,6 +632,9 @@ class CatalogueRefresh(
                 Log.w(TAG, "Couldn't save how source ${source.id}'s refresh went", e)
             }
         }
+    }.also { result ->
+        // Counted for each refresh that waited on it, sharing or not: it's how many each of them wrote.
+        (result as? CatalogRepository.SyncResult.Success)?.let { watched()?.channels(it.channelCount) }
     }
 
     /** With [setup], movies and shows are fetched as its steps, those it has only. */
@@ -633,6 +698,7 @@ class CatalogueRefresh(
         progress: (EpgRepository.SyncProgress) -> Unit = {},
     ): EpgRepository.SyncSummary {
         val runningSince = guidePassStarted.get()
+        val watched = watched()
         // From before taking the guide's turn, so the guide's phase counts waiting for another pass.
         val guideBegun = begin(timed)
         return guideLock.takingTurn {
@@ -647,10 +713,12 @@ class CatalogueRefresh(
                     val written = phase(Phase.GUIDE, timed, begun = guideBegun, failed = { it.anyFailed }) {
                         guide.writeGuides(now, force, skipFetchedSince = skip) { done ->
                             _state.update { it.copy(guideProgress = done.share) }
+                            watched?.guideEntries(done.programmes)
                             progress(done)
                         }
                     }
                     phase(Phase.MATCHING, timed) { written.match() }
+                        .also { summary -> watched?.guideEntries(summary.programmesWritten) }
                 }
             } finally {
                 guidePassStarted.set(0)
@@ -684,13 +752,15 @@ class CatalogueRefresh(
      * (docs/PERFORMANCE.md): [failed] says whether its result was a failure the refresh carries on
      * past, as a provider's channels failing is.
      */
-    private inline fun <T> phase(
+    private suspend inline fun <T> phase(
         name: Phase,
         tag: PhaseTag?,
         begun: JourneyTimer.Part? = begin(tag),
         failed: (T) -> Boolean = { false },
         block: () -> T,
     ): T {
+        // Whatever the trigger, so the marker says how far a refresh the process died in had got (#848).
+        watched()?.reached(name.tag, guide = name == Phase.GUIDE)
         if (tag == null || begun == null) return block()
         var outcome = PhaseOutcome.THREW
         try {

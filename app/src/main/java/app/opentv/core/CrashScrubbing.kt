@@ -67,6 +67,41 @@ internal object CrashScrubbing {
     const val SOURCE_KIND_TAG = "source-kind"
 
     /**
+     * On every event (#848): whether a VPN is on (`yes`, `no` or `unknown`), the free storage on Settee's
+     * partition and the database's size, each in MB to the nearest 100 ([DeviceState]).
+     */
+    const val VPN_TAG = "vpn"
+    const val FREE_STORAGE_TAG = "free-storage-mb"
+    const val DATABASE_TAG = "database-mb"
+
+    /**
+     * A refresh's size (#848), on a `catalogue-refresh` Slow Journey and an unfinished refresh: channels
+     * to the nearest 1,000, guide entries to the nearest 10,000, MB downloaded to the nearest 10 and the
+     * guide's seconds to the nearest 10.
+     */
+    const val CHANNELS_TAG = "channels"
+    const val GUIDE_ENTRIES_TAG = "guide-entries"
+    const val DOWNLOADED_TAG = "downloaded-mb"
+    const val GUIDE_TIME_TAG = "guide-s"
+
+    /**
+     * An unfinished refresh's (#848): each refresh's trigger and the stage it reached, in the order they
+     * started, how long the first had run and how long ago it started, the lowest free memory, whether
+     * Android said memory was low, whether the device had restarted since, and a `trim-<level>` count of
+     * each memory warning ([UnfinishedRefreshes.TRIM_LEVELS]).
+     */
+    const val TRIGGER_TAG = "trigger"
+    const val STAGE_TAG = "stage"
+    const val RUNNING_TAG = "running-s"
+    const val STARTED_AGO_TAG = "started-ago-min"
+    const val LEAST_FREE_MEMORY_TAG = "least-free-mb"
+    const val LOW_MEMORY_TAG = "low-memory"
+    const val REBOOTED_TAG = "rebooted"
+
+    /** The tags counting the memory warnings, by level: `trim-` and the level's word. */
+    val TRIM_TAGS: Map<Int, String> = UnfinishedRefreshes.TRIM_LEVELS.mapValues { (_, word) -> "trim-$word" }
+
+    /**
      * The tags an event may carry besides [SCREEN_TAG], each value [scrub]bed. Every other tag is dropped.
      * With them, a slow journey's thread samples' summaries, `db-<n>s` for each of
      * [ThreadSamples.ALL_SECONDS] (#799, #823).
@@ -87,6 +122,30 @@ internal object CrashScrubbing {
         SOURCE_KIND_TAG,
     ) + ThreadSamples.ALL_SECONDS.map(ThreadSamples::tag)
 
+    /**
+     * The tags whose values are only ever fixed words or rounded numbers (#848): a value of anything
+     * else, such as an address, is dropped whole rather than scrubbed.
+     */
+    private val WORD_TAGS = setOf(
+        VPN_TAG,
+        FREE_STORAGE_TAG,
+        DATABASE_TAG,
+        CHANNELS_TAG,
+        GUIDE_ENTRIES_TAG,
+        DOWNLOADED_TAG,
+        GUIDE_TIME_TAG,
+        TRIGGER_TAG,
+        STAGE_TAG,
+        RUNNING_TAG,
+        STARTED_AGO_TAG,
+        LEAST_FREE_MEMORY_TAG,
+        LOW_MEMORY_TAG,
+        REBOOTED_TAG,
+    ) + TRIM_TAGS.values
+
+    /** Words or numbers, several of them separated by commas. */
+    private val WORDS = Regex("""[a-z0-9-]+(,[a-z0-9-]+)*""")
+
     /** Breadcrumbs: none are on the list. Even a navigation one can carry a route's arguments. */
     @Suppress("FunctionOnlyReturningConstant", "UnusedParameter") // The before-breadcrumb hook's shape.
     fun breadcrumb(breadcrumb: Breadcrumb): Breadcrumb? = null
@@ -101,7 +160,9 @@ internal object CrashScrubbing {
             }
         }
         user = installId?.let { id -> User().apply { this.id = id } }
-        tags = tags.orEmpty().filterKeys { it in TAGS_KEPT }.mapValues { scrub(it.value) }
+        tags = tags.orEmpty()
+            .filter { (tag, value) -> tag in TAGS_KEPT || (tag in WORD_TAGS && WORDS.matches(value)) }
+            .mapValues { scrub(it.value) }
             .plus(listOfNotNull(screen?.let { SCREEN_TAG to it }))
             .takeIf { it.isNotEmpty() }
         extras = null

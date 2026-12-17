@@ -190,6 +190,60 @@ class CrashScrubbingTest {
         assertThat(scrubbed.contexts[CrashScrubbing.STATEMENTS_CONTEXT]).isNull()
     }
 
+    @Test
+    fun `an unfinished refresh's tags and every event's VPN and storage tags pass, and no other new tag does`() {
+        val kept = mapOf(
+            "trigger" to "periodic,app-launch",
+            "stage" to "guide,matching",
+            "running-s" to "470",
+            "started-ago-min" to "40",
+            "least-free-mb" to "150",
+            "low-memory" to "yes",
+            "trim-running-low" to "2",
+            "trim-complete" to "1",
+            "rebooted" to "unknown",
+            "vpn" to "yes",
+            "free-storage-mb" to "1800",
+            "database-mb" to "300",
+            "channels" to "17000",
+            "guide-entries" to "510000",
+            "downloaded-mb" to "730",
+            "guide-s" to "310",
+        )
+        val event = SentryEvent().apply {
+            kept.forEach { (tag, value) -> setTag(tag, value) }
+            setTag("vpn-app", "WireGuard")
+            setTag("trim-7", "1")
+        }
+
+        val tags = CrashScrubbing.event(event, installId = null, screen = null).tags
+
+        assertThat(tags).isEqualTo(kept)
+    }
+
+    @Test
+    fun `an address or a MAC in an unfinished refresh's tags is dropped whole`() {
+        val leaks = listOf(
+            "http://example.com:8080/live/u/p/123.ts",
+            "http://example.com/get.php?username=u&password=p&type=m3u_plus",
+            "http://example.com/stalker_portal/c/?mac=00:1A:79:00:00:01",
+            "00:1A:79:00:00:01",
+            "periodic example.com",
+        )
+        for (leak in leaks) {
+            val event = SentryEvent().apply {
+                setTag("trigger", leak)
+                setTag("stage", leak)
+                setTag("vpn", leak)
+                setTag("free-storage-mb", leak)
+            }
+
+            val tags = CrashScrubbing.event(event, installId = null, screen = null).tags
+
+            assertThat(tags).isNull()
+        }
+    }
+
     private companion object {
         const val MAPPING_ID = "0b5b5f2a-8c1e-4f5e-9d3a-2a7f1c9e4b6d"
     }
