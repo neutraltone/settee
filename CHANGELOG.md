@@ -2,6 +2,13 @@
 
 Settee is based on OpenTV 0.11.8; everything before this is in [OpenTV's changelog](https://github.com/opentvproject/opentv/blob/v0.11.8/CHANGELOG.md).
 
+## [1.12.2](https://github.com/neutraltone/settee/compare/v1.12.1...v1.12.2) (2026-12-17)
+
+
+### Bug fixes
+
+* **#844:** Settee opens without waiting a minute for old guide programmes to be cleared ([#847](https://github.com/neutraltone/settee/issues/847)) ([391410f](https://github.com/neutraltone/settee/commit/391410fa82ba862efa97c25e170a543330816049))
+
 ## [1.12.1](https://github.com/neutraltone/settee/compare/v1.12.0...v1.12.1) (2026-12-14)
 
 
