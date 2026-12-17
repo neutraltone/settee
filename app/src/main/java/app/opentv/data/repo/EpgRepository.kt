@@ -360,8 +360,10 @@ class EpgRepository(
             }
         }
 
-        if (succeeded > 0) {
-            programmeDao.deleteEndedBefore(nowUtcMillis - RETENTION_PAST_MILLIS)
+        // Only after a download, once it's written (#844): a launch that finds every guide fresh has
+        // nothing new, and the prune is the slowest write a launch makes on the Stick.
+        if (downloaded > 0) {
+            refreshDao.deleteEndedBefore(nowUtcMillis - RETENTION_PAST_MILLIS)
         }
 
         WrittenGuides(

@@ -143,7 +143,7 @@ class NowOnTest {
         store(on("itv.fhd", "Breakfast", start = 0, end = MINUTE), on("itv.hd", "News", start = 0, end = 10 * MINUTE))
         assertThat(nowOnByName(nowMillis = 2 * MINUTE)).containsExactly("UK| ITV FHD", null)
 
-        db.programmes().deleteEndedBefore(2 * MINUTE)
+        db.guideRefresh().deleteEndedBefore(2 * MINUTE)
 
         assertThat(nowOnByName(nowMillis = 2 * MINUTE)).containsExactly("UK| ITV FHD", "News")
     }

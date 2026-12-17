@@ -89,6 +89,7 @@ import app.opentv.update.UpdateChecker
 import coil.imageLoader
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -192,9 +193,27 @@ object ServiceLocator {
         /** The statement each of the database's threads last started, for a slow Back's samples (#820). */
         private val statements = StatementRecorder()
 
+        /** Done once Room observes every table, or if it can't; see [awaitEveryTableObserved]. */
+        private val everyTableObserved = CompletableDeferred<Unit>()
+
         val database: OpenTvDatabase by lazy {
-            openDatabase?.invoke()
-                ?: OpenTvDatabase.build(context, onWiped = settings::forgetDatabaseRows, statements = statements)
+            (
+                openDatabase?.invoke()
+                    ?: OpenTvDatabase.build(context, onWiped = settings::forgetDatabaseRows, statements = statements)
+                ).also { database ->
+                // On completion rather than in a finally: a scope already stopped never runs the body.
+                appScope.launch { database.observeEveryTable { everyTableObserved.complete(Unit) } }
+                    .invokeOnCompletion { everyTableObserved.complete(Unit) }
+            }
+        }
+
+        /**
+         * Waits until Room observes every table (#844; docs/ARCHITECTURE.md), or has failed to: the
+         * launch's work and every refresh write only after, so no screen's first read waits behind them.
+         */
+        suspend fun awaitEveryTableObserved() {
+            database
+            everyTableObserved.await()
         }
 
         /** How Settee's own services report turning down Settee's request (ADR 0010): each names itself. */
@@ -673,6 +692,7 @@ object ServiceLocator {
                 clock = clock,
                 scope = appScope,
                 journeys = journeys,
+                everyTableObserved = ::awaitEveryTableObserved,
                 unfinished = unfinishedRefreshes,
             )
         }

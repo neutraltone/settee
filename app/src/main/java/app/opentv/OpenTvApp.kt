@@ -217,7 +217,7 @@ open class OpenTvApp :
             syncingNas = getString(R.string.status_syncing_devices),
         )
         // Choosing Title Logos ahead waits: the launch refresh is downloading the catalogue.
-        appScope.launch { work.run(afterwards = graph.titleLogosAhead::run) }
+        appScope.launch { work.run(graph::awaitEveryTableObserved, afterwards = graph.titleLogosAhead::run) }
     }
 
     private companion object {

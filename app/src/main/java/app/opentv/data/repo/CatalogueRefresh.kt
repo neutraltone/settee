@@ -57,6 +57,11 @@ class CatalogueRefresh(
     private val scope: CoroutineScope,
     /** Times each refresh of every provider, as the `catalogue-refresh` journey (ADR 0010). */
     private val journeys: JourneyTimer? = null,
+    /**
+     * Waits until Room observes every table (#844; docs/ARCHITECTURE.md): installing the triggers
+     * needs the write lock, so a screen's first read would otherwise wait behind a long write.
+     */
+    private val everyTableObserved: suspend () -> Unit = {},
     /** Keeps a marker of every refresh running, for one the process dies in to be reported (#848). */
     private val unfinished: UnfinishedRefreshes? = null,
 ) {
@@ -624,7 +629,10 @@ class CatalogueRefresh(
      * caller doesn't write it twice: a later success replaces an old failure, and screens read it there.
      */
     private suspend fun live(source: Source): CatalogRepository.SyncResult = liveDownloads.share(source) {
-        val fetched = marking(channelUpdates, { copy(refreshingChannels = it) }) { catalog.fetchLive(source, clock()) }
+        val fetched = marking(channelUpdates, { copy(refreshingChannels = it) }) {
+            everyTableObserved()
+            catalog.fetchLive(source, clock())
+        }
         fetched.also { result ->
             val failure = (result as? CatalogRepository.SyncResult.Failed)?.reason
             runCatching { sources.saveRefreshResult(source.id, failure) }.onFailure { e ->
@@ -646,6 +654,7 @@ class CatalogueRefresh(
                 // and the old account's titles would overwrite the new one's.
                 if (!catalog.holdsAccountOf(source)) return@share null
                 marking(vodUpdates, { copy(refreshingMoviesAndShows = it) }) {
+                    everyTableObserved()
                     setup?.fetchLists(source) ?: catalog.fetchVod(source, now)
                 }
             }.getOrElse { e ->
@@ -701,6 +710,8 @@ class CatalogueRefresh(
         val watched = watched()
         // From before taking the guide's turn, so the guide's phase counts waiting for another pass.
         val guideBegun = begin(timed)
+        // Inside the phase, so a slow wait is the guide's time, not lost between phases.
+        everyTableObserved()
         return guideLock.takingTurn {
             val now = clock()
             guidePassStarted.set(now)

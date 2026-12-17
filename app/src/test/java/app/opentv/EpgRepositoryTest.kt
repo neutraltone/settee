@@ -10,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.opentv.data.model.Programme
 import app.opentv.data.repo.EpgRepository
 import com.google.common.truth.Truth.assertThat
+import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Test
@@ -176,6 +177,57 @@ class EpgRepositoryTest {
     }
 
     @Test
+    fun `a launch that finds every guide fresh leaves the programmes that have since got old enough to drop`() =
+        testing {
+            catalogue.db.sources().insert(PANEL_SOURCE)
+            catalogue.panel.replies["xmltv.php"] = feed(
+                airing("c1", "0000", "0100", "Small hours", day = "20251231"),
+                airing("c1", "2005", "2035", "News"),
+            )
+            guide.syncAll(nowUtcMillis = NOW)
+
+            // Within the refresh window, so nothing is downloaded; by now Small hours is old enough to drop.
+            guide.syncAll(nowUtcMillis = NOW + 5 * HOUR)
+
+            assertThat(storedProgrammes().map { it.title }).containsExactly("Small hours", "News").inOrder()
+        }
+
+    @Test
+    fun `a pass that downloads a guide drops the programmes that have got old enough, and keeps what it wrote`() =
+        testing {
+            catalogue.db.sources().insert(PANEL_SOURCE)
+            catalogue.panel.replies["xmltv.php"] = feed(airing("c1", "0000", "0100", "Small hours", day = "20251231"))
+            guide.syncAll(nowUtcMillis = NOW)
+
+            catalogue.panel.replies["xmltv.php"] = feed(airing("c1", "2005", "2035", "News"))
+            guide.syncAll(nowUtcMillis = NOW + 5 * HOUR, force = true)
+
+            assertThat(storedProgrammes().map { it.title }).containsExactly("News")
+        }
+
+    @Test
+    fun `pruning drops every programme that ended before the cut-off, however many, and nothing else`() = testing {
+        val cutOff = NOW
+        // More than fit in one of the prune's batches, stored in among the ones that stay.
+        val ended = (0 until 4_500).map { i -> stored("ended", start = cutOff - 2 * HOUR + i, end = cutOff - HOUR) }
+        val endingAtCutOff = (0 until 50).map { i ->
+            stored("at cut-off", start = cutOff - HOUR - 100 - i, end = cutOff)
+        }
+        val later = (0 until 50).map { i -> stored("later", start = cutOff + i, end = cutOff + HOUR) }
+        (ended + endingAtCutOff + later).shuffled(Random(1))
+            .chunked(EpgRepository.BATCH_SIZE)
+            .forEach { catalogue.db.programmes().insertOrReplace(it) }
+
+        catalogue.db.guideRefresh().deleteEndedBefore(cutOff)
+
+        assertThat(storedProgrammes().groupingBy { it.title }.eachCount())
+            .containsExactly("at cut-off", 50, "later", 50)
+    }
+
+    private fun stored(title: String, start: Long, end: Long) =
+        Programme(feedId = 1, epgChannelId = "c1", startUtcMillis = start, endUtcMillis = end, title = title)
+
+    @Test
     fun `a refreshed guide keeps the programmes of a channel it left out`() = testing {
         catalogue.db.sources().insert(PANEL_SOURCE)
         catalogue.panel.replies["xmltv.php"] = feed(
@@ -335,7 +387,7 @@ class EpgRepositoryTest {
         programme("News", start = 0, end = 1_000)
         val listed = guide.observeGuideWindow(0, Long.MAX_VALUE).first().single()
 
-        catalogue.db.programmes().deleteEndedBefore(2_000)
+        catalogue.db.guideRefresh().deleteEndedBefore(2_000)
 
         assertThat(guide.programme(listed)).isNull()
     }

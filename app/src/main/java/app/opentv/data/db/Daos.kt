@@ -62,9 +62,13 @@ import app.opentv.data.parser.ChannelNameNormalizer
 import app.opentv.data.parser.SearchForm
 import app.opentv.sync.SyncHiddenChannel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.yield
 
 /** Rows per upsert statement. Keeps a 40,000-channel playlist from building one huge query. */
 private const val WRITE_CHUNK = 500
+
+/** How many ended programmes the guide's prune deletes in each transaction (#844). Not a setting. */
+private const val PRUNE_BATCH = 2_000
 
 /** The films' table, named once for grouping's read and for watching that table change, by `TitleIndex`. */
 const val MOVIES_TABLE = "movies"
@@ -1017,20 +1021,39 @@ interface ProgrammeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrReplace(programmes: List<Programme>)
 
-    /** Housekeeping: drop anything that finished before the retention cut-off. */
-    @Query("DELETE FROM programmes WHERE endUtcMillis < :beforeUtcMillis")
-    suspend fun deleteEndedBefore(beforeUtcMillis: Long)
-
     @Query("DELETE FROM programmes WHERE feedId = :feedId")
     suspend fun deleteForFeed(feedId: Long)
 }
 
 /**
- * What a guide refresh does to a feed's stored programmes besides writing the new ones (#352). Apart
- * from [ProgrammeDao] so neither grows past what one interface should hold.
+ * What a guide refresh does to stored programmes besides writing the new ones: dropping what a feed's
+ * download replaced (#352) and what has aged out (#844). Apart from [ProgrammeDao] so neither grows
+ * past what one interface should hold.
  */
 @Dao
 interface GuideRefreshDao {
+    /**
+     * Housekeeping: drops everything that finished before [beforeUtcMillis], [PRUNE_BATCH] rows at a
+     * time, each batch its own transaction, so other writers get in between: one `DELETE` held SQLite's
+     * write lock for a minute on the Fire TV Stick (#844).
+     */
+    suspend fun deleteEndedBefore(beforeUtcMillis: Long) {
+        while (deleteEndedBatch(beforeUtcMillis, PRUNE_BATCH) == PRUNE_BATCH) yield()
+    }
+
+    /**
+     * Up to [limit] of the programmes that finished before [beforeUtcMillis], lowest ids first: in the
+     * order they were written, so each batch rewrites pages near the last. Picked by end time instead,
+     * every batch revisited the same scattered pages: 514 MB of WAL on a model guide, against 54 MB.
+     */
+    @Query(
+        """
+        DELETE FROM programmes WHERE id IN
+          (SELECT id FROM programmes WHERE endUtcMillis < :beforeUtcMillis ORDER BY id LIMIT :limit)
+        """,
+    )
+    suspend fun deleteEndedBatch(beforeUtcMillis: Long, limit: Int): Int
+
     /**
      * The highest programme id so far, 0 when there are none: a guide sync's watermark. Ids are
      * `AUTOINCREMENT`, so every row written after this has a higher one, each slot

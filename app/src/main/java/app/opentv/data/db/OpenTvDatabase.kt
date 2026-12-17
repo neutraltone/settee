@@ -6,12 +6,14 @@
 package app.opentv.data.db
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
+import androidx.room.useReaderConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
@@ -128,6 +130,33 @@ abstract class OpenTvDatabase : RoomDatabase() {
     abstract fun seriesRules(): SeriesRuleDao
     abstract fun reminders(): ReminderDao
     abstract fun episodeTimings(): EpisodeTimingsDao
+
+    /**
+     * Keeps Room observing every table until it's cancelled, calling [observing] once the triggers are
+     * in (#844). Room installs a table's triggers in a write transaction the first time anything
+     * observes it, so a screen's first read could wait a minute behind the guide's prune. Tables come
+     * from the database, so one added later is covered; those Room doesn't know, such as a migration's
+     * leftover, are skipped, since naming one would stop it observing any. Room's flow rather than
+     * `addObserver`, which blocks until the triggers are in and in a one-thread test never returns.
+     */
+    suspend fun observeEveryTable(observing: () -> Unit) {
+        val tables = useReaderConnection { connection ->
+            connection.usePrepared(EVERY_TABLE) { statement ->
+                buildList { while (statement.step()) add(statement.getText(0)) }
+            }
+        }.filter(::isRoomTable)
+        // Room installs the triggers before its first emission.
+        invalidationTracker.createFlow(*tables.toTypedArray(), emitInitialState = true).collect { observing() }
+    }
+
+    /** Room checks a flow's tables as it's made, before it touches the database. */
+    private fun isRoomTable(name: String): Boolean = try {
+        invalidationTracker.createFlow(name)
+        true
+    } catch (_: IllegalArgumentException) {
+        Log.i(TAG, "Not observing $name, a table Room doesn't know")
+        false
+    }
 
     companion object {
         const val FILE_NAME = "opentv.db"
@@ -498,6 +527,12 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 TMDB_ID_INDEX,
                 CATALOGUE_INDEXES,
             )
+
+        private const val TAG = "OpenTvDatabase"
+
+        /** Room's tables: SQLite's own, Android's and Room's bookkeeping aren't any of its entities'. */
+        private const val EVERY_TABLE = "SELECT name FROM sqlite_master WHERE type = 'table' " +
+            "AND name NOT LIKE 'sqlite_%' AND name NOT IN ('android_metadata', 'room_master_table')"
 
         /** The schemas opened empty rather than migrated; see [build]. */
         private val WIPED_SCHEMAS = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 11)

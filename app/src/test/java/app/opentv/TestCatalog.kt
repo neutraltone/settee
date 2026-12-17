@@ -125,11 +125,13 @@ class TestCatalog(
 
     /**
      * A [CatalogueRefresh] over this catalogue, at [clock], timed by [journeys] where given;
-     * [awaitRefresh] waits for its background work.
+     * [awaitRefresh] waits for its background work. [everyTableObserved] stands in for the graph's
+     * observer of every table, already in place unless a test holds it.
      */
     fun refresh(
         journeys: JourneyTimer? = null,
         unfinished: UnfinishedRefreshes? = null,
+        everyTableObserved: suspend () -> Unit = {},
         rescanSeriesRules: suspend () -> Unit = {},
     ) = CatalogueRefresh(
         catalog = catalog,
@@ -147,6 +149,7 @@ class TestCatalog(
         clock = clock,
         scope = refreshing,
         journeys = journeys,
+        everyTableObserved = everyTableObserved,
         unfinished = unfinished,
     )
 
