@@ -567,8 +567,10 @@ class CatalogueRefresh(
      * caller doesn't write it twice: a later success replaces an old failure, and screens read it there.
      */
     private suspend fun live(source: Source): CatalogRepository.SyncResult = liveDownloads.share(source) {
-        everyTableObserved()
-        val fetched = marking(channelUpdates, { copy(refreshingChannels = it) }) { catalog.fetchLive(source, clock()) }
+        val fetched = marking(channelUpdates, { copy(refreshingChannels = it) }) {
+            everyTableObserved()
+            catalog.fetchLive(source, clock())
+        }
         fetched.also { result ->
             val failure = (result as? CatalogRepository.SyncResult.Failed)?.reason
             runCatching { sources.saveRefreshResult(source.id, failure) }.onFailure { e ->
@@ -581,13 +583,13 @@ class CatalogueRefresh(
     /** With [setup], movies and shows are fetched as its steps, those it has only. */
     private suspend fun vod(source: Source, waitForNewEpisodes: Boolean, setup: SetupRun? = null) {
         val detecting = vodDownloads.share(source) {
-            everyTableObserved()
             val now = clock()
             val vod = runCatching {
                 // A refresh's list of providers can be minutes old by the time this one's turn comes,
                 // and the old account's titles would overwrite the new one's.
                 if (!catalog.holdsAccountOf(source)) return@share null
                 marking(vodUpdates, { copy(refreshingMoviesAndShows = it) }) {
+                    everyTableObserved()
                     setup?.fetchLists(source) ?: catalog.fetchVod(source, now)
                 }
             }.getOrElse { e ->
@@ -639,10 +641,11 @@ class CatalogueRefresh(
         fetchedSince: Long? = null,
         progress: (EpgRepository.SyncProgress) -> Unit = {},
     ): EpgRepository.SyncSummary {
-        everyTableObserved()
         val runningSince = guidePassStarted.get()
         // From before taking the guide's turn, so the guide's phase counts waiting for another pass.
         val guideBegun = begin(timed)
+        // Inside the phase, so a slow wait is the guide's time, not lost between phases.
+        everyTableObserved()
         return guideLock.takingTurn {
             val now = clock()
             guidePassStarted.set(now)

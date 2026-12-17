@@ -12,6 +12,8 @@ import java.net.ConnectException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -39,6 +41,18 @@ class FirstOpenWorkTest {
 
     @After
     fun clearStatus() = StatusBus.set(null)
+
+    @Test
+    fun `the launch's NAS sync, catch-up and refresh wait until every table is observed`() = runTest {
+        val observed = CompletableDeferred<Unit>()
+        val running = launch { work(nasAutoSync = true).run(everyTableObserved = { observed.await() }) }
+        runCurrent()
+        assertThat(ran).isEmpty()
+
+        observed.complete(Unit)
+        running.join()
+        assertThat(ran).containsExactly("nas", "normaliser", "refresh")
+    }
 
     @Test
     fun `the NAS sync says so in the corner while it runs, and takes it down after, even when it fails`() = runTest {

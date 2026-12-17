@@ -50,11 +50,11 @@ class EveryTableObservedTest {
 
         val running = launch(graph.graph.dispatchers.default) { refresh.refresh(CatalogueRefresh.Trigger.Periodic) }
         withContext(Dispatchers.Default) { graph.awaitIdle() }
-        assertThat(catalogue.panel.asked).isEmpty()
+        assertThat(asked()).isEmpty()
 
         observed.complete(Unit)
         running.join()
-        assertThat(catalogue.panel.asked).isNotEmpty()
+        assertThat(asked()).isNotEmpty()
     }
 
     @Test
@@ -69,6 +69,9 @@ class EveryTableObservedTest {
 
         assertThat(done).isNotNull()
     }
+
+    /** A copy, read under its lock: the refresh's background lookups may still be adding to it. */
+    private fun asked(): List<String> = catalogue.panel.asked.let { synchronized(it) { it.toList() } }
 
     private companion object {
         const val WAIT_MILLIS = 5_000L

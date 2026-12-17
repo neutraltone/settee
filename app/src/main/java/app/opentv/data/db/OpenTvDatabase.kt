@@ -153,8 +153,8 @@ abstract class OpenTvDatabase : RoomDatabase() {
     private fun isRoomTable(name: String): Boolean = try {
         invalidationTracker.createFlow(name)
         true
-    } catch (unknown: IllegalArgumentException) {
-        Log.w(TAG, "Not observing $name, a table Room doesn't know", unknown)
+    } catch (_: IllegalArgumentException) {
+        Log.i(TAG, "Not observing $name, a table Room doesn't know")
         false
     }
 
@@ -528,9 +528,9 @@ abstract class OpenTvDatabase : RoomDatabase() {
                 CATALOGUE_INDEXES,
             )
 
-        /** Room's tables: SQLite's own, Android's and Room's bookkeeping aren't any of its entities'. */
         private const val TAG = "OpenTvDatabase"
 
+        /** Room's tables: SQLite's own, Android's and Room's bookkeeping aren't any of its entities'. */
         private const val EVERY_TABLE = "SELECT name FROM sqlite_master WHERE type = 'table' " +
             "AND name NOT LIKE 'sqlite_%' AND name NOT IN ('android_metadata', 'room_master_table')"
 

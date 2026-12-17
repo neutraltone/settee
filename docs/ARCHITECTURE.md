@@ -200,9 +200,10 @@ Room installs that table's triggers first, in a write transaction. So a screen's
 behind whatever long write held the lock, and on the Stick the launch's guide prune held it for a
 minute while the first screen stayed black, waiting on Profiles and sources (#844). The graph keeps
 every table observed from when it builds the database (`OpenTvDatabase.observeEveryTable`, on
-`appScope`), and `CatalogueRefresh`, which every long write goes through, waits for the triggers to be
-in before it downloads or writes anything, so no first read ever needs the lock: not behind the prune,
-a catalogue refresh, or anything added later. Waiting there rather than when the database is built
+`appScope`). The long writes wait for the triggers to be in before they download or write anything,
+through `Graph.awaitEveryTableObserved`: `CatalogueRefresh`, which every refresh goes through, and the
+launch's `FirstOpenWork`, whose normaliser catch-up rewrites every channel and whose NAS sync merges
+other devices' bundles. So no first read needs the lock behind them. Waiting there rather than when the database is built
 keeps opening it off the main thread, which is often the first to ask for it. The tables come from
 `sqlite_master` rather than a list kept by hand, so a new table is covered without anyone remembering
 it; one Room doesn't know, such as a migration's leftover, is skipped, since naming it would stop Room
