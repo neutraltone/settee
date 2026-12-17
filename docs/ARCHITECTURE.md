@@ -200,9 +200,13 @@ Room installs that table's triggers first, in a write transaction. So a screen's
 behind whatever long write held the lock, and on the Stick the launch's guide prune held it for a
 minute while the first screen stayed black, waiting on Profiles and sources (#844). The graph keeps
 every table observed from when it builds the database (`OpenTvDatabase.observeEveryTable`, on
-`appScope`), long before a refresh can start a long write, so no first read ever needs the lock: not
-behind the prune, a catalogue refresh, or anything added later. The tables come from `sqlite_master`
-rather than a list kept by hand, so a new table is covered without anyone remembering it. It
+`appScope`), and `CatalogueRefresh`, which every long write goes through, waits for the triggers to be
+in before it downloads or writes anything, so no first read ever needs the lock: not behind the prune,
+a catalogue refresh, or anything added later. Waiting there rather than when the database is built
+keeps opening it off the main thread, which is often the first to ask for it. The tables come from
+`sqlite_master` rather than a list kept by hand, so a new table is covered without anyone remembering
+it; one Room doesn't know, such as a migration's leftover, is skipped, since naming it would stop Room
+observing any. If observing fails anyway, refreshes go ahead rather than wait for ever. It
 collects Room's own invalidation flow rather than calling `addObserver`, which blocks until the
 triggers are in: that can't run on the main thread, and in a virtual-time test it deadlocks the one
 thread Room's queries run on. The cost is a trigger firing for every row written: on the Mac model

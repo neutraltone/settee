@@ -53,6 +53,11 @@ class CatalogueRefresh(
     private val scope: CoroutineScope,
     /** Times each refresh of every provider, as the `catalogue-refresh` journey (ADR 0010). */
     private val journeys: JourneyTimer? = null,
+    /**
+     * Waits until Room observes every table (#844; docs/ARCHITECTURE.md): installing the triggers
+     * needs the write lock, so a screen's first read would otherwise wait behind a long write.
+     */
+    private val everyTableObserved: suspend () -> Unit = {},
 ) {
     sealed interface Trigger {
         /** Everything, for every enabled provider. */
@@ -562,6 +567,7 @@ class CatalogueRefresh(
      * caller doesn't write it twice: a later success replaces an old failure, and screens read it there.
      */
     private suspend fun live(source: Source): CatalogRepository.SyncResult = liveDownloads.share(source) {
+        everyTableObserved()
         val fetched = marking(channelUpdates, { copy(refreshingChannels = it) }) { catalog.fetchLive(source, clock()) }
         fetched.also { result ->
             val failure = (result as? CatalogRepository.SyncResult.Failed)?.reason
@@ -575,6 +581,7 @@ class CatalogueRefresh(
     /** With [setup], movies and shows are fetched as its steps, those it has only. */
     private suspend fun vod(source: Source, waitForNewEpisodes: Boolean, setup: SetupRun? = null) {
         val detecting = vodDownloads.share(source) {
+            everyTableObserved()
             val now = clock()
             val vod = runCatching {
                 // A refresh's list of providers can be minutes old by the time this one's turn comes,
@@ -632,6 +639,7 @@ class CatalogueRefresh(
         fetchedSince: Long? = null,
         progress: (EpgRepository.SyncProgress) -> Unit = {},
     ): EpgRepository.SyncSummary {
+        everyTableObserved()
         val runningSince = guidePassStarted.get()
         // From before taking the guide's turn, so the guide's phase counts waiting for another pass.
         val guideBegun = begin(timed)

@@ -1034,9 +1034,8 @@ interface ProgrammeDao {
 interface GuideRefreshDao {
     /**
      * Housekeeping: drops everything that finished before [beforeUtcMillis], [PRUNE_BATCH] rows at a
-     * time, each batch its own transaction, so other writers get in between (#844). One `DELETE` held
-     * SQLite's write lock for a minute on the Fire TV Stick: a day's ended programmes are spread over
-     * almost every page of the table, since guides are written channel by channel.
+     * time, each batch its own transaction, so other writers get in between: one `DELETE` held SQLite's
+     * write lock for a minute on the Fire TV Stick (#844).
      */
     suspend fun deleteEndedBefore(beforeUtcMillis: Long) {
         while (deleteEndedBatch(beforeUtcMillis, PRUNE_BATCH) == PRUNE_BATCH) yield()

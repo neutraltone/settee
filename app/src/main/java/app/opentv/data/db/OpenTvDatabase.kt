@@ -6,6 +6,7 @@
 package app.opentv.data.db
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -131,20 +132,30 @@ abstract class OpenTvDatabase : RoomDatabase() {
     abstract fun episodeTimings(): EpisodeTimingsDao
 
     /**
-     * Keeps Room observing every table for as long as it runs, which is until it's cancelled (#844).
-     * Room installs a table's triggers, in a write transaction, the first time anything observes it:
-     * observed from the start, no Flow's first read waits behind a long write, such as the guide's
-     * prune or a catalogue refresh. The tables come from the database rather than a list kept here, so
-     * one added later is covered too. Collects Room's flow rather than calling `addObserver`, which
-     * blocks until the triggers are in, and in a test whose queries run on one thread, never returns.
+     * Keeps Room observing every table until it's cancelled, calling [observing] once the triggers are
+     * in (#844). Room installs a table's triggers in a write transaction the first time anything
+     * observes it, so a screen's first read could wait a minute behind the guide's prune. Tables come
+     * from the database, so one added later is covered; those Room doesn't know, such as a migration's
+     * leftover, are skipped, since naming one would stop it observing any. Room's flow rather than
+     * `addObserver`, which blocks until the triggers are in and in a one-thread test never returns.
      */
-    suspend fun observeEveryTable() {
+    suspend fun observeEveryTable(observing: () -> Unit) {
         val tables = useReaderConnection { connection ->
             connection.usePrepared(EVERY_TABLE) { statement ->
                 buildList { while (statement.step()) add(statement.getText(0)) }
             }
-        }
-        invalidationTracker.createFlow(*tables.toTypedArray(), emitInitialState = false).collect {}
+        }.filter(::isRoomTable)
+        // Room installs the triggers before its first emission.
+        invalidationTracker.createFlow(*tables.toTypedArray(), emitInitialState = true).collect { observing() }
+    }
+
+    /** Room checks a flow's tables as it's made, before it touches the database. */
+    private fun isRoomTable(name: String): Boolean = try {
+        invalidationTracker.createFlow(name)
+        true
+    } catch (unknown: IllegalArgumentException) {
+        Log.w(TAG, "Not observing $name, a table Room doesn't know", unknown)
+        false
     }
 
     companion object {
@@ -518,6 +529,8 @@ abstract class OpenTvDatabase : RoomDatabase() {
             )
 
         /** Room's tables: SQLite's own, Android's and Room's bookkeeping aren't any of its entities'. */
+        private const val TAG = "OpenTvDatabase"
+
         private const val EVERY_TABLE = "SELECT name FROM sqlite_master WHERE type = 'table' " +
             "AND name NOT LIKE 'sqlite_%' AND name NOT IN ('android_metadata', 'room_master_table')"
 

@@ -15,13 +15,13 @@ import app.opentv.data.model.Profile
 import app.opentv.data.model.Programme
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
+import app.opentv.testing
 import com.google.common.truth.Truth.assertThat
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Rule
@@ -41,7 +41,9 @@ import org.robolectric.annotation.Config
 class LaunchWhilePruningTest {
 
     private val pruning = CountDownLatch(1)
-    private val finishPrune = CountDownLatch(1)
+
+    // Held, not a plain latch: the prune waits on one of the graph's threads (ADR 0008).
+    private val finishPrune = TestGraph.Held()
 
     @get:Rule
     val graph =
@@ -49,11 +51,11 @@ class LaunchWhilePruningTest {
 
     @After
     fun release() {
-        finishPrune.countDown()
+        finishPrune.release()
     }
 
     @Test
-    fun `the first screen's Profiles and sources are read while old programmes are pruned`() = runBlocking {
+    fun `the first screen's Profiles and sources are read while old programmes are pruned`() = testing {
         val db = graph.database
         db.profiles().insert(Profile(name = "Me"))
         db.sources().insert(Source(name = "Provider", kind = SourceKind.M3U, url = "https://example.com/list.m3u"))
@@ -76,7 +78,7 @@ class LaunchWhilePruningTest {
         val firstScreen = withTimeoutOrNull(WAIT_SECONDS * 1_000) {
             db.profiles().observeAll().first() to db.sources().observeAll().first()
         }
-        finishPrune.countDown()
+        finishPrune.release()
         prune.await()
 
         assertThat(firstScreen).isNotNull()
@@ -113,7 +115,7 @@ class LaunchWhilePruningTest {
 
         private fun hold() {
             pruning.countDown()
-            finishPrune.await(HOLD_SECONDS, TimeUnit.SECONDS)
+            finishPrune.await(HOLD_SECONDS)
         }
     }
 

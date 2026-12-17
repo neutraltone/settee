@@ -89,6 +89,7 @@ import app.opentv.update.UpdateChecker
 import coil.imageLoader
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -192,15 +193,22 @@ object ServiceLocator {
         /** The statement each of the database's threads last started, for a slow Back's samples (#820). */
         private val statements = StatementRecorder()
 
-        /**
-         * Every table observed from the start, long before a refresh's first long write, so no screen's
-         * first read waits on one (#844; docs/ARCHITECTURE.md). Off the main thread, on [appScope].
-         */
+        /** Done once Room observes every table, or if it can't: [catalogueRefresh] writes only after. */
+        private val everyTableObserved = CompletableDeferred<Unit>()
+
         val database: OpenTvDatabase by lazy {
             (
                 openDatabase?.invoke()
                     ?: OpenTvDatabase.build(context, onWiped = settings::forgetDatabaseRows, statements = statements)
-                ).also { database -> appScope.launch { database.observeEveryTable() } }
+                ).also { database ->
+                appScope.launch {
+                    try {
+                        database.observeEveryTable { everyTableObserved.complete(Unit) }
+                    } finally {
+                        everyTableObserved.complete(Unit)
+                    }
+                }
+            }
         }
 
         /** How Settee's own services report turning down Settee's request (ADR 0010): each names itself. */
@@ -673,6 +681,7 @@ object ServiceLocator {
                 clock = clock,
                 scope = appScope,
                 journeys = journeys,
+                everyTableObserved = { everyTableObserved.await() },
             )
         }
 
