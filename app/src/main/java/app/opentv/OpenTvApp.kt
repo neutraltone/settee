@@ -87,6 +87,8 @@ open class OpenTvApp :
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        // Counted while a refresh runs, for the report of one the process doesn't survive (#848).
+        ServiceLocator.get(this).unfinishedRefreshes.trimmed(level)
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             imageLoader.memoryCache?.clear()
             TitleLogoMemory.shared.clear()
@@ -103,6 +105,9 @@ open class OpenTvApp :
         val graph = ServiceLocator.get(this)
         // First, so a crash in the rest of the launch is caught; costs a setting read unless reports are on.
         graph.crashReports.start(this)
+        // A refresh the last process died in, reported if Crash Reports are on (#848). Before any refresh
+        // of this process can start, so none of them writes over its marker first.
+        graph.unfinishedRefreshes.reportLeftover(graph.crashReports::report)
         // Timed from the process starting, only when it started to show a screen: not for a sync or an
         // alarm, which could leave it running until the viewer opens Settee hours later.
         if (startedForAScreen()) {

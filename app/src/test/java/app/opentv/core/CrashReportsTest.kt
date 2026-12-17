@@ -49,13 +49,18 @@ class CrashReportsTest {
     // never agrees it's a freeze unless a test says so.
     private var freezes = CrashReports.Freezes(afterMillis = 50, notResponding = { false })
 
-    private fun crashReports(dsn: String = DSN, release: String = "1.4.0") = CrashReports(
+    private fun crashReports(
+        dsn: String = DSN,
+        release: String = "1.4.0",
+        device: (android.content.Context) -> DeviceState = DeviceState::read,
+    ) = CrashReports(
         settings,
         CrashReports.Destination(dsn, outbox),
         release,
         environment = "test",
         freezes,
         background = Runnable::run,
+        device,
     ).also {
         reports = it
         it.start(app)
@@ -237,7 +242,9 @@ class CrashReportsTest {
         assertThat(event).doesNotContain("\"server_name\"")
         assertThat(event).doesNotContain("\"request\"")
         assertThat(event).doesNotContain("\"modules\"")
-        assertThat(event).contains("\"tags\":{\"screen\":\"seriesDetail\"}")
+        // The screen, and what every event says about the device (#848): nothing about the viewer.
+        assertThat(tagsOf(event).keys).containsExactly("screen", "vpn", "free-storage-mb", "database-mb")
+        assertThat(tagsOf(event)["screen"]).isEqualTo("seriesDetail")
         assertThat(event).doesNotContain("from=42")
         assertThat(event).contains("\"release\":\"1.4.0\"")
     }
@@ -429,6 +436,25 @@ class CrashReportsTest {
     }
 
     @Test
+    fun `a crash says whether a VPN was on and how much storage was free`() {
+        crashReports(device = { DeviceState(vpn = "yes", freeStorageBytes = 1_840L * MB, databaseBytes = 260L * MB) })
+            .setOn(true)
+
+        crash()
+
+        val tags = tagsOf(sentEvents().single())
+        assertThat(tags["vpn"]).isEqualTo("yes")
+        assertThat(tags["free-storage-mb"]).isEqualTo("1800")
+        assertThat(tags["database-mb"]).isEqualTo("300")
+    }
+
+    /** The tags of the event in [envelope], its last line. */
+    private fun tagsOf(envelope: String): Map<String, String> {
+        val tags = org.json.JSONObject(envelope.trim().lines().last()).getJSONObject("tags")
+        return tags.keys().asSequence().associateWith { tags.getString(it) }
+    }
+
+    @Test
     fun `a held crash is sent with the screen and free memory from when it happened, not from when it's sent`() {
         crashReports()
         reports.screenOpened("guide")
@@ -440,7 +466,7 @@ class CrashReportsTest {
         reports.answer(CrashReports.Answer.SEND)
 
         val event = sentEvents().single()
-        assertThat(event).contains("\"tags\":{\"screen\":\"guide\"}")
+        assertThat(tagsOf(event)["screen"]).isEqualTo("guide")
         assertThat(event).contains("\"free_memory\":111000000")
         assertThat(event).doesNotContain("222000000")
     }
@@ -607,6 +633,7 @@ class CrashReportsTest {
 
     private companion object {
         const val DSN = "https://k@sentry.example.org/1"
+        const val MB = 1024L * 1024
 
         const val FROZEN_PID = 4321
 

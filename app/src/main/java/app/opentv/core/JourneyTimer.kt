@@ -95,7 +95,7 @@ class JourneyTimer(
      * [startedAt] and [endedAt] on the timer's clock, for a Source of [source]'s kind, or null when it
      * isn't one Source's, and for [Journey.BACK_FROM_PLAYER] alone, its extra [backFromPlayer] tags.
      * [samples] are the thread samples taken while it waited, for the journeys sampled ([ThreadSamples]).
-     * Reported as it is, with no error at all.
+     * [refreshSize] is how big a [Journey.CATALOGUE_REFRESH] was (#848). Reported as it is, with no error at all.
      */
     @Suppress("LongParameterList") // What one report carries, each read by HandledEvents or CrashReports.
     class SlowJourney(
@@ -107,6 +107,7 @@ class JourneyTimer(
         val endedAt: Long,
         val backFromPlayer: BackFromPlayer.Tags? = null,
         val samples: List<ThreadSamples.Sample> = emptyList(),
+        val refreshSize: RefreshSize? = null,
     ) : HandledReport
 
     /**
@@ -206,7 +207,8 @@ class JourneyTimer(
 
     /**
      * [journey] has reached its end, for a Source of [source]'s kind, with [backFromPlayer]'s tags for
-     * [Journey.BACK_FROM_PLAYER], and the thread [samples] taken while it waited, if it was sampled.
+     * [Journey.BACK_FROM_PLAYER], the thread [samples] taken while it waited, if it was sampled, and
+     * [refreshSize] for [Journey.CATALOGUE_REFRESH].
      * Does nothing unless it's running.
      * Tells [slow] if Settee's own part of it passed the threshold, the first time this process.
      * Returns how long it took and waited, for a log to say; null when it wasn't running.
@@ -216,6 +218,7 @@ class JourneyTimer(
         source: ReportedSource? = null,
         backFromPlayer: BackFromPlayer.Tags? = null,
         samples: List<ThreadSamples.Sample> = emptyList(),
+        refreshSize: RefreshSize? = null,
     ): TimeTaken? {
         var done: FinishedJourney? = null
         var took: TimeTaken? = null
@@ -236,7 +239,7 @@ class JourneyTimer(
                 null
             } else {
                 reported[i] = true
-                SlowJourney(journey, own, network, source, started, ended, backFromPlayer, samples)
+                SlowJourney(journey, own, network, source, started, ended, backFromPlayer, samples, refreshSize)
             }
         }
         done?.let { finished?.invoke(it) }

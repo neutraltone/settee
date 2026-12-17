@@ -19,17 +19,18 @@ import io.sentry.protocol.SentryThread
  * each kind's shape is decided once, by its type. The scrubber ([CrashScrubbing]) still sees every one.
  */
 internal object HandledEvents {
-    private const val TO_THE_NEAREST = 100
 
     /** The titles of the kinds that aren't an exception's: Sentry groups each by its title. */
     const val SLOW_JOURNEY = "SLOW_JOURNEY"
     const val ERROR_REPORT = "ERROR_REPORT"
+    const val REFRESH_UNFINISHED = "REFRESH_UNFINISHED"
 
     fun of(report: HandledReport): SentryEvent = when (report) {
         is CaughtError -> SentryEvent(HandledError.of(report.kind, report.error))
         is ServiceFailure -> serviceFailure(report)
         is JourneyTimer.SlowJourney -> slowJourney(report)
         is ErrorReport -> errorReport(report)
+        is RefreshUnfinished -> refreshUnfinished(report)
     }
 
     /**
@@ -58,9 +59,10 @@ internal object HandledEvents {
         message = Message().apply { formatted = "$SLOW_JOURNEY: $journey" }
         level = SentryLevel.WARNING
         setTag(CrashScrubbing.JOURNEY_TAG, journey)
-        setTag(CrashScrubbing.OWN_TIME_TAG, rounded(slow.ownMillis))
-        setTag(CrashScrubbing.NETWORK_WAIT_TAG, rounded(slow.networkMillis))
+        setTag(CrashScrubbing.OWN_TIME_TAG, nearest(slow.ownMillis, HUNDRED))
+        setTag(CrashScrubbing.NETWORK_WAIT_TAG, nearest(slow.networkMillis, HUNDRED))
         slow.source?.let { setTag(CrashScrubbing.SOURCE_KIND_TAG, it.tag) }
+        slow.refreshSize?.let { size(it) }
         slow.backFromPlayer?.let {
             setTag(CrashScrubbing.PAGE_TAG, it.page.tag)
             setTag(CrashScrubbing.BUSY_TAG, it.busy)
@@ -112,6 +114,55 @@ internal object HandledEvents {
     }
 
     /**
+     * A refresh that never finished (#848): one message for every one, so Sentry groups them as one
+     * issue and counts the installs, with tags only. Each running refresh's trigger and stage, in the
+     * order they started; the size the largest any of them reached, each part on its own; how long the
+     * first had run, and how long before this was found it started.
+     */
+    private fun refreshUnfinished(unfinished: RefreshUnfinished) = SentryEvent().apply {
+        message = Message().apply { formatted = REFRESH_UNFINISHED }
+        level = SentryLevel.WARNING
+        val refreshes = unfinished.refreshes
+        setTag(CrashScrubbing.TRIGGER_TAG, refreshes.joinToString(",") { it.trigger })
+        setTag(CrashScrubbing.STAGE_TAG, refreshes.joinToString(",") { it.stage })
+        val first = refreshes.first()
+        setTag(CrashScrubbing.RUNNING_TAG, nearest(first.runningMillis / MILLIS_A_SECOND, TEN))
+        setTag(
+            CrashScrubbing.STARTED_AGO_TAG,
+            nearest((unfinished.reportedAt - first.startedAt) / MILLIS_A_MINUTE, TEN),
+        )
+        unfinished.lowestFreeBytes?.let { setTag(CrashScrubbing.LEAST_FREE_MEMORY_TAG, megabytes(it, TEN)) }
+        setTag(CrashScrubbing.LOW_MEMORY_TAG, if (unfinished.lowMemory) "yes" else "no")
+        setTag(CrashScrubbing.REBOOTED_TAG, unfinished.rebooted.tag)
+        for ((level, count) in unfinished.trims) {
+            CrashScrubbing.TRIM_TAGS[level]?.let { setTag(it, count.toString()) }
+        }
+        size(unfinished.size)
+    }
+
+    /** What every event says about the [device] (#848), each size to the nearest 100 MB. */
+    fun withDevice(event: SentryEvent, device: DeviceState) {
+        event.setTag(CrashScrubbing.VPN_TAG, device.vpn)
+        device.freeStorageBytes?.let { event.setTag(CrashScrubbing.FREE_STORAGE_TAG, megabytes(it, HUNDRED)) }
+        device.databaseBytes?.let { event.setTag(CrashScrubbing.DATABASE_TAG, megabytes(it, HUNDRED)) }
+    }
+
+    /** A refresh's [size], rounded (#848). */
+    private fun SentryEvent.size(size: RefreshSize) {
+        setTag(CrashScrubbing.CHANNELS_TAG, nearest(size.channels.toLong(), THOUSAND))
+        setTag(CrashScrubbing.GUIDE_ENTRIES_TAG, nearest(size.guideEntries.toLong(), TEN_THOUSAND))
+        setTag(CrashScrubbing.DOWNLOADED_TAG, megabytes(size.downloadedBytes, TEN))
+        setTag(CrashScrubbing.GUIDE_TIME_TAG, nearest(size.guideMillis / MILLIS_A_SECOND, TEN))
+    }
+
+    private const val TEN = 10
+    private const val HUNDRED = 100
+    private const val THOUSAND = 1_000
+    private const val TEN_THOUSAND = 10_000
+    private const val MILLIS_A_SECOND = 1_000L
+    private const val MILLIS_A_MINUTE = 60_000L
+
+    /**
      * A Slow Journey's free memory, read as it's sent: Sentry only reads it itself for a crash, since
      * collecting the rest of what comes with it is off.
      */
@@ -120,9 +171,15 @@ internal object HandledEvents {
         val device = event.contexts.device ?: Device().also(event.contexts::setDevice)
         device.freeMemory = HeldCrash.At.now(context, screen = null).freeMemory
     }
-
-    private fun rounded(millis: Long) = ((millis + TO_THE_NEAREST / 2) / TO_THE_NEAREST * TO_THE_NEAREST).toString()
 }
+
+/** [value] to the nearest [step], halves up; never below 0. Every number a handled event sends is rounded by it. */
+private fun nearest(value: Long, step: Int) = ((value.coerceAtLeast(0) + step / 2) / step * step).toString()
+
+/** [bytes] in MB, to the nearest [step] MB. */
+private fun megabytes(bytes: Long, step: Int) = nearest((bytes + BYTES_A_MB / 2) / BYTES_A_MB, step)
+
+private const val BYTES_A_MB = 1024L * 1024
 
 /** What a handled error is sent as: Settee's own type, so none of the original's fields ride along. */
 internal class HandledError(message: String, cause: Throwable?) : Exception(message, cause) {
