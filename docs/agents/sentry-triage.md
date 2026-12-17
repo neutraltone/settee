@@ -124,6 +124,14 @@ Settee keeps only an allow-list of fields before a report leaves the device:
     on), `viewer` when the viewer chose Send or Always send. Nameable.
   - `source-kind`, on Slow Journeys and Error Reports: `xtream`, `m3u`, `stalker` or `stremio`, the
     kind of Source, never which one. Nameable.
+  - On every event, crashes too (#848): `vpn` (`yes`, `no` or `unknown`), `free-storage-mb` and
+    `database-mb` (to the nearest 100 MB). All nameable.
+  - A refresh's size, on `catalogue-refresh` Slow Journeys and unfinished refreshes: `channels` (to
+    the nearest 1,000), `guide-entries` (to the nearest 10,000), `downloaded-mb` (to the nearest 10)
+    and `guide-s` (to the nearest 10). All nameable.
+  - Unfinished refreshes: `trigger` and `stage` (each running refresh's, comma-separated), `running-s`,
+    `started-ago-min`, `least-free-mb`, `low-memory`, `rebooted` (`yes`, `no` or `unknown`) and
+    `trim-<level>` counts. All nameable.
 - Device model, Android version, free memory, and the stack trace. Settee's own frames are in
   `app.opentv.*`, so `app.opentv.data.repo.EpgRepository` is
   `app/src/main/java/app/opentv/data/repo/EpgRepository.kt`. Release stack traces are deobfuscated by
@@ -173,8 +181,13 @@ Settee keeps only an allow-list of fields before a report leaves the device:
     failure (HTTP errors, dead streams, web pages, replies cut off part way) ever reaches Sentry, so
     many are the Provider's trouble, not Settee's. Sentry groups them by title, so each error kind is
     usually one Sentry issue, but still group by the `error-kind` tag, not by Sentry issue.
+  - **Unfinished refreshes**: `REFRESH_UNFINISHED`, a warning-level message event with no stack trace.
+    A Catalogue Refresh the previous process never finished, sent at the next start: the process
+    died mid-refresh (Fire OS stopped it, or the device restarted). It names the triggers and stages
+    of the refreshes running, the memory while they ran and whether the device rebooted. Sentry
+    groups them all as one issue. ADR 0010's #848 amendment lists every tag.
 - **The daily cap**: each install sends at most 20 non-crash events a day (service failures, Slow
-  Journeys and Error Reports together); crashes and freezes aren't capped by Settee. A large event
+  Journeys, Error Reports and unfinished refreshes together); crashes and freezes aren't capped by Settee. A large event
   count from one or two installs is one device's bad day, not a widespread bug.
 
 ## Sentry API
@@ -248,10 +261,11 @@ Fetch its details and tag breakdowns, and tell its kind from its title, confirme
 - **Slow Journeys** (`SLOW_JOURNEY: <journey>`): **Slow Journeys** below, instead.
 - **Error Reports** (`ERROR_REPORT`): **Error Reports** below, instead. These are grouped by error
   kind first; never handle an `ERROR_REPORT` Sentry issue on its own.
+- **Unfinished refreshes** (`REFRESH_UNFINISHED`): **Unfinished refreshes** below, instead.
 
 All kinds share the cap of 3 new issues a run. Rank all candidates together: ANRs first, then
-crashes, handled errors and service failures, then Slow Journeys, then Error Report groups, and
-within each by installs, then events, then most recently seen.
+crashes, handled errors and service failures, then Slow Journeys, then unfinished refreshes, then
+Error Report groups, and within each by installs, then events, then most recently seen.
 
 ### No matching GitHub issue
 
@@ -331,6 +345,28 @@ marker).
 
 **A matching issue that is closed.** Reopen it only if, in releases newer than the one current when
 it was closed, at least 3 installs reported that kind. Otherwise do nothing.
+
+### Unfinished refreshes
+
+An unfinished refresh is a lead, not a crash: one Stick's process died mid-refresh, which Fire OS
+does to a backgrounded app short of memory, and which a whole Stick restarting does too. Read each
+event's `stage`, `least-free-mb`, `low-memory`, `trim-*`, `rebooted`, `vpn`, `free-storage-mb` and
+size tags, and say in the summary what they point at (a guide stage with low memory, a nearly full
+Stick, a VPN), as counts.
+
+**No matching GitHub issue.** It is a candidate only if at least one holds:
+
+- it has been seen on **more than 2 installs** (`userCount > 2`);
+- **it lines up with a release**: its events start in one release and at least 2 installs send it
+  there, with none in the release before.
+
+Never for one install, however many events. Below that, list it in the summary with its events,
+installs and what its tags point at, and file nothing.
+
+**A matching issue that is open.** As for crashes: comment when events, installs or releases changed.
+
+**A matching issue that is closed.** Reopen it only if, in releases newer than the one current when
+it was closed, it meets the candidate rule above.
 
 ## Writing a new issue
 

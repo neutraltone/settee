@@ -11,6 +11,7 @@ import app.opentv.core.AppDispatchers
 import app.opentv.core.AppSettings
 import app.opentv.core.ErrorWording
 import app.opentv.core.JourneyTimer
+import app.opentv.core.UnfinishedRefreshes
 import app.opentv.data.db.CATALOGUE_PAGE_SIZE
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.EpgChannelAlias
@@ -129,6 +130,7 @@ class TestCatalog(
      */
     fun refresh(
         journeys: JourneyTimer? = null,
+        unfinished: UnfinishedRefreshes? = null,
         everyTableObserved: suspend () -> Unit = {},
         rescanSeriesRules: suspend () -> Unit = {},
     ) = CatalogueRefresh(
@@ -148,6 +150,7 @@ class TestCatalog(
         scope = refreshing,
         journeys = journeys,
         everyTableObserved = everyTableObserved,
+        unfinished = unfinished,
     )
 
     suspend fun awaitRefresh() {

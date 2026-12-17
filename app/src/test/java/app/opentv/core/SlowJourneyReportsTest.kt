@@ -98,6 +98,22 @@ class SlowJourneyReportsTest {
     }
 
     @Test
+    fun `a slow catalogue refresh says how big it was, rounded`() {
+        reports.setOn(true)
+
+        timer.start(Journey.CATALOGUE_REFRESH)
+        clock += 120_000
+        // The owner's Stick after 1.12.1 (#848): 17,374 channels, a guide of 7.5 minutes.
+        timer.end(Journey.CATALOGUE_REFRESH, refreshSize = RefreshSize(17_374, 512_345, 734L * 1024 * 1024, 448_000))
+
+        val event = sentEvents().single()
+        assertThat(event).contains("\"channels\":\"17000\"")
+        assertThat(event).contains("\"guide-entries\":\"510000\"")
+        assertThat(event).contains("\"downloaded-mb\":\"730\"")
+        assertThat(event).contains("\"guide-s\":\"450\"")
+    }
+
+    @Test
     fun `a journey within its threshold sends nothing`() {
         reports.setOn(true)
 

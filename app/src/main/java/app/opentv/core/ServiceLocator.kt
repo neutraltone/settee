@@ -234,8 +234,12 @@ object ServiceLocator {
                     .build()
                 ).newBuilder()
                 .eventListenerFactory(journeys.network)
+                .addNetworkInterceptor(downloadedBytes)
                 .build()
         }
+
+        /** What Settee's HTTP clients have downloaded, but for streams, for a refresh's size (#848). */
+        private val downloadedBytes = DownloadedBytes()
 
         /**
          * A separate client for the player's data source. A live stream is an effectively
@@ -254,6 +258,8 @@ object ServiceLocator {
                 .retryOnConnectionFailure(true)
                 // A stream is the wait only for the start of playback that asked for it (ADR 0010).
                 .eventListenerFactory(journeys.streaming)
+                // Nor is it a refresh's download (#848).
+                .apply { networkInterceptors().remove(downloadedBytes) }
                 .build()
         }
 
@@ -687,6 +693,19 @@ object ServiceLocator {
                 scope = appScope,
                 journeys = journeys,
                 everyTableObserved = ::awaitEveryTableObserved,
+                unfinished = unfinishedRefreshes,
+            )
+        }
+
+        /**
+         * The marker of every refresh running, so one the process dies in is reported at the next start
+         * (#848). Its writes take turns on one of the io threads, which a test can see finish.
+         */
+        val unfinishedRefreshes: UnfinishedRefreshes by lazy {
+            UnfinishedRefreshes(
+                java.io.File(appContext.noBackupFilesDir, "refreshes/unfinished.json"),
+                UnfinishedRefreshes.Probe.of(appContext, downloaded = { downloadedBytes.total }),
+                writes = dispatchers.io.limitedParallelism(1).asExecutor(),
             )
         }
 

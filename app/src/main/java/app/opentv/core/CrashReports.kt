@@ -53,11 +53,13 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * [to] says where reports go: Settee's Sentry project, or a test's [Outbox] in place of Sentry's own
  * transport, so a test can see each envelope exactly as it would leave the device. [freezes] and
- * [background] are the same kind of seam: what counts as a freeze, and where sending a held crash runs.
+ * [background] are the same kind of seam: what counts as a freeze, and where sending a held crash runs,
+ * as [device] is for what every event says about the device (#848): whether a VPN is on, and the storage.
  */
 // The spec's one deep module: consent, held crashes, handled errors and Sentry's setup in one place,
 // so its functions are each a door into one of them.
-@Suppress("TooManyFunctions")
+// All but the first four are seams only a test passes.
+@Suppress("TooManyFunctions", "LongParameterList")
 class CrashReports(
     private val settings: AppSettings,
     private val to: Destination,
@@ -65,6 +67,7 @@ class CrashReports(
     private val environment: String,
     private val freezes: Freezes = Freezes(),
     private val background: Executor = Executors.newSingleThreadExecutor(),
+    private val device: (Context) -> DeviceState = DeviceState::read,
 ) {
     /**
      * Where reports go: the project [dsn] names, which is blank in a build without Settee's key (so
@@ -333,6 +336,8 @@ class CrashReports(
                 val fromBefore = exitedAt != null && exitedAt < settings.crashReportsOnSince
                 val asked = sendingAsked?.takeIf { it.eventId == event.eventId }?.what
                 val id = settings.crashReportsInstallId
+                // On every event, a crash's too (#848). Never at the cost of the event: a read that fails is left out.
+                runCatching { HandledEvents.withDevice(event, device(context)) }
                 when {
                     asked is Outgoing.Held -> CrashScrubbing.event(event, id, asked.crash.at.screen)
                         .also { asked.crash.restoreAt(it) }

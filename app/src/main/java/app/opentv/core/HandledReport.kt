@@ -17,6 +17,7 @@ package app.opentv.core
  * - [ServiceFailure]: one of Settee's own services turning down Settee's request.
  * - [JourneyTimer.SlowJourney]: Settee's own part of a journey clearly too slow, sent with no error at all.
  * - [ErrorReport]: a failure on screen, sent by Settee with Crash Reports on, or by the viewer's choice.
+ * - [RefreshUnfinished]: a Catalogue Refresh the last process never finished (#848).
  */
 sealed interface HandledReport
 

@@ -90,6 +90,9 @@ A report contains only:
 - the Android or Fire OS version
 - the device model
 - how much memory was free
+- how much storage was free, and how much Settee's database takes, each to the nearest 100 MB
+- whether the device's internet connection was going through a VPN: only yes, no or unknown, never
+  which VPN app, server or address
 - the screen that was open, by its name only (such as the guide, or a film's page), not which channel
   or title was on it
 - a random id made when you first turn reports on, so ten crashes on one device can be told apart from
@@ -163,6 +166,29 @@ Home shows in time, or you go elsewhere first, they're thrown away unsent, and i
 first of them, none is taken. It never contains your provider's address, name or login, what was
 playing, or which channel or title.
 
+### Refreshes that didn't finish
+
+While Settee refreshes your catalogue or guide, it keeps a small note on the device of each refresh
+running and how far it has got. A refresh that finishes, fails or is stopped deletes its note. If
+Settee is closed before one ends (Fire OS stopping it, or the device restarting), the note is still
+there next time Settee opens. With crash reports on, Settee then sends one report about it, and
+deletes the note either way. With them off, the note is deleted and nothing is sent. A report
+contains only:
+
+- what started each refresh (such as the regular refresh, Refresh now, or opening Movies)
+- the step it had reached (channels, movies and shows, the guide, matching it to channels, or series
+  recordings)
+- roughly how long it had run, and how long ago it started
+- the least free memory while it ran, and whether Android said memory was low
+- how many times Android asked Settee to free memory, by how urgently
+- whether the device itself had restarted since
+- roughly how big the refresh was: channels (to the nearest 1,000), guide entries (to the nearest
+  10,000), what Settee downloaded meanwhile (to the nearest 10 MB) and how long the guide took
+- the version and device details listed above
+
+It never contains your provider's address, name or login, or any channel or title. A slow catalogue
+refresh's report says how big it was in the same way. These count towards the 20 a day below.
+
 ### Error reports
 
 Some errors that could be Settee's fault, such as films that won't load, a stream that won't play
@@ -181,7 +207,7 @@ Stremio), whether Settee sent it or you did, and the version and device details 
 random id only if crash reports have been turned on on this device. It never contains your
 provider's address, name, username, password or MAC, the channel or title, or the stream's address.
 
-Settee sends at most 20 reports a day from one device that aren't crashes or freezes: these three
+Settee sends at most 20 reports a day from one device that aren't crashes or freezes: these four
 kinds and the two errors Settee shows rather than crashing, all together, so one device having a bad
 evening can't crowd out everyone else's. The count starts again each day (by UTC, not your midnight).
 Past it, the rest of that day's are dropped, never kept to send later, and an error you send still
