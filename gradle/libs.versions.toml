@@ -24,7 +24,7 @@ work = "2.12.0"
 datastore = "1.3.0"
 documentfile = "1.1.0"
 coil = "2.7.0"
-zxing = "3.5.4"
+zxing = "3.6.0"
 navigation = "2.10.2"
 junit = "4.13.2"
 truth = "1.4.5"
@@ -45,9 +45,9 @@ profileinstaller = "1.4.1"
 androidxTestRunner = "1.7.0"
 # Crash reports (ADR 0009). Only sentry-android-core: the umbrella artifact brings NDK and session
 # replay, which Settee never uses.
-sentry = "8.67.0"
+sentry = "8.69.0"
 # Only uploads each release's R8 mapping (#577); everything else it can do is off in app/build.gradle.kts.
-sentryGradle = "6.28.0"
+sentryGradle = "6.29.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
